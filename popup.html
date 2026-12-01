@@ -10,27 +10,34 @@
 
 <body>
 
-  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+  <div class="modal-overlay" inert id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
     aria-describedby="modalDescription">
     <div class="modal-content">
-      <div class="modal-text" id="modalText">
-        <h2 class="confirmation-title" id="modalTitle">Review action</h2>
-        <p class="confirmation-description" id="modalDescription" hidden></p>
+      <div class="dialog-heading">
+        <h2 class="dialog-title" id="modalTitle">Review action</h2>
+        <p class="dialog-description" id="modalDescription" hidden></p>
       </div>
-      <div class="modal-actions">
-        <button class="btn-modal-cancel" id="modalCancelBtn">Cancel</button>
-        <button class="btn-modal-confirm" id="modalConfirmBtn">Confirm</button>
+      <section class="modal-exam-summary" id="modalExamSummary" aria-labelledby="modalExamHeading" tabindex="0" hidden>
+        <h3 id="modalExamHeading">Exams already in My Courses</h3>
+        <ul id="modalExamList"></ul>
+      </section>
+      <div class="dialog-actions">
+        <button type="button" class="btn-modal-cancel" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn-modal-confirm" id="modalConfirmBtn">Confirm</button>
       </div>
     </div>
   </div>
 
   <!-- Export modal -->
-  <div class="modal-overlay" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle"
+  <div class="modal-overlay" inert id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle"
     aria-describedby="exportModalDescription">
     <div class="modal-content export-modal-content">
-      <div class="export-modal-header">
-        <h2 class="export-modal-title" id="exportModalTitle">Export courses</h2>
-        <button type="button" class="export-modal-close-btn" id="exportModalCloseBtn" title="Close export dialog"
+      <div class="dialog-header">
+        <div class="dialog-heading">
+          <h2 class="dialog-title" id="exportModalTitle">Export courses</h2>
+          <p class="dialog-description" id="exportModalDescription">Download course details as a JSON file.</p>
+        </div>
+        <button type="button" class="dialog-close" id="exportModalCloseBtn" title="Close export dialog"
           aria-label="Close export dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             aria-hidden="true">
@@ -38,11 +45,11 @@
           </svg>
         </button>
       </div>
-      <p class="export-modal-desc" id="exportModalDescription">Choose which courses to download.</p>
       <div class="export-options-list" id="exportOptionsList" role="group" aria-label="Courses to export"></div>
+      <div class="import-msg" id="exportFeedback" role="alert" aria-atomic="true"></div>
       <div class="export-modal-footer">
-        <p class="export-format-note">JSON file · Import again to restore course data</p>
-        <div class="export-modal-actions">
+        <p class="export-format-note">Use Import JSON to load this file into your catalog.</p>
+        <div class="dialog-actions">
           <button type="button" class="btn-modal-cancel" id="exportModalCancelBtn">Cancel</button>
           <button type="button" class="export-download-btn" id="exportDownloadBtn" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -57,24 +64,23 @@
   </div>
 
   <!-- Import preview modal -->
-  <div class="modal-overlay" id="importPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"
+  <div class="modal-overlay" inert id="importPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"
     aria-describedby="previewModalDescription">
     <div class="modal-content preview-modal-content">
-      <div class="preview-modal-header">
-        <div class="preview-modal-title-row">
-          <div class="preview-modal-icon-badge">
+      <div class="dialog-header">
+        <div class="dialog-title-row">
+          <div class="dialog-icon" aria-hidden="true">
             <svg class="preview-modal-icon" viewBox="0 0 24 24">
               <path
                 d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
             </svg>
           </div>
-          <div>
-            <div class="preview-modal-title" id="previewModalTitle">Review import</div>
-            <div class="preview-modal-subtitle" id="previewModalDescription">Review additions and changes to existing
-              courses.</div>
+          <div class="dialog-heading">
+            <h2 class="dialog-title" id="previewModalTitle" tabindex="-1">Review JSON import</h2>
+            <p class="dialog-description" id="previewModalDescription">Import adds new courses and updates matching course codes.</p>
           </div>
         </div>
-        <button type="button" class="preview-modal-close-btn" id="previewCloseBtn" title="Close preview"
+        <button type="button" class="dialog-close" id="previewCloseBtn" title="Close preview"
           aria-label="Close preview">
           <svg viewBox="0 0 24 24">
             <path
@@ -83,10 +89,11 @@
         </button>
       </div>
 
-      <div class="preview-summary-row" id="previewSummaryRow"></div>
-      <div class="preview-diff-list" id="previewDiffList"></div>
+      <div class="review-summary" id="previewSummaryRow" aria-label="Change counts"></div>
+      <div class="review-list" id="previewDiffList" role="region" aria-label="Course changes" tabindex="0"></div>
+      <div class="import-msg" id="previewFeedback" role="alert" aria-atomic="true"></div>
 
-      <div class="preview-modal-actions">
+      <div class="dialog-actions">
         <button type="button" class="btn-modal-cancel" id="previewCancelBtn">Cancel</button>
         <button type="button" class="btn-modal-confirm" id="previewConfirmBtn">
           <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; fill: currentColor;">
@@ -99,20 +106,23 @@
   </div>
 
   <!-- Contribution modal -->
-  <div class="modal-overlay" id="contributionModal" role="dialog" aria-modal="true"
-    aria-labelledby="contributionModalTitle">
+  <div class="modal-overlay" inert id="contributionModal" role="dialog" aria-modal="true"
+    aria-labelledby="contributionModalTitle" aria-describedby="contributionModalDescription">
     <div class="modal-content contrib-modal-content">
-      <div class="contrib-modal-header">
-        <div class="contrib-modal-title-row">
-          <div class="contrib-modal-icon-badge">
+      <div class="dialog-header">
+        <div class="dialog-title-row">
+          <div class="dialog-icon" aria-hidden="true">
             <svg class="contribution-outline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 10h8M12 6v8" />
             </svg>
           </div>
-          <h2 id="contributionModalTitle">Improve catalog</h2>
+          <div class="dialog-heading">
+            <h2 class="dialog-title" id="contributionModalTitle">Contribute to the catalog</h2>
+            <p class="dialog-description" id="contributionModalDescription">Each option opens a GitHub draft for you to review and submit.</p>
+          </div>
         </div>
-        <button type="button" class="preview-modal-close-btn" id="contribModalCloseBtn"
+        <button type="button" class="dialog-close" id="contribModalCloseBtn"
           aria-label="Close contribution dialog" title="Close dialog">
           <svg viewBox="0 0 24 24">
             <path
@@ -120,15 +130,14 @@
           </svg>
         </button>
       </div>
-      <p class="contrib-modal-desc">Help keep course details accurate and complete.</p>
       <div class="contrib-cards-list">
         <button type="button" class="contrib-action-card" id="contribReportIssueBtn">
           <svg class="catalog-report-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5" />
           </svg>
-          <span class="contrib-action-text"><strong>Report incorrect details</strong><span>Correct a course name,
-              prerequisites, credits, or exam routine.</span></span>
+          <span class="contrib-action-text"><strong>Report a correction</strong><span>Flag incorrect course or exam
+              details.</span></span>
           <svg class="catalog-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6m0-6L10 14M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
@@ -139,19 +148,19 @@
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span class="contrib-action-text"><strong>Request a missing course</strong><span>Suggest a course for the
-              shared catalog.</span></span>
+          <span class="contrib-action-text"><strong>Suggest a missing course</strong><span>Include the course code and any
+              details you have.</span></span>
           <svg class="catalog-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6m0-6L10 14M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
           </svg>
         </button>
       </div>
-      <p class="contrib-draft-note">Review and submit on GitHub. A GitHub account is required.</p>
+      <p class="contrib-draft-note">A GitHub account is required to submit a draft.</p>
       <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank"
         rel="noopener noreferrer" class="contrib-guide-link">Contribution guide ↗</a>
-      <div class="modal-actions" style="margin-top: 12px;">
-        <button type="button" class="btn-modal-cancel" id="contribModalDoneBtn" style="width: 100%;">Close</button>
+      <div class="dialog-actions">
+        <button type="button" class="btn-modal-cancel" id="contribModalDoneBtn">Close</button>
       </div>
     </div>
   </div>
@@ -160,7 +169,7 @@
   <div class="view-wrapper" id="viewWrapper">
 
     <!-- Welcome view -->
-    <div class="view welcome-view" id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
+    <div class="view welcome-view" inert id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
       <div class="onboarding-layout">
         <div class="onboarding-content">
           <div class="onboarding-brand-row">
@@ -232,7 +241,7 @@
 
       <div class="header">
         <div class="header-icon">
-          <img src="icons/icon.png" alt="Logo" style="width:22px;height:22px;object-fit:contain;" />
+          <img src="icons/icon.png" alt="" width="24" height="24" style="object-fit:contain;" />
         </div>
         <div class="header-text" style="flex: 1;">
           <h1>UIU Course Code Decoder</h1>
@@ -390,6 +399,16 @@
               <span class="switch-track"></span>
             </label>
           </div>
+
+          <div class="toggle-row">
+            <div>
+              <label class="toggle-label" for="showSectionClassroomToggle">Section &amp; classroom</label>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showSectionClassroomToggle" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
         </div>
 
 
@@ -415,7 +434,7 @@
     </div>
 
     <!-- Catalog view -->
-    <div class="view courses-view" role="region" aria-label="Course catalog">
+    <div class="view courses-view" inert role="region" aria-label="Course catalog">
 
       <div class="header">
         <button class="header-back" id="backBtn" title="Back" aria-label="Back">
@@ -547,7 +566,7 @@
     </div>
 
     <!-- Details view -->
-    <div class="view details-view" role="region" aria-label="Course Details">
+    <div class="view details-view" inert role="region" aria-label="Course Details">
       <div class="header">
         <button class="header-back" id="detailsBackBtn" title="Back to Courses">
           <svg class="course-header-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -585,11 +604,34 @@
           </div>
           <button type="button" class="btn-enroll-toggle" id="detailsEnrollBtn"
             title="Add or remove this course from My Courses">
-            <svg class="enroll-star-icon" viewBox="0 0 24 24">
-              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+            <svg class="enroll-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path class="enroll-add-mark" d="M12 5v14" />
             </svg>
             <span id="detailsEnrollBtnText">Add</span>
           </button>
+          <div class="detail-classroom" id="classroomDetails" hidden>
+            <div class="detail-classroom-row">
+              <span class="classroom-summary" id="classroomSummary" hidden></span>
+              <button type="button" class="btn-card-inspect classroom-edit" id="classroomEdit"
+                aria-controls="classroomForm" aria-expanded="false">Add section or room</button>
+            </div>
+            <form id="classroomForm" aria-label="Section and room" hidden>
+              <div class="form-row">
+                <div class="form-group classroom-section-field">
+                  <label class="form-label" for="classroomSection">Section</label>
+                  <input class="form-input" id="classroomSection" maxlength="5" pattern="(?:[A-Za-z]{1,2}[0-9]{0,3}|[0-9]{1,5})" placeholder="e.g. B">
+                </div>
+                <div class="form-group classroom-room-field">
+                  <label class="form-label" for="classroomRoom">Room</label>
+                  <input class="form-input" id="classroomRoom" maxlength="60" placeholder="e.g. Room 402">
+                </div>
+              </div>
+              <p class="classroom-hint" id="classroomHint" hidden>Clear both fields and save to remove these details.</p>
+              <button type="submit" class="btn-save-details">Save</button>
+            </form>
+          </div>
         </div>
 
         <div class="detail-clash-warning" id="detailClashWarning" role="status" aria-live="polite" aria-atomic="true"
@@ -702,7 +744,7 @@
     </div>
 
     <!-- Roadmap view -->
-    <div class="view flow-view" id="prereqFlowView" role="region" aria-label="Course Roadmap and Prerequisite Tree">
+    <div class="view flow-view" inert id="prereqFlowView" role="region" aria-label="Course Roadmap and Prerequisite Tree">
       <div class="header">
         <button class="header-back" id="flowBackBtn" title="Back to Course Details" aria-label="Back to Course Details">
           <svg class="course-header-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -776,7 +818,7 @@
     </div>
 
     <!-- Add & import view -->
-    <div class="view import-view" role="region" aria-label="Add or Import Courses">
+    <div class="view import-view" inert role="region" aria-label="Add or Import Courses">
       <div class="header">
         <button class="header-back" id="importBackBtn" title="Back" aria-label="Back">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">
@@ -914,7 +956,7 @@
 
             <div class="import-actions">
               <button class="btn-import" id="addSingleCourseBtn">
-                <svg style="width:14px;height:14px;fill:white;" viewBox="0 0 24 24">
+                <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
                 </svg>
                 Add Course to Catalog
@@ -924,7 +966,7 @@
                   <path
                     d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                 </svg>
-                Clear
+                Clear form
               </button>
             </div>
           </div>
@@ -1058,7 +1100,7 @@
           <div class="import-msg" id="importMsg" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="import-actions">
             <button class="btn-import" id="importBtn">
-              <svg style="width:14px;height:14px;fill:white;" viewBox="0 0 24 24">
+              <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z" />
               </svg>
               Review import
@@ -1068,7 +1110,7 @@
                 <path
                   d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
               </svg>
-              Clear
+              Clear editor
             </button>
           </div>
         </div>
@@ -1076,7 +1118,7 @@
     </div>
 
     <!-- My courses view -->
-    <div class="view mycourses-view" role="region" aria-label="My Courses and Exam Routine">
+    <div class="view mycourses-view" inert role="region" aria-label="My Courses and Exam Routine">
       <div class="header">
         <button class="header-back" id="myCoursesBackBtn" title="Back to home" aria-label="Back to home">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">
@@ -1167,16 +1209,15 @@
           </button>
         </div>
         <aside class="routine-source-note" id="routinePlanningNote" aria-labelledby="routinePlanningNoteTitle" hidden>
-          <strong id="routinePlanningNoteTitle">Planning reminder</strong>
-          <p>Recheck the latest exam dates and times in UCAM before finalizing your plan.</p>
-          <p>Your selections are saved only on this device. You can remove or replace courses here without changing your
-            UCAM registration.</p>
+          <strong id="routinePlanningNoteTitle">Course planning and registration</strong>
+          <p>My Courses saves your personal plan on this device. Use UCAM to manage your official registration and check
+            the latest exam dates and times.</p>
         </aside>
       </div>
     </div>
 
     <!-- Settings view -->
-    <div class="view settings-view" role="region" aria-label="Settings and Preferences">
+    <div class="view settings-view" inert role="region" aria-label="Settings and Preferences">
       <div class="header">
         <button class="header-back" id="settingsBackBtn" title="Back" aria-label="Back">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">

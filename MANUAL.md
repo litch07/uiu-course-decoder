@@ -53,9 +53,11 @@ Choose the display treatment that best fits your workflow:
 
 | Mode | Appearance | Best Used For |
 |:---|:---|:---|
-| **Highlight** | Soft tinted background badge. Hovering or focusing opens an adaptive details card. | Dense schedule tables where column widths must stay intact. |
-| **Tooltip** | Subtle dotted underline beneath code text. Hovering opens course details. | Clean, minimal reading without altering page styling. |
-| **Inline** | Expands and inserts the full official course title directly next to the code. | Quick scanning of routines without needing to move the mouse. |
+| **Highlight** | Soft tinted background badge. Hovering, focusing, or tapping opens a details card. | Dense schedule tables where column widths must stay intact. |
+| **Tooltip** | Subtle dotted underline beneath code text. Hovering, focusing, or tapping opens course details. | Clean, minimal reading without altering page styling. |
+| **Inline** | Inserts the course title next to the code where the table can wrap. Tap the code for details in fixed exam tables. | Quick scanning of routines. |
+
+On touchscreens, tap a marked code to inspect it. Tap outside to dismiss the card. A second tap on a linked code follows the site's link.
 
 #### Visual Comparison on UCAM Class Routine Tables:
 

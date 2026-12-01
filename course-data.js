@@ -164,6 +164,33 @@
     return JSON.stringify(Object.entries(value?.prerequisiteVariants || {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([name, entry]) => [name, (Array.isArray(entry?.prerequisites) ? entry.prerequisites : []).map(code).sort(), String(entry?.source || "").trim()]));
   }
+  function describeChanges(before, after) {
+    const old = normalizeCourseData(before);
+    const next = normalizeCourseData(after);
+    const routine = value => value.examDay === "In-Class" ? "In-class / lab viva" :
+      [value.examDay, value.examSlot].filter(Boolean).join(" · ") || "Not listed";
+    const prerequisites = values => values.some(value => /^none$/i.test(value)) ?
+      "No prerequisites" : values.join(", ") || "Not listed";
+    const changes = [];
+    const add = (field, oldVal, newVal) => {
+      if (oldVal !== newVal) changes.push({ field, oldVal, newVal });
+    };
+
+    add("Course title", old.name, next.name);
+    add("Credits", String(old.credits ?? "Not listed"), String(next.credits ?? "Not listed"));
+    add("Exam routine", routine(old), routine(next));
+    add("Prerequisites", prerequisites(old.prerequisites), prerequisites(next.prerequisites));
+    add("Prerequisite note", old.prerequisiteNote || "None", next.prerequisiteNote || "None");
+
+    const variants = value => new Map(JSON.parse(variantSignature(value)).map(([name, codes, source]) =>
+      [name, prerequisites(codes) + (source ? "\nSource: " + source : "")]));
+    const oldVariants = variants(before);
+    const newVariants = variants(after);
+    for (const name of new Set([...oldVariants.keys(), ...newVariants.keys()])) {
+      add("Prerequisites · " + name, oldVariants.get(name) || "No separate rule", newVariants.get(name) || "No separate rule");
+    }
+    return changes;
+  }
   function mergeEntry(base, override) {
     const inherited = typeof base === "string" ? { name: base } : (base || {});
     if (typeof override === "string") return { ...inherited, name: override };
@@ -290,7 +317,7 @@
       "", "---", "Prepared with UIU Course Code Decoder for the community-maintained catalog.");
     return { title, body: lines.join("\n"), labels: addition ? "course-addition" : "data-correction" };
   }
-  const api = { code, normalizeCourseData, buildCourseReport, validate, normalizeMap, graph, audit, cycle, validateCatalog, mergeEntry, mergeCatalog, overrideIssues, variantSignature, parse };
+  const api = { code, normalizeCourseData, buildCourseReport, validate, normalizeMap, graph, audit, cycle, validateCatalog, mergeEntry, mergeCatalog, overrideIssues, variantSignature, describeChanges, parse };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CourseData = api;
 })(globalThis);

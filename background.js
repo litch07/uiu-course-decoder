@@ -26,17 +26,72 @@ function sameCourseData(a, b) {
     CourseData.variantSignature(a) === CourseData.variantSignature(b);
 }
 
+function normalizeClassroom(room, section) {
+  if (typeof room !== "string" || typeof section !== "string") return null;
+  room = room.trim();
+  section = section.trim().toUpperCase();
+  if (room.length > 60 || /[\r\n]/.test(room) ||
+      (section && !/^(?:[A-Z]{1,2}[0-9]{0,3}|[0-9]{1,5})$/.test(section))) return null;
+  return { room, section };
+}
+
 // Merge bundled, remote, and custom user courses with local precedence
 async function writeCatalog(mutation, pruneIdenticalOverrides) {
   const type = mutation?.type;
   if (type === "UPDATE_COURSE_PLAN") {
-    const { enrolledCourses = [] } = await chrome.storage.local.get("enrolledCourses");
+    const { enrolledCourses = [], classrooms = {} } = await chrome.storage.local.get(["enrolledCourses", "classrooms"]);
     const code = CourseData.code(mutation.code);
     const current = Array.isArray(enrolledCourses) ? [...new Set(enrolledCourses.filter(c => typeof c === "string").map(CourseData.code))] : [];
-    const next = mutation.clear ? [] : current.filter(c => c !== code);
-    if (!mutation.clear && mutation.enrolled) next.unshift(code);
-    await chrome.storage.local.set({ enrolledCourses: next });
-    return { ok: true, enrolledCourses: next };
+    const nextClassrooms = { ...classrooms };
+    if (Object.hasOwn(mutation, "classroom")) {
+      const details = normalizeClassroom(mutation.classroom, mutation.section);
+      if (!current.includes(code) || !details) {
+        return { ok: false, validationError: "Choose an enrolled course and enter a valid room and section." };
+      }
+      if (details.room || details.section) nextClassrooms[code] = details;
+      else delete nextClassrooms[code];
+      await chrome.storage.local.set({ classrooms: nextClassrooms });
+      return { ok: true, classrooms: nextClassrooms };
+    }
+
+    if (Object.hasOwn(mutation, "restore")) {
+      if (!Array.isArray(mutation.restore) || !mutation.restore.length) return { ok: false };
+      const next = [...current];
+      for (const entry of mutation.restore) {
+        if (!entry || typeof entry.code !== "string" || CourseData.validate(entry.code, entry.code) ||
+            !Number.isInteger(entry.index) || entry.index < 0) return { ok: false };
+        const restoredCode = CourseData.code(entry.code);
+        // Keep any course and class details added again since the removal.
+        if (next.includes(restoredCode)) continue;
+        const details = normalizeClassroom(entry.classroom?.room ?? "", entry.classroom?.section ?? "");
+        if (!details) return { ok: false };
+        next.splice(entry.index, 0, restoredCode);
+        if (details.room || details.section) nextClassrooms[restoredCode] = details;
+        else delete nextClassrooms[restoredCode];
+      }
+      const plan = { enrolledCourses: next, classrooms: nextClassrooms };
+      await chrome.storage.local.set(plan);
+      return { ok: true, ...plan };
+    }
+
+    const removing = mutation.clear || !mutation.enrolled;
+    const removed = (mutation.clear ? current : removing ? current.filter(item => item === code) : [])
+      .map(code => ({ code, classroom: nextClassrooms[code] ?? null }));
+    if (Object.hasOwn(mutation, "expectedRemoval") &&
+        JSON.stringify(removed) !== JSON.stringify(mutation.expectedRemoval)) {
+      return { ok: false, planChanged: true, enrolledCourses: current, classrooms };
+    }
+
+    const next = mutation.clear ? [] : current.filter(item => item !== code);
+    if (removing) {
+      for (const { code } of removed) delete nextClassrooms[code];
+    } else {
+      next.unshift(code);
+    }
+    const plan = { enrolledCourses: next, classrooms: nextClassrooms };
+    await chrome.storage.local.set(plan);
+    return { ok: true, ...plan,
+      removed: removed.map(entry => ({ ...entry, index: current.indexOf(entry.code) })) };
   }
   if (type === "DISMISS_SYNC_RESULT") {
     const { lastSyncResult } = await chrome.storage.local.get("lastSyncResult");
@@ -231,51 +286,23 @@ async function reviewCatalogSync(previewOnly, candidate, expectedRevision) {
       if (bRes.ok) bundled = await bRes.json();
     } catch (_) { }
 
-    const prevOfficial = { ...bundled, ...(prevRemote || {}) };
-
+    const prevOfficial = CourseData.mergeCatalog(bundled, prevRemote);
+    const nextOfficial = CourseData.mergeCatalog(bundled, data);
     const addedCodes = [];
     const updatedCodes = [];
-    const removedCodes = [];
     const updatedDetails = {};
-
-    for (const code of Object.keys(data)) {
-      if (!(code in prevOfficial)) {
+    for (const [code, course] of Object.entries(nextOfficial)) {
+      if (!Object.hasOwn(prevOfficial, code)) {
         addedCodes.push(code);
-      } else {
-        const prev = prevOfficial[code];
-        const curr = data[code];
-        const prevName = typeof prev === "object" && prev !== null ? (prev.name || "") : (prev || "");
-        const currName = typeof curr === "object" && curr !== null ? (curr.name || "") : (curr || "");
-        const prevDay = typeof prev === "object" && prev !== null ? (prev.examDay || "") : "";
-        const currDay = typeof curr === "object" && curr !== null ? (curr.examDay || "") : "";
-        const prevSlot = typeof prev === "object" && prev !== null ? (prev.examSlot || "") : "";
-        const currSlot = typeof curr === "object" && curr !== null ? (curr.examSlot || "") : "";
-        const prevPrereq = (typeof prev === "object" && prev !== null && Array.isArray(prev.prerequisites)) ? prev.prerequisites.slice().sort().join(",") : "";
-        const currPrereq = (typeof curr === "object" && curr !== null && Array.isArray(curr.prerequisites)) ? curr.prerequisites.slice().sort().join(",") : "";
-        const prevNote = (typeof prev === "object" && prev !== null) ? (prev.prerequisiteNote || "") : "";
-        const currNote = (typeof curr === "object" && curr !== null) ? (curr.prerequisiteNote || "") : "";
-
-        const changedFields = [];
-        if (Number(prev?.credits || 0) !== Number(curr?.credits || 0)) changedFields.push("Credits");
-        if (prevName !== currName) changedFields.push("Title");
-        if (prevDay !== currDay || prevSlot !== currSlot) changedFields.push("Exam Schedule");
-        if (prevPrereq !== currPrereq || CourseData.variantSignature(prev) !== CourseData.variantSignature(curr)) changedFields.push("Prerequisites");
-        if (prevNote !== currNote) changedFields.push("Prerequisite Note");
-
-        if (changedFields.length > 0) {
-          updatedCodes.push(code);
-          updatedDetails[code] = changedFields;
-        }
+        continue;
+      }
+      const changes = CourseData.describeChanges(prevOfficial[code], course);
+      if (changes.length) {
+        updatedCodes.push(code);
+        updatedDetails[code] = changes.map(change => change.field);
       }
     }
-
-    if (prevRemote && typeof prevRemote === "object") {
-      for (const code of Object.keys(prevRemote)) {
-        if (!(code in data) && !(code in bundled)) {
-          removedCodes.push(code);
-        }
-      }
-    }
+    const removedCodes = Object.keys(prevOfficial).filter(code => !Object.hasOwn(nextOfficial, code));
 
     const timestamp = Date.now();
     const lastSyncResult = {

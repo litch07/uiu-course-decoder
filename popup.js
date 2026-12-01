@@ -47,6 +47,7 @@
     exportModalCancelBtn: document.getElementById("exportModalCancelBtn"),
     exportDownloadBtn: document.getElementById("exportDownloadBtn"),
     exportOptionsList: document.getElementById("exportOptionsList"),
+    exportFeedback: document.getElementById("exportFeedback"),
     fileDropZone: document.getElementById("fileDropZone"),
     jsonFileInput: document.getElementById("jsonFileInput"),
     browseFileBtn: document.getElementById("browseFileBtn"),
@@ -65,6 +66,7 @@
     contribReportIssueBtn: document.getElementById("contribReportIssueBtn"),
     previewSummaryRow: document.getElementById("previewSummaryRow"),
     previewDiffList: document.getElementById("previewDiffList"),
+    previewFeedback: document.getElementById("previewFeedback"),
     trashActionsRow: document.getElementById("trashActionsRow"),
     restoreAllBtn: document.getElementById("restoreAllBtn"),
     emptyTrashBtn: document.getElementById("emptyTrashBtn"),
@@ -182,7 +184,6 @@
     unlocksBody: document.getElementById("unlocksBody"),
     unlocksCount: document.getElementById("unlocksCount"),
     confirmModal: document.getElementById("confirmModal"),
-    modalText: document.getElementById("modalText"),
     modalCancelBtn: document.getElementById("modalCancelBtn"),
     modalConfirmBtn: document.getElementById("modalConfirmBtn"),
     resetDefaultsBtn: document.getElementById("resetDefaultsBtn"),
@@ -220,6 +221,7 @@
       spinner: "M21 12a9 9 0 1 1-9-9",
       success: "M20 6 9 17l-5-5",
       error: "M6 6l12 12M6 18 18 6",
+      info: "M12 8h.01M12 11v5m9-4a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
       restore: "M3 10a9 9 0 1 1 2 8M3 4v6h6",
       delete: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
       remove: "M6 6l12 12M6 18 18 6",
@@ -312,11 +314,21 @@
   let currentMode = "highlight";
   let showExamInfo = false;
   let showPrerequisites = false;
+  const showSectionClassroomToggle = document.getElementById("showSectionClassroomToggle");
   let allowedSites = [];
   let currentTabId = null;
   let searchQuery = "";
   let currentFilter = "all";
   let enrolledCourses = [];
+  let coursePlanPending = false;
+  let classrooms = {};
+  const classroomDetails = document.getElementById("classroomDetails");
+  const classroomSummary = document.getElementById("classroomSummary");
+  const classroomEdit = document.getElementById("classroomEdit");
+  const classroomForm = document.getElementById("classroomForm");
+  const classroomHint = document.getElementById("classroomHint");
+  const classroomRoom = document.getElementById("classroomRoom");
+  const classroomSection = document.getElementById("classroomSection");
   let lastSyncedAt = null;
   let lastSyncResult = null;
 
@@ -341,7 +353,7 @@
   }
 
   async function loadStorageData() {
-    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "welcomeDismissed"]);
+    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "showSectionClassroom", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "classrooms", "welcomeDismissed"]);
     if (els.viewWrapper) {
       if (stored.welcomeDismissed) {
         els.viewWrapper.classList.remove("show-welcome");
@@ -362,6 +374,8 @@
     lastSyncResult = stored.lastSyncResult || null;
     currentThemePreference = stored.themePreference || "system";
     enrolledCourses = Array.isArray(stored.enrolledCourses) ? [...new Set(stored.enrolledCourses.filter(code => typeof code === "string").map(CourseData.code))] : [];
+    classrooms = stored.classrooms || {};
+    if (showSectionClassroomToggle) showSectionClassroomToggle.checked = stored.showSectionClassroom !== false;
     applyTheme(currentThemePreference);
 
     try {
@@ -737,20 +751,20 @@
     }
   }
 
-  function setModalText(title, desc) {
-    const labels = { "perm-delete": "Delete permanently", "empty-trash": "Delete permanently", "reset-defaults": "Reset changes", "restore-all": "Restore all", "bulk-remove-domains": "Remove websites", "clear-enrolled": "Remove all", "discard-changes": "Discard changes", "delete": "Move to Trash", "restore": "Restore" };
-    const destructive = ["perm-delete", "empty-trash", "reset-defaults", "discard-changes"].includes(pendingAction);
-    els.confirmModal?.setAttribute("data-tone", destructive ? "danger" : "default");
+  function setModalText(title, desc, warning = "") {
+    const labels = { "perm-delete": "Delete permanently", "empty-trash": "Delete permanently", "reset-defaults": "Reset changes", "restore-all": "Restore all", "bulk-remove-domains": "Remove selected", "clear-enrolled": "Remove all", "remove-course": "Remove course", "add-course": "Add anyway", "discard-changes": "Discard changes", "move-to-trash": "Move to Trash", "restore": "Restore" };
+    const destructive = ["move-to-trash", "perm-delete", "empty-trash", "reset-defaults", "discard-changes", "bulk-remove-domains", "clear-enrolled", "remove-course"].includes(pendingAction);
+    const tone = destructive ? "danger" : pendingAction === "restore-all" ? "success" : "default";
+    els.confirmModal?.setAttribute("data-tone", tone);
     if (els.modalConfirmBtn) els.modalConfirmBtn.textContent = labels[pendingAction] || "Continue";
     if (els.modalCancelBtn) els.modalCancelBtn.textContent = pendingAction === "discard-changes" ? "Keep editing" : "Cancel";
-    if (!els.modalText) return;
-    els.modalText.textContent = "";
-    const titleEl = document.createElement("h2");
-    titleEl.id = "modalTitle"; titleEl.className = "confirmation-title"; titleEl.textContent = title;
-    const description = document.createElement("p");
-    description.id = "modalDescription"; description.className = "confirmation-description";
-    description.textContent = desc || ""; description.hidden = !desc;
-    els.modalText.appendChild(titleEl); els.modalText.appendChild(description);
+    document.getElementById("modalTitle").textContent = title;
+    const description = document.getElementById("modalDescription");
+    description.textContent = desc || "";
+    if (warning) description.append(reviewText("strong", "dialog-removal-warning", warning));
+    description.hidden = !desc && !warning;
+    document.getElementById("modalExamSummary").hidden = true;
+    document.getElementById("modalExamList").replaceChildren();
   }
 
   const { normalizeCourseData } = CourseData;
@@ -860,7 +874,7 @@
       if (a?.parentNode) a.parentNode.removeChild(a);
       if (url?.startsWith("blob:")) { try { URL.revokeObjectURL(url); } catch (_) { } }
       console.error("Failed to export JSON file", err);
-      showToast("Could not start the download. Try exporting again.", "error");
+      showCourseMsg(els.exportFeedback, "error", "Could not start the download. Try exporting again.");
       return false;
     }
   }
@@ -940,7 +954,7 @@
       else if (currentFilter === "edited") filterLabel = "Edited";
       else if (currentFilter === "official") filterLabel = "Catalog";
 
-      let contextualDesc = "Export only the courses currently matched and visible in your list.";
+      let contextualDesc = "Courses that match your current search and filters.";
       let filenamePart = "filtered";
 
       if (currentFilter !== "all" && lc) {
@@ -977,7 +991,7 @@
       value: "catalog",
       title: "Full catalog",
       countText: `${allEntries.length} course${allEntries.length !== 1 ? 's' : ''}`,
-      desc: "All active courses, including your changes. Excludes Trash.",
+      desc: "Includes your additions and edits. Courses in Trash are excluded.",
       isDisabled: allEntries.length === 0,
       onClick: () => {
         const payload = {};
@@ -995,11 +1009,11 @@
       .sort((a, b) => a[0].localeCompare(b[0]));
     const customCard = createExportOptionCard({
       value: "custom",
-      title: "My additions & edits",
+      title: "My additions and edits",
       countText: `${customEntries.length} course${customEntries.length !== 1 ? 's' : ''}`,
       desc: customEntries.length > 0
         ? "Courses you added or changed on this device."
-        : "No additions or edits to export yet.",
+        : "Add or edit a course to use this option.",
       isDisabled: customEntries.length === 0,
       onClick: () => {
         const payload = {};
@@ -1020,22 +1034,19 @@
     if (!modalEl) return;
     lastFocusedElementBeforeModal = document.activeElement;
     if (modalEl === els.confirmModal && modalEl.getAttribute?.("data-tone") === "danger") initialFocusEl = els.modalCancelBtn;
+    modalEl.inert = false;
     modalEl.classList.add("show");
-    setTimeout(() => {
-      if (initialFocusEl && typeof initialFocusEl.focus === "function") {
-        initialFocusEl.focus();
-      } else {
-        const first = modalEl.querySelector(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        first?.focus();
-      }
-    }, 50);
+    els.viewWrapper.inert = true;
+    syncToastCountdown();
+    const first = initialFocusEl || modalEl.querySelector('button:not([disabled])');
+    first?.focus({ preventScroll: true });
   }
 
   function closeModalSafely(modalEl) {
     if (!modalEl) return;
     modalEl.classList.remove("show");
+    modalEl.inert = true;
+    els.viewWrapper.inert = false;
     if (lastFocusedElementBeforeModal && typeof lastFocusedElementBeforeModal.focus === "function") {
       try {
         lastFocusedElementBeforeModal.focus();
@@ -1043,6 +1054,7 @@
       }
       lastFocusedElementBeforeModal = null;
     }
+    syncToastCountdown();
   }
 
   function trapModalFocus(modalEl, e) {
@@ -1058,7 +1070,7 @@
 
     if (e.key === "Tab") {
       if (e.shiftKey) {
-        if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+        if (document.activeElement === first || !focusables.includes(document.activeElement)) {
           e.preventDefault();
           last.focus();
           return true;
@@ -1075,7 +1087,10 @@
   }
 
   function openContributionModal() {
+    const menu = document.getElementById("catalogMenu");
+    menu.open = false;
     openModalSafely(els.contributionModal, els.contribReportIssueBtn);
+    lastFocusedElementBeforeModal = menu.querySelector("summary");
   }
 
   function closeContributionModal() {
@@ -1085,6 +1100,7 @@
   function openExportModal(event) {
     const opener = event?.currentTarget || document.activeElement;
     renderExportOptions();
+    els.exportFeedback.replaceChildren();
     openModalSafely(els.exportModal, els.exportOptionsList?.querySelector("input:checked") || els.exportModalCloseBtn);
     if (opener && opener !== document.body && typeof opener.focus === "function") lastFocusedElementBeforeModal = opener;
   }
@@ -1109,7 +1125,7 @@
       const validationError = CourseData.validate(k, v);
       const normalizedCode = CourseData.code(k);
       if (validationError || seenCodes.has(normalizedCode)) {
-        errors.push({ code: normalizedCode, reason: validationError || "Duplicate normalized course code" }); continue;
+        errors.push({ code: normalizedCode, reason: validationError || "This course code appears more than once." }); continue;
       }
       seenCodes.add(normalizedCode);
       if (typeof k !== "string" || !k.trim()) {
@@ -1149,282 +1165,190 @@
       if (!existing) {
         toAdd.push({ code, incoming, isNameOnly });
       } else {
-        const normExisting = normalizeCourseData(existing);
-        if (areCourseDataEqual(normExisting, incoming)) {
-          unchanged.push({ code, existing: normExisting });
-        } else {
-          const changes = [];
-          if (normExisting.name !== incoming.name) {
-            changes.push({ field: "Course Title", oldVal: normExisting.name || "—", newVal: incoming.name });
-          }
-          if (normExisting.credits !== (incoming.credits ?? null)) {
-            changes.push({ field: "Credits", oldVal: normExisting.credits === null ? "Not listed" : String(normExisting.credits), newVal: incoming.credits == null ? "Not listed" : String(incoming.credits) });
-          }
-          const oldExam = [normExisting.examDay, normExisting.examSlot].filter(Boolean).join(" / ") || "—";
-          const newExam = [incoming.examDay, incoming.examSlot].filter(Boolean).join(" / ") || "—";
-          if (oldExam !== newExam) {
-            changes.push({ field: "Exam Routine", oldVal: oldExam, newVal: newExam });
-          }
-          const oldPrereqs = normExisting.prerequisites.join(", ") || "Not listed";
-          const newPrereqs = incoming.prerequisites.join(", ") || "Not listed";
-          if (oldPrereqs !== newPrereqs) {
-            changes.push({ field: "Prerequisites", oldVal: oldPrereqs, newVal: newPrereqs });
-          }
-          if (normExisting.prerequisiteNote !== incoming.prerequisiteNote) {
-            changes.push({ field: "Prerequisite Note", oldVal: normExisting.prerequisiteNote || "None", newVal: incoming.prerequisiteNote || "None" });
-          }
-          toUpdate.push({ code, oldData: normExisting, incoming, changes, isNameOnly });
-        }
+        const changes = CourseData.describeChanges(existing, incoming);
+        if (changes.length) toUpdate.push({ code, incoming, changes, isNameOnly });
+        else unchanged.push({ code });
       }
     }
 
     const prospective = { ...currentCourses };
     for (const item of [...toAdd, ...toUpdate]) prospective[item.code] = item.incoming;
     const cycle = CourseData.cycle(prospective);
-    if (cycle && (toAdd.length || toUpdate.length)) return { toAdd: [], toUpdate: [], unchanged, errors: [...errors, { code: cycle, reason: "Prerequisite cycle detected" }] };
+    if (cycle && (toAdd.length || toUpdate.length)) return { toAdd: [], toUpdate: [], unchanged, blocked: true, errors: [...errors, { code: cycle, reason: "Prerequisite cycle detected" }] };
     const introduced = new Set([...toAdd, ...toUpdate].map(item => item.code));
     const diagnostics = CourseData.audit(prospective);
     const issueKey = issue => JSON.stringify([issue.type, issue.code, issue.prerequisite, issue.curriculum]);
     const existingIssues = new Set(CourseData.audit(currentCourses).map(issueKey));
     const invalid = diagnostics.filter(issue => issue.severity === "error" && introduced.has(issue.code) && !existingIssues.has(issueKey(issue)));
-    if (invalid.length) return { toAdd: [], toUpdate: [], unchanged, errors: [...errors, ...invalid.map(issue => ({ code: issue.code, reason: issue.message }))], warnings: [] };
+    if (invalid.length) return { toAdd: [], toUpdate: [], unchanged, blocked: true, errors: [...errors, ...invalid.map(issue => ({ code: issue.code, reason: issue.message }))] };
     return { toAdd, toUpdate, unchanged, errors, warnings: diagnostics.filter(issue => issue.severity === "warning" && introduced.has(issue.code)) };
   }
 
-  function renderImportPreview(diff) {
-    if (!els.previewSummaryRow || !els.previewDiffList) return;
-    els.previewSummaryRow.textContent = "";
-    els.previewDiffList.textContent = "";
-
-    function createSummaryPill(className, iconPathD, label) {
-      const pill = document.createElement("span");
-      pill.className = "summary-pill " + className;
-      if (iconPathD) {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        p.setAttribute("d", iconPathD);
-        svg.appendChild(p);
-        pill.appendChild(svg);
-      }
-      pill.appendChild(document.createTextNode(label));
-      return pill;
-    }
-
-    // Summary pills
-    if (diff.toAdd.length > 0) {
-      els.previewSummaryRow.appendChild(
-        createSummaryPill("pill-new", "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z", diff.toAdd.length + " new")
-      );
-    }
-    if (diff.toUpdate.length > 0) {
-      els.previewSummaryRow.appendChild(
-        createSummaryPill("pill-update", "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z", diff.toUpdate.length + " changed")
-      );
-    }
-    if (diff.unchanged.length > 0) {
-      els.previewSummaryRow.appendChild(
-        createSummaryPill("pill-unchanged", "M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z", diff.unchanged.length + " unchanged")
-      );
-    }
-    if (diff.errors.length > 0) {
-      els.previewSummaryRow.appendChild(
-        createSummaryPill("pill-invalid", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z", diff.errors.length + " skipped")
-      );
-    }
-
-    if (diff.warnings && diff.warnings.length) {
-      els.previewSummaryRow.appendChild(createSummaryPill("pill-invalid", "M12 9v4m0 4h.01", diff.warnings.length + " to review"));
-      const warning = document.createElement("p");
-      warning.className = "diff-card";
-      warning.textContent = diff.warnings.map(issue => issue.message).join("; ");
-      els.previewDiffList.appendChild(warning);
-    }
-
-    const totalChanges = diff.toAdd.length + diff.toUpdate.length;
-    if (els.previewConfirmBtn) {
-      els.previewConfirmBtn.textContent = "";
-      const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      checkSvg.setAttribute("viewBox", "0 0 24 24");
-      checkSvg.setAttribute("style", "width:13px;height:13px;fill:currentColor;");
-      const checkPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      checkPath.setAttribute("d", "M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z");
-      checkSvg.appendChild(checkPath);
-      els.previewConfirmBtn.appendChild(checkSvg);
-
-      if (totalChanges > 0) {
-        els.previewConfirmBtn.disabled = false;
-        els.previewConfirmBtn.appendChild(document.createTextNode("Apply changes (" + totalChanges + ")"));
-      } else {
-        els.previewConfirmBtn.disabled = true;
-        els.previewConfirmBtn.appendChild(document.createTextNode("No changes to apply"));
-      }
-    }
-
-    // Render modified courses
-    diff.toUpdate.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "diff-card is-update";
-
-      const header = document.createElement("div");
-      header.className = "diff-card-header";
-
-      const codeEl = document.createElement("span");
-      codeEl.className = "diff-card-code";
-      codeEl.textContent = item.code;
-
-      const badge = document.createElement("span");
-      badge.className = "diff-badge badge-update";
-      badge.textContent = "Existing course";
-
-      header.appendChild(codeEl);
-      header.appendChild(badge);
-      card.appendChild(header);
-
-      const table = document.createElement("table");
-      table.className = "diff-table";
-
-      item.changes.forEach(ch => {
-        const tr = document.createElement("tr");
-
-        const tdField = document.createElement("td");
-        tdField.className = "diff-field-name";
-        tdField.textContent = ch.field;
-
-        const tdVal = document.createElement("td");
-        const valWrapper = document.createElement("div");
-        valWrapper.className = "diff-values-col";
-
-        const oldSpan = document.createElement("span");
-        oldSpan.className = "diff-old-val";
-        oldSpan.textContent = "Current: " + ch.oldVal;
-
-        const arrow = document.createElement("span");
-        arrow.className = "diff-arrow-icon";
-        arrow.textContent = "\u2192";
-
-        const newSpan = document.createElement("span");
-        newSpan.className = "diff-new-val";
-        newSpan.textContent = "Imported: " + ch.newVal;
-
-        valWrapper.appendChild(oldSpan);
-        valWrapper.appendChild(arrow);
-        valWrapper.appendChild(newSpan);
-        tdVal.appendChild(valWrapper);
-
-        tr.appendChild(tdField);
-        tr.appendChild(tdVal);
-        table.appendChild(tr);
-      });
-
-      card.appendChild(table);
-      els.previewDiffList.appendChild(card);
-    });
-
-    // Render new courses
-    diff.toAdd.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "diff-card is-new";
-
-      const header = document.createElement("div");
-      header.className = "diff-card-header";
-
-      const codeEl = document.createElement("span");
-      codeEl.className = "diff-card-code";
-      codeEl.textContent = item.code;
-
-      const badge = document.createElement("span");
-      badge.className = "diff-badge badge-new";
-      badge.textContent = "New course";
-
-      header.appendChild(codeEl);
-      header.appendChild(badge);
-      card.appendChild(header);
-
-      const titleEl = document.createElement("div");
-      titleEl.className = "diff-new-title";
-      titleEl.textContent = item.incoming.name || item.code;
-      card.appendChild(titleEl);
-
-      const chipsRow = document.createElement("div");
-      chipsRow.className = "diff-chips-row";
-
-      const examDay = item.incoming.examDay;
-      const examSlot = item.incoming.examSlot;
-      if (examDay || examSlot) {
-        const examChip = document.createElement("span");
-        examChip.className = "diff-meta-chip";
-        examChip.textContent = "Exam: " + [examDay, examSlot].filter(Boolean).join(" \u2022 ");
-        chipsRow.appendChild(examChip);
-      }
-
-      if (item.incoming.prerequisites && item.incoming.prerequisites.length > 0) {
-        const prereqChip = document.createElement("span");
-        prereqChip.className = "diff-meta-chip";
-        prereqChip.textContent = "Prereq: " + item.incoming.prerequisites.join(", ");
-        chipsRow.appendChild(prereqChip);
-      }
-
-      if (item.incoming.prerequisiteNote) {
-        const noteChip = document.createElement("span");
-        noteChip.className = "diff-meta-chip note";
-        noteChip.textContent = "Note: " + item.incoming.prerequisiteNote;
-        chipsRow.appendChild(noteChip);
-      }
-
-      if (!chipsRow.hasChildNodes()) {
-        const titleOnlyChip = document.createElement("span");
-        titleOnlyChip.className = "diff-meta-chip";
-        titleOnlyChip.textContent = "Title only";
-        chipsRow.appendChild(titleOnlyChip);
-      }
-
-      card.appendChild(chipsRow);
-      els.previewDiffList.appendChild(card);
-    });
-
-    for (const error of diff.errors) {
-      const card = document.createElement("div"); card.className = "diff-card";
-      const title = document.createElement("strong"); title.textContent = error.code + " — skipped";
-      const reason = document.createElement("p"); reason.className = "catalog-review-note"; reason.textContent = error.reason;
-      card.appendChild(title); card.appendChild(reason); els.previewDiffList.appendChild(card);
-    }
-
-    if (totalChanges === 0) {
-      const emptyBox = document.createElement("div");
-      emptyBox.className = "preview-empty-state";
-
-      const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      checkSvg.setAttribute("viewBox", "0 0 24 24");
-      checkSvg.setAttribute("style", "width:26px; height:26px; fill:#10b981;");
-      const checkPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      checkPath.setAttribute("d", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z");
-      checkSvg.appendChild(checkPath);
-
-      const emptyTitle = document.createElement("div");
-      emptyTitle.className = "preview-empty-title";
-      emptyTitle.textContent = diff.errors.length ? "No valid changes to apply" : "No changes to apply";
-
-      const emptySub = document.createElement("div");
-      emptySub.className = "preview-empty-sub";
-      emptySub.textContent = diff.errors.length ? "Correct the skipped entries and review the file again." : "All " + diff.unchanged.length + " courses in this file already match your catalog.";
-
-      emptyBox.appendChild(checkSvg);
-      emptyBox.appendChild(emptyTitle);
-      emptyBox.appendChild(emptySub);
-      els.previewDiffList.appendChild(emptyBox);
-    }
+  function reviewText(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
   }
 
-  function openImportPreviewModal(diff) {
+  function renderCatalogReview(diff, kind) {
+    const { toAdd = [], toUpdate = [], toRemove = [], toRestore = [], errors = [], warnings = [], unchanged = [] } = diff;
+    const summary = els.previewSummaryRow;
+    const list = els.previewDiffList;
+    summary.replaceChildren();
+    list.replaceChildren();
+
+    const labels = {
+      import: ["In your catalog", "From JSON"],
+      update: ["Current shared catalog", "New shared catalog"],
+      reset: ["Your saved edit", "Catalog default"]
+    }[kind];
+    const isHidden = new Set([...softDeletedCourses, ...hardDeletedCourses]);
+    const restoring = new Set(toRestore.map(item => item.code));
+
+    function addSection(title, singular, tone, items, appendCard) {
+      if (!items.length) return;
+      const section = document.createElement("section");
+      section.className = "review-section";
+      const heading = reviewText("h3", "review-section-title", title);
+      heading.tabIndex = -1;
+      section.append(heading);
+      items.forEach(item => section.append(appendCard(item)));
+      const shortcut = reviewText("button", "review-count", items.length + " " + (items.length === 1 ? singular : title.toLowerCase()));
+      shortcut.type = "button";
+      shortcut.dataset.tone = tone;
+      shortcut.addEventListener("click", () => {
+        heading.focus({ preventScroll: true });
+        list.scrollTop += heading.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      });
+      summary.append(shortcut);
+      list.append(section);
+    }
+
+    function courseCard(item, tone) {
+      const card = document.createElement("article");
+      card.className = "review-card";
+      card.dataset.tone = tone;
+      const data = normalizeCourseData(item.incoming);
+      card.append(reviewText("h4", "review-card-code", item.code));
+      if (data.name) card.append(reviewText("p", "review-card-name", data.name));
+      return card;
+    }
+
+    function impacts(card, item) {
+      if (kind === "update" && Object.hasOwn(userCourses, item.code)) {
+        card.append(reviewText("p", "review-note", "You’ll keep your saved version of this course."));
+      }
+      if (kind === "update" && isHidden.has(item.code)) {
+        card.append(reviewText("p", "review-note", "This course will stay out of your catalog."));
+      }
+      if ((kind === "import" && isHidden.has(item.code)) || (kind === "reset" && restoring.has(item.code))) {
+        card.append(reviewText("p", "review-note", "This course will return to your catalog."));
+      }
+    }
+
+    addSection(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update", "update", toUpdate, item => {
+      const titleChanged = item.changes.some(change => change.field === "Course title");
+      const card = courseCard(titleChanged ? { code: item.code } : item, "update");
+      const fields = document.createElement("dl");
+      fields.className = "review-fields";
+      for (const change of item.changes) {
+        const field = document.createElement("div");
+        field.append(reviewText("dt", "review-field", change.field));
+        const pair = document.createElement("dd");
+        pair.className = "review-pair";
+        for (const [index, value] of [change.oldVal, change.newVal].entries()) {
+          const column = document.createElement("div");
+          column.append(reviewText("span", "review-value-label", labels[index]),
+            reviewText("span", "review-value", value));
+          pair.append(column);
+        }
+        field.append(pair);
+        fields.append(field);
+      }
+      card.append(fields);
+      impacts(card, item);
+      return card;
+    });
+
+    addSection("Additions", "addition", "add", toAdd, item => {
+      const card = courseCard(item, "add");
+      const facts = CourseData.describeChanges({ name: normalizeCourseData(item.incoming).name }, item.incoming);
+      for (const change of facts) {
+        card.append(reviewText("p", "review-note", change.field + " · " + change.newVal));
+      }
+      if (!facts.length) card.append(reviewText("p", "review-note", "Course title only"));
+      impacts(card, item);
+      return card;
+    });
+
+    addSection("Removals", "removal", "remove", toRemove, item => {
+      const card = courseCard(item, "remove");
+      card.append(reviewText("p", "review-note", "This update removes the course from the shared catalog."));
+      impacts(card, item);
+      return card;
+    });
+
+    const edits = new Set(toUpdate.map(item => item.code));
+    addSection("Courses to restore", "course to restore", "add", toRestore, item => {
+      const card = courseCard(item, "add");
+      card.append(reviewText("p", "review-note", edits.has(item.code)
+        ? "This course returns with the default details shown under Edits to reset."
+        : "This course will return to your catalog."));
+      return card;
+    });
+
+    addSection(diff.blocked ? "Issues to fix" : "Skipped entries",
+      diff.blocked ? "issue to fix" : "skipped entry", "remove", errors, item => {
+      const card = courseCard({ ...item, code: item.code || "Unrecognized course code" }, "remove");
+      card.append(reviewText("p", "review-note", item.reason));
+      return card;
+    });
+
+    addSection("Warnings", "warning", "update", warnings, item =>
+      reviewText("p", "review-warning", item.message));
+
+    if (kind === "import" && unchanged.length) {
+      summary.append(reviewText("span", "review-count", unchanged.length + " unchanged"));
+    }
+    const changedCount = new Set([...toAdd, ...toUpdate, ...toRemove, ...toRestore].map(item => item.code)).size;
+    if (!changedCount) {
+      const empty = document.createElement("div");
+      empty.className = "preview-empty-state";
+      empty.append(reviewText("strong", "review-card-code", "No changes to apply"),
+        reviewText("p", "review-note", diff.blocked ? "Correct the prerequisite issues below, then try importing again."
+          : errors.length ? "Correct the skipped entries in your JSON, then try again."
+          : unchanged.length ? "These courses already match your catalog." : "Add course entries to your JSON to import them."));
+      list.prepend(empty);
+    }
+    els.previewConfirmBtn.hidden = !changedCount;
+    els.previewConfirmBtn.textContent = ({
+      import: "Apply " + changedCount + (changedCount === 1 ? " change" : " changes"),
+      update: "Apply update",
+      reset: "Reset changes"
+    })[kind];
+    els.previewCancelBtn.textContent = changedCount ? "Cancel" : "Close";
+    els.previewFeedback.replaceChildren();
+    els.previewFeedback.className = "import-msg";
+    els.previewFeedback.style.display = "";
+    list.scrollTop = 0;
+  }
+
+  function openImportPreviewModal(diff, kind = "import") {
     pendingCatalogUpdate = null;
     pendingCatalogReset = null;
-    els.importPreviewModal.removeAttribute("data-review");
-    pendingImportDiff = diff;
-    document.getElementById("previewModalTitle").textContent = "Review import";
-    document.getElementById("previewModalDescription").textContent = "Review additions and changes to existing courses.";
-    renderImportPreview(diff);
-    openModalSafely(els.importPreviewModal, els.previewCancelBtn);
+    pendingImportDiff = kind === "import" ? diff : null;
+    els.importPreviewModal.dataset.review = kind;
+    const [title, description] = {
+      import: ["Review JSON import", "Import adds new courses and updates matching course codes."],
+      update: ["Review catalog update", "The update keeps your course additions and edits."],
+      reset: ["Review catalog reset", "Restore removed catalog courses and revert edits to shared courses. Courses you added stay in your catalog."]
+    }[kind];
+    const heading = document.getElementById("previewModalTitle");
+    heading.textContent = title;
+    document.getElementById("previewModalDescription").textContent = description;
+    renderCatalogReview(diff, kind);
+    openModalSafely(els.importPreviewModal, heading);
   }
 
   function closeImportPreviewModal() {
@@ -1443,57 +1367,46 @@
   }
 
   function reviewCatalogUpdate(response) {
-    const before = {}, after = {};
-    for (const code of new Set([...Object.keys(bundledCourses), ...Object.keys(remoteCourses)])) before[code] = getCatalogReportBaseline(code, bundledCourses, remoteCourses);
-    for (const code of new Set([...Object.keys(bundledCourses), ...Object.keys(response.catalog)])) after[code] = getCatalogReportBaseline(code, bundledCourses, response.catalog);
-    const diff = computeImportDiff(after, before);
-    const removed = Object.keys(before).filter(code => !after[code]);
-    if (!diff.toAdd.length && !diff.toUpdate.length && !removed.length) {
+    const before = CourseData.mergeCatalog(bundledCourses, remoteCourses);
+    const after = CourseData.mergeCatalog(bundledCourses, response.catalog);
+    const diff = { toAdd: [], toUpdate: [], toRemove: [], warnings: [] };
+    for (const [code, incoming] of Object.entries(after)) {
+      if (!Object.hasOwn(before, code)) {
+        diff.toAdd.push({ code, incoming });
+        continue;
+      }
+      const changes = CourseData.describeChanges(before[code], incoming);
+      if (changes.length) diff.toUpdate.push({ code, incoming, changes });
+    }
+    for (const [code, incoming] of Object.entries(before)) {
+      if (!Object.hasOwn(after, code)) diff.toRemove.push({ code, incoming });
+    }
+    if (!diff.toAdd.length && !diff.toUpdate.length && !diff.toRemove.length) {
       showToast("Your catalog is up to date", "success");
       return;
     }
-    openImportPreviewModal(diff);
-    pendingImportDiff = null;
+    const changed = new Set([...diff.toAdd, ...diff.toUpdate].map(item => item.code));
+    diff.warnings = (response.stats?.warnings || []).filter(issue => changed.has(issue.code));
+    openImportPreviewModal(diff, "update");
     pendingCatalogUpdate = response;
-    els.previewSummaryRow.querySelector(".pill-unchanged")?.remove();
-    if (removed.length) els.previewDiffList.querySelector(".preview-empty-state")?.remove();
-    document.getElementById("previewModalTitle").textContent = "Review catalog update";
-    document.getElementById("previewModalDescription").textContent = "Review shared catalog changes. Your custom courses and local edits stay saved.";
-    els.previewConfirmBtn.disabled = false;
-    els.previewConfirmBtn.textContent = "Apply update";
-    for (const card of els.previewDiffList.querySelectorAll(".diff-card")) {
-      const code = card.querySelector(".diff-card-code")?.textContent;
-      if (code && userCourses[code]) {
-        const note = document.createElement("p"); note.className = "catalog-review-note";
-        note.textContent = "Your local edits will remain in use."; card.appendChild(note);
-      }
-    }
-    if (removed.length) {
-      const pill = document.createElement("span"); pill.className = "summary-pill pill-invalid";
-      pill.textContent = removed.length + " removed"; els.previewSummaryRow.appendChild(pill);
-      for (const code of removed) {
-        const card = document.createElement("div"); card.className = "diff-card";
-        const title = document.createElement("strong"); title.textContent = code;
-        const note = document.createElement("p"); note.className = "catalog-review-note";
-        note.textContent = normalizeCourseData(before[code]).name + (userCourses[code] ? " — removed from the shared catalog; your local course stays saved." : " — removed from the shared catalog.");
-        card.appendChild(title); card.appendChild(note); els.previewDiffList.appendChild(card);
-      }
-    }
   }
 
   function buildCatalogResetPlan(bundled, remote, user, soft, hard) {
-    const baseline = {}, current = {};
-    const catalogCodes = new Set([...Object.keys(bundled), ...Object.keys(remote)]);
-    for (const code of catalogCodes) {
-      baseline[code] = getCatalogReportBaseline(code, bundled, remote);
-      current[code] = mergeCourseEntry(baseline[code], user[code]);
+    const baseline = CourseData.mergeCatalog(bundled, remote);
+    const toUpdate = [];
+    for (const [code, override] of Object.entries(user)) {
+      if (!Object.hasOwn(baseline, code)) continue;
+      const incoming = baseline[code];
+      const changes = CourseData.describeChanges(CourseData.mergeEntry(incoming, override), incoming);
+      if (changes.length) toUpdate.push({ code, incoming, changes });
     }
-    const diff = computeImportDiff(baseline, current);
-    const restoredCodes = [...new Set([...soft, ...hard])].filter(code => catalogCodes.has(code)).sort();
-    const revertedCodes = diff.toUpdate.map(item => item.code).sort();
-    const affected = [...new Set([...restoredCodes, ...revertedCodes])];
+    const restoredCodes = [...new Set([...soft, ...hard])].filter(code => Object.hasOwn(baseline, code)).sort();
+    const revertedCodes = toUpdate.map(item => item.code).sort();
     return {
-      diff, restoredCodes, revertedCodes, count: affected.length,
+      diff: { toUpdate, toRestore: restoredCodes.map(code => ({ code, incoming: baseline[code] })) },
+      restoredCodes,
+      revertedCodes,
+      count: new Set([...restoredCodes, ...revertedCodes]).size,
       revision: JSON.stringify([bundled, remote, user, soft, hard])
     };
   }
@@ -1514,88 +1427,30 @@
   function reviewCatalogReset() {
     const plan = currentCatalogResetPlan();
     if (!plan.count) { updateResetAvailability(); return; }
-    openImportPreviewModal(plan.diff);
-    pendingImportDiff = null;
+    openImportPreviewModal(plan.diff, "reset");
     pendingCatalogReset = plan;
-    els.importPreviewModal.setAttribute("data-review", "reset");
-    document.getElementById("previewModalTitle").textContent = "Review catalog reset";
-    document.getElementById("previewModalDescription").textContent = "Review courses to restore and edits to discard. Custom courses will stay saved.";
-    els.previewSummaryRow.textContent = "";
-    for (const [count, label] of [[plan.restoredCodes.length, "to restore"], [plan.revertedCodes.length, "with edits to discard"]]) {
-      if (!count) continue;
-      const pill = document.createElement("span"); pill.className = "summary-pill";
-      pill.textContent = count + " " + label; els.previewSummaryRow.appendChild(pill);
-    }
-    els.previewDiffList.querySelector(".preview-empty-state")?.remove();
-    for (const old of els.previewDiffList.querySelectorAll(".diff-old-val")) old.textContent = old.textContent.replace(/^Current: /, "Your details: ");
-    for (const next of els.previewDiffList.querySelectorAll(".diff-new-val")) next.textContent = next.textContent.replace(/^Imported: /, "Catalog default: ");
-    for (const card of els.previewDiffList.querySelectorAll(".diff-card")) {
-      card.querySelector(".diff-badge").textContent = "Discard edits";
-      const code = card.querySelector(".diff-card-code").textContent;
-      if (plan.restoredCodes.includes(code)) {
-        const note = document.createElement("p"); note.className = "catalog-review-note";
-        note.textContent = "This course will also return to your catalog."; card.appendChild(note);
-      }
-    }
-    for (const code of plan.restoredCodes.filter(code => !plan.revertedCodes.includes(code))) {
-      const card = document.createElement("div"); card.className = "diff-card";
-      const title = document.createElement("strong"); title.textContent = code;
-      const note = document.createElement("p"); note.className = "catalog-review-note";
-      note.textContent = normalizeCourseData(getCatalogReportBaseline(code, bundledCourses, remoteCourses)).name + " — restore to catalog.";
-      card.appendChild(title); card.appendChild(note); els.previewDiffList.appendChild(card);
-    }
-    els.previewConfirmBtn.disabled = false;
-    els.previewConfirmBtn.textContent = "Reset changes";
-    els.previewCancelBtn.focus();
   }
 
-  async function applyCatalogReset() {
-    const plan = pendingCatalogReset;
-    if (!plan || els.previewConfirmBtn.disabled) return;
-    els.previewConfirmBtn.disabled = true;
-    els.previewConfirmBtn.setAttribute("aria-busy", "true");
-    els.previewConfirmBtn.textContent = "Resetting…";
-    try {
-      await requestCatalogMutation({ type: "RESET_CATALOG", revision: plan.revision, revertedCodes: plan.revertedCodes });
-      await reloadLocalCoursesState();
-      renderResetResult({ totalChanges: plan.count, restoredCodes: plan.restoredCodes, revertedCodes: plan.revertedCodes, timestamp: Date.now() });
-      els.previewConfirmBtn.removeAttribute("aria-busy");
-      closeImportPreviewModal();
-      showToast("Catalog changes reset", "success");
-    } catch (error) {
-      showToast(error.message === "Catalog changed since review. Review the reset again." ? error.message : "Could not reset catalog changes. Try again.", "error");
-    } finally {
-      els.previewConfirmBtn.disabled = false;
-      els.previewConfirmBtn.removeAttribute("aria-busy");
-      els.previewConfirmBtn.textContent = "Reset changes";
-      updateResetAvailability();
-    }
+  async function applyCatalogReset(plan) {
+    await requestCatalogMutation({ type: "RESET_CATALOG", revision: plan.revision, revertedCodes: plan.revertedCodes });
+    await reloadLocalCoursesState();
+    const revertedDetails = Object.fromEntries(plan.diff.toUpdate.map(item =>
+      [item.code, item.changes.map(change => change.field)]));
+    renderResetResult({ totalChanges: plan.count, restoredCodes: plan.restoredCodes,
+      revertedCodes: plan.revertedCodes, revertedDetails, timestamp: Date.now() });
+    showToast("Catalog changes reset", "success");
   }
 
-  async function applyCatalogUpdate() {
-    if (!pendingCatalogUpdate || els.previewConfirmBtn.disabled) return;
-    els.previewConfirmBtn.disabled = true;
-    els.previewConfirmBtn.setAttribute("aria-busy", "true");
-    els.previewConfirmBtn.textContent = "Applying…";
-    try {
-      const response = await chrome.runtime.sendMessage({ type: "APPLY_CATALOG_UPDATE", catalog: pendingCatalogUpdate.catalog, baselineRevision: pendingCatalogUpdate.baselineRevision });
-      if (!response?.success) throw new Error(response?.error || "Update failed");
-      lastSyncedAt = response.lastSyncedAt;
-      lastSyncResult = response.stats;
-      await reloadLocalCoursesState();
-      renderSyncResult(lastSyncResult);
-      checkSyncReminder();
-      pendingCatalogUpdate = null;
-      els.previewConfirmBtn.removeAttribute("aria-busy");
-      closeImportPreviewModal();
-      showToast("Catalog update applied", "success");
-    } catch (error) {
-      showToast(error.message === "Catalog changed since review. Check for updates again." ? error.message : "Could not apply the update. Try again.", "error");
-    } finally {
-      els.previewConfirmBtn.removeAttribute("aria-busy");
-      els.previewConfirmBtn.disabled = false;
-      els.previewConfirmBtn.textContent = pendingCatalogUpdate ? "Apply update" : "Apply changes";
-    }
+  async function applyCatalogUpdate(update) {
+    const response = await chrome.runtime.sendMessage({ type: "APPLY_CATALOG_UPDATE",
+      catalog: update.catalog, baselineRevision: update.baselineRevision });
+    if (!response?.success) throw new Error(response?.error || "Could not apply the update. Try again.");
+    lastSyncedAt = response.lastSyncedAt;
+    lastSyncResult = response.stats;
+    await reloadLocalCoursesState();
+    renderSyncResult(lastSyncResult);
+    checkSyncReminder();
+    showToast("Catalog update applied", "success");
   }
 
   async function executeCommitImportDiff(diff) {
@@ -1606,7 +1461,6 @@
     const result = await chrome.runtime.sendMessage({ type: "ADD_COURSES", entries, importBatch: true });
     if (!result?.ok) throw new Error(result?.validationError || "Could not save the import");
     const { addedCount, updatedCount } = result;
-    const nameOnlyCount = changes.filter(item => item.isNameOnly).length;
     await reloadLocalCoursesState();
 
     updateCourseCount();
@@ -1614,27 +1468,15 @@
     if (els.jsonInput) els.jsonInput.value = "";
     updateJsonBadge();
     clearDropZoneFileInfo();
-    closeImportPreviewModal();
+    clearTimeout(els.importMsg._messageTimer);
+    els.importMsg.style.display = "none";
+    els.importMsg.replaceChildren();
 
-    const totalMerged = addedCount + updatedCount;
-    let summaryText = "";
-    if (addedCount > 0 && updatedCount > 0) {
-      summaryText = `Added ${addedCount} new, updated ${updatedCount} existing course${totalMerged !== 1 ? 's' : ''}.`;
-    } else if (addedCount > 0) {
-      summaryText = `Successfully imported ${addedCount} new course${addedCount !== 1 ? 's' : ''}.`;
-    } else if (updatedCount > 0) {
-      summaryText = `Successfully updated ${updatedCount} course${updatedCount !== 1 ? 's' : ''}.`;
-    }
-
-    if (diff.errors.length > 0) {
-      summaryText += ` Skipped ${diff.errors.length} invalid entr${diff.errors.length === 1 ? 'y' : 'ies'}.`;
-    }
-    if (nameOnlyCount > 0) {
-      summaryText += ` (${nameOnlyCount} saved as title-only).`;
-    }
-
-    showCourseMsg(els.importMsg, "success", summaryText);
-    showToast(`Import complete: ${totalMerged} course${totalMerged !== 1 ? 's' : ''}`, "success");
+    const counts = [];
+    if (addedCount) counts.push(`${addedCount} added`);
+    if (updatedCount) counts.push(`${updatedCount} updated`);
+    if (diff.errors.length) counts.push(`${diff.errors.length} skipped`);
+    showToast("Import complete. " + counts.join(" · "), "success");
   }
 
   function triggerDropZoneError(msg) {
@@ -1708,6 +1550,7 @@
     stats.appendChild(dot);
 
     const statusPill = document.createElement("span");
+    const changes = pendingImportDiff ? pendingImportDiff.toAdd.length + pendingImportDiff.toUpdate.length : 0;
     if (parseError) {
       statusPill.className = "drop-status-pill danger";
       const errSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1718,7 +1561,7 @@
       errSvg.appendChild(errPath);
       statusPill.appendChild(errSvg);
       statusPill.appendChild(document.createTextNode("Invalid JSON"));
-    } else if (courseCount !== undefined && courseCount > 0) {
+    } else if (changes > 0) {
       statusPill.className = "drop-status-pill success";
       const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       checkSvg.setAttribute("viewBox", "0 0 24 24");
@@ -1727,10 +1570,10 @@
       checkPath.setAttribute("d", "M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z");
       checkSvg.appendChild(checkPath);
       statusPill.appendChild(checkSvg);
-      statusPill.appendChild(document.createTextNode(courseCount + " courses ready"));
+      statusPill.appendChild(document.createTextNode(changes + " to review"));
     } else {
       statusPill.className = "drop-status-pill neutral";
-      statusPill.textContent = "Ready";
+      statusPill.textContent = courseCount ? courseCount + (courseCount === 1 ? " entry loaded" : " entries loaded") : "Empty file";
     }
     stats.appendChild(statusPill);
     meta.appendChild(stats);
@@ -1764,11 +1607,11 @@
     card.appendChild(mainRow);
 
     // Preview changes button
-    if (!parseError && pendingImportDiff && (pendingImportDiff.toAdd.length > 0 || pendingImportDiff.toUpdate.length > 0)) {
+    if (!parseError && pendingImportDiff) {
       const previewBtn = document.createElement("button");
       previewBtn.type = "button";
       previewBtn.className = "btn-card-preview";
-      previewBtn.title = "Preview changes before committing";
+      previewBtn.title = "Review import";
 
       const eyeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       eyeSvg.setAttribute("viewBox", "0 0 24 24");
@@ -1776,23 +1619,12 @@
       eyePath.setAttribute("d", "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z");
       eyeSvg.appendChild(eyePath);
 
-      const totalChanges = pendingImportDiff.toAdd.length + pendingImportDiff.toUpdate.length;
       const previewTxt = document.createElement("span");
-      previewTxt.textContent = "Preview Changes (" + totalChanges + " to import)";
-
-      previewBtn.appendChild(eyeSvg);
-      previewBtn.appendChild(previewTxt);
-      previewBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!pendingImportDiff && els.jsonInput?.value) {
-          try {
-            const parsed = CourseData.parse(els.jsonInput.value);
-            pendingImportDiff = computeImportDiff(parsed, courses);
-          } catch (err) { }
-        }
-        if (pendingImportDiff) {
-          openImportPreviewModal(pendingImportDiff);
-        }
+      previewTxt.textContent = changes ? "Review " + changes + (changes === 1 ? " change" : " changes") : "Review import";
+      previewBtn.append(eyeSvg, previewTxt);
+      previewBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        els.importBtn?.click();
       });
       card.appendChild(previewBtn);
     }
@@ -1961,7 +1793,7 @@
       remove.setAttribute("aria-label", "Permanently delete " + code + " — " + name);
       remove.addEventListener("click", () => {
         pendingAction = "perm-delete"; pendingTarget = code;
-        setModalText("Permanently delete " + code + "?", name + " will be removed from your catalog and Trash. You cannot undo this action.");
+        setModalText(`Delete ${code} permanently?`, `This deletes ${name} from Trash and clears any saved catalog edits for it.`);
         openModalSafely(els.confirmModal, els.modalConfirmBtn);
       });
       actions.appendChild(restore); actions.appendChild(remove);
@@ -2478,36 +2310,39 @@
     return value + (timing && timing.start && timing.time ? " (" + timing.time + ")" : "");
   }
 
-  // Shared wording for course details and enrolled-course cards. A course
-  // being inspected is a proposed addition until it is in My Courses.
-  function buildCourseExamNotice(code, enrolledList, catalog) {
-    var data = normalizeCourseData(catalog[code]);
-    var day = (data.examDay || "").trim();
-    if (!day || /^(n\/a|none|in-class)$/i.test(day)) return null;
-    var slot = (data.examSlot || "").trim();
-    var others = Array.from(new Set(enrolledList)).filter(function (other) {
-      return other !== code && (normalizeCourseData(catalog[other]).examDay || "").trim().toLowerCase() === day.toLowerCase();
-    });
+  function courseExamOverlap(code, enrolledList, catalog) {
+    const { examDay: day, examSlot: slot } = normalizeCourseData(catalog[code]);
+    if (!day || day === "In-Class") return null;
+
+    const others = [...new Set(enrolledList)].filter(other =>
+      other !== code && normalizeCourseData(catalog[other]).examDay === day);
     if (!others.length) return null;
-    var conflicts = others.filter(function (other) {
-      return slot && !/^(n\/a|none|tba)$/i.test(slot) &&
-        (normalizeCourseData(catalog[other]).examSlot || "").trim().toLowerCase() === slot.toLowerCase();
-    });
+
+    const conflicts = others.filter(other => slot && normalizeCourseData(catalog[other]).examSlot === slot);
+    return { day, slot, others, conflicts };
+  }
+
+  function buildCourseExamNotice(code, enrolledList, catalog) {
+    const overlap = courseExamOverlap(code, enrolledList, catalog);
+    if (!overlap) return null;
+
+    const { day, slot, others, conflicts } = overlap;
     if (conflicts.length) {
       return {
-        kind: "danger", text: "Exam time conflict on " + day + ", " + examSlotLabel(slot) +
-          ". This exam is scheduled at the same time as " + conflicts.map(function (other) {
-            return examCourseLabel(other, catalog);
-          }).join("; ") + ". Remove or replace conflicting courses in My Courses, then check your plan again."
+        kind: "danger",
+        text: "Exam time conflict on " + day + ", " + examSlotLabel(slot) +
+          ". This exam is scheduled at the same time as " + conflicts.map(other => examCourseLabel(other, catalog)).join("; ") +
+          ". Remove or replace conflicting courses in My Courses, then check your plan again."
       };
     }
-    var enrolled = enrolledList.indexOf(code) !== -1;
+
+    const exams = others.map(other =>
+      examCourseLabel(other, catalog) + " — " + examSlotLabel(normalizeCourseData(catalog[other]).examSlot));
     return {
-      kind: "warning", text: (enrolled ? "You have " : "Adding this course would give you ") +
-        (others.length + 1) + " exams on " + day + ". " + (others.length === 1 ? "Other exam: " : "Other exams: ") +
-        others.map(function (other) {
-          return examCourseLabel(other, catalog) + " — " + examSlotLabel(normalizeCourseData(catalog[other]).examSlot);
-        }).join("; ") + ". " + (enrolled ? "Plan your preparation for this day." : "Review the exam times before adding this course.")
+      kind: "warning",
+      text: "You have " + (others.length + 1) + " exams on " + day + ". " +
+        (others.length === 1 ? "Other exam: " : "Other exams: ") + exams.join("; ") +
+        ". Plan your preparation for this day."
     };
   }
 
@@ -2549,6 +2384,25 @@
       element.removeAttribute("title");
       element.removeAttribute("aria-label");
     }
+  }
+
+  function formatClassroom(classroom) {
+    const room = classroom?.room;
+    const roomLabel = room && (/^(?:room|lab)\b/i.test(room) ? room : "Room " + room);
+    return [classroom?.section && "Section " + classroom.section, roomLabel].filter(Boolean).join(" · ");
+  }
+
+  function setClassroomEditor(open) {
+    if (open) {
+      const saved = classrooms[currentEditingCode];
+      classroomSection.value = saved?.section || "";
+      classroomRoom.value = saved?.room || "";
+      classroomHint.hidden = !classroomSummary.textContent;
+    }
+    classroomForm.hidden = !open;
+    classroomEdit.setAttribute("aria-expanded", String(open));
+    classroomEdit.textContent = open ? "Cancel" : classroomSummary.textContent ? "Edit" : "Add section or room";
+    if (open) classroomSection.focus({ preventScroll: true });
   }
 
   function updateEnrolledUI() {
@@ -2754,7 +2608,7 @@
           var dropBtn = document.createElement("button");
           dropBtn.type = "button";
           dropBtn.className = "btn-card-drop";
-          dropBtn.title = "Remove " + code + " from trimester";
+          dropBtn.title = "Remove " + code + " from My Courses";
           dropBtn.setAttribute("aria-label", "Remove " + code);
 
           var dropIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -2771,7 +2625,7 @@
 
           dropBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            toggleEnrollCourse(code);
+            requestCourseRemoval(code);
           });
 
           header.appendChild(codeRow);
@@ -2871,6 +2725,26 @@
 
           card.appendChild(header);
           card.appendChild(nameDiv);
+          const classroomLabel = formatClassroom(classrooms[code]);
+          if (classroomLabel) {
+            const roomLine = document.createElement("div");
+            roomLine.className = "classroom-summary";
+            roomLine.textContent = classroomLabel;
+            card.appendChild(roomLine);
+          } else {
+            const addClassroom = document.createElement("button");
+            addClassroom.type = "button";
+            addClassroom.className = "btn-card-inspect enrolled-classroom-add";
+            addClassroom.textContent = "Add section or room";
+            addClassroom.setAttribute("aria-label", "Add section or room for " + code);
+            addClassroom.addEventListener("click", event => {
+              event.stopPropagation();
+              openCourseDetails(code, cData, "mycourses");
+              classroomForm.closest(".body").scrollTop = 0;
+              setClassroomEditor(true);
+            });
+            card.appendChild(addClassroom);
+          }
           card.appendChild(routineRow);
           card.appendChild(footerRow);
 
@@ -2881,7 +2755,11 @@
 
     // Update Course Details enrollment toggle
     if (currentEditingCode) {
-      var isEnrolledInDetails = enrolledCourses.indexOf(currentEditingCode) !== -1;
+      var isEnrolledInDetails = enrolledCourses.includes(currentEditingCode);
+      classroomDetails.hidden = !isEnrolledInDetails;
+      classroomSummary.textContent = formatClassroom(classrooms[currentEditingCode]);
+      classroomSummary.hidden = !classroomSummary.textContent;
+      if (!isEnrolledInDetails || classroomForm.hidden) setClassroomEditor(false);
       if (els.detailsEnrollBtn) {
         els.detailsEnrollBtn.classList.toggle("is-enrolled", isEnrolledInDetails);
         if (els.detailsEnrollBtnText) {
@@ -2896,7 +2774,7 @@
       }
       var hintEl = document.getElementById("detailEnrollHint");
       if (hintEl) {
-        hintEl.textContent = isEnrolledInDetails ? "Remove it from your personal planner" : "Add to plan exams and check conflicts";
+        hintEl.hidden = isEnrolledInDetails;
       }
       var indicatorEl = document.getElementById("detailEnrollIndicator");
       if (indicatorEl) {
@@ -2904,7 +2782,7 @@
       }
 
       if (els.detailClashWarning) {
-        var inspectedNotice = buildCourseExamNotice(currentEditingCode, enrolledCourses, courses);
+        const inspectedNotice = isEnrolledInDetails ? buildCourseExamNotice(currentEditingCode, enrolledCourses, courses) : null;
         els.detailClashWarning.style.display = inspectedNotice ? "flex" : "none";
         if (inspectedNotice) {
           els.detailClashWarning.className = "detail-clash-warning " +
@@ -2915,20 +2793,129 @@
     }
   }
 
-  async function toggleEnrollCourse(code) {
-    if (!code) return false;
+  async function updateCoursePlan(changes) {
+    if (coursePlanPending) throw new Error("My Courses is still saving");
+    coursePlanPending = true;
     try {
-      const result = await requestCatalogMutation({ type: "UPDATE_COURSE_PLAN", code, enrolled: !enrolledCourses.includes(code) });
+      const result = await chrome.runtime.sendMessage({ type: "UPDATE_COURSE_PLAN", ...changes });
+      if (!result?.ok && !result?.planChanged) throw new Error("Could not update My Courses");
       enrolledCourses = result.enrolledCourses;
+      classrooms = result.classrooms;
+      const focused = document.activeElement;
       updateEnrolledUI();
       if (els.viewWrapper.classList.contains("show-courses")) {
         renderCourseList();
       }
-      return true;
+      if (focused && els.viewWrapper.classList.contains("show-mycourses") &&
+          (!focused.isConnected || (focused === els.clearEnrolledBtn && !enrolledCourses.length))) {
+        els.myCoursesSearchInput?.focus({ preventScroll: true });
+      }
+      return result;
+    } finally {
+      coursePlanPending = false;
+    }
+  }
+
+  function requestCourseRemoval(code) {
+    if (coursePlanPending || !enrolledCourses.length || (code && !enrolledCourses.includes(code))) return;
+    const codes = code ? [code] : enrolledCourses;
+    const expectedRemoval = codes.map(code => ({ code, classroom: classrooms[code] ?? null }));
+    const courseName = code ? normalizeCourseData(courses[code]).name : "";
+    const description = code
+      ? `This removes ${courseName || "this course"} from your plan.`
+      : `This removes ${codes.length} course${codes.length === 1 ? "" : "s"} from your plan.`;
+    let warning = "";
+    if (code) {
+      const details = formatClassroom(expectedRemoval[0].classroom);
+      if (details) warning = `Removing this course also deletes its saved class details (${details}).`;
+    } else {
+      const count = expectedRemoval.filter(entry => formatClassroom(entry.classroom)).length;
+      if (count) warning = `Removal also deletes saved class details for ${count} course${count === 1 ? "" : "s"}.`;
+    }
+    pendingAction = code ? "remove-course" : "clear-enrolled";
+    pendingTarget = expectedRemoval;
+    setModalText(code ? `Remove ${code} from My Courses?` : "Clear your course plan?",
+      description, warning);
+    openModalSafely(els.confirmModal, els.modalCancelBtn);
+  }
+
+  async function removeCoursesFromPlan(expectedRemoval, clear) {
+    const code = expectedRemoval[0].code;
+    let result;
+    try {
+      result = await updateCoursePlan({ ...(clear ? { clear: true } : { code, enrolled: false }), expectedRemoval });
+    } catch (_) {
+      showToast("Could not remove courses from My Courses. Try again.", "error");
+      return;
+    }
+    if (result.planChanged) {
+      showToast("My Courses changed. Review the removal again.", "error");
+      return;
+    }
+
+    const removed = result.removed;
+    showToast(clear ? "All courses removed from My Courses" : `Removed ${code} from My Courses`, "info", {
+      label: "Undo",
+      run: async () => {
+        await updateCoursePlan({ restore: removed });
+        showToast(clear ? "Courses restored to My Courses" : `Restored ${code} to My Courses`, "success");
+      }
+    });
+  }
+
+  function requestAddCourse(code) {
+    if (!Object.hasOwn(courses, code) || coursePlanPending || enrolledCourses.includes(code)) return;
+    const overlap = courseExamOverlap(code, enrolledCourses, courses);
+    if (!overlap) {
+      addCourseToPlan(code);
+      return;
+    }
+
+    const { day, slot, others, conflicts } = overlap;
+    pendingAction = "add-course";
+    pendingTarget = code;
+    const courseLabel = examCourseLabel(code, courses);
+    const description = slot
+      ? `${courseLabel} has an exam in slot ${examSlotLabel(slot)}.`
+      : `The catalog lists ${day} for ${courseLabel} without an exam time.`;
+    setModalText(conflicts.length ? `Exam clash on ${day}` : `${others.length + 1} exams on ${day}`,
+      description);
+
+    const list = document.getElementById("modalExamList");
+    for (const other of [...conflicts, ...others.filter(other => !conflicts.includes(other))]) {
+      const item = document.createElement("li");
+      const course = document.createElement("strong");
+      course.textContent = examCourseLabel(other, courses);
+      const time = document.createElement("span");
+      const sameTime = conflicts.includes(other);
+      time.classList.toggle("same-time", sameTime);
+      time.textContent = examSlotLabel(normalizeCourseData(courses[other]).examSlot) + (sameTime ? " · Same time" : "");
+      item.append(course, time);
+      list.append(item);
+    }
+    document.getElementById("modalExamSummary").hidden = false;
+    openModalSafely(els.confirmModal, els.modalCancelBtn);
+  }
+
+  async function addCourseToPlan(code) {
+    const search = els.myCoursesSearchInput;
+    const fromPlanner = els.viewWrapper.classList.contains("show-mycourses");
+    const query = search?.value;
+    if (coursePlanPending || enrolledCourses.includes(code)) return;
+    try {
+      await updateCoursePlan({ code, enrolled: true });
     } catch (_) {
       showToast("Could not update My Courses. Try again.", "error");
-      return false;
+      return;
     }
+
+    if (fromPlanner && els.viewWrapper.classList.contains("show-mycourses") && search && search.value === query) {
+      const refocusSearch = els.myCoursesSuggestionsList?.contains(document.activeElement);
+      search.value = "";
+      search.dispatchEvent(new Event("input"));
+      if (refocusSearch) search.focus({ preventScroll: true });
+    }
+    showToast(`Added ${code} to My Courses`, "success");
   }
 
   // Prerequisite graph traversal
@@ -3317,6 +3304,7 @@
     }
     detailsOriginView = originView;
     currentEditingCode = code;
+    setClassroomEditor(false);
     if (els.detailsBackBtn) {
       const parent = roadmapNavigationStack[roadmapNavigationStack.length - 1];
       const label = originView === "flow" && parent ? "Back to " + parent.code + " roadmap" :
@@ -3420,7 +3408,7 @@
     if (detailsFormHasChanges()) {
       pendingDetailsNavigation = navigate;
       pendingAction = "discard-changes";
-      setModalText("Discard unsaved changes?", "Leave this course without saving your edits? Your saved course details will stay unchanged.");
+      setModalText("Discard unsaved changes?", "You’ll lose the edits you made since the last save.");
       if (els.modalCancelBtn) els.modalCancelBtn.textContent = "Keep editing";
       openModalSafely(els.confirmModal, els.modalCancelBtn);
       return;
@@ -3450,7 +3438,7 @@
         const sourceCard = Array.from(els.prereqTreeSection.querySelectorAll("[data-course-code]")).find(function (card) {
           return card.getAttribute("data-course-code") === previous.focusCode;
         });
-        sourceCard?.focus({ preventScroll: true });
+        syncPopupView(sourceCard);
       } else {
         roadmapNavigationStack.length = 0;
         els.viewWrapper.classList.add("show-courses");
@@ -3503,7 +3491,7 @@
     await reloadLocalCoursesState();
     updateCourseCount();
     if (isTrashMode) renderTrashList(searchQuery); else renderCourseList(searchQuery);
-    exitCourseDetails();
+    if (currentEditingCode === code && els.detailDelBtn?.closest(".view:not([inert])")) exitCourseDetails();
     if (result.count) showToast(code + " moved to Trash", "info", { label: "Undo", run: () => restoreCourseFromTrash(code) });
   }
 
@@ -3564,64 +3552,103 @@
     }
   }
 
+  let toastCountdown = null;
+
+  function syncToastCountdown(focusTarget = document.activeElement) {
+    if (!toastCountdown || toastCountdown.playState === "finished") return;
+    const toast = document.getElementById("globalToast");
+    const hovered = matchMedia("(any-hover: hover)").matches && toast.matches(":hover");
+    if (els.viewWrapper.inert || hovered || toast.contains(focusTarget) || toast.querySelector(".toast-action:disabled")) {
+      toastCountdown.pause();
+    } else {
+      toastCountdown.play();
+    }
+  }
+
   function showToast(message, type = "info", action = null) {
     let toast = document.getElementById("globalToast");
     if (!toast) {
       toast = document.createElement("div");
       toast.id = "globalToast";
-      toast.setAttribute("role", "status");
-      toast.setAttribute("aria-live", "polite");
-      toast.setAttribute("aria-atomic", "true");
-      toast.addEventListener("focusin", () => clearTimeout(toast._timeout));
-      toast.addEventListener("focusout", () => {
-        toast._timeout = setTimeout(() => { toast.style.opacity = "0"; toast.inert = true; toast.style.pointerEvents = "none"; toast.style.transform = "translateX(-50%) translateY(16px)"; }, 4500);
+      toast.onmouseenter = toast.onmouseleave = () => syncToastCountdown();
+      toast.addEventListener("focusin", event => {
+        if (event.relatedTarget && !toast.contains(event.relatedTarget)) toast._returnFocus = event.relatedTarget;
+        syncToastCountdown(event.target);
       });
-      toast.style.opacity = "0";
-      toast.style.transform = "translateX(-50%) translateY(16px)";
-      document.body.appendChild(toast);
+      toast.addEventListener("focusout", event => syncToastCountdown(event.relatedTarget));
+      document.body.append(toast);
     }
+    toastCountdown?.cancel();
+    toastCountdown = null;
 
+    const dismiss = () => {
+      toastCountdown?.cancel();
+      toastCountdown = null;
+      const restoreFocus = toast.contains(document.activeElement);
+      toast.classList.remove("show");
+      toast.inert = true;
+      if (restoreFocus) toast._returnFocus?.focus({ preventScroll: true });
+    };
+    if (!toast.contains(document.activeElement)) toast._returnFocus = document.activeElement;
+    toast.onkeydown = event => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        dismiss();
+      }
+    };
     toast.inert = false;
-    toast.setAttribute("data-type", type);
-    toast.textContent = "";
-    const badgeSpan = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    badgeSpan.setAttribute("class", "toast-icon");
-    badgeSpan.setAttribute("viewBox", "0 0 24 24");
-    badgeSpan.setAttribute("fill", "none");
-    badgeSpan.setAttribute("stroke", "currentColor");
-    badgeSpan.setAttribute("stroke-width", "1.8");
-    badgeSpan.setAttribute("stroke-linecap", "round");
-    badgeSpan.setAttribute("stroke-linejoin", "round");
-    badgeSpan.setAttribute("aria-hidden", "true");
-    const badgePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    badgePath.setAttribute("d", type === "success" ? "M20 6 9 17l-5-5" : type === "error"
-      ? "M12 3 2 21h20L12 3zM12 9v5m0 3h.01" : "M12 8h.01M11 12h1v4m9-4a9 9 0 1 1-18 0 9 9 0 0 1 18 0");
-    badgeSpan.appendChild(badgePath);
-    toast.appendChild(badgeSpan);
-    const msgSpan = document.createElement("span");
-    msgSpan.className = "toast-message";
-    msgSpan.textContent = message;
-    toast.appendChild(msgSpan);
-    toast.style.pointerEvents = action ? "auto" : "none";
+    toast.dataset.type = type;
+    toast.replaceChildren();
+
+    const icon = createIcon(type);
+    icon.classList.add("toast-icon");
+    const text = reviewText("span", "toast-message", message);
+    text.setAttribute("role", type === "error" ? "alert" : "status");
+    text.setAttribute("aria-atomic", "true");
+    toast.append(icon, text);
     if (action) {
-      const button = document.createElement("button");
+      const button = reviewText("button", "toast-action", action.label);
       button.type = "button";
-      button.textContent = action.label;
       button.addEventListener("click", async () => {
         button.disabled = true;
-        try { await action.run(); } catch (_) { showToast("Could not restore the course. Open Trash and try again.", "error"); }
+        syncToastCountdown();
+        try {
+          await action.run();
+          if (button.isConnected && toast.classList.contains("show")) dismiss();
+        } catch (_) {
+          if (button.isConnected && toast.classList.contains("show")) {
+            showToast("Could not undo the removal. Try Undo again.", "error", action);
+          }
+        }
       });
-      toast.appendChild(button);
+      toast.append(button);
     }
-    toast.style.opacity = "1";
-    toast.style.transform = "translateX(-50%) translateY(0)";
-    clearTimeout(toast._timeout);
-    toast._timeout = setTimeout(() => {
-      toast.style.opacity = "0";
-      toast.inert = true;
-      toast.style.pointerEvents = "none";
-      toast.style.transform = "translateX(-50%) translateY(16px)";
-    }, action ? 9000 : type === "error" ? 6500 : 4500);
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "dialog-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.append(createIcon("remove"));
+    close.addEventListener("click", dismiss);
+    toast.append(close);
+    toast.classList.add("show");
+
+    if (type !== "error") {
+      const track = document.createElement("span");
+      const bar = document.createElement("span");
+      track.className = "toast-countdown";
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      toast.append(track);
+
+      // Use the same clock for the visible countdown and dismissal.
+      const countdown = bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+        duration: action ? 10000 : 5000,
+        fill: "forwards"
+      });
+      toastCountdown = countdown;
+      countdown.onfinish = () => { if (toastCountdown === countdown) dismiss(); };
+      syncToastCountdown();
+    }
   }
 
   function renderDiffChip(code, detailsMap, type) {
@@ -3716,6 +3743,7 @@
     btn.className = "btn-more-codes";
     btn.type = "button";
     btn.setAttribute("data-more-count", String(moreCount));
+    btn.setAttribute("aria-expanded", "false");
     btn.textContent = `+${moreCount} more`;
     row.appendChild(btn);
 
@@ -3739,11 +3767,13 @@
           fullEl.style.display = "inline-flex";
           btn.textContent = "Show less";
           btn.classList.add("is-expanded");
+          btn.setAttribute("aria-expanded", "true");
         } else if (fullEl) {
           fullEl.style.display = "none";
           if (previewEl) previewEl.style.display = "inline-flex";
           btn.textContent = `+${moreCount} more`;
           btn.classList.remove("is-expanded");
+          btn.setAttribute("aria-expanded", "false");
         }
       });
     });
@@ -3955,6 +3985,38 @@
   }
 
   function attachEventListeners() {
+    classroomEdit.addEventListener("click", () => {
+      setClassroomEditor(classroomForm.hidden);
+    });
+    classroomForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const code = currentEditingCode;
+      const save = classroomForm.querySelector('button[type="submit"]');
+      if (classroomForm.hidden || coursePlanPending || save.disabled || !enrolledCourses.includes(code)) return;
+      coursePlanPending = true;
+      classroomEdit.disabled = save.disabled = true;
+      classroomRoom.readOnly = classroomSection.readOnly = true;
+      try {
+        const result = await requestCatalogMutation({
+          type: "UPDATE_COURSE_PLAN", code, classroom: classroomRoom.value.trim(), section: classroomSection.value.trim()
+        });
+        classrooms = result.classrooms;
+      } catch (_) {
+        showToast("Could not save the section and room. Try again.", "error");
+        return;
+      } finally {
+        coursePlanPending = false;
+        classroomEdit.disabled = save.disabled = false;
+        classroomRoom.readOnly = classroomSection.readOnly = false;
+      }
+      const closeEditor = currentEditingCode === code && !classroomForm.hidden;
+      if (closeEditor) setClassroomEditor(false);
+      updateEnrolledUI();
+      if (closeEditor && !classroomDetails.hidden && els.viewWrapper.classList.contains("show-details")) {
+        classroomEdit.focus({ preventScroll: true });
+      }
+      showToast(classrooms[code] ? "Class details saved" : "Class details cleared", "success");
+    });
     const catalogMenu = document.getElementById("catalogMenu");
     catalogMenu?.addEventListener("click", function (event) {
       if (event.target.closest("button")) {
@@ -3979,7 +4041,7 @@
         }
       } catch (error) {
         console.error("Could not prepare course export", error);
-        showToast("Could not prepare the export. Try again.", "error");
+        showCourseMsg(els.exportFeedback, "error", "Could not prepare the export. Try again.");
       } finally { els.exportDownloadBtn.disabled = false; }
     });
 
@@ -3993,7 +4055,7 @@
         els.viewWrapper.classList.remove("show-welcome");
       }
       chrome.storage.local.set({ welcomeDismissed: true });
-      els.openCoursesBtn?.focus({ preventScroll: true });
+      syncPopupView(els.openCoursesBtn);
     };
 
     els.welcomeDismissBtn?.addEventListener("click", dismissWelcomeCard);
@@ -4048,6 +4110,8 @@
 
         } else if (els.importPreviewModal?.classList.contains("show")) {
           trapModalFocus(els.importPreviewModal, e);
+        } else if (els.contributionModal?.classList.contains("show")) {
+          trapModalFocus(els.contributionModal, e);
         }
       }
 
@@ -4057,16 +4121,24 @@
           closeImportPreviewModal();
         } else if (els.exportModal?.classList.contains("show")) {
           closeExportModal();
-
+        } else if (els.contributionModal?.classList.contains("show")) {
+          closeContributionModal();
         } else if (els.confirmModal?.classList.contains("show")) {
           closeModalSafely(els.confirmModal);
           pendingAction = null;
+          pendingTarget = null;
           pendingDetailsNavigation = null;
           if (els.modalCancelBtn) els.modalCancelBtn.textContent = "Cancel";
         } else if (els.viewWrapper.classList.contains("show-flow")) {
           els.flowBackBtn?.click();
         } else if (els.viewWrapper.classList.contains("show-details")) {
-          els.detailsBackBtn?.click();
+          if (!classroomForm.hidden && !classroomEdit.disabled) {
+            e.preventDefault();
+            setClassroomEditor(false);
+            classroomEdit.focus({ preventScroll: true });
+          } else {
+            els.detailsBackBtn?.click();
+          }
         } else if (els.viewWrapper.classList.contains("show-import")) {
           els.importBackBtn?.click();
         } else if (els.viewWrapper.classList.contains("show-mycourses")) {
@@ -4143,7 +4215,7 @@
       openCourseReport(kind, currentEditingCode, courses[currentEditingCode]);
     });
 
-    // Panel sliding animations
+    // Catalog navigation
     els.openCoursesBtn?.addEventListener("click", () => {
       isTrashMode = false;
       els.coursesPanelTitle.textContent = "Course catalog";
@@ -4165,9 +4237,6 @@
       els.viewWrapper.classList.remove("show-courses", "show-details", "show-import", "show-settings");
       els.viewWrapper.classList.add("show-mycourses");
       updateEnrolledUI();
-      setTimeout(() => {
-        els.myCoursesSearchInput?.focus({ preventScroll: true });
-      }, 250);
     };
 
     els.homeEnrolledCard?.addEventListener("click", openMyCourses);
@@ -4180,9 +4249,7 @@
 
     els.myCoursesBackBtn?.addEventListener("click", () => {
       els.viewWrapper.classList.remove("show-mycourses");
-      setTimeout(() => {
-        els.homeEnrolledCard?.focus({ preventScroll: true });
-      }, 250);
+      syncPopupView(els.homeEnrolledCard);
     });
 
     els.browseCatalogFromMyCoursesBtn?.addEventListener("click", () => {
@@ -4190,12 +4257,7 @@
       els.openCoursesBtn?.click();
     });
 
-    els.clearEnrolledBtn?.addEventListener("click", () => {
-      if (enrolledCourses.length === 0) return;
-      pendingAction = "clear-enrolled";
-      setModalText("Clear your course plan?", `Remove ${enrolledCourses.length} course${enrolledCourses.length === 1 ? "" : "s"} from My Courses. You can add them again. Your UCAM registration will not change.`);
-      openModalSafely(els.confirmModal, els.modalConfirmBtn);
-    });
+    els.clearEnrolledBtn?.addEventListener("click", () => requestCourseRemoval());
 
     // Quick add search bar with autocomplete suggestions in My Courses
     function setupMyCoursesQuickAdd() {
@@ -4286,9 +4348,8 @@
 
           const handleAdd = (e) => {
             e.stopPropagation();
-            toggleEnrollCourse(code);
-            els.myCoursesSearchInput.value = "";
-            renderSuggestions("");
+            addBtn.focus({ preventScroll: true });
+            requestAddCourse(code);
           };
 
           item.addEventListener("click", handleAdd);
@@ -4323,7 +4384,7 @@
       });
 
       document.addEventListener("click", (e) => {
-        if (els.myCoursesSuggestionsList && !els.myCoursesAddCard?.contains(e.target)) {
+        if (els.myCoursesSuggestionsList && !els.myCoursesAddCard?.contains(e.target) && !els.confirmModal.contains(e.target)) {
           els.myCoursesSuggestionsList.style.display = "none";
         }
       });
@@ -4392,9 +4453,6 @@
       if (els.bulkImportSection) els.bulkImportSection.style.display = "none";
       const subtitle = document.getElementById("importViewSubtitle");
       if (subtitle) subtitle.textContent = "";
-      setTimeout(() => {
-        els.singleCourseCode?.focus({ preventScroll: true });
-      }, 350);
     }
 
     function activateBatchUploadTab(showMessage = false) {
@@ -4410,9 +4468,6 @@
       if (showMessage) {
         showCourseMsg(els.importMsg, "info", "Click 'Copy' to copy the 2-course JSON template.");
       }
-      setTimeout(() => {
-        els.jsonInput?.focus({ preventScroll: true });
-      }, 350);
     }
 
     els.openImportBtn?.addEventListener("click", (e) => {
@@ -4485,7 +4540,8 @@
       pendingAction = "restore-all";
       pendingTarget = softDeletedCourses.slice();
       const count = softDeletedCourses.length;
-      setModalText(`Restore ${count === 1 ? '1 course' : `all ${count} courses`}?`, `${count === 1 ? 'This course will' : 'These courses will'} return to your catalog and become available for decoding.`);
+      setModalText(`Restore ${count} course${count === 1 ? "" : "s"} from Trash?`,
+        "Restored courses will be available for course code lookups again.");
       openModalSafely(els.confirmModal, els.modalConfirmBtn);
     });
 
@@ -4494,7 +4550,7 @@
       pendingAction = "empty-trash";
       pendingTarget = softDeletedCourses.slice();
       const count = softDeletedCourses.length;
-      setModalText(`Permanently delete ${count === 1 ? '1 course' : `all ${count} courses`}?`, `${count === 1 ? 'This course' : 'These courses'} will be removed from your catalog and Trash. You cannot undo this action.`);
+      setModalText("Empty Trash?", `This permanently deletes ${count} course${count === 1 ? "" : "s"} and clears any saved catalog edits for ${count === 1 ? "it" : "them"}.`);
       openModalSafely(els.confirmModal, els.modalConfirmBtn);
     });
 
@@ -4561,25 +4617,34 @@
       finally { els.detailSaveBtn.removeAttribute("aria-busy"); updateDetailsSaveState(); }
     });
 
-    els.detailDelBtn?.addEventListener("click", async () => {
-      if (!currentEditingCode || els.detailDelBtn.disabled) return;
+    els.detailDelBtn?.addEventListener("click", () => {
+      const code = currentEditingCode;
+      if (!code || els.detailDelBtn.disabled) return;
+      if (detailsSaveInProgress()) {
+        showToast("Saving changes. Please wait.", "info");
+        return;
+      }
 
-      requestDetailsNavigation(() => moveCourseToTrash(currentEditingCode).catch(() => showToast("Could not move this course to Trash. Try again.", "error")));
+      pendingAction = "move-to-trash";
+      pendingTarget = code;
+      const name = normalizeCourseData(courses[code]).name;
+      setModalText(`Move ${code} to Trash?`,
+        `This removes ${name || "the course"} from your catalog. You can restore it from Trash.`,
+        detailsFormHasChanges() ? "Moving this course to Trash also discards your unsaved edits." : "");
+      openModalSafely(els.confirmModal, els.modalCancelBtn);
     });
 
-    els.detailsEnrollBtn?.addEventListener("click", async () => {
+    els.detailsEnrollBtn?.addEventListener("click", () => {
       const code = currentEditingCode;
-      if (!code || !await toggleEnrollCourse(code)) return;
-      const isNowEnrolled = enrolledCourses.includes(code);
-      showToast(
-        isNowEnrolled ? `Added ${code} to My Courses` : `Removed ${code} from My Courses`,
-        isNowEnrolled ? "success" : "info"
-      );
+      if (!code) return;
+      if (enrolledCourses.includes(code)) requestCourseRemoval(code);
+      else requestAddCourse(code);
     });
 
     els.modalCancelBtn?.addEventListener("click", () => {
       closeModalSafely(els.confirmModal);
       pendingAction = null;
+      pendingTarget = null;
       pendingDetailsNavigation = null;
       if (els.modalCancelBtn) els.modalCancelBtn.textContent = "Cancel";
     });
@@ -4591,6 +4656,25 @@
       const target = pendingTarget;
       pendingAction = null;
       pendingTarget = null;
+      if (action === "add-course") {
+        await addCourseToPlan(target);
+        return;
+      }
+      if (action === "remove-course" || action === "clear-enrolled") {
+        await removeCoursesFromPlan(target, action === "clear-enrolled");
+        return;
+      }
+      if (action === "move-to-trash") {
+        els.detailDelBtn.disabled = true;
+        try {
+          await moveCourseToTrash(target);
+        } catch (_) {
+          showToast("Could not move this course to Trash. Try again.", "error");
+        } finally {
+          els.detailDelBtn.disabled = false;
+        }
+        return;
+      }
       if (action === "discard-changes") {
         const navigate = pendingDetailsNavigation;
         pendingDetailsNavigation = null;
@@ -4640,15 +4724,6 @@
         renderAllowlist();
         await updateToggleAndStatus();
         showToast(count === 1 ? "1 website removed" : count + " websites removed", "info");
-      } else if (action === "clear-enrolled") {
-        try {
-          const result = await requestCatalogMutation({ type: "UPDATE_COURSE_PLAN", clear: true });
-          enrolledCourses = result.enrolledCourses;
-          updateEnrolledUI();
-          showToast("All courses removed from My Courses", "info");
-        } catch (_) {
-          showToast("Could not update My Courses. Try again.", "error");
-        }
       }
     });
 
@@ -4691,15 +4766,13 @@
         await navigator.clipboard.writeText(sample);
         const textSpan = els.copySampleBtn.querySelector("span");
         if (textSpan) textSpan.textContent = "Copied!";
-        els.copySampleBtn.style.background = "var(--accent)";
-        els.copySampleBtn.style.color = "#fff";
+        els.copySampleBtn.classList.add("is-copied");
         showCourseMsg(els.importMsg, "success", "2-course sample JSON copied to clipboard. Customize it, then select Review import.");
         setTimeout(() => {
           if (els.copySampleBtn) {
             const span = els.copySampleBtn.querySelector("span");
             if (span) span.textContent = "Copy";
-            els.copySampleBtn.style.background = "";
-            els.copySampleBtn.style.color = "";
+            els.copySampleBtn.classList.remove("is-copied");
           }
         }, 2200);
       } catch (err) {
@@ -4882,7 +4955,7 @@
 
     els.successAddAnotherBtn?.addEventListener("click", () => {
       resetSingleCourseForm();
-      setTimeout(() => els.singleCourseCode?.focus(), 50);
+      els.singleCourseCode?.focus({ preventScroll: true });
     });
 
     els.successViewCatalogBtn?.addEventListener("click", () => {
@@ -5066,35 +5139,47 @@
 
       const diff = computeImportDiff(parsed, courses);
 
-      if (diff.toAdd.length === 0 && diff.toUpdate.length === 0) {
-        if (diff.errors.length > 0) {
-          showCourseMsg(els.importMsg, "error", `Found ${diff.errors.length} invalid course entr${diff.errors.length === 1 ? "y" : "ies"}. No valid changes detected.`);
-        } else if (diff.unchanged.length > 0) {
-          showCourseMsg(els.importMsg, "info", `All ${diff.unchanged.length} course${diff.unchanged.length !== 1 ? "s" : ""} already match your catalog.`);
-        } else {
-          showCourseMsg(els.importMsg, "error", "No valid course entries detected in the provided JSON.");
-        }
-        return;
-      }
-
       openImportPreviewModal(diff);
     });
 
     els.previewCloseBtn?.addEventListener("click", closeImportPreviewModal);
     els.previewCancelBtn?.addEventListener("click", closeImportPreviewModal);
     els.previewConfirmBtn?.addEventListener("click", async () => {
-      if (pendingCatalogReset) { await applyCatalogReset(); return; }
-      if (pendingCatalogUpdate) { await applyCatalogUpdate(); return; }
-      if (!pendingImportDiff || els.previewConfirmBtn.disabled) return;
-      els.previewConfirmBtn.disabled = true;
-      els.previewConfirmBtn.setAttribute("aria-busy", "true");
+      const { previewConfirmBtn: confirm, previewCancelBtn: cancel } = els;
+      if (confirm.disabled || confirm.hidden) return;
+
+      const reset = pendingCatalogReset;
+      const update = pendingCatalogUpdate;
+      const diff = pendingImportDiff;
+      if (!reset && !update && !diff) return;
+
+      const label = confirm.textContent;
+      const buttons = [...els.importPreviewModal.querySelectorAll("button")];
+      buttons.forEach(button => { button.disabled = true; });
+      confirm.setAttribute("aria-busy", "true");
+      els.importPreviewModal.setAttribute("aria-busy", "true");
+      confirm.replaceChildren(createIcon("spinner"),
+        reset ? "Resetting…" : update ? "Applying update…" : "Importing…");
+      els.previewFeedback.replaceChildren();
+      els.previewDiffList.focus({ preventScroll: true });
+
+      let succeeded = false;
       try {
-        await executeCommitImportDiff(pendingImportDiff);
-        els.previewConfirmBtn.removeAttribute("aria-busy");
-        closeImportPreviewModal();
-      } catch (_) { showToast("Could not save the import. Your catalog is unchanged. Try again.", "error"); }
-      finally { els.previewConfirmBtn.disabled = false; els.previewConfirmBtn.removeAttribute("aria-busy"); }
-    });;
+        if (reset) await applyCatalogReset(reset);
+        else if (update) await applyCatalogUpdate(update);
+        else await executeCommitImportDiff(diff);
+        succeeded = true;
+      } catch (error) {
+        showCourseMsg(els.previewFeedback, "error", error.message || "Could not save changes. Try again.");
+      } finally {
+        buttons.forEach(button => { button.disabled = false; });
+        confirm.textContent = label;
+        confirm.removeAttribute("aria-busy");
+        els.importPreviewModal.removeAttribute("aria-busy");
+        if (succeeded) closeImportPreviewModal();
+        else cancel.focus({ preventScroll: true });
+      }
+    });
 
     // File upload and drag-and-drop
     els.browseFileBtn?.addEventListener("click", (e) => {
@@ -5234,8 +5319,8 @@
       pendingAction = "bulk-remove-domains";
       const count = selectedDomainSet.size;
       setModalText(
-        "Remove " + count + " website" + (count !== 1 ? "s" : "") + "?",
-        "Remove the selected website" + (count !== 1 ? "s" : "") + " from your enabled list. You can enable " + (count === 1 ? "it" : "them") + " again later."
+        `Remove ${count} website${count === 1 ? "" : "s"} from the enabled list?`,
+        `This turns off course decoding on the selected website${count === 1 ? "" : "s"}. You can enable ${count === 1 ? "it" : "them"} again later.`
       );
       openModalSafely(els.confirmModal, els.modalCancelBtn);
     });
@@ -5302,6 +5387,10 @@
 
     els.showExamInfoToggle?.addEventListener("change", async () => {
       await chrome.storage.local.set({ showExamInfo: els.showExamInfoToggle.checked });
+    });
+
+    showSectionClassroomToggle?.addEventListener("change", async () => {
+      await chrome.storage.local.set({ showSectionClassroom: showSectionClassroomToggle.checked });
     });
 
     els.showPrerequisitesToggle?.addEventListener("change", async () => {
@@ -5377,6 +5466,33 @@
       catch (_) { showToast("Could not load catalog changes. Try again.", "error"); }
     });;
   }
+
+  // Route classes stack so closing a view can reveal the previous screen.
+  const popupViews = ["welcome", "settings", "flow", "import", "details", "mycourses", "courses", "main"]
+    .map(name => ({ name, element: els.viewWrapper.querySelector(`.${name}-view`) }));
+
+  function syncPopupView(focusTarget) {
+    const { element: active } = popupViews.find(({ name }) =>
+      name === "main" || els.viewWrapper.classList.contains("show-" + name));
+    const previous = popupViews.find(({ element }) => !element.inert)?.element;
+    if (previous === active && !focusTarget) return;
+    const moveFocus = !els.viewWrapper.inert && (focusTarget || previous?.contains(document.activeElement));
+
+    for (const { element } of popupViews) element.inert = element !== active;
+
+    if (moveFocus) {
+      const target = focusTarget || active.querySelector("h1");
+      if (target) {
+        if (!focusTarget) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  new MutationObserver(() => syncPopupView()).observe(els.viewWrapper, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
 
   init();
 })();
