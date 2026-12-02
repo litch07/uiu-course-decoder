@@ -1,210 +1,109 @@
-<p align="center">
-  <img src="icons/icon128.png" width="80" height="80" alt="UIU Logo" />
-</p>
+# Contributing
 
-<h1 align="center">Contributing to UIU Course Code Decoder</h1>
+Use the extension to report a missing or incorrect course. For larger changes, edit the shared catalog in a pull request. Send ordinary extension bugs to [GitHub Issues](https://github.com/litch07/uiu-course-decoder/issues) and report security concerns using the [security policy](SECURITY.md).
 
-<p align="center">
-  <strong>Help keep courses, prerequisites, and exam schedules accurate for all UIU students.</strong>
-</p>
+## Suggest changes from the extension
 
-<p align="center">
-  <a href="https://github.com/litch07/uiu-course-decoder/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs Welcome" /></a>
-  <img src="https://img.shields.io/badge/Validation-Zero--Install-blue?style=flat-square" alt="Zero-Install Validation" />
-  <img src="https://img.shields.io/badge/UIU-All%20Departments-orange?style=flat-square" alt="All UIU Departments Supported" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
-</p>
+Each action opens a prefilled GitHub issue. Sign in if prompted, review the details, and select **Create** when your report is ready. Name an official UIU source, such as a curriculum handbook, course offering, or UCAM notice. For exam changes, include the trimester and routine date. Remove names, student IDs, and grades from any screenshots you attach.
 
-<p align="center">
-  Thank you for helping keep the UIU course catalog accurate and up to date! This project is maintained by UIU students for students across all departments (<strong>BSCSE</strong>, <strong>BSDS</strong>, <strong>BSEEE</strong>, <strong>BBA</strong>, <strong>Pharmacy</strong>, <strong>Civil</strong>, and more).
-</p>
+### Report a course error
 
----
+1. Find the course in **Course catalog** and open its details.
+2. Select **Report a course error**.
+3. Describe what’s incorrect and enter the corrected details if you have them.
 
-## Two Ways to Contribute
+<details>
+  <summary>Course error report screenshots</summary>
+  <p><img src="assets/img/extension/light/course-details-actions.png" width="260" alt="Course details with Report a course error" /></p>
+  <p><img src="assets/img/github/course-error-issue.png" width="800" alt="Prefilled correction issue with sections for the problem and proposed correction" /></p>
+</details>
 
-| Method | Best For | Technical Skills Needed |
-|:---|:---|:---:|
-| **[1. One-Click In-App Suggestions](#1-suggest-changes-via-the-extension-no-coding-needed)** | Reporting wrong titles, missing courses, or prerequisite errors directly from the extension | **None** (Click & Submit) |
-| **[2. Direct Pull Request (PR)](#2-contribute-via-pull-request-catalog-json)** | Adding large batches of departmental courses or editing `courses.json` directly | **Basic Git & JSON** |
+### Suggest a saved edit
 
----
+1. Open the course details, choose **Edit details**, make the correction, and select **Save changes**.
+2. Select **Suggest this update**.
+3. Review the comparison of the current catalog and your proposed values. Use GitHub’s **Preview** tab to read it as a table. Explain the reason for the change.
 
-## 1. Suggest Changes via the Extension (No Coding Needed)
+<details>
+  <summary>Course update screenshots</summary>
+  <p>
+    <img src="assets/img/extension/light/course-edit-saved.png" width="240" alt="Confirmation that course changes were saved locally" />
+    <img src="assets/img/extension/light/course-suggest-update.png" width="240" alt="Course details with Suggest this update" />
+  </p>
+  <p><img src="assets/img/github/course-update-issue.png" width="800" alt="Prefilled update issue with current catalog and proposed values" /></p>
+</details>
 
-You don't need to know Git, JSON, or JavaScript to help improve the catalog. The extension features built-in one-click tools that generate prefilled GitHub issues and PR drafts directly from your browser.
+### Suggest a new course
 
-### A. Report an Error on an Existing Course
-If a course title, credit count, or prerequisite listed in the catalog is incorrect:
-1. Open the extension popup and go to **Course Catalog**.
-2. Click the course to open its **Course Inspector**.
-3. Scroll down and click **Report a course error**.
-4. GitHub opens with the course details pre-filled. Describe what needs changing and submit!
+1. Open **Course catalog → Add courses → Add a course**.
+2. Enter the course details and select **Add course**. This saves the course in your browser.
+3. On the confirmation screen, select **Open GitHub draft ↗**. Add the department or program and cite your source in the issue.
 
-| Extension Course Inspector | Prefilled Correction Issue Draft |
-|:---:|:---:|
-| <img src="assets/img/popup-course-details-prereqs.png" width="280" alt="Course Inspector showing Report a course error button" /> | <img src="assets/img/github-course-error-draft.png" width="560" alt="Prefilled GitHub Course Correction Issue" /> |
+<details>
+  <summary>New course screenshots</summary>
+  <p>
+    <img src="assets/img/extension/light/course-add.png" width="240" alt="Add a course form" />
+    <img src="assets/img/extension/light/course-add-success.png" width="240" alt="Course added confirmation with Open GitHub draft" />
+  </p>
+  <p><img src="assets/img/github/course-addition-issue.png" width="800" alt="Prefilled course addition issue with sample data and a source section" /></p>
+</details>
 
----
+## Edit the shared catalog in a pull request
 
-### B. Suggest an Update for an Edited Course
-If you adjusted credits, prerequisites, or exam info directly on your device:
-1. Edit any field in the **Course Inspector** and click **Save changes**. The course will be marked as `[Edited]`.
-2. Scroll to the bottom and click **Suggest this update**.
-3. GitHub opens with an automated Markdown comparison table showing your proposed changes side-by-side with current catalog values!
-
-| 1. Saved Local Edits | 2. Suggest This Update | 3. Prefilled Comparison Diff Draft |
-|:---:|:---:|:---:|
-| <img src="assets/img/popup-course-details-saved.png" width="220" alt="Inspector showing Changes saved toast" /> | <img src="assets/img/popup-course-details-suggest-update.png" width="220" alt="Inspector showing Suggest this update button" /> | <img src="assets/img/github-course-suggest-update-draft.png" width="480" alt="Prefilled GitHub Issue with Markdown Diff Table" /> |
-
----
-
-### C. Suggest a Brand-New Course
-If your department has a new course or elective not yet in the shared catalog:
-1. Open the popup and select **Course Catalog → Add courses → Add a course**.
-2. Enter the Course Code (e.g. `CSE 1110`), Title (`Introduction to Computer Systems`), Credits (`1`), Exam Slot, and any known Prerequisites.
-3. Click **Add course**.
-4. On the success screen, click **Open GitHub draft ↗**.
-
-| Add Course Form | Success & Draft Action | Prefilled GitHub Addition Draft |
-|:---:|:---:|:---:|
-| <img src="assets/img/popup-add-course-single.png" width="240" alt="Add a Course form" /> | <img src="assets/img/popup-add-course-success.png" width="240" alt="Suggest this course for everyone button" /> | <img src="assets/img/github-course-pr-draft.png" width="460" alt="Prefilled GitHub Course Addition Draft" /> |
-
-> [!IMPORTANT]
-> **Privacy & Verification Guidelines for Issues:**
-> - **Cite Official Sources**: Mention where the course information comes from (e.g., official UIU course offering PDF, department curriculum handbook, or UCAM notice).
-> - **Protect Personal Data**: When attaching screenshots of routines or grade sheets, **crop out or redact student IDs, names, and personal grades**.
-> - **Cross-Department Prerequisites**: BSDS students routinely take CSE-coded courses, and CSE students take MATH/PHY courses. Cross-department prerequisites are completely normal and encouraged.
-
----
-
-## 2. Contribute via Pull Request (Catalog JSON)
-
-If you are comfortable with Git and JSON, you can add or update courses directly in root [`courses.json`](courses.json).
-
-### Catalog JSON Schema
-Each entry in `courses.json` uses the normalized uppercase course code as its key:
-
-```json
-{
-  "CSE 1110": {
-    "name": "Introduction to Computer Systems",
-    "credits": 1,
-    "examDay": "In-class",
-    "examSlot": null,
-    "prerequisites": [
-      "None"
-    ],
-    "prerequisiteNote": null
-  }
-}
-```
-
-| Field | Type | Description & Accepted Values |
-|:---|:---|:---|
-| **Key** | `string` | Full normalized uppercase course code (e.g. `"CSE 1110"`, `"CSE 1111"`, `"CSI 217"`, `"CSE 4000A"`). |
-| `name` | `string` | Required official full title of the course. |
-| `credits` | `number \| null` | Finite positive number (e.g. `3`, `1.5`, `1`). Use `null` if officially unknown. |
-| `examDay` | `string \| null` | E.g. `"Day 1"` through `"Day 7"`, `"In-class"` (for labs/thesis), or `null`. |
-| `examSlot` | `string \| null` | E.g. `"T1"`, `"T2"`, `"T3"`, or `null`. Must be omitted/null if `examDay` is `"In-class"`. |
-| `prerequisites` | `string[]` | Array of course codes. Use `["None"]` explicitly if there are no prerequisites. |
-| `prerequisiteNote` | `string \| null` | Free-text notes for non-course conditions (e.g. `"Minimum 100 credits completed"`). |
-| `prerequisiteVariants` | `object` *(optional)* | Map of curriculum IDs (e.g. `"BSDS-233"`) with `{ "prerequisites": [...], "source": "..." }`. |
-
----
-
-### Prerequisite Guidelines & Graph Integrity
-- **Exact Code Matching**: All prerequisite codes must exist in `courses.json` or be explicitly marked `["None"]`.
-- **No Cycles or Self-Dependencies**: A course cannot depend on itself or create an infinite prerequisite loop (e.g., A → B → A).
-- **Curriculum Variants**: Some courses have different prerequisites depending on program version (e.g., BSDS students taking `CSE 2215` have different prerequisites than BSCSE students). Use `prerequisiteVariants` to record source-backed differences without overwriting common defaults.
-- **Credit Thresholds**: Put completed-credit milestones in `prerequisiteNote`, not inside the `prerequisites` code list.
-
----
-
-## 3. Validating the Catalog Locally
-
-No bundlers or package managers (`npm install`) are required! The repository includes a lightweight, zero-dependency validation script.
-
-Before submitting a Pull Request, run the validator from the project root:
+1. Fork the repository, create a branch, and edit [`courses.json`](courses.json). Limit changes to courses covered by your sources.
+2. Run the catalog validator from the repository root. Review any warnings, including cross-program prerequisites. A warning can describe a valid requirement. Check it against the applicable curriculum.
+3. Open a pull request against `main`. List the course codes and fields that changed. Include the UIU source and your validation result. For curriculum changes, name the program and curriculum version.
 
 ```sh
 node scripts/validate_catalog.js
 ```
 
-### Expected Output
-```text
-Catalog validated: 315 courses; no cycles or missing references.
-REVIEW: DS 4229 requires CSE 3521: cross-program prerequisite; verify curriculum
-...
-```
+The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same validator on pull requests to `main`. It checks record formats, missing prerequisite references, and cycles. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
 
-The script verifies:
-1. Valid JSON formatting and syntax.
-2. Every prerequisite code exists in the catalog.
-3. Prerequisite graphs are strictly acyclic (no circular chains).
-4. Credit counts and exam slot conventions are valid.
+### Catalog fields
 
----
+Use uppercase course codes with a space between the prefix and number. This record shows the format used by the current catalog.
 
-## 4. Pull Request Checklist
-
-Before opening your Pull Request:
-- [ ] Added or modified course records in [`courses.json`](courses.json).
-- [ ] Course codes follow standard uppercase spacing (e.g., `CSE 1110`, not `cse1110` or `CSE1110`).
-- [ ] Ran `node scripts/validate_catalog.js` and confirmed it passes with 0 errors.
-- [ ] Provided an official source reference (link or document name) in the PR description.
-- [ ] Pull Request title follows conventional naming (e.g., `feat(catalog): update CSE 1110 metadata`).
-
-Every Pull Request automatically triggers GitHub Actions (`.github/workflows/validate-catalog.yml`) to verify schema and graph integrity before merging.
-
----
-
-## 5. Sample Pull Request Demo
-
-Here is a real-world example of what an approved course addition or update Pull Request looks like on GitHub:
-
-### Example PR Title:
-```text
-feat(catalog): update CSE 1110 exam schedule and prerequisite metadata
-```
-
-### Example PR Description:
-````markdown
-### Summary of Changes
-- Updated `CSE 1110` (Introduction to Computer Systems, 1.0 Credit)
-- Marked exam routine as `In-class` / lab viva (no central routine slot)
-- Explicitly set prerequisites to `["None"]` as it is a foundation course
-
-### Changes to `courses.json`:
 ```json
-"CSE 1110": {
-  "name": "Introduction to Computer Systems",
-  "credits": 1,
-  "examDay": "In-class",
-  "examSlot": null,
-  "prerequisites": [
-    "None"
-  ],
-  "prerequisiteNote": null
+{
+  "CSE 1111": {
+    "name": "Structured Programming Language",
+    "credits": 3,
+    "examDay": "Day 4",
+    "examSlot": "T2",
+    "prerequisites": ["CSE 1110"]
+  }
 }
 ```
 
-### Official UIU Curriculum Reference
-- Source: UIU Department of CSE Undergraduate Curriculum Handbook (Page 14)
-- URL: https://cse.uiu.ac.bd/undergraduate/curriculum/
+| Field | What to enter |
+| --- | --- |
+| Course code (record key) | A code such as `CSE 1111` or `CSE 4000A`. |
+| `name` | The course title. |
+| `credits` | A positive number, or `null` if the value is unknown. |
+| `examDay` | A day such as `Day 4`, `In-class` for in-class evaluation, or `null` when unspecified. |
+| `examSlot` | `T1`, `T2`, or `T3`. Leave it empty or omit it for in-class or unscheduled assessments. |
+| `prerequisites` | An array of course codes in the shared catalog. Use `["None"]` only if the source confirms there are none. |
+| `prerequisiteNote` | Other requirements, such as a minimum number of completed credits. |
+| `prerequisiteVariants` | Optional map keyed by curriculum ID, such as `BSDS-233`. Each entry contains `prerequisites` and a `source`. Use it when a curriculum has different requirements. |
 
-### Local Validation Run
+The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
+
+## Test an extension change
+
+Load the checkout using the [manual installation steps](README.md#manual-installation). Verify the affected workflow in the browser and note the browser and any sample data needed to reproduce it in your pull request.
+
 ```sh
-$ node scripts/validate_catalog.js
-Catalog validated: 315 courses; no cycles or missing references.
+node --test
+node scripts/validate_catalog.js
 ```
-````
 
-> [!TIP]
-> You don't need to write long essays—just clearly state what changed, cite the official UIU document or URL, and confirm that `node scripts/validate_catalog.js` passes!
+## Build release packages
 
----
+Run this from the repository root with Python 3.8 or later.
 
-<p align="center">
-  <strong>UIU Course Code Decoder</strong> · Distributed under the <a href="LICENSE">MIT License</a>.
-</p>
+```sh
+python scripts/build_release.py
+```
+
+The version in `manifest.json` determines the two ZIP filenames in `dist/`. Use the Chromium ZIP for Edge and other Chromium browsers. Use the Firefox ZIP for Firefox Add-ons or a temporary installation through `about:debugging`.

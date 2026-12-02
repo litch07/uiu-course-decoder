@@ -8,7 +8,6 @@
     courseCount: document.getElementById("courseCount"),
     currentSite: document.getElementById("currentSite"),
     siteToggle: document.getElementById("siteToggle"),
-    toggleLabel: document.getElementById("toggleLabel"),
     statusDot: document.getElementById("statusDot"),
     statusText: document.getElementById("statusText"),
     syncBtn: document.getElementById("syncBtn"),
@@ -72,8 +71,6 @@
     emptyTrashBtn: document.getElementById("emptyTrashBtn"),
     courseTableCard: document.getElementById("courseTableCard"),
     courseList: document.getElementById("courseList"),
-    courseListHeader: document.getElementById("courseListHeader"),
-    colHeaderAction: document.getElementById("colHeaderAction"),
     courseSearch: document.getElementById("courseSearch"),
     searchClearBtn: document.getElementById("searchClearBtn"),
     courseFilterRow: document.getElementById("courseFilterRow"),
@@ -87,6 +84,11 @@
     tabBulkImport: document.getElementById("tabBulkImport"),
     singleCourseSection: document.getElementById("singleCourseSection"),
     bulkImportSection: document.getElementById("bulkImportSection"),
+    importUploadSource: document.getElementById("importUploadSource"),
+    importPasteSource: document.getElementById("importPasteSource"),
+    importUploadPanel: document.getElementById("importUploadPanel"),
+    importPastePanel: document.getElementById("importPastePanel"),
+    jsonImportActions: document.getElementById("jsonImportActions"),
     singleCourseCode: document.getElementById("singleCourseCode"),
     singleCourseName: document.getElementById("singleCourseName"),
     singleCourseDay: document.getElementById("singleCourseDay"),
@@ -148,10 +150,7 @@
     browseCatalogFromMyCoursesBtn: document.getElementById("browseCatalogFromMyCoursesBtn"),
     enrolledSummaryCard: document.getElementById("enrolledSummaryCard"),
     clearEnrolledBtn: document.getElementById("clearEnrolledBtn"),
-    clashAlertBox: document.getElementById("clashAlertBox"),
-    clashAlertTitle: document.getElementById("clashAlertTitle"),
-    clashAlertSubtitle: document.getElementById("clashAlertSubtitle"),
-    clashAlertList: document.getElementById("clashAlertList"),
+    examRoutineStatus: document.getElementById("examRoutineStatus"),
     detailsEnrollBtn: document.getElementById("detailsEnrollBtn"),
     detailsEnrollBtnText: document.getElementById("detailsEnrollBtnText"),
     detailClashWarning: document.getElementById("detailClashWarning"),
@@ -163,6 +162,10 @@
     themeStatusHint: document.getElementById("themeStatusHint"),
     singleCourseCredits: document.getElementById("singleCourseCredits"),
     detailSaveBtn: document.getElementById("detailSaveBtn"),
+    detailOverview: document.getElementById("detailOverview"),
+    detailsForm: document.getElementById("detailsFormContainer"),
+    detailEditBtn: document.getElementById("detailEditBtn"),
+    detailTrashFeedback: document.getElementById("detailTrashFeedback"),
     detailDelBtn: document.getElementById("detailDelBtn"),
     reportIssueBtn: document.getElementById("reportIssueBtn"),
     detailReportCard: document.getElementById("detailReportCard"),
@@ -225,6 +228,7 @@
       restore: "M3 10a9 9 0 1 1 2 8M3 4v6h6",
       delete: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
       remove: "M6 6l12 12M6 18 18 6",
+      chevron: "m9 6 6 6-6 6",
       export: "M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4",
       download: "M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"
     };
@@ -247,6 +251,7 @@
 
   let currentHost = "";
   let courses = {};
+  let examSlotTimes = CourseData.normalizeExamSlotTimes();
   let currentThemePreference = "system"; // "system" | "light" | "dark"
 
   // Theme management
@@ -286,6 +291,15 @@
       els.themeStatusHint.hidden = currentThemePreference !== "system";
       els.themeStatusHint.textContent = `Follows your device: ${isSystemDark ? "Dark" : "Light"}.`;
     }
+  }
+
+  function updateDisplayModeHint(mode) {
+    const hints = {
+      highlight: "Marks course codes with a colored background.",
+      tooltip: "Shows details when you hover or tap a course code.",
+      inline: "Shows course names alongside their codes."
+    };
+    document.getElementById("displayModeHint").textContent = hints[mode] || hints.highlight;
   }
 
   function setTheme(preference) {
@@ -333,10 +347,15 @@
   let lastSyncResult = null;
 
   async function init() {
-    await fetchTabInfo();
+    const tabReady = fetchTabInfo().catch(() => {});
     await loadStorageData();
     setupUI();
     attachEventListeners();
+    els.viewWrapper.inert = false;
+
+    await tabReady;
+    els.currentSite.textContent = currentHost || "Decoding unavailable on this page";
+    await updateToggleAndStatus();
   }
 
   async function fetchTabInfo() {
@@ -353,18 +372,13 @@
   }
 
   async function loadStorageData() {
-    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "showSectionClassroom", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "classrooms", "welcomeDismissed"]);
-    if (els.viewWrapper) {
-      if (stored.welcomeDismissed) {
-        els.viewWrapper.classList.remove("show-welcome");
-      } else {
-        els.viewWrapper.classList.add("show-welcome");
-      }
-    }
-    courses = CourseData.normalizeMap(stored.courses || {});
+    const bundledReady = loadBundledCourses();
+    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "showSectionClassroom", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "classrooms", "welcomeDismissed", "examSlotTimes", "hiddenCourses", "permanentlyDeletedCourses"]);
+    els.viewWrapper.classList.toggle("show-welcome", !stored.welcomeDismissed);
+    applyTheme(stored.themePreference);
     userCourses = CourseData.normalizeMap(stored.userCourses || {});
-    softDeletedCourses = [...new Set((stored.softDeletedCourses || []).map(CourseData.code))];
-    hardDeletedCourses = [...new Set((stored.hardDeletedCourses || []).map(CourseData.code))];
+    softDeletedCourses = [...new Set([...(stored.softDeletedCourses || []), ...(stored.hiddenCourses || [])].map(CourseData.code))];
+    hardDeletedCourses = [...new Set([...(stored.hardDeletedCourses || []), ...(stored.permanentlyDeletedCourses || [])].map(CourseData.code))];
     currentMode = stored.mode || "highlight";
     allowedSites = stored.allowedSites || [];
     showExamInfo = stored.showExamInfo || false;
@@ -372,30 +386,25 @@
     lastSyncedAt = stored.lastSyncedAt || null;
     remoteCourses = CourseData.normalizeMap(stored.remoteCourses || {});
     lastSyncResult = stored.lastSyncResult || null;
-    currentThemePreference = stored.themePreference || "system";
     enrolledCourses = Array.isArray(stored.enrolledCourses) ? [...new Set(stored.enrolledCourses.filter(code => typeof code === "string").map(CourseData.code))] : [];
     classrooms = stored.classrooms || {};
+    examSlotTimes = CourseData.normalizeExamSlotTimes(stored.examSlotTimes);
     if (showSectionClassroomToggle) showSectionClassroomToggle.checked = stored.showSectionClassroom !== false;
-    applyTheme(currentThemePreference);
 
+    bundledCourses = await bundledReady;
+    courses = Object.keys(bundledCourses).length
+      ? CourseData.mergeCatalog(bundledCourses, remoteCourses, userCourses, softDeletedCourses, hardDeletedCourses)
+      : CourseData.normalizeMap(stored.courses || {});
+  }
+
+  async function loadBundledCourses() {
     try {
       const res = await fetch(chrome.runtime.getURL("courses.json"));
-      if (res.ok) {
-        bundledCourses = CourseData.normalizeMap(await res.json());
-      }
+      if (res.ok) return CourseData.normalizeMap(await res.json());
     } catch (e) {
       console.warn("Failed to load bundled courses", e);
     }
-
-    if (Object.keys(bundledCourses).length) {
-      courses = CourseData.mergeCatalog(bundledCourses, remoteCourses, userCourses, softDeletedCourses, hardDeletedCourses);
-      try {
-        const result = await chrome.runtime.sendMessage({ type: "RELOAD_COURSES", pruneIdenticalOverrides: true });
-        if (result?.ok) await reloadLocalCoursesState();
-      } catch (error) {
-        console.warn("Could not refresh saved catalog", error);
-      }
-    }
+    return {};
   }
 
   function formatRelativeTime(timestamp) {
@@ -434,22 +443,13 @@
   }
 
   function setupUI() {
-    els.currentSite.textContent = currentHost || "Decoding unavailable on this page";
-
-    // Disable toggle on non-web schemes
-    if (!currentHost) {
-      els.siteToggle.disabled = true;
-      els.toggleLabel.style.opacity = "0.5";
-      els.toggleLabel.style.cursor = "not-allowed";
-    }
-
     updateCourseCount();
     updateEnrolledUI();
-    updateToggleAndStatus();
     renderAllowlist();
 
     const activeRadio = Array.from(els.modeRadios).find(r => r.value === currentMode);
     if (activeRadio) activeRadio.checked = true;
+    updateDisplayModeHint(currentMode);
 
     els.showExamInfoToggle.checked = showExamInfo;
     els.showPrerequisitesToggle.checked = showPrerequisites;
@@ -532,7 +532,6 @@
       els.statusText.style.color = "var(--text-muted)";
       return;
     }
-    els.siteToggle.disabled = false;
     let enabled = isHostAllowed(currentHost, allowedSites);
     if (enabled && currentHost) {
       try {
@@ -554,6 +553,7 @@
       } catch (_) { }
     }
     els.siteToggle.checked = enabled;
+    els.siteToggle.disabled = false;
 
     if (enabled) {
       els.statusDot.className = "status-dot active";
@@ -1334,6 +1334,38 @@
     list.scrollTop = 0;
   }
 
+  function reviewJsonImport(input) {
+    const raw = input.trim();
+    if (!raw) {
+      showCourseMsg(els.importMsg, "error", "Please paste or enter JSON course data before importing.");
+      if (els.importPasteSource.checked) els.jsonInput.focus();
+      return;
+    }
+
+    const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+    if (new Blob([raw]).size > MAX_IMPORT_BYTES) {
+      showCourseMsg(els.importMsg, "error", "This import is larger than 2 MB. Choose a smaller file or split it into smaller imports.");
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = CourseData.parse(raw);
+    } catch (e) {
+      showCourseMsg(els.importMsg, "error", "Could not read this JSON. Check commas, quotation marks, and brackets against the sample.");
+      return;
+    }
+
+    if (typeof parsed !== "object" || Array.isArray(parsed) || parsed === null) {
+      showCourseMsg(els.importMsg, "error", 'List course codes with their details inside { }. Use the sample to check the format.');
+      return;
+    }
+
+    const diff = computeImportDiff(parsed, courses);
+
+    openImportPreviewModal(diff);
+  }
+
   function openImportPreviewModal(diff, kind = "import") {
     pendingCatalogUpdate = null;
     pendingCatalogReset = null;
@@ -1349,6 +1381,9 @@
     document.getElementById("previewModalDescription").textContent = description;
     renderCatalogReview(diff, kind);
     openModalSafely(els.importPreviewModal, heading);
+    if (kind === "import" && els.importUploadSource.checked) {
+      lastFocusedElementBeforeModal = els.dropZoneFileInfo.querySelector(".btn-card-preview") || els.browseFileBtn;
+    }
   }
 
   function closeImportPreviewModal() {
@@ -1358,6 +1393,10 @@
     pendingCatalogReset = null;
     pendingImportDiff = null;
     closeModalSafely(els.importPreviewModal);
+    if (els.viewWrapper.classList.contains("show-import") && els.importUploadSource.checked &&
+        !els.importUploadPanel.contains(document.activeElement)) {
+      els.browseFileBtn.focus({ preventScroll: true });
+    }
     if (wasReset) {
       const target = els.resetDefaultsBtn?.disabled ? document.getElementById("resetSettingsTitle") : els.resetDefaultsBtn;
       target?.setAttribute("tabindex", "-1");
@@ -1465,9 +1504,12 @@
 
     updateCourseCount();
     renderCourseList(searchQuery);
-    if (els.jsonInput) els.jsonInput.value = "";
-    updateJsonBadge();
-    clearDropZoneFileInfo();
+    if (els.importUploadSource.checked) {
+      clearDropZoneFileInfo();
+    } else {
+      els.jsonInput.value = "";
+      updateJsonBadge();
+    }
     clearTimeout(els.importMsg._messageTimer);
     els.importMsg.style.display = "none";
     els.importMsg.replaceChildren();
@@ -1489,7 +1531,7 @@
     showCourseMsg(els.importMsg, "error", msg);
   }
 
-  function showDropZoneFileInfo(fileName, fileSize, courseCount, parseError) {
+  function showDropZoneFileInfo(fileName, fileSize, courseCount, parseError, diff = null) {
     if (!els.dropZoneFileInfo) return;
     els.dropZoneFileInfo.textContent = "";
 
@@ -1550,7 +1592,7 @@
     stats.appendChild(dot);
 
     const statusPill = document.createElement("span");
-    const changes = pendingImportDiff ? pendingImportDiff.toAdd.length + pendingImportDiff.toUpdate.length : 0;
+    const changes = diff ? diff.toAdd.length + diff.toUpdate.length : 0;
     if (parseError) {
       statusPill.className = "drop-status-pill danger";
       const errSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1596,47 +1638,57 @@
     removeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       clearDropZoneFileInfo();
-      if (els.jsonInput) {
-        els.jsonInput.value = "";
-        updateJsonBadge();
-        showCourseMsg(els.importMsg, "info", "File removed. Choose another JSON file to import.");
-      }
+      els.browseFileBtn.focus();
+      showCourseMsg(els.importMsg, "info", "File removed.");
     });
     mainRow.appendChild(removeBtn);
 
-    card.appendChild(mainRow);
+    card.append(mainRow);
 
-    // Preview changes button
-    if (!parseError && pendingImportDiff) {
-      const previewBtn = document.createElement("button");
-      previewBtn.type = "button";
-      previewBtn.className = "btn-card-preview";
-      previewBtn.title = "Review import";
+    const edit = document.createElement("details");
+    edit.className = "json-example uploaded-json-editor";
+    const editor = document.createElement("textarea");
+    editor.className = "json-textarea";
+    editor.spellcheck = false;
+    editor.setAttribute("aria-label", "Uploaded course JSON");
+    editor.value = uploadedJson;
+    edit.append(reviewText("summary", "", "Edit uploaded JSON"), editor);
 
-      const eyeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      eyeSvg.setAttribute("viewBox", "0 0 24 24");
-      const eyePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      eyePath.setAttribute("d", "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z");
-      eyeSvg.appendChild(eyePath);
-
-      const previewTxt = document.createElement("span");
-      previewTxt.textContent = changes ? "Review " + changes + (changes === 1 ? " change" : " changes") : "Review import";
-      previewBtn.append(eyeSvg, previewTxt);
-      previewBtn.addEventListener("click", (event) => {
-        event.stopPropagation();
-        els.importBtn?.click();
-      });
-      card.appendChild(previewBtn);
-    }
-
-    els.dropZoneFileInfo.appendChild(card);
+    const previewBtn = reviewText("button", "btn-card-preview",
+      changes ? "Review " + changes + (changes === 1 ? " change" : " changes") : "Review import");
+    previewBtn.type = "button";
+    previewBtn.disabled = parseError;
+    previewBtn.addEventListener("click", () => reviewJsonImport(uploadedJson));
+    editor.addEventListener("input", () => {
+      uploadedJson = editor.value;
+      statusPill.className = "drop-status-pill neutral";
+      statusPill.textContent = "Edited";
+      previewBtn.textContent = "Review import";
+      previewBtn.disabled = !uploadedJson.trim();
+    });
+    card.append(edit, previewBtn);
+    els.dropZoneFileInfo.append(card);
     els.dropZoneFileInfo.style.display = "flex";
   }
 
   let importFileGeneration = 0;
+  let uploadedJson = "";
+
+  function setImportSource(source) {
+    const showUpload = source === "file";
+    els.importUploadSource.checked = showUpload;
+    els.importPasteSource.checked = !showUpload;
+    els.importUploadPanel.hidden = !showUpload;
+    els.importPastePanel.hidden = showUpload;
+    els.jsonImportActions.hidden = showUpload;
+    clearTimeout(els.importMsg._messageTimer);
+    els.importMsg.style.display = "none";
+    els.importMsg.replaceChildren();
+  }
 
   function clearDropZoneFileInfo() {
     importFileGeneration++;
+    uploadedJson = "";
     if (!els.dropZoneFileInfo) return;
     els.dropZoneFileInfo.textContent = "";
     els.dropZoneFileInfo.style.display = "none";
@@ -1653,6 +1705,7 @@
 
   function processLoadedJsonFile(file) {
     if (!file) return;
+    setImportSource("file");
     const generation = ++importFileGeneration;
     if (!file.name.toLowerCase().endsWith(".json") && file.type !== "application/json") {
       triggerDropZoneError("Invalid file \"" + file.name + "\". Only .json files are supported.");
@@ -1667,29 +1720,22 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       if (generation !== importFileGeneration) return;
-      const content = e.target.result;
-      if (els.jsonInput) {
-        els.jsonInput.value = content;
-        updateJsonBadge();
+      uploadedJson = e.target.result;
+      const stillUploading = els.importUploadSource.checked;
 
-        try {
-          const parsed = CourseData.parse(content);
-          if (typeof parsed === "object" && !Array.isArray(parsed) && parsed !== null) {
-            const courseCount = Object.keys(parsed).length;
-            pendingImportDiff = computeImportDiff(parsed, courses);
-            showDropZoneFileInfo(file.name, file.size, courseCount, false);
-            showCourseMsg(els.importMsg, "info", "Loaded \"" + file.name + "\" (" + (file.size / 1024).toFixed(1) + " KB, " + courseCount + " courses).");
-
-            // Open diff preview modal
-            openImportPreviewModal(pendingImportDiff);
-          } else {
-            showDropZoneFileInfo(file.name, file.size, 0, true);
-            showCourseMsg(els.importMsg, "error", "The JSON file must list course codes with their course details. Check the sample format.");
-          }
-        } catch (err) {
+      try {
+        const parsed = CourseData.parse(uploadedJson);
+        if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+          const diff = computeImportDiff(parsed, courses);
+          showDropZoneFileInfo(file.name, file.size, Object.keys(parsed).length, false, diff);
+          if (stillUploading) openImportPreviewModal(diff);
+        } else {
           showDropZoneFileInfo(file.name, file.size, 0, true);
-          showCourseMsg(els.importMsg, "error", "Could not import this file. Check its JSON format against the sample and try again.");
+          if (stillUploading) showCourseMsg(els.importMsg, "error", "List course codes with their details inside { }.");
         }
+      } catch (_) {
+        showDropZoneFileInfo(file.name, file.size, 0, true);
+        if (stillUploading) showCourseMsg(els.importMsg, "error", "Check the file’s JSON format and try again.");
       }
     };
     reader.onerror = () => {
@@ -1726,7 +1772,6 @@
       .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
     updateTrashIndicator(softDeletedCourses.length);
     if (els.courseTableCard) els.courseTableCard.classList.add("trash-mode");
-    if (els.courseListHeader) els.courseListHeader.style.display = "none";
     if (els.trashActionsRow) els.trashActionsRow.style.display = softDeletedCourses.length && !query ? "flex" : "none";
     const notice = document.getElementById("trashNotice");
     if (notice) notice.style.display = entries.length && !query ? "block" : "none";
@@ -1921,10 +1966,10 @@
         if (currentFilter === "user") {
           emptyIcon.textContent = "📂";
           titleEl.textContent = "No custom courses";
-          subEl.textContent = "You haven't added any custom courses yet. Click \"Add / Import Courses\" below to create one.";
+          subEl.textContent = "Select Add courses to create a custom entry.";
         } else if (currentFilter === "edited") {
           emptyIcon.textContent = "📝";
-          titleEl.textContent = "No Edited Courses";
+          titleEl.textContent = "No edited courses";
           subEl.textContent = "Catalog courses you customize will appear here.";
         } else if (currentFilter === "official") {
           emptyIcon.textContent = "🏛️";
@@ -1932,7 +1977,7 @@
           subEl.textContent = "Update the catalog in Settings or import courses to get started.";
         } else {
           emptyIcon.textContent = "📚";
-          titleEl.textContent = "No Courses Available";
+          titleEl.textContent = "No courses available";
           subEl.textContent = "Import courses from JSON below or sync the catalog to get started.";
         }
         emptyState.appendChild(emptyIcon);
@@ -1940,73 +1985,55 @@
         emptyState.appendChild(subEl);
       }
 
-      if (els.courseListHeader) els.courseListHeader.style.display = "none";
       els.courseList.textContent = "";
       els.courseList.appendChild(emptyState);
       return;
     }
 
     if (els.courseTableCard) els.courseTableCard.classList.remove("trash-mode");
-    if (els.courseListHeader) {
-      els.courseListHeader.style.display = "grid";
-      if (els.colHeaderAction) els.colHeaderAction.textContent = "";
-    }
     els.courseList.textContent = "";
 
     const frag = document.createDocumentFragment();
+    const clashes = new Set(detectExamClashes(enrolledCourses, courses).flatMap(clash => clash.courses));
     entries.forEach(([code, courseData]) => {
-      const row = document.createElement("div");
-      row.className = "course-grid-row";
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "course-grid-row catalog-entry";
+      const clashing = clashes.has(code);
+      row.classList.toggle("is-clashing", clashing);
+      row.dataset.courseCode = code;
 
-      const name = typeof courseData === "object" && courseData !== null ? (courseData.name || "") : (courseData || "");
-
-      const codeEl = document.createElement("div");
+      const copy = document.createElement("span");
+      copy.className = "catalog-entry-copy";
+      const meta = document.createElement("span");
+      meta.className = "catalog-entry-meta";
+      const codeEl = document.createElement("span");
       codeEl.className = "course-row-code";
       appendSearchHighlightedText(codeEl, code, filter, true);
-      codeEl.title = code;
-
-      const nameEl = document.createElement("div");
-      nameEl.className = "course-row-name";
-      appendSearchHighlightedText(nameEl, name, filter);
-      nameEl.title = name;
+      meta.append(codeEl);
 
       const origin = getCourseOrigin(code);
-      const typeEl = document.createElement("div");
-      typeEl.className = "course-row-type";
-
-      const badge = document.createElement("span");
-      badge.className = `origin-badge ${origin.class}`;
-      badge.textContent = origin.label;
-      typeEl.appendChild(badge);
-
-      // Mark clashing enrolled courses
-      var activeClashes = detectExamClashes(enrolledCourses, courses);
-      for (var ci = 0; ci < activeClashes.length; ci++) {
-        if (activeClashes[ci].courses.indexOf(code) !== -1 && enrolledCourses.indexOf(code) !== -1) {
-          row.classList.add("is-clashing");
-          break;
-        }
+      if (origin.class !== "official") {
+        meta.append(reviewText("span", "origin-badge " + origin.class, origin.label));
       }
 
-      const arrowEl = document.createElement("div");
-      arrowEl.className = "course-row-arrow";
-      const arrowSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      arrowSvg.setAttribute("viewBox", "0 0 24 24");
-      const arrowPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      arrowPath.setAttribute("d", "M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z");
-      arrowSvg.appendChild(arrowPath);
-      arrowEl.appendChild(arrowSvg);
+      if (clashing) meta.append(reviewText("span", "routine-status danger", "Exam clash"));
 
-      row.appendChild(codeEl);
-      row.appendChild(nameEl);
-      row.appendChild(typeEl);
-      row.appendChild(arrowEl);
+      const name = normalizeCourseData(courseData).name;
+      if (name) {
+        const title = document.createElement("span");
+        title.className = "course-row-name";
+        appendSearchHighlightedText(title, name, filter);
+        copy.append(meta, title);
+      } else {
+        copy.append(meta);
+      }
 
-      row.addEventListener("click", () => {
-        openCourseDetails(code, courseData);
-      });
-
-      frag.appendChild(row);
+      const arrow = createIcon("chevron");
+      arrow.classList.add("catalog-entry-arrow");
+      row.append(copy, arrow);
+      row.addEventListener("click", () => openCourseDetails(code, courseData));
+      frag.append(row);
     });
 
     els.courseList.appendChild(frag);
@@ -2015,27 +2042,8 @@
   let detailsOriginView = "courses";
   const roadmapNavigationStack = [];
 
-  // Routine Markdown export
-  function getExamSlotTiming(slot) {
-    if (!slot) return null;
-    const value = String(slot).trim().toUpperCase();
-    const times = [
-      ["09:00 AM", "11:00 AM"],
-      ["11:30 AM", "01:30 PM"],
-      ["02:00 PM", "03:00 PM"],
-    ];
-    for (const [index, [start, end]] of times.entries()) {
-      const number = String(index + 1);
-      if (value.includes("T" + number) || value.includes("SLOT " + number) || value === number) {
-        return {
-          label: "T" + number,
-          time: `${start} – ${end}`,
-          start,
-          end
-        };
-      }
-    }
-    return { label: slot, time: slot, start: "", end: "" };
+  function examSlotTime(slot) {
+    return Object.hasOwn(examSlotTimes, slot) ? CourseData.formatExamSlotRange(examSlotTimes[slot]) : "";
   }
 
   /**
@@ -2095,8 +2103,7 @@
           slot = "N/A";
           timeText = "In-Class Evaluation";
         } else if (data.examSlot) {
-          var timing = getExamSlotTiming(data.examSlot);
-          timeText = timing && timing.time ? timing.time : data.examSlot;
+          timeText = examSlotTime(data.examSlot) || data.examSlot;
         }
 
         var prereqs = (data.prerequisites && data.prerequisites.length > 0)
@@ -2110,13 +2117,13 @@
     lines.push("");
     lines.push("---");
     lines.push("");
-    lines.push("## 🕒 UIU Exam Slot Timing Reference");
+    lines.push("## Exam slot times");
     lines.push("");
-    lines.push("| Slot | Reference time window | Description |");
-    lines.push("|:---|:---|:---|");
-    lines.push("| **T1** | `09:00 AM – 11:00 AM` | Morning Exam Slot |");
-    lines.push("| **T2** | `11:30 AM – 01:30 PM` | Midday Exam Slot |");
-    lines.push("| **T3** | `02:00 PM – 03:00 PM` | Afternoon Exam Slot |");
+    lines.push("Times use the exam slot settings on this device.");
+    lines.push("");
+    lines.push("| Slot | Time |");
+    lines.push("|:---|:---|");
+    Object.keys(examSlotTimes).forEach(slot => lines.push(`| **${slot}** | ${examSlotTime(slot)} |`));
     lines.push("");
     lines.push("---");
     lines.push("");
@@ -2130,11 +2137,10 @@
       lines.push("No conflicts were found in the available exam routine. Exams with missing times or in-class evaluations are not checked for time conflicts.");
     } else {
       if (clashes.length > 0) {
-        lines.push("### ❌ Direct Exam Clashes (Same Day & Same Slot)");
+        lines.push("### Exam time conflicts");
         clashes.forEach(function (c) {
-          var timing = getExamSlotTiming(c.slot);
-          var timeStr = timing && timing.time ? " (" + timing.time + ")" : "";
-          lines.push("- **" + c.day + ", Slot " + c.slot + timeStr + ":** " + c.courses.map(function (code) { return examCourseLabel(code, catalog); }).join("; "));
+          const slots = c.slots.map(examSlotLabel).join(" / ");
+          lines.push("- **" + c.day + " (" + slots + "):** " + c.courses.map(code => examCourseLabel(code, catalog)).join("; "));
         });
         lines.push("");
         lines.push("> **Planning suggestion:** Remove or replace conflicting courses in My Courses, then check your plan again.");
@@ -2145,9 +2151,7 @@
         lines.push("### ⚠️ Multiple Exams on the Same Day");
         sameDayExams.forEach(function (sde) {
           var courseListStr = sde.courses.map(function (c) {
-            var timing = getExamSlotTiming(c.slot);
-            var t = timing && timing.time ? " (" + c.slot + ": " + timing.time + ")" : (c.slot ? " (" + c.slot + ")" : "");
-            return "**" + examCourseLabel(c.code, catalog) + "**" + t;
+            return "**" + examCourseLabel(c.code, catalog) + "** · " + examSlotLabel(c.slot);
           }).join(", ");
           lines.push("- **" + sde.day + ":** " + sde.count + " exams scheduled (" + courseListStr + ")");
         });
@@ -2235,35 +2239,24 @@
   }
 
   function detectExamClashes(enrolledList, catalog) {
-    enrolledList = [...new Set(enrolledList)].filter(code => Object.hasOwn(catalog, code));
-    var slotMap = Object.create(null);
-    var clashes = [];
+    const clashes = [];
+    for (const { day, courses } of detectSameDayExams(enrolledList, catalog)) {
+      const grouped = new Map();
+      for (const { code, slot } of courses) {
+        if (!Object.hasOwn(examSlotTimes, slot)) continue;
+        if (!grouped.has(slot)) grouped.set(slot, []);
+        grouped.get(slot).push(code);
+      }
 
-    for (var i = 0; i < enrolledList.length; i++) {
-      var code = enrolledList[i];
-      var data = normalizeCourseData(catalog[code]);
-      var day = (data.examDay || "").trim();
-      var slot = (data.examSlot || "").trim();
-
-      if (!day || !slot) continue;
-      var lowerDay = day.toLowerCase();
-      var lowerSlot = slot.toLowerCase();
-      if (lowerDay === "n/a" || lowerDay === "none" || lowerDay === "in-class") continue;
-      if (lowerSlot === "n/a" || lowerSlot === "none") continue;
-
-      var key = day + "|" + slot;
-      if (!slotMap[key]) slotMap[key] = [];
-      slotMap[key].push(code);
-    }
-
-    for (var k in slotMap) {
-      if (Object.hasOwn(slotMap, k) && slotMap[k].length > 1) {
-        var parts = k.split("|");
-        clashes.push({
-          day: parts[0],
-          slot: parts[1],
-          courses: slotMap[k]
-        });
+      const slots = [...grouped.keys()].sort();
+      for (const [index, slot] of slots.entries()) {
+        const codes = grouped.get(slot);
+        if (codes.length > 1) clashes.push({ day, slots: [slot], courses: codes });
+        for (const other of slots.slice(index + 1)) {
+          if (CourseData.examSlotRangesOverlap(examSlotTimes[slot], examSlotTimes[other])) {
+            clashes.push({ day, slots: [slot, other], courses: [...codes, ...grouped.get(other)] });
+          }
+        }
       }
     }
     return clashes;
@@ -2306,8 +2299,8 @@
   function examSlotLabel(slot) {
     var value = (slot || "").trim();
     if (!value || /^(n\/a|none|tba)$/i.test(value)) return "time not listed";
-    var timing = getExamSlotTiming(value);
-    return value + (timing && timing.start && timing.time ? " (" + timing.time + ")" : "");
+    const time = examSlotTime(value);
+    return value + (time ? " (" + time + ")" : "");
   }
 
   function courseExamOverlap(code, enrolledList, catalog) {
@@ -2318,7 +2311,10 @@
       other !== code && normalizeCourseData(catalog[other]).examDay === day);
     if (!others.length) return null;
 
-    const conflicts = others.filter(other => slot && normalizeCourseData(catalog[other]).examSlot === slot);
+    const conflicts = others.filter(other => {
+      const otherSlot = normalizeCourseData(catalog[other]).examSlot;
+      return CourseData.examSlotRangesOverlap(examSlotTimes[slot], examSlotTimes[otherSlot]);
+    });
     return { day, slot, others, conflicts };
   }
 
@@ -2331,7 +2327,7 @@
       return {
         kind: "danger",
         text: "Exam time conflict on " + day + ", " + examSlotLabel(slot) +
-          ". This exam is scheduled at the same time as " + conflicts.map(other => examCourseLabel(other, catalog)).join("; ") +
+          ". This exam overlaps with " + conflicts.map(other => examCourseLabel(other, catalog)).join("; ") +
           ". Remove or replace conflicting courses in My Courses, then check your plan again."
       };
     }
@@ -2351,7 +2347,7 @@
     const byDay = new Map();
     clashes.forEach(function (clash) {
       if (!byDay.has(clash.day)) byDay.set(clash.day, new Set());
-      byDay.get(clash.day).add(clash.slot);
+      clash.slots.forEach(slot => byDay.get(clash.day).add(slot));
     });
     const conflictParts = Array.from(byDay).sort((a, b) => compareDays(a[0], b[0])).map(function ([day, slots]) {
       return day + " (" + Array.from(slots).sort(compareDays).join(", ") + ")";
@@ -2402,18 +2398,17 @@
     classroomForm.hidden = !open;
     classroomEdit.setAttribute("aria-expanded", String(open));
     classroomEdit.textContent = open ? "Cancel" : classroomSummary.textContent ? "Edit" : "Add section or room";
-    if (open) classroomSection.focus({ preventScroll: true });
+    if (open) classroomSection.focus();
   }
 
   function updateEnrolledUI() {
     var totalEnrolled = enrolledCourses.length;
-    var planningNote = document.getElementById("routinePlanningNote");
-    if (planningNote) planningNote.hidden = totalEnrolled === 0;
     var creditSummary = summarizeCourseCredits(enrolledCourses, courses);
     var clashes = detectExamClashes(enrolledCourses, courses);
-    var hasClashes = clashes.length > 0;
+    const clashingCodes = new Set(clashes.flatMap(clash => clash.courses));
     var sameDayExams = detectSameDayExams(enrolledCourses, courses);
-    var hasSameDay = sameDayExams.length > 0;
+    const clashDays = new Set(clashes.map(clash => clash.day));
+    const examCountsByDay = new Map(sameDayExams.map(({ day, count }) => [day, count]));
 
     // Update Home enrolled card
     if (els.homeEnrolledCard) {
@@ -2440,119 +2435,16 @@
     }
     if (els.clearEnrolledBtn) els.clearEnrolledBtn.style.display = totalEnrolled > 0 ? "inline-flex" : "none";
 
-    // Render clash alert banner
-    if (els.clashAlertBox) {
-      var shouldShowAlertBox = totalEnrolled > 0 && (hasClashes || hasSameDay);
-      if (shouldShowAlertBox) {
-        els.clashAlertBox.style.display = "flex";
-
-        var iconWrap = document.getElementById("clashAlertIconWrap");
-        if (iconWrap) {
-          while (iconWrap.firstChild) iconWrap.removeChild(iconWrap.firstChild);
-          var headSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          headSvg.setAttribute("viewBox", "0 0 24 24");
-          var headPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          if (hasClashes) {
-            headPath.setAttribute("d", "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z");
-          } else {
-            headPath.setAttribute("d", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z");
-          }
-          headSvg.appendChild(headPath);
-          iconWrap.appendChild(headSvg);
-        }
-
-        if (hasClashes) {
-          els.clashAlertBox.className = "clash-alert-box has-clash";
-          if (els.clashAlertTitle) {
-            els.clashAlertTitle.textContent = "Exam time conflicts";
-          }
-        } else {
-          els.clashAlertBox.className = "clash-alert-box is-warning";
-          if (els.clashAlertTitle) {
-            els.clashAlertTitle.textContent = "Multiple exams on the same day";
-          }
-        }
-
-        if (els.clashAlertSubtitle) {
-          els.clashAlertSubtitle.textContent = "";
-        }
-
-        if (els.clashAlertList) {
-          while (els.clashAlertList.firstChild) els.clashAlertList.removeChild(els.clashAlertList.firstChild);
-
-          // Direct slot clashes
-          clashes.forEach(function (c) {
-            var item = document.createElement("div");
-            item.className = "clash-item danger";
-
-            var bullet = document.createElement("span");
-            bullet.className = "clash-item-bullet";
-            bullet.textContent = "•";
-
-            var itemText = document.createElement("span");
-            itemText.className = "clash-item-text";
-
-            var dayLabel = document.createElement("strong");
-            dayLabel.textContent = c.day + " · " + examSlotLabel(c.slot) + ". ";
-            itemText.appendChild(dayLabel);
-
-            var coursesSpan = document.createElement("span");
-            coursesSpan.textContent = c.courses.map(function (code) { return examCourseLabel(code, courses); }).join("; ") + ". These exams are scheduled at the same time. Remove or replace conflicting courses in My Courses, then check your plan again.";
-            itemText.appendChild(coursesSpan);
-
-            item.appendChild(bullet);
-            item.appendChild(itemText);
-            els.clashAlertList.appendChild(item);
-          });
-
-          // Same-day exams
-          sameDayExams.forEach(function (sd) {
-            var hasDistinctSlots = false;
-            for (var a = 0; a < sd.courses.length; a++) {
-              for (var b = a + 1; b < sd.courses.length; b++) {
-                if (sd.courses[a].slot !== sd.courses[b].slot) {
-                  hasDistinctSlots = true;
-                  break;
-                }
-              }
-              if (hasDistinctSlots) break;
-            }
-
-            if (hasDistinctSlots || clashes.length === 0) {
-              var courseSummaries = sd.courses.map(function (c) {
-                return examCourseLabel(c.code, courses) + " — " + examSlotLabel(c.slot);
-              });
-              var item = document.createElement("div");
-              item.className = "clash-item warning";
-
-              var bullet = document.createElement("span");
-              bullet.className = "clash-item-bullet";
-              bullet.textContent = "•";
-
-              var itemText = document.createElement("span");
-              itemText.className = "clash-item-text";
-
-              var dayLabel = document.createElement("strong");
-              dayLabel.textContent = sd.count + " exams on " + sd.day + ". ";
-              itemText.appendChild(dayLabel);
-
-              var coursesSpan = document.createElement("span");
-              coursesSpan.textContent = courseSummaries.join("; ") + ". Review the exam times and plan your preparation.";
-              itemText.appendChild(coursesSpan);
-
-              item.appendChild(bullet);
-              item.appendChild(itemText);
-              els.clashAlertList.appendChild(item);
-            }
-          });
-        }
-      } else {
-        els.clashAlertBox.style.display = "none";
-      }
+    const routineStatus = sameDayExams.map(({ day, count }) =>
+      `${count} exams on ${day}.${clashDays.has(day) ? " Exam clash." : ""}`
+    ).join(" ");
+    if (els.examRoutineStatus.textContent !== routineStatus) {
+      els.examRoutineStatus.textContent = routineStatus;
     }
 
     // Render cards or empty state
     if (els.myCoursesEmptyState && els.myCoursesList && els.enrolledSummaryCard) {
+      els.myCoursesList.replaceChildren();
       if (totalEnrolled === 0) {
         els.myCoursesEmptyState.style.display = "flex";
         els.myCoursesList.style.display = "none";
@@ -2562,31 +2454,37 @@
         els.myCoursesList.style.display = "flex";
         els.enrolledSummaryCard.style.display = "flex";
 
-        while (els.myCoursesList.firstChild) {
-          els.myCoursesList.removeChild(els.myCoursesList.firstChild);
-        }
+        const plan = enrolledCourses.map(code => ({ code, ...normalizeCourseData(courses[code]) }));
+        const dayOrder = day => day.startsWith("Day ") ? Number(day.slice(4)) : day === "In-Class" ? Number.MAX_SAFE_INTEGER - 1 : Number.MAX_SAFE_INTEGER;
+        plan.sort((a, b) => dayOrder(a.examDay) - dayOrder(b.examDay) ||
+          (a.examSlot || "Z").localeCompare(b.examSlot || "Z") || a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-        enrolledCourses.forEach(function (code) {
+        let currentGroup;
+        let currentDay;
+        plan.forEach(({ code, name, credits, examDay, examSlot }) => {
           var cData = courses[code];
-          var name = typeof cData === "object" && cData !== null ? (cData.name || "") : (cData || "");
-          var credits = normalizeCourseData(cData).credits;
-          var examDay = typeof cData === "object" && cData !== null && cData.examDay ? cData.examDay : "";
-          var examSlot = typeof cData === "object" && cData !== null && cData.examSlot ? cData.examSlot : "";
-
-          var notice = buildCourseExamNotice(code, enrolledCourses, courses);
-          var isCourseClashing = !!notice && notice.kind === "danger";
-          var isCourseSameDay = !!notice && notice.kind === "warning";
-          var clashDetailsText = notice ? notice.text : "";
-          var sameDayDetailsText = clashDetailsText;
+          if (currentDay !== examDay) {
+            currentDay = examDay;
+            currentGroup = document.createElement("section");
+            currentGroup.className = "routine-group";
+            const heading = examDay === "In-Class" ? "In-class assessments" : examDay || "Exam dates pending";
+            currentGroup.setAttribute("aria-label", heading);
+            const dayHeader = document.createElement("div");
+            dayHeader.className = "routine-group-heading";
+            dayHeader.append(reviewText("h3", "routine-group-title", heading));
+            const examCount = examCountsByDay.get(examDay);
+            if (examCount) {
+              const hasClash = clashDays.has(examDay);
+              dayHeader.classList.add(hasClash ? "has-clash" : "has-same-day");
+              const status = `${examCount} exams${hasClash ? " · Exam clash" : ""}`;
+              dayHeader.append(reviewText("span", "routine-group-status", status));
+            }
+            currentGroup.append(dayHeader);
+            els.myCoursesList.append(currentGroup);
+          }
 
           var card = document.createElement("div");
-          var cardClass = "enrolled-course-card";
-          if (isCourseClashing) {
-            cardClass += " is-clashing";
-          } else if (isCourseSameDay) {
-            cardClass += " has-same-day";
-          }
-          card.className = cardClass;
+          card.className = "enrolled-course-card";
 
           var header = document.createElement("div");
           header.className = "enrolled-card-header";
@@ -2633,74 +2531,20 @@
 
           var nameDiv = document.createElement("div");
           nameDiv.className = "enrolled-card-name";
-          nameDiv.textContent = name;
+          nameDiv.textContent = name || "Course details unavailable";
           nameDiv.title = name;
 
           var routineRow = document.createElement("div");
           routineRow.className = "enrolled-card-routine-row";
 
-          var slotChip = document.createElement("span");
-          var lowerDay = (examDay || "").trim().toLowerCase();
-          if (lowerDay === "in-class") {
-            slotChip.className = "routine-slot-badge lab-slot";
-            var labText = document.createElement("span");
-            labText.textContent = "📝 In-Class Evaluation";
-            slotChip.appendChild(labText);
-          } else if (examDay || examSlot) {
-            slotChip.className = "routine-slot-badge";
-            var calIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            calIcon.setAttribute("viewBox", "0 0 24 24");
-            var calPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            calPath.setAttribute("d", "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z");
-            calIcon.appendChild(calPath);
-            slotChip.appendChild(calIcon);
-
-            var timing = getExamSlotTiming(examSlot);
-            var slotLabel = document.createElement("span");
-            slotLabel.className = "routine-slot-label";
-            slotLabel.textContent = "Exam: " + (examDay ? examDay : "") + (examDay && examSlot ? " • " : "") + (examSlot ? examSlot : "");
-            slotChip.appendChild(slotLabel);
-
-            if (timing && timing.time && timing.time !== examSlot) {
-              var timeSpan = document.createElement("span");
-              timeSpan.className = "routine-slot-time";
-              timeSpan.textContent = "(" + timing.time + ")";
-              slotChip.appendChild(timeSpan);
-            }
-          } else {
-            slotChip.className = "routine-slot-badge pending-slot";
-            var pendingText = document.createElement("span");
-            pendingText.textContent = "🕒 Routine Pending / TBA";
-            slotChip.appendChild(pendingText);
+          if (examDay !== "In-Class" && (examDay || examSlot)) {
+            if (examSlot) routineRow.append(reviewText("span", "routine-slot-badge", examSlot));
+            const timing = examSlotTime(examSlot) || "Exam time pending";
+            routineRow.append(reviewText("span", "routine-time", timing));
           }
-          routineRow.appendChild(slotChip);
 
-          if (isCourseClashing) {
-            var clashPill = document.createElement("div");
-            clashPill.className = "enrolled-card-clash-banner";
-            var warnIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            warnIcon.setAttribute("viewBox", "0 0 24 24");
-            var warnPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            warnPath.setAttribute("d", "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z");
-            warnIcon.appendChild(warnPath);
-            var clashMsg = document.createElement("span");
-            clashMsg.textContent = clashDetailsText;
-            clashPill.appendChild(warnIcon);
-            clashPill.appendChild(clashMsg);
-            routineRow.appendChild(clashPill);
-          } else if (isCourseSameDay) {
-            var sameDayPill = document.createElement("div");
-            sameDayPill.className = "enrolled-card-sameday-banner";
-            var sameDayIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            sameDayIcon.setAttribute("viewBox", "0 0 24 24");
-            var sameDayPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            sameDayPath.setAttribute("d", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z");
-            sameDayIcon.appendChild(sameDayPath);
-            var sameDayMsg = document.createElement("span");
-            sameDayMsg.textContent = sameDayDetailsText;
-            sameDayPill.appendChild(sameDayIcon);
-            sameDayPill.appendChild(sameDayMsg);
-            routineRow.appendChild(sameDayPill);
+          if (clashingCodes.has(code)) {
+            routineRow.append(reviewText("span", "routine-status danger", "Time overlap"));
           }
 
           card.style.cursor = "pointer";
@@ -2725,6 +2569,7 @@
 
           card.appendChild(header);
           card.appendChild(nameDiv);
+          if (routineRow.childElementCount) card.appendChild(routineRow);
           const classroomLabel = formatClassroom(classrooms[code]);
           if (classroomLabel) {
             const roomLine = document.createElement("div");
@@ -2745,10 +2590,9 @@
             });
             card.appendChild(addClassroom);
           }
-          card.appendChild(routineRow);
           card.appendChild(footerRow);
 
-          els.myCoursesList.appendChild(card);
+          currentGroup.append(card);
         });
       }
     }
@@ -2887,9 +2731,10 @@
       const course = document.createElement("strong");
       course.textContent = examCourseLabel(other, courses);
       const time = document.createElement("span");
-      const sameTime = conflicts.includes(other);
-      time.classList.toggle("same-time", sameTime);
-      time.textContent = examSlotLabel(normalizeCourseData(courses[other]).examSlot) + (sameTime ? " · Same time" : "");
+      const otherSlot = normalizeCourseData(courses[other]).examSlot;
+      const overlaps = conflicts.includes(other);
+      time.classList.toggle("same-time", overlaps);
+      time.textContent = examSlotLabel(otherSlot) + (overlaps ? slot === otherSlot ? " · Same time" : " · Times overlap" : "");
       item.append(course, time);
       list.append(item);
     }
@@ -3010,8 +2855,9 @@
       els.flowOriginBadge.setAttribute("aria-label", "Course type: " + origin.label);
     }
     var cData = normalizeCourseData(viewCatalog[code]);
+    renderDetailOverview(cData);
     if (els.flowCourseSubtitle) {
-      els.flowCourseSubtitle.textContent = code + (cData.name ? " · " + cData.name : "");
+      els.flowCourseSubtitle.textContent = "Requirements and course dependencies";
     }
     if (els.flowHeroTitle) {
       els.flowHeroTitle.textContent = cData.name || code;
@@ -3028,10 +2874,8 @@
       var note = [graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "", (cData.prerequisiteNote || "").trim(), ...new Set(review)].filter(Boolean).join(" · ");
       if (note) {
         els.flowPrereqNoteText.textContent = note;
-        els.flowPrereqNoteCard.style.display = "flex";
-      } else {
-        els.flowPrereqNoteCard.style.display = "none";
       }
+      els.flowPrereqNoteCard.hidden = !note;
     }
 
     // Render prerequisite chain
@@ -3109,7 +2953,7 @@
           requirements.textContent = !inCatalog ? "Not in catalog · requirements unknown" :
             (requiredCodes.length ? "Requires: " + requiredCodes.join(" + ") : "Prerequisites not listed");
           if (chain.directCodes.includes(prereqCode)) requirements.textContent += " · Required for " + code;
-          if (pData && pData.prerequisiteNote) requirements.textContent += " · " + pData.prerequisiteNote;
+          if (pData?.prerequisiteNote) requirements.textContent += " · Additional requirements";
           card.appendChild(requirements);
 
           if (inCatalog) {
@@ -3179,7 +3023,7 @@
         unlockRequirements.textContent = "Requires: " + (uData.prerequisites || []).filter(function (p) {
           return p && p.toUpperCase() !== "NONE";
         }).join(" + ");
-        if (uData.prerequisiteNote) unlockRequirements.textContent += " · " + uData.prerequisiteNote;
+        if (uData?.prerequisiteNote) unlockRequirements.textContent += " · Additional requirements";
         card.appendChild(unlockRequirements);
 
         if (inCatalog) {
@@ -3286,6 +3130,25 @@
       ? "Your changes are being saved" : "Save your changes before opening a GitHub draft";
   }
 
+  function setDetailsEditor(open, focus = false) {
+    els.detailOverview.hidden = open;
+    els.detailsForm.hidden = !open;
+    els.detailEditBtn.setAttribute("aria-expanded", String(open));
+    if (focus) (open ? els.detailName : els.detailEditBtn).focus();
+  }
+
+  function renderDetailOverview({ examDay, examSlot, credits, prerequisites, prerequisiteNote }) {
+    const exam = examDay === "In-Class" ? "In-class evaluation" :
+      [examDay, examSlot && examSlotLabel(examSlot)].filter(Boolean).join(" · ");
+    document.getElementById("detailExamSummary").textContent = exam || "Schedule pending";
+    document.getElementById("detailCreditSummary").textContent = credits ?? "Not listed";
+    document.getElementById("detailPrereqSummary").textContent = prerequisites[0] === "None"
+      ? "None" : prerequisites.join(", ") || "Not listed";
+    const note = document.getElementById("detailRequirementNote");
+    note.hidden = !prerequisiteNote;
+    document.getElementById("detailRequirementText").textContent = prerequisiteNote;
+  }
+
   function openCourseDetails(code, courseData, originView = "courses", restoringRoadmap = false) {
     if (originView === "flow" && currentEditingCode && !restoringRoadmap) {
       const flowBody = els.prereqFlowView?.querySelector(".flow-body");
@@ -3297,6 +3160,7 @@
         detailsScrollTop: detailsBody?.scrollTop || 0,
         prerequisitesOpen: document.getElementById("prereqChainCard")?.open,
         unlocksOpen: document.getElementById("unlocksCard")?.open,
+        notesOpen: els.flowPrereqNoteCard.open,
         focusCode: code
       });
     } else if (!restoringRoadmap && originView !== "flow") {
@@ -3304,7 +3168,10 @@
     }
     detailsOriginView = originView;
     currentEditingCode = code;
+    setDetailsEditor(false);
     setClassroomEditor(false);
+    els.flowPrereqNoteCard.open = false;
+    document.getElementById("detailRequirementNote").open = false;
     if (els.detailsBackBtn) {
       const parent = roadmapNavigationStack[roadmapNavigationStack.length - 1];
       const label = originView === "flow" && parent ? "Back to " + parent.code + " roadmap" :
@@ -3314,6 +3181,7 @@
     }
     els.detailsCourseCode.textContent = code;
     courseData = courseData || courses[code];
+    document.querySelector(".details-view .body").scrollTop = 0;
 
     const name = typeof courseData === "object" && courseData !== null ? (courseData.name || "") : (courseData || "");
     if (els.detailsCourseSubtitle) {
@@ -3329,7 +3197,6 @@
     }
 
     const examDay = typeof courseData === "object" && courseData !== null ? (courseData.examDay || "") : "";
-    const examSlot = typeof courseData === "object" && courseData !== null ? (courseData.examSlot || "") : "";
     const prerequisites = typeof courseData === "object" && courseData !== null && courseData.prerequisites ? courseData.prerequisites.join(", ") : "";
 
     els.detailName.value = name;
@@ -3339,7 +3206,7 @@
     }
     els.detailDay.value = examDay;
     els.detailDay.disabled = isLabOrInClass;
-    els.detailSlot.value = examSlot;
+    els.detailSlot.value = normalizeCourseData(courseData).examSlot;
     els.detailSlot.disabled = isLabOrInClass;
 
     const hasExplicitNonePrereq = (typeof courseData === "object" && courseData !== null && Array.isArray(courseData.prerequisites) && courseData.prerequisites.length === 1 && courseData.prerequisites[0].toLowerCase() === "none");
@@ -3356,6 +3223,7 @@
 
     els.detailDelBtn.disabled = false;
     els.detailDelBtn.title = "";
+    els.detailTrashFeedback.hidden = true;
 
     els.viewWrapper.classList.add("show-details");
     els.viewWrapper.classList.remove("show-courses", "show-settings", "show-trash", "show-import", "show-flow");
@@ -3431,6 +3299,7 @@
         const unlocks = document.getElementById("unlocksCard");
         if (prerequisites) prerequisites.open = previous.prerequisitesOpen;
         if (unlocks) unlocks.open = previous.unlocksOpen;
+        els.flowPrereqNoteCard.open = previous.notesOpen;
         const flowBody = els.prereqFlowView?.querySelector(".flow-body");
         const detailsBody = document.querySelector(".details-view .body");
         if (flowBody) flowBody.scrollTop = previous.scrollTop;
@@ -3445,6 +3314,8 @@
       }
     } else {
       els.viewWrapper.classList.add("show-courses");
+      const row = [...els.courseList.querySelectorAll(".catalog-entry")].find(entry => entry.dataset.courseCode === currentEditingCode);
+      syncPopupView(row || els.courseSearch);
     }
   }
 
@@ -3474,6 +3345,11 @@
       openCourseDetails.savedCourse = result.course;
       openCourseDetails.formSnapshot = savedSnapshot || detailsFormSnapshot();
       updateDetailsSaveState();
+      if (!detailsFormHasChanges() && !els.detailsForm.hidden) {
+        const detailsActive = !!els.detailsForm.closest(".view:not([inert])") && !els.viewWrapper.inert;
+        const focused = document.activeElement;
+        setDetailsEditor(false, detailsActive && (focused === document.body || els.detailsForm.contains(focused)));
+      }
     }
     showToast("Changes saved on this device", "success");
   }
@@ -3984,7 +3860,73 @@
     }
   }
 
+  function setupExamSlotSettings() {
+    const form = document.getElementById("examSlotTimesForm");
+    const fields = document.getElementById("examSlotFields");
+    const save = document.getElementById("saveExamSlotTimes");
+    const feedback = document.getElementById("examSlotFeedback");
+    const slots = Object.keys(CourseData.defaultExamSlotTimes);
+
+    const input = (slot, edge) => form.elements.namedItem(slot + "-" + edge);
+    const read = () => Object.fromEntries(slots.map(slot => [slot, {
+      start: input(slot, "start").value,
+      end: input(slot, "end").value
+    }]));
+    const refresh = () => {
+      save.disabled = JSON.stringify(read()) === JSON.stringify(examSlotTimes);
+      clearTimeout(feedback._messageTimer);
+      feedback.style.display = "none";
+      feedback.replaceChildren();
+    };
+    const fill = times => {
+      slots.forEach(slot => {
+        input(slot, "start").value = times[slot].start;
+        input(slot, "end").value = times[slot].end;
+      });
+      refresh();
+    };
+
+    fill(examSlotTimes);
+    form.addEventListener("input", refresh);
+    document.getElementById("loadDefaultExamSlotTimes").addEventListener("click", () => {
+      fill(CourseData.defaultExamSlotTimes);
+      showCourseMsg(feedback, "info", save.disabled ? "Default times are already saved." : "Default times loaded. Select Save times to apply.");
+    });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (fields.disabled || save.disabled) return;
+
+      const next = read();
+      const invalid = slots.find(slot => !CourseData.isValidExamSlotRange(next[slot]));
+      if (invalid) {
+        showCourseMsg(feedback, "error", invalid + " needs a start time before its end time.");
+        input(invalid, next[invalid].start ? "end" : "start").focus();
+        return;
+      }
+
+      fields.disabled = true;
+      try {
+        await chrome.storage.local.set({ examSlotTimes: next });
+      } catch (_) {
+        showCourseMsg(feedback, "error", "Could not save the exam slot times. Try again.");
+        return;
+      } finally {
+        fields.disabled = false;
+      }
+      examSlotTimes = next;
+      updateEnrolledUI();
+      if (!isTrashMode) renderCourseList(searchQuery);
+      if (currentEditingCode) {
+        const activeCatalog = prerequisiteCatalog(currentEditingCode, courses).catalog;
+        renderDetailOverview(normalizeCourseData(activeCatalog[currentEditingCode]));
+      }
+      refresh();
+      showCourseMsg(feedback, "success", "Exam slot times saved.");
+    });
+  }
+
   function attachEventListeners() {
+    setupExamSlotSettings();
     classroomEdit.addEventListener("click", () => {
       setClassroomEditor(classroomForm.hidden);
     });
@@ -4049,17 +3991,6 @@
 
     els.contribModalCloseBtn?.addEventListener("click", closeContributionModal);
     els.contribModalDoneBtn?.addEventListener("click", closeContributionModal);
-
-    const dismissWelcomeCard = () => {
-      if (els.viewWrapper) {
-        els.viewWrapper.classList.remove("show-welcome");
-      }
-      chrome.storage.local.set({ welcomeDismissed: true });
-      syncPopupView(els.openCoursesBtn);
-    };
-
-    els.welcomeDismissBtn?.addEventListener("click", dismissWelcomeCard);
-    els.welcomeActionBtn?.addEventListener("click", dismissWelcomeCard);
 
     els.contribReportIssueBtn?.addEventListener("click", () => {
       closeContributionModal();
@@ -4216,22 +4147,37 @@
     });
 
     // Catalog navigation
-    els.openCoursesBtn?.addEventListener("click", () => {
+    const openCatalog = () => {
       isTrashMode = false;
       els.coursesPanelTitle.textContent = "Course catalog";
       updateCourseCount();
       updateEnrolledUI();
       updateSearchClearBtn();
       if (els.courseTableCard) els.courseTableCard.classList.remove("trash-mode");
-      if (els.colHeaderAction) els.colHeaderAction.textContent = "";
       if (els.exportCoursesBtn) els.exportCoursesBtn.style.display = "grid";
       els.viewTrashBtn.style.display = "grid";
       els.courseFilterRow.style.display = "flex";
       els.openImportBtn.style.display = "flex";
       renderCourseList(searchQuery);
       els.viewWrapper.classList.add("show-courses");
-    });
+    };
+    els.openCoursesBtn?.addEventListener("click", openCatalog);
 
+    const dismissWelcome = () => {
+      els.viewWrapper.classList.remove("show-welcome");
+      chrome.storage.local.set({ welcomeDismissed: true }).catch(() => {
+        showToast("Could not save your welcome preference.", "error");
+      });
+    };
+    els.welcomeActionBtn?.addEventListener("click", () => {
+      dismissWelcome();
+      openCatalog();
+      syncPopupView();
+    });
+    els.welcomeDismissBtn?.addEventListener("click", () => {
+      dismissWelcome();
+      syncPopupView(els.openCoursesBtn);
+    });
     // My Courses view routing
     const openMyCourses = () => {
       els.viewWrapper.classList.remove("show-courses", "show-details", "show-import", "show-settings");
@@ -4339,7 +4285,8 @@
           const addBtn = document.createElement("button");
           addBtn.type = "button";
           addBtn.className = "btn-suggestion-add";
-          addBtn.textContent = "+ Add";
+          addBtn.textContent = "Add";
+          addBtn.setAttribute("aria-label", "Add " + code + " to My Courses");
 
           chipsDiv.appendChild(addBtn);
 
@@ -4559,6 +4506,11 @@
     });
 
 
+    els.detailEditBtn.addEventListener("click", () => setDetailsEditor(true, true));
+    document.getElementById("detailEditCancelBtn").addEventListener("click", () => {
+      requestDetailsNavigation(() => setDetailsEditor(false, true));
+    });
+
     els.detailSaveBtn?.addEventListener("click", async () => {
       if (!currentEditingCode || detailsSaveInProgress() || !detailsFormHasChanges()) return;
 
@@ -4625,6 +4577,7 @@
         return;
       }
 
+      els.detailTrashFeedback.hidden = true;
       pendingAction = "move-to-trash";
       pendingTarget = code;
       const name = normalizeCourseData(courses[code]).name;
@@ -4669,7 +4622,13 @@
         try {
           await moveCourseToTrash(target);
         } catch (_) {
-          showToast("Could not move this course to Trash. Try again.", "error");
+          const message = "Could not move this course to Trash. Try again.";
+          if (currentEditingCode === target && els.detailDelBtn.closest(".view:not([inert])")) {
+            els.detailTrashFeedback.hidden = false;
+            showCourseMsg(els.detailTrashFeedback, "error", message);
+          } else {
+            showToast(message, "error");
+          }
         } finally {
           els.detailDelBtn.disabled = false;
         }
@@ -4761,7 +4720,7 @@
     });
 
     els.copySampleBtn?.addEventListener("click", async () => {
-      const sample = els.jsonInput.placeholder;
+      const sample = document.getElementById("jsonExample").textContent;
       try {
         await navigator.clipboard.writeText(sample);
         const textSpan = els.copySampleBtn.querySelector("span");
@@ -4797,9 +4756,6 @@
 
     els.jsonInput?.addEventListener("input", () => {
       updateJsonBadge();
-      if (!els.jsonInput.value.trim()) {
-        clearDropZoneFileInfo();
-      }
     });
 
     // Normalize course form inputs
@@ -4822,7 +4778,6 @@
       els.singleCourseCode,
       els.singleCourseName,
       els.singleCourseDay,
-      els.singleCourseSlot,
       els.singleCourseCredits,
       els.singleCoursePrereq,
       els.singleCoursePrereqNote
@@ -4854,7 +4809,6 @@
       if (els.routineInputsRow) els.routineInputsRow.style.display = isRoutine ? "grid" : "none";
       if (!isRoutine) {
         if (els.singleCourseDay) els.singleCourseDay.value = "In-Class";
-        if (els.singleCourseSlot) els.singleCourseSlot.value = "";
       } else {
         if (els.singleCourseDay && els.singleCourseDay.value === "In-Class") {
           els.singleCourseDay.value = "";
@@ -4881,10 +4835,7 @@
         els.detailDay.disabled = isChecked;
         els.detailDay.value = isChecked ? "In-Class" : "";
       }
-      if (els.detailSlot) {
-        els.detailSlot.disabled = isChecked;
-        els.detailSlot.value = "";
-      }
+      if (els.detailSlot) els.detailSlot.disabled = isChecked;
     });
 
     els.detailNoPrereq?.addEventListener("change", () => {
@@ -5109,38 +5060,9 @@
       els.singleCourseCode?.focus();
     });
 
-    // Import and merge handler
-    els.importBtn?.addEventListener("click", async () => {
-      const raw = els.jsonInput.value.trim();
-      if (!raw) {
-        showCourseMsg(els.importMsg, "error", "Please paste or enter JSON course data before importing.");
-        els.jsonInput.focus();
-        return;
-      }
-
-      const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-      if (new Blob([raw]).size > MAX_IMPORT_BYTES) {
-        showCourseMsg(els.importMsg, "error", "This import is larger than 2 MB. Choose a smaller file or split it into smaller imports.");
-        return;
-      }
-
-      let parsed;
-      try {
-        parsed = CourseData.parse(raw);
-      } catch (e) {
-        showCourseMsg(els.importMsg, "error", "Could not read this JSON. Check commas, quotation marks, and brackets against the sample.");
-        return;
-      }
-
-      if (typeof parsed !== "object" || Array.isArray(parsed) || parsed === null) {
-        showCourseMsg(els.importMsg, "error", 'List course codes with their details inside { }. Use the sample to check the format.');
-        return;
-      }
-
-      const diff = computeImportDiff(parsed, courses);
-
-      openImportPreviewModal(diff);
-    });
+    els.importUploadSource.addEventListener("change", () => setImportSource("file"));
+    els.importPasteSource.addEventListener("change", () => setImportSource("paste"));
+    els.importBtn?.addEventListener("click", () => reviewJsonImport(els.jsonInput.value));
 
     els.previewCloseBtn?.addEventListener("click", closeImportPreviewModal);
     els.previewCancelBtn?.addEventListener("click", closeImportPreviewModal);
@@ -5189,13 +5111,6 @@
 
     els.fileDropZone?.addEventListener("click", (e) => {
       if (!els.fileDropZone.classList.contains("has-file")) {
-        els.jsonFileInput?.click();
-      }
-    });
-
-    els.fileDropZone?.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && !els.fileDropZone.classList.contains("has-file")) {
-        e.preventDefault();
         els.jsonFileInput?.click();
       }
     });
@@ -5252,7 +5167,6 @@
       }
       els.jsonInput.value = "";
       updateJsonBadge();
-      clearDropZoneFileInfo();
       els.jsonInput.focus();
       showCourseMsg(els.importMsg, "info", "Editor cleared.");
     });
@@ -5381,6 +5295,7 @@
 
     els.modeRadios?.forEach(radio => {
       radio.addEventListener("change", async () => {
+        updateDisplayModeHint(radio.value);
         await chrome.storage.local.set({ mode: radio.value });
       });
     });
@@ -5494,5 +5409,8 @@
     attributeFilter: ["class"]
   });
 
-  init();
+  init().catch(error => {
+    console.error("Could not open the extension popup", error);
+    showToast("Could not load extension data. Close and reopen the popup to try again.", "error");
+  });
 })();

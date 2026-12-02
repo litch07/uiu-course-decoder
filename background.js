@@ -1,6 +1,5 @@
-// Background service worker
-
-importScripts("course-data.js");
+// The Firefox event page loads course-data.js through the manifest.
+if (typeof importScripts === "function") importScripts("course-data.js");
 
 const COURSES_URL = chrome.runtime.getURL("courses.json");
 
@@ -12,9 +11,9 @@ function queueCatalogWrite(task) {
   return write;
 }
 
-async function loadAndStoreCourses(mutation, pruneIdenticalOverrides = false) {
+async function loadAndStoreCourses(mutation) {
   try {
-    return await queueCatalogWrite(() => writeCatalog(mutation, pruneIdenticalOverrides));
+    return await queueCatalogWrite(() => writeCatalog(mutation));
   } catch (err) {
     console.error("[CourseDecoder] Failed to save catalog:", err);
     return { ok: false };
@@ -36,7 +35,7 @@ function normalizeClassroom(room, section) {
 }
 
 // Merge bundled, remote, and custom user courses with local precedence
-async function writeCatalog(mutation, pruneIdenticalOverrides) {
+async function writeCatalog(mutation) {
   const type = mutation?.type;
   if (type === "UPDATE_COURSE_PLAN") {
     const { enrolledCourses = [], classrooms = {} } = await chrome.storage.local.get(["enrolledCourses", "classrooms"]);
@@ -144,7 +143,7 @@ async function writeCatalog(mutation, pruneIdenticalOverrides) {
     Object.assign(updatesToSave, { remoteCourses: remote, lastSyncedAt: mutation.lastSyncedAt, lastSyncResult: mutation.lastSyncResult });
   }
 
-  if (pruneIdenticalOverrides) {
+  if (!mutation || type === "APPLY_CATALOG_UPDATE") {
     const official = CourseData.mergeCatalog(bundled, remote);
     for (const [code, override] of Object.entries(user)) {
       const baseline = official[code];
@@ -276,15 +275,22 @@ async function reviewCatalogSync(previewOnly, candidate, expectedRevision) {
 
     data = CourseData.validateCatalog(data);
 
-    // Compute diff against previous catalog baseline
-    const { remoteCourses: prevRemote } = await chrome.storage.local.get("remoteCourses");
+    const { remoteCourses: prevRemote, userCourses, softDeletedCourses, hardDeletedCourses } =
+      await chrome.storage.local.get(["remoteCourses", "userCourses", "softDeletedCourses", "hardDeletedCourses"]);
     const revision = JSON.stringify(prevRemote || {});
     if (!previewOnly && (expectedRevision === null || expectedRevision !== revision)) throw new Error("Catalog changed since review. Check for updates again.");
-    let bundled = {};
-    try {
-      const bRes = await fetch(COURSES_URL);
-      if (bRes.ok) bundled = await bRes.json();
-    } catch (_) { }
+    const bundledResponse = await fetch(COURSES_URL);
+    if (!bundledResponse.ok) throw new Error("Could not read the bundled catalog.");
+    const bundled = await bundledResponse.json();
+
+    // Compare the combined catalogs so existing missing references from Trash do not block an update.
+    const currentCatalog = CourseData.mergeCatalog(bundled, prevRemote, userCourses, softDeletedCourses, hardDeletedCourses);
+    const updatedCatalog = CourseData.mergeCatalog(bundled, data, userCourses, softDeletedCourses, hardDeletedCourses);
+    const issueKey = issue => JSON.stringify([issue.type, issue.code, issue.prerequisite, issue.curriculum]);
+    const existingIssues = new Set(CourseData.audit(currentCatalog).map(issueKey));
+    const conflict = CourseData.audit(updatedCatalog).find(issue =>
+      issue.severity === "error" && (issue.type === "cycle" || !existingIssues.has(issueKey(issue))));
+    if (conflict) throw new Error("The update conflicts with your saved catalog. " + conflict.message + ".");
 
     const prevOfficial = CourseData.mergeCatalog(bundled, prevRemote);
     const nextOfficial = CourseData.mergeCatalog(bundled, data);
@@ -368,7 +374,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // Initialize default settings on first install
   const existing = await chrome.storage.local.get(["mode", "allowedSites"]);
   if (!existing.mode) await chrome.storage.local.set({ mode: "highlight" });
-  if (!existing.allowedSites || existing.allowedSites.length === 0) {
+  if (!Array.isArray(existing.allowedSites)) {
     await chrome.storage.local.set({ allowedSites: DEFAULT_ALLOWED_SITES });
     existing.allowedSites = DEFAULT_ALLOWED_SITES;
   }
@@ -406,10 +412,6 @@ chrome.runtime.onStartup.addListener(async () => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === "RELOAD_COURSES") {
-    loadAndStoreCourses(null, message.pruneIdenticalOverrides === true).then(sendResponse);
-    return true;
-  }
   if (["ADD_COURSES", "EDIT_COURSE", "UPDATE_TRASH", "RESET_CATALOG", "UPDATE_COURSE_PLAN", "DISMISS_SYNC_RESULT"].includes(message.type)) {
     loadAndStoreCourses(message).then(sendResponse);
     return true;

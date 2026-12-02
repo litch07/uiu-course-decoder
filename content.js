@@ -222,12 +222,18 @@
     return result;
   }
 
+  function isExamTableCell(cell) {
+    if (!cell) return false;
+    const location = cell.ownerDocument.location;
+    return isSheetContext(cell) || (location?.hostname === "ucam.uiu.ac.bd" &&
+      /^\/Student\/ExamRoutineViewer\.aspx$/i.test(location.pathname));
+  }
+
   function prepareInlineLayout(wrap, parent, data) {
     const tableCell = parent.closest("td, th");
     const gridCell = parent.closest("[role='cell'], [role='gridcell'], .grid-cell");
     const location = parent.ownerDocument.location;
-    const examTable = !!tableCell && (isSheetContext(parent) ||
-      (location.hostname === "ucam.uiu.ac.bd" && /^\/Student\/ExamRoutineViewer\.aspx$/i.test(location.pathname)));
+    const examTable = isExamTableCell(tableCell);
     const classRoutine = !!tableCell && !examTable && location.hostname === "ucam.uiu.ac.bd" &&
       (parent.closest(".panel")?.querySelector(".panel-heading")?.textContent.trim() === "Class Routine" ||
         Array.from(tableCell.closest("table")?.rows || []).some(row =>
@@ -258,6 +264,7 @@
 
   function refreshInlineTitles(root) {
     const area = root.closest?.("table") || root;
+    refreshExamNames(area);
     const names = [];
     for (const wrap of area.querySelectorAll("[data-cce-table-inline]")) {
       const name = wrap.querySelector(".cce-inline-name");
@@ -288,6 +295,41 @@
     for (const [name, available] of names) {
       name.style.display = available >= 48 ? "block" : "";
       name.style.maxInlineSize = available >= 48 ? available + "px" : "";
+    }
+  }
+
+  function refreshExamNames(area) {
+    if (mode !== "inline") return;
+    const coursesByCell = new Map();
+    const normalizeName = text => text.toLowerCase().replace(/&/g, "and").replace(/[\s.]+/g, "");
+    for (const marker of area.querySelectorAll("[data-cce-exam-table]")) {
+      const cell = marker.closest("td, th");
+      const course = resolve(marker.dataset.cceKey);
+      if (!cell || !course?.name) continue;
+      const nextCell = cell.nextElementSibling;
+      if (nextCell && !nextCell.querySelector("[data-cce-exam-table], .cce-exam-names")) {
+        // Some published routines already put the title beside the code.
+        const existing = nextCell.textContent;
+        if ([existing, ...existing.split("/")].some(name => normalizeName(name) === normalizeName(course.name))) continue;
+      }
+      if (!coursesByCell.has(cell)) coursesByCell.set(cell, new Map());
+      const names = coursesByCell.get(cell);
+      if (!names.has(course.name)) names.set(course.name, course.key);
+    }
+
+    for (const label of area.querySelectorAll(".cce-exam-names")) {
+      if (!coursesByCell.has(label.parentElement)) label.remove();
+    }
+
+    for (const [cell, names] of coursesByCell) {
+      const text = [...names].map(([name, code]) => names.size === 1 ? name : `${code} · ${name}`).join("\n");
+      let label = cell.querySelector(":scope > .cce-exam-names");
+      if (!label) {
+        label = cell.ownerDocument.createElement("span");
+        label.className = "cce-exam-names";
+      }
+      if (label.textContent !== text) label.textContent = text;
+      if (cell.lastChild !== label) cell.appendChild(label);
     }
   }
 
@@ -436,7 +478,7 @@
       const data = buildExtendedData(resolved);
       const matchText = wrap.dataset.cceMatch;
 
-      if (wrap.classList.contains("cce-inline")) {
+      if (wrap.classList.contains("cce-inline") && !wrap.hasAttribute("data-cce-split-code")) {
         prepareInlineLayout(wrap, wrap.parentElement, data);
         buildInlineDom(matchText, data, wrap);
       }
@@ -729,6 +771,17 @@
         top: 0;
         margin-inline-start: 4px;
         line-height: normal;
+      }
+      .cce-exam-names {
+        display: block;
+        /* Names can wrap and grow the row without changing column widths. */
+        contain: inline-size;
+        margin-block-start: 3px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        font-size: 0.92em;
+        font-weight: 500;
+        line-height: 1.3;
       }
       @media (hover: none) and (pointer: coarse) {
         .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) {
@@ -1298,7 +1351,7 @@
 
   function shouldSkipElement(el) {
     if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
-    if (el.classList && el.classList.contains("cce-global-tooltip")) return true;
+    if (el.classList?.contains("cce-global-tooltip") || el.classList?.contains("cce-exam-names")) return true;
     if (SKIP_TAGS.has(el.tagName.toUpperCase())) return true;
     if (el.isContentEditable) return true;
     if (el.getAttribute && el.getAttribute("contenteditable") === "true") return true;
@@ -1335,7 +1388,9 @@
         if (el.querySelector("div, p, table, ul, ol, li, section, article, tr, td, a, button, input, select, textarea, [tabindex], [role='button'], [role='link']")) continue;
         const text = el.textContent.replace(/\s+/g, " ").trim();
         if (!resolve(text)) continue;
-        if (el.closest("td, th")) {
+        const cell = el.closest("td, th");
+        if (cell) {
+          if (isExamTableCell(cell) && el.querySelector("br")) continue;
           const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
           let child;
           while ((child = walker.nextNode()) && !resolve(child.nodeValue)) { }
@@ -1349,7 +1404,7 @@
     try {
       const brs = root.querySelectorAll("br");
       for (const br of brs) {
-        if (!br.parentNode) continue;
+        if (!br.parentNode || isInsideSkippedElement(br)) continue;
 
         let prev = br.previousSibling;
         let next = br.nextSibling;
@@ -1366,12 +1421,39 @@
           /[a-zA-Z]{2,4}\s*-?\s*$/.test(prev.nodeValue) &&
           /^\s*\d{3,4}/.test(next.nodeValue)
         ) {
+          if (isExamTableCell(br.closest("td, th"))) {
+            decorateSplitExamCode(prev, next);
+            continue;
+          }
           prev.nodeValue = prev.nodeValue.replace(/\s*$/, "") + " " + next.nodeValue.replace(/^\s*/, "");
           next.parentNode.removeChild(next);
           br.parentNode.removeChild(br);
         }
       }
     } catch (e) { }
+  }
+
+  function decorateSplitExamCode(first, last) {
+    const matched = first.nodeValue.trim() + " " + last.nodeValue.trim();
+    const course = resolve(matched);
+    if (!course) return;
+
+    const doc = first.ownerDocument;
+    const parent = first.parentElement;
+    const marker = doc.createElement("span");
+    marker.setAttribute(PROCESSED_ATTR, "1");
+    marker.setAttribute("data-cce-split-code", "1");
+    marker.dataset.cceKey = course.key;
+    marker.dataset.cceMatch = matched;
+    marker.className = mode === "inline" ? "cce-inline" : mode === "tooltip" ? "cce-tooltip-wrap" : "cce-highlight";
+    if (mode === "inline") prepareInlineLayout(marker, parent, buildExtendedData(course));
+    else if (!parent.closest("a, button, input, select, textarea, [tabindex]")) marker.tabIndex = 0;
+
+    // Keep the sheet's original line break inside the marker.
+    const range = doc.createRange();
+    range.setStartBefore(first);
+    range.setEndAfter(last);
+    range.surroundContents(marker);
   }
 
   // Scan text node and wrap matched course codes
@@ -1590,7 +1672,7 @@
         parent.replaceChild(frag, textNode);
       }
     }
-    if (replacements.length) refreshInlineTitles(root);
+    if (replacements.length || (mode === "inline" && root.querySelector("[data-cce-split-code]"))) refreshInlineTitles(root);
   }
 
   // Debounce DOM mutations into 100ms batches
@@ -1725,9 +1807,14 @@
 
   function undecorateAll(doc = document) {
     doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
+    doc.querySelectorAll(".cce-exam-names").forEach(label => label.remove());
     doc.querySelectorAll("[data-cce-break]").forEach(lineBreak => lineBreak.remove());
     doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`).forEach(wrap => {
       if (wrap.parentNode) {
+        if (wrap.hasAttribute("data-cce-split-code")) {
+          wrap.replaceWith(...wrap.childNodes);
+          return;
+        }
         if (wrap.dataset.cceOriginalTitle && !wrap.parentNode.querySelector("title")) {
           const title = wrap.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "title");
           title.textContent = wrap.dataset.cceOriginalTitle;

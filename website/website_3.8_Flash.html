@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UIU Course Code Decoder — Decode Courses, Map Prerequisites, Avoid Clashes</title>
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="UIU Course Code Decoder — Decode Courses, Map Prerequisites, Avoid Clashes" />
+    <meta name="description"
+        content="Free, open-source, privacy-first browser extension for United International University (UIU) students. Expands course codes on UCAM and eLMS, traces prerequisite trees, and calculates exam routines." />
+    <meta name="keywords"
+        content="UIU, United International University, UCAM, eLMS, course decoder, UIU routine, exam clash detector, prerequisite roadmap" />
+    <meta name="author" content="Sadid Ahmed" />
+    <meta name="theme-color" content="#f36523" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://github.com/litch07/uiu-course-decoder" />
+    <meta property="og:title" content="UIU Course Code Decoder — Decode Courses, Map Prerequisites, Avoid Clashes" />
+    <meta property="og:description"
+        content="Free, open-source, privacy-first browser extension for United International University (UIU) students. Expands course codes on UCAM and eLMS, traces prerequisite trees, and calculates exam routines." />
+    <meta property="og:image" content="assets/img/extension/light/home.png" />
+
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://github.com/litch07/uiu-course-decoder" />
+    <meta property="twitter:title"
+        content="UIU Course Code Decoder — Decode Courses, Map Prerequisites, Avoid Clashes" />
+    <meta property="twitter:description"
+        content="Free, open-source, privacy-first browser extension for United International University (UIU) students." />
+    <meta property="twitter:image" content="assets/img/extension/light/home.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icons/icon128.png" />
+
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#f36523',
+                            hover: '#d95316',
+                            tint: '#fff5f0',
+                            glow: 'rgba(243, 101, 35, 0.25)',
+                        },
+                        oled: '#0b0f19',
+                        surface: {
+                            dark: '#161e2e',
+                            light: '#ffffff'
+                        },
+                        status: {
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            crimson: '#ef4444',
+                            sky: '#38bdf8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Modern Glassmorphic & Interaction Styles */
+        .glass-nav {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        html:not(.dark) .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .hero-glow {
+            background: radial-gradient(circle at 50% 30%, rgba(243, 101, 35, 0.15) 0%, rgba(11, 15, 25, 0) 70%);
+        }
+
+        .glass-card {
+            background: rgba(22, 30, 46, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html:not(.dark) .glass-card {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(243, 101, 35, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Fallback placeholder visual presentation if local image is not found */
+        .mockup-frame {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        html:not(.dark) .mockup-frame {
+            background: rgba(241, 245, 249, 0.9);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .mockup-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mockup-frame.placeholder-active img {
+            display: none;
+        }
+
+        .mockup-frame .fallback-content {
+            display: none;
+        }
+
+        .mockup-frame.placeholder-active .fallback-content {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-[#0b0f19] text-slate-100 dark:bg-[#0b0f19] dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-brand selection:text-white">
+
+    <!-- ============================================================ -->
+    <!-- 1. STICKY NAVIGATION BAR                                     -->
+    <!-- ============================================================ -->
+    <header class="sticky top-0 z-50 glass-nav transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+
+            <!-- Brand Logo & Name -->
+            <a href="#"
+                class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg p-1">
+                <div
+                    class="w-9 h-9 rounded-xl bg-brand/10 border border-brand/30 flex items-center justify-center text-brand font-bold shadow-[0_0_15px_rgba(243,101,35,0.25)] group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l9 4.9V17L12 22l-9-4.9V7z" />
+                        <path d="M12 22V12" />
+                        <path d="M12 12L2.5 7" />
+                        <path d="M12 12l9.5-5" />
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-lg tracking-tight text-white dark:text-white">UIU Decoder</span>
+                    <span
+                        class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand/15 text-brand font-bold border border-brand/30">v2.0.0</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300 dark:text-slate-300">
+                <a href="#features" class="hover:text-brand transition-colors">Features</a>
+                <a href="#modes" class="hover:text-brand transition-colors">Display Modes</a>
+                <a href="#exam-planner" class="hover:text-brand transition-colors">Exam Planner</a>
+                <a href="#privacy" class="hover:text-brand transition-colors">Privacy</a>
+                <a href="#install" class="hover:text-brand transition-colors">Install</a>
+                <a href="#faq" class="hover:text-brand transition-colors">FAQ</a>
+            </nav>
+
+            <!-- Right Header Actions -->
+            <div class="flex items-center gap-3">
+                <!-- GitHub Star Badge -->
+                <a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer"
+                    class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700 transition">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                    </svg>
+                    <span>Star</span>
+                    <span id="github-star-count"
+                        class="px-1.5 py-0.2 rounded bg-slate-700/60 font-mono text-[11px] text-brand font-semibold">★</span>
+                </a>
+
+                <!-- Light / Dark Mode Switcher -->
+                <button id="theme-toggle" aria-label="Toggle dark/light mode"
+                    class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition focus:outline-none">
+                    <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5" />
+                        <path
+                            d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                    </svg>
+                    <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                </button>
+
+                <!-- Dynamic Quick Install CTA -->
+                <a id="nav-install-cta" href="#install"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white shadow-[0_0_20px_rgba(243,101,35,0.35)] transition-all">
+                    <span>Add to Browser</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 2. HERO SECTION                                              -->
+    <!-- ============================================================ -->
+    <section class="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden hero-glow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-3xl mx-auto">
+                <!-- Release Badge -->
+                <a href="https://github.com/litch07/uiu-course-decoder/releases/tag/v2.0.0" target="_blank"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand/10 border border-brand/30 text-xs font-medium text-brand hover:bg-brand/20 transition mb-6 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
+                    <span>Version 2.0.0 is live on Firefox Add-ons & Edge Store</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14m-7-7l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <!-- Display Headline -->
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.12]">
+                    Never Guess a UIU Course Code Again.
+                </h1>
+
+                <!-- Subheadline -->
+                <p class="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    The essential academic companion for United International University. Automatically decode cryptic
+                    course codes into full names on UCAM and eLMS, trace prerequisite flowcharts, and eliminate exam
+                    routine clashes.
+                </p>
+
+                <!-- CTA Action Hub with Smart Browser Detection -->
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <!-- Dynamic Primary Button (Set via JS) -->
+                    <a id="hero-smart-cta"
+                        href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/" target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl font-bold text-sm bg-brand hover:bg-brand-hover text-white shadow-[0_10px_25px_-5px_rgba(243,101,35,0.5)] transition duration-200">
+                        <svg id="cta-browser-icon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" />
+                        </svg>
+                        <span id="cta-button-text">Add to Firefox — It's Free</span>
+                    </a>
+
+                    <!-- GitHub Source Button -->
+                    <a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition duration-200">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                        </svg>
+                        <span>View Source on GitHub</span>
+                    </a>
+                </div>
+
+                <p id="browser-detection-subtext" class="mt-3 text-xs text-slate-400">
+                    Also available for Microsoft Edge and Google Chrome (via unpack)
+                </p>
+
+                <!-- Proof Badges -->
+                <div
+                    class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-400">
+                    <span class="inline-flex items-center gap-1.5 text-status-emerald">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        100% Offline
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-status-sky">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Zero Telemetry
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-status-amber">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg>
+                        Covers All UIU Departments (CSE, EEE, BBA, Civil, DS)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Hero Visual Mockup: UCAM Routine In Action -->
+            <div class="mt-14 max-w-4xl mx-auto">
+                <div
+                    class="relative rounded-2xl border border-slate-700/60 bg-slate-900/90 shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden">
+
+                    <!-- Mock Browser Chrome Bar -->
+                    <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700/60 flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                        </div>
+                        <div
+                            class="mx-auto w-2/3 max-w-md px-3 py-1 rounded-md bg-slate-900 text-[11px] font-mono text-slate-400 flex items-center justify-between border border-slate-700">
+                            <span class="truncate">https://ucam.uiu.ac.bd/Student/ClassRoutine.aspx</span>
+                            <span class="text-brand font-semibold text-[10px]">DECODED</span>
+                        </div>
+                    </div>
+
+                    <!-- Mock Routine Document Body with Decoded Items -->
+                    <div class="p-4 sm:p-6 text-xs sm:text-sm font-sans space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 class="font-bold text-white text-base">Class Schedule & Room Allocation</h3>
+                                <p class="text-slate-400 text-xs">Trimester: Fall 2024 / Spring 2025 • Student Portal
+                                    View</p>
+                            </div>
+                            <span
+                                class="px-2.5 py-1 rounded bg-brand/10 border border-brand/30 text-brand font-mono text-xs font-semibold">Live
+                                Mode: Active</span>
+                        </div>
+
+                        <!-- Simulated Routine Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider">
+                                        <th class="py-2.5 px-3">Day / Time</th>
+                                        <th class="py-2.5 px-3">Raw Code</th>
+                                        <th class="py-2.5 px-3">Real-Time Decoded Course Title</th>
+                                        <th class="py-2.5 px-3">Room</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60 text-slate-300 font-mono text-xs">
+                                    <tr class="hover:bg-slate-800/30 transition">
+                                        <td class="py-3 px-3 text-slate-400 font-sans">Sun 08:30 - 10:00</td>
+                                        <td class="py-3 px-3 font-semibold text-slate-300">CSE 1110</td>
+                                        <td class="py-3 px-3 font-sans">
+                                            <span class="text-brand font-semibold">CSE 1110</span>
+                                            <span class="text-slate-200"> — Introduction to Computer Systems</span>
+                                            <span
+                                                class="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">1.0
+                                                Cr</span>
+                                        </td>
+                                        <td class="py-3 px-3 font-sans text-slate-400">Room 0412</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/30 transition">
+                                        <td class="py-3 px-3 text-slate-400 font-sans">Sun 10:05 - 11:35</td>
+                                        <td class="py-3 px-3 font-semibold text-slate-300">DS 1501</td>
+                                        <td class="py-3 px-3 font-sans">
+                                            <span class="text-brand font-semibold">DS 1501</span>
+                                            <span class="text-slate-200"> — Mathematical Foundations for Data
+                                                Science</span>
+                                            <span
+                                                class="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">3.0
+                                                Cr</span>
+                                        </td>
+                                        <td class="py-3 px-3 font-sans text-slate-400">Room 0524</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/30 transition">
+                                        <td class="py-3 px-3 text-slate-400 font-sans">Tue 11:40 - 01:10</td>
+                                        <td class="py-3 px-3 font-semibold text-slate-300">BMT 1103</td>
+                                        <td class="py-3 px-3 font-sans">
+                                            <span class="text-brand font-semibold">BMT 1103</span>
+                                            <span class="text-slate-200"> — Biomechanics & Biomaterials
+                                                Engineering</span>
+                                            <span
+                                                class="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">3.0
+                                                Cr</span>
+                                        </td>
+                                        <td class="py-3 px-3 font-sans text-slate-400">Room 0618</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- In-Mockup Figure Image Attachment -->
+                        <figure class="mockup-frame mt-4">
+                            <img src="assets/img/extension/ucam/class-routine/inline.png"
+                                alt="Inline mode decoding course codes on UCAM" loading="lazy"
+                                onerror="this.parentElement.classList.add('placeholder-active')">
+                            <div class="fallback-content p-4 items-center justify-between text-xs text-slate-400">
+                                <span class="font-mono text-brand">assets/img/extension/ucam/class-routine/inline.png</span>
+                                <span class="text-slate-300">Inline mode active on live table</span>
+                            </div>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. INTERACTIVE DISPLAY MODES SHOWCASE                        -->
+    <!-- ============================================================ -->
+    <section id="modes" class="py-20 bg-slate-900/40 border-y border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-xs uppercase font-mono tracking-widest text-brand font-bold">Customizable UI Behavior
+                </h2>
+                <p class="mt-2 text-3xl font-extrabold text-white tracking-tight">Read Schedules Your Way</p>
+                <p class="mt-3 text-slate-400 text-sm">
+                    Whether you prefer uninterrupted inline reading, ultra-compact tooltips, or colorized scanning, the
+                    decoder adapts to your workflow with a single click.
+                </p>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="mt-10 flex justify-center">
+                <div class="inline-flex p-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 max-w-md w-full"
+                    role="tablist">
+                    <button id="tab-inline" onclick="switchDisplayMode('inline')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all bg-brand text-white shadow"
+                        role="tab" aria-selected="true">
+                        Inline Mode
+                    </button>
+                    <button id="tab-tooltip" onclick="switchDisplayMode('tooltip')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white"
+                        role="tab" aria-selected="false">
+                        Tooltip Mode
+                    </button>
+                    <button id="tab-highlight" onclick="switchDisplayMode('highlight')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white"
+                        role="tab" aria-selected="false">
+                        Highlight Mode
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode Interactive Preview Card -->
+            <div class="mt-8 max-w-3xl mx-auto glass-card rounded-2xl p-6 sm:p-8">
+
+                <div class="flex items-center justify-between border-b border-slate-700/60 pb-4 mb-6">
+                    <div>
+                        <h4 id="mode-title" class="font-bold text-white text-base">Inline Mode (Default)</h4>
+                        <p id="mode-desc" class="text-xs text-slate-400 mt-1">Expands course codes directly in the
+                            document flow. Great for reading routines and exam schedules at a glance.</p>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400 hidden sm:inline">Live Interactive Preview</span>
+                </div>
+
+                <!-- Dynamic Visual Simulator -->
+                <div
+                    class="p-6 rounded-xl bg-slate-900/90 border border-slate-800 font-sans text-sm min-h-[160px] flex flex-col justify-center">
+
+                    <div class="text-xs text-slate-400 uppercase font-mono tracking-wider mb-2">Simulated Student
+                        Advising Slip:</div>
+
+                    <!-- Interactive Course Target -->
+                    <div
+                        class="p-4 rounded-lg bg-slate-800/50 border border-slate-700 flex flex-wrap items-center gap-2">
+                        <span class="text-slate-400">Class 1:</span>
+
+                        <span id="interactive-demo-target" class="transition-all duration-200">
+                            <!-- Content replaced by switchDisplayMode() -->
+                            <span class="font-bold text-brand">CSE 1110</span>
+                            <span class="text-slate-100 font-medium"> (Introduction to Computer Systems)</span>
+                        </span>
+
+                        <span class="text-slate-400 ml-auto text-xs font-mono">Sec: B • Slot: Sun 08:30 AM</span>
+                    </div>
+
+                    <!-- Tooltip Hover Simulator Callout (Hidden in Inline/Highlight modes) -->
+                    <div id="tooltip-preview-card"
+                        class="hidden mt-3 p-3 rounded-lg bg-slate-800 border border-brand/40 shadow-xl max-w-xs text-xs animate-fade-in">
+                        <div class="font-bold text-white flex items-center justify-between">
+                            <span>CSE 1110</span>
+                            <span class="text-status-emerald font-mono">1.0 Credit</span>
+                        </div>
+                        <p class="text-slate-300 mt-1">Introduction to Computer Systems</p>
+                        <div
+                            class="mt-2 text-[11px] text-slate-400 border-t border-slate-700/60 pt-1.5 flex justify-between">
+                            <span>Prereq: None</span>
+                            <span class="text-brand font-medium">Exam: Day 2 T1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Screenshot Asset View -->
+                <div class="mt-6">
+                    <figure class="mockup-frame">
+                        <img id="mode-img" src="assets/img/extension/ucam/class-routine/inline.png"
+                            alt="Display mode screenshot preview" loading="lazy"
+                            onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex items-center justify-between text-xs text-slate-400">
+                            <span id="mode-img-path"
+                                class="font-mono text-brand">assets/img/extension/ucam/class-routine/inline.png</span>
+                            <span id="mode-img-label">Inline Mode View</span>
+                        </div>
+                    </figure>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. CORE CAPABILITIES (6 POWER TOOLS)                         -->
+    <!-- ============================================================ -->
+    <section id="features" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="text-xs uppercase font-mono tracking-widest text-brand font-bold">Unmatched Academic
+                    Utilities</h2>
+                <p class="mt-2 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Built for UIU Students, by
+                    Students.</p>
+                <p class="mt-4 text-slate-400 text-sm sm:text-base">
+                    From the chaotic first day of pre-advising to the final exam morning, every tool is engineered to
+                    save you stress, time, and GPA.
+                </p>
+            </div>
+
+            <!-- 6-Card Responsive Grid -->
+            <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Card 1: Exam Clash Detector -->
+                <div id="exam-planner" class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-status-crimson/10 border border-status-crimson/30 flex items-center justify-center text-status-crimson mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                                <path d="M12 14v4" />
+                                <path d="M12 14h.01" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Smart Exam Clash Detector</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Add your enrolled trimester courses to generate your personalized exam timetable. Instant
+                            alerts flag date and timeslot collisions (e.g., Day 4 T2) before advising locks down.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/light/exam-clash.png" alt="Exam clash planner highlighting conflicts"
+                            loading="lazy" onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-status-crimson font-mono font-bold text-xs">⚠️ Day 4 TimeSlot 2 Conflict
+                                Detected</span>
+                            <span class="text-[11px] text-slate-400 mt-1">assets/img/extension/light/exam-clash.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+                <!-- Card 2: Prerequisite Roadmaps -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-status-sky/10 border border-status-sky/30 flex items-center justify-center text-status-sky mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="18" r="3" />
+                                <circle cx="6" cy="6" r="3" />
+                                <circle cx="6" cy="18" r="3" />
+                                <path d="M6 9a9 9 0 0 0 9 9" />
+                                <path d="M6 18V9" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Bidirectional Prerequisite Trees</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Trace academic progression trees backward to see foundational dependencies, or forward to
+                            discover advanced 4th-year electives unlocked downstream.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/light/prerequisite-roadmap.png" alt="Prerequisite dependency tree" loading="lazy"
+                            onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-status-sky font-mono font-bold text-xs">CSE 1111 → CSE 2215 → CSE
+                                3317</span>
+                            <span class="text-[11px] text-slate-400 mt-1">assets/img/extension/light/prerequisite-roadmap.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+                <!-- Card 3: Attendance Analytics -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-status-emerald/10 border border-status-emerald/30 flex items-center justify-center text-status-emerald mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 20V10" />
+                                <path d="M12 20V4" />
+                                <path d="M6 20v-6" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">UCAM Attendance Analytics</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Enriches UCAM Highcharts attendance graphs. Hover over attendance bars to inspect present
+                            counts, absences, and safe-skip projections alongside decoded course titles.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/ucam/attendance/attendance-bar-details.png" alt="Attendance analytics on UCAM"
+                            loading="lazy" onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-status-emerald font-mono font-bold text-xs">84.2% Attendance • Safe skips:
+                                2</span>
+                            <span
+                                class="text-[11px] text-slate-400 mt-1">assets/img/extension/ucam/attendance/attendance-bar-details.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+                <!-- Card 4: Universal Catalog -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-brand/10 border border-brand/30 flex items-center justify-center text-brand mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">University-Wide Catalog</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Instant offline search across all UIU departments (CSE, EEE, Civil, BBA, Data Science).
+                            Filter easily by credit counts, prerequisites, or exam day schedules.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/light/catalog.png" alt="University wide course catalog popup"
+                            loading="lazy" onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-brand font-mono font-bold text-xs">Instant Search 450+ UIU Courses</span>
+                            <span class="text-[11px] text-slate-400 mt-1">assets/img/extension/light/catalog.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+                <!-- Card 5: Course Manager & JSON Export -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-status-amber/10 border border-status-amber/30 flex items-center justify-center text-status-amber mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Course Manager & JSON Export</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Add custom elective sections, track your current trimester registrations, and export your
+                            personal schedule as JSON or Markdown for convenient sharing.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/light/catalog-export-full.png" alt="Export schedule dialog" loading="lazy"
+                            onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-status-amber font-mono font-bold text-xs">Export Format: JSON •
+                                Markdown</span>
+                            <span class="text-[11px] text-slate-400 mt-1">assets/img/extension/light/catalog-export-full.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+                <!-- Card 6: Privacy First & Isolated -->
+                <div id="privacy" class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <polyline points="9 12 11 14 15 10" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">100% Offline & Isolated Client</h3>
+                        <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                            Runs strictly inside your local browser sandbox. Zero tracking scripts, zero external
+                            database servers, and zero telemetry. Your academic records stay completely yours.
+                        </p>
+                    </div>
+                    <figure class="mockup-frame mt-5 h-44">
+                        <img src="assets/img/extension/light/settings.png" alt="Privacy settings and domain allowlist"
+                            loading="lazy" onerror="this.parentElement.classList.add('placeholder-active')">
+                        <div class="fallback-content p-4 flex flex-col items-center justify-center text-center h-full">
+                            <span class="text-emerald-400 font-mono font-bold text-xs">Local Client Sandbox •
+                                chrome.storage.local</span>
+                            <span class="text-[11px] text-slate-400 mt-1">assets/img/extension/light/settings.png</span>
+                        </div>
+                    </figure>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 5. INSTALLATION MATRIX                                        -->
+    <!-- ============================================================ -->
+    <section id="install" class="py-20 bg-slate-900/60 border-t border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-xs uppercase font-mono tracking-widest text-brand font-bold">Fast Installation</h2>
+                <p class="mt-2 text-3xl font-extrabold text-white tracking-tight">Available Across All Major Browsers
+                </p>
+                <p class="mt-3 text-slate-400 text-sm">
+                    Select your browser below for quick 1-click store install or simple unpacked loading.
+                </p>
+            </div>
+
+            <!-- Installation Tabs Selector -->
+            <div class="mt-10 flex justify-center">
+                <div class="inline-flex p-1.5 rounded-xl bg-slate-800 border border-slate-700 max-w-lg w-full"
+                    role="tablist">
+                    <button id="tab-btn-firefox" onclick="switchInstallTab('firefox')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg bg-brand text-white transition"
+                        role="tab">Firefox</button>
+                    <button id="tab-btn-edge" onclick="switchInstallTab('edge')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition"
+                        role="tab">Microsoft Edge</button>
+                    <button id="tab-btn-chromium" onclick="switchInstallTab('chromium')"
+                        class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition"
+                        role="tab">Chrome / Opera</button>
+                </div>
+            </div>
+
+            <!-- Installation Content Boxes -->
+            <div class="mt-8">
+
+                <!-- Tab 1: Firefox -->
+                <div id="install-firefox" class="glass-card rounded-2xl p-6 sm:p-8">
+                    <div
+                        class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700/60 pb-6 mb-6">
+                        <div>
+                            <span
+                                class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">Live
+                                & Official Store Approved</span>
+                            <h3 class="text-xl font-bold text-white">Mozilla Firefox Add-ons</h3>
+                            <p class="text-slate-400 text-xs mt-1">Compatible with Firefox 109.0+ and Firefox Developer
+                                Edition.</p>
+                        </div>
+                        <a href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/"
+                            target="_blank" rel="noopener noreferrer"
+                            class="px-5 py-2.5 rounded-xl font-bold text-xs bg-brand hover:bg-brand-hover text-white shadow transition flex items-center gap-2">
+                            <span>Open Firefox Add-ons Store</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    <ol class="space-y-4 text-xs sm:text-sm text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                            <span>Click the button above to visit the official <strong class="text-white">Mozilla
+                                    Add-ons (AMO)</strong> page.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                            <span>Click <strong class="text-white">"Add to Firefox"</strong> on the store
+                                listing.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                            <span>Confirm the browser permission dialog. The decoder icon will pin automatically to your
+                                toolbar.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Tab 2: Edge -->
+                <div id="install-edge" class="hidden glass-card rounded-2xl p-6 sm:p-8">
+                    <div
+                        class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700/60 pb-6 mb-6">
+                        <div>
+                            <span
+                                class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-status-sky/10 text-status-sky border border-status-sky/20 mb-2">Edge
+                                Add-ons Store</span>
+                            <h3 class="text-xl font-bold text-white">Microsoft Edge</h3>
+                            <p class="text-slate-400 text-xs mt-1">One-click install from the Microsoft Edge Extensions
+                                repository.</p>
+                        </div>
+                        <a href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk?hl=en-US"
+                            target="_blank" rel="noopener noreferrer"
+                            class="px-5 py-2.5 rounded-xl font-bold text-xs bg-brand hover:bg-brand-hover text-white shadow transition flex items-center gap-2">
+                            <span>Open Edge Add-ons</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    <ol class="space-y-4 text-xs sm:text-sm text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                            <span>Open the <strong class="text-white">Microsoft Edge Add-ons listing</strong> using the
+                                button above.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                            <span>Click <strong class="text-white">"Get"</strong> and then click <strong
+                                    class="text-white">"Add Extension"</strong> in the modal prompt.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Tab 3: Chrome / Opera / Brave (Developer Mode) -->
+                <div id="install-chromium" class="hidden glass-card rounded-2xl p-6 sm:p-8">
+                    <div
+                        class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700/60 pb-6 mb-6">
+                        <div>
+                            <span
+                                class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-status-amber/10 text-status-amber border border-status-amber/20 mb-2">Unpacked
+                                Manual Load (v2.0.0)</span>
+                            <h3 class="text-xl font-bold text-white">Google Chrome, Opera, Brave & Arc</h3>
+                            <p class="text-slate-400 text-xs mt-1">Takes 30 seconds. Works permanently with automatic
+                                local updates.</p>
+                        </div>
+                        <a href="https://github.com/litch07/uiu-course-decoder/releases/latest/download/uiu-course-code-decoder-v2.0.0-chromium.zip"
+                            class="px-5 py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white shadow transition flex items-center gap-2">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Download v2.0.0 ZIP</span>
+                        </a>
+                    </div>
+
+                    <ol class="space-y-4 text-xs sm:text-sm text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                            <span>Download <code
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 font-mono text-brand">uiu-course-code-decoder-v2.0.0.zip</code>
+                                and extract it anywhere on your disk.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                            <span>In your browser URL bar, open <code
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 font-mono text-white">chrome://extensions/</code>
+                                (or <code
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 font-mono text-white">opera://extensions/</code>).</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                            <span>Toggle on <strong class="text-white">Developer mode</strong> in the top-right
+                                corner.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">4</span>
+                            <span>Click <strong class="text-white">Load unpacked</strong> in the row below.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">5</span>
+                            <span>Select the extracted folder that contains
+                                <code class="text-slate-400 font-mono">manifest.json</code>.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-brand/20 text-brand flex items-center justify-center font-bold text-xs shrink-0">6</span>
+                            <span>Confirm the selection by clicking <strong class="text-white">Select Folder</strong>
+                                on Windows.</span>
+                        </li>
+                    </ol>
+
+                    <!-- Screenshots for Dev Mode -->
+                    <div class="mt-6 grid gap-4">
+                        <figure class="mockup-frame">
+                            <img src="assets/img/installation/chrome-developer-mode-enable.png"
+                                alt="Chrome Extensions page with the Developer mode switch and Load unpacked button highlighted"
+                                width="1200" height="400" loading="lazy"
+                                onerror="this.parentElement.classList.add('placeholder-active')">
+                            <div class="fallback-content p-3 text-[11px] text-slate-400 font-mono">Enable Developer
+                                mode, then click Load unpacked.</div>
+                        </figure>
+                        <figure class="mockup-frame">
+                            <img src="assets/img/installation/chrome-developer-mode-load-unpacked.png"
+                                alt="Windows folder picker with the extracted extension folder and Select Folder button highlighted"
+                                width="1200" height="400" loading="lazy"
+                                onerror="this.parentElement.classList.add('placeholder-active')">
+                            <div class="fallback-content p-3 text-[11px] text-slate-400 font-mono">Choose the
+                                extracted folder, then click Select Folder.</div>
+                        </figure>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 6. FREQUENTLY ASKED QUESTIONS (ACCORDION)                    -->
+    <!-- ============================================================ -->
+    <section id="faq" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-xs uppercase font-mono tracking-widest text-brand font-bold">Frequently Asked Questions
+                </h2>
+                <p class="mt-2 text-3xl font-extrabold text-white tracking-tight">Got Questions? We’ve Got Answers.</p>
+            </div>
+
+            <div class="space-y-4">
+
+                <!-- FAQ 1 -->
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <button onclick="toggleFaq(this)"
+                        class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white focus:outline-none"
+                        aria-expanded="false">
+                        <span>Does this extension send my grades or student ID to any server?</span>
+                        <svg class="w-4 h-4 text-slate-400 transform transition-transform duration-200 shrink-0"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-6 pb-5 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-700/40 pt-3">
+                        <strong class="text-status-emerald">No.</strong> The extension does not have an external server,
+                        backend database, or telemetry. All course decoding, attendance analytics, and schedule planning
+                        happen 100% locally on your machine within <code
+                            class="font-mono text-slate-200">chrome.storage.local</code>.
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <button onclick="toggleFaq(this)"
+                        class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white focus:outline-none"
+                        aria-expanded="false">
+                        <span>Does it work inside published Google Sheets exam routines?</span>
+                        <svg class="w-4 h-4 text-slate-400 transform transition-transform duration-200 shrink-0"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-6 pb-5 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-700/40 pt-3">
+                        <strong class="text-white">Yes.</strong> The extension detects course codes in exam routines published as HTML
+                        (links containing <code>/pubhtml</code>), including routines embedded in UCAM.
+                        Hover over a detected code to see the course name and available details.
+                        Support is limited to the published view. A regular Google Sheets link shared
+                        with Viewer access uses a different grid that the extension cannot read.
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <button onclick="toggleFaq(this)"
+                        class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white focus:outline-none"
+                        aria-expanded="false">
+                        <span>Will it break charts, graphs, or editable inputs on UCAM?</span>
+                        <svg class="w-4 h-4 text-slate-400 transform transition-transform duration-200 shrink-0"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-6 pb-5 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-700/40 pt-3">
+                        <strong class="text-white">No.</strong> The DOM parser utilizes non-destructive <code
+                            class="font-mono text-slate-200">TreeWalker</code> algorithms that explicitly bypass SVG
+                        graphics, canvas elements, input fields, and password fields to protect your portal's
+                        functionality.
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <button onclick="toggleFaq(this)"
+                        class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white focus:outline-none"
+                        aria-expanded="false">
+                        <span>How do I toggle the extension off quickly?</span>
+                        <svg class="w-4 h-4 text-slate-400 transform transition-transform duration-200 shrink-0"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-6 pb-5 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-700/40 pt-3">
+                        Press the global keyboard shortcut <kbd
+                            class="px-2 py-1 rounded bg-slate-800 text-brand font-mono text-xs font-bold border border-slate-700">Alt
+                            + Shift + D</kbd> to instantly toggle decoding on or off for the active tab without opening
+                        the popup menu.
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <button onclick="toggleFaq(this)"
+                        class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white focus:outline-none"
+                        aria-expanded="false">
+                        <span>What if a course code is missing or a curriculum changes?</span>
+                        <svg class="w-4 h-4 text-slate-400 transform transition-transform duration-200 shrink-0"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div
+                        class="faq-content hidden px-6 pb-5 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-700/40 pt-3">
+                        Use <strong class="text-white">Suggest this update</strong> in the extension to open a prefilled
+                        GitHub issue. Review it and add your source before submitting.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 7. COMMUNITY & OPEN SOURCE FOOTER                            -->
+    <!-- ============================================================ -->
+    <footer class="border-t border-slate-800 bg-[#070a11] pt-16 pb-12 text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+
+                <!-- Left: Brand info -->
+                <div class="md:col-span-1 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="w-7 h-7 rounded-lg bg-brand/20 text-brand flex items-center justify-center font-bold">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2l9 4.9V17L12 22l-9-4.9V7z" />
+                            </svg>
+                        </div>
+                        <span class="font-extrabold text-white text-sm">UIU Course Code Decoder</span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed">
+                        The intelligent academic companion for United International University students and faculty.
+                    </p>
+                    <div class="pt-2">
+                        <a href="https://github.com/litch07/uiu-course-decoder/blob/main/LICENSE" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 text-[11px] font-mono text-slate-300 border border-slate-700">
+                            MIT License
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Product -->
+                <div>
+                    <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="hover:text-brand transition">Features Grid</a></li>
+                        <li><a href="#modes" class="hover:text-brand transition">Display Modes</a></li>
+                        <li><a href="#exam-planner" class="hover:text-brand transition">Exam Clash Planner</a></li>
+                        <li><a href="https://github.com/litch07/uiu-course-decoder/blob/main/README.md" target="_blank"
+                                class="hover:text-brand transition">User Manual</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Community -->
+                <div>
+                    <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Community</h4>
+                    <ul class="space-y-2">
+                        <li><a href="https://github.com/litch07/uiu-course-decoder" target="_blank"
+                                class="hover:text-brand transition">GitHub Repository</a></li>
+                        <li><a href="https://github.com/litch07/uiu-course-decoder/issues" target="_blank"
+                                class="hover:text-brand transition">Report an Issue</a></li>
+                        <li><a href="https://github.com/litch07/uiu-course-decoder/issues/new" target="_blank"
+                                class="hover:text-brand transition">Suggest a Missing Course</a></li>
+                        <li><a href="https://github.com/litch07/uiu-course-decoder/releases" target="_blank"
+                                class="hover:text-brand transition">Release Changelog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Official Distribution -->
+                <div>
+                    <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Install Stores</h4>
+                    <ul class="space-y-2">
+                        <li><a href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/"
+                                target="_blank" class="hover:text-brand transition">Firefox Add-ons Store</a></li>
+                        <li><a href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk?hl=en-US"
+                                target="_blank" class="hover:text-brand transition">Microsoft Edge Store</a></li>
+                        <li><a href="https://github.com/litch07/uiu-course-decoder/releases/latest" target="_blank"
+                                class="hover:text-brand transition">Direct .ZIP Download</a></li>
+                        <li><a href="#privacy" class="hover:text-brand transition">Security Architecture</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Legal Disclaimer & Credit -->
+            <div
+                class="border-t border-slate-800/80 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 text-center sm:text-left">
+                <p class="max-w-2xl text-[11px] leading-relaxed">
+                    <strong>Disclaimer:</strong> UIU Course Code Decoder is an open-source, student-led community
+                    project and is not officially affiliated with, maintained by, or endorsed by United International
+                    University (UIU).
+                </p>
+                <p class="text-[11px] shrink-0 font-medium">
+                    Crafted by <a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer"
+                        class="text-white hover:text-brand font-semibold underline decoration-brand/50">Sadid Ahmed
+                        (@litch07)</a>
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT LOGIC                                             -->
+    <!-- ============================================================ -->
+    <script>
+        // --- 1. Browser Detection & Smart CTA Config ---
+        function detectBrowser() {
+            const ua = navigator.userAgent;
+            if (ua.includes("Firefox/")) return "firefox";
+            if (ua.includes("Edg/")) return "edge";
+            if (ua.includes("OPR/") || ua.includes("Opera/")) return "opera";
+            if (ua.includes("Chrome/")) return "chrome";
+            return "other";
+        }
+
+        function setupSmartCTA() {
+            const browser = detectBrowser();
+            const heroBtn = document.getElementById("hero-smart-cta");
+            const btnText = document.getElementById("cta-button-text");
+            const navBtn = document.getElementById("nav-install-cta");
+            const subText = document.getElementById("browser-detection-subtext");
+
+            const storeLinks = {
+                firefox: "https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/",
+                edge: "https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk?hl=en-US",
+                chromium: "https://github.com/litch07/uiu-course-decoder/releases/latest/download/uiu-course-code-decoder-v2.0.0-chromium.zip"
+            };
+
+            if (browser === "firefox") {
+                heroBtn.href = storeLinks.firefox;
+                btnText.innerText = "Add to Firefox — It's Free";
+                subText.innerText = "Also available on Microsoft Edge and Chrome (via unpack)";
+            } else if (browser === "edge") {
+                heroBtn.href = storeLinks.edge;
+                btnText.innerText = "Get for Microsoft Edge";
+                subText.innerText = "Also available on Mozilla Firefox and Chrome";
+            } else {
+                heroBtn.href = "#install";
+                heroBtn.onclick = () => switchInstallTab('chromium');
+                btnText.innerText = "Download for Chromium (v2.0.0)";
+                subText.innerText = "Works on Chrome, Brave, Arc & Opera • Also available on Firefox & Edge";
+            }
+        }
+
+        // --- 2. Interactive Display Modes Switcher ---
+        const displayModesData = {
+            inline: {
+                title: "Inline Mode (Default)",
+                desc: "Expands course codes directly in the document flow. Great for reading routines and exam schedules at a glance.",
+                html: '<span class="font-bold text-brand">CSE 1110</span><span class="text-slate-100 font-medium"> (Introduction to Computer Systems)</span>',
+                img: 'assets/img/extension/ucam/class-routine/inline.png',
+                label: 'Inline Mode: Expands in text flow'
+            },
+            tooltip: {
+                title: "Tooltip Mode",
+                desc: "Keeps tables ultra-compact with subtle dotted underlines. Hovering reveals a high-contrast card with title, credits, exam slot, and prerequisites.",
+                html: '<span class="font-bold text-brand border-b-2 border-dotted border-brand cursor-pointer">CSE 1110</span>',
+                img: 'assets/img/extension/ucam/class-routine/tooltip-course-card.png',
+                label: 'Tooltip Mode: Hover reveals detail modal'
+            },
+            highlight: {
+                title: "Highlight Mode",
+                desc: "Applies a soft colored badge around detected course codes for rapid visual scanning across dense advising grids.",
+                html: '<span class="px-2 py-1 rounded bg-brand/20 text-brand font-bold border border-brand/40 shadow-sm">CSE 1110</span>',
+                img: 'assets/img/extension/ucam/class-routine/highlight.png',
+                label: 'Highlight Mode: Emphasizes course tags'
+            }
+        };
+
+        function switchDisplayMode(modeKey) {
+            const mode = displayModesData[modeKey];
+            if (!mode) return;
+
+            // Update text & preview
+            document.getElementById("mode-title").innerText = mode.title;
+            document.getElementById("mode-desc").innerText = mode.desc;
+            document.getElementById("interactive-demo-target").innerHTML = mode.html;
+
+            // Update image
+            const imgElem = document.getElementById("mode-img");
+            imgElem.src = mode.img;
+            document.getElementById("mode-img-path").innerText = mode.img;
+            document.getElementById("mode-img-label").innerText = mode.label;
+
+            // Show/hide tooltip sample card
+            const tooltipSample = document.getElementById("tooltip-preview-card");
+            if (modeKey === 'tooltip') {
+                tooltipSample.classList.remove('hidden');
+            } else {
+                tooltipSample.classList.add('hidden');
+            }
+
+            // Update active tab buttons
+            ['inline', 'tooltip', 'highlight'].forEach(key => {
+                const btn = document.getElementById(`tab-${key}`);
+                if (key === modeKey) {
+                    btn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all bg-brand text-white shadow";
+                    btn.setAttribute('aria-selected', 'true');
+                } else {
+                    btn.className = "flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white";
+                    btn.setAttribute('aria-selected', 'false');
+                }
+            });
+        }
+
+        // --- 3. Install Matrix Tabs ---
+        function switchInstallTab(tabKey) {
+            const tabs = ['firefox', 'edge', 'chromium'];
+            tabs.forEach(tab => {
+                const content = document.getElementById(`install-${tab}`);
+                const btn = document.getElementById(`tab-btn-${tab}`);
+                if (tab === tabKey) {
+                    content.classList.remove('hidden');
+                    btn.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-brand text-white transition";
+                } else {
+                    content.classList.add('hidden');
+                    btn.className = "flex-1 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition";
+                }
+            });
+        }
+
+        // --- 4. FAQ Accordion ---
+        function toggleFaq(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('svg');
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+            if (isExpanded) {
+                content.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+                btn.setAttribute('aria-expanded', 'false');
+            } else {
+                content.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        // --- 5. Theme Toggle Logic (Light / Dark) ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function syncThemeUI(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            syncThemeUI(!isDark);
+            localStorage.setItem('theme', !isDark ? 'dark' : 'light');
+        });
+
+        // Check saved or preferred theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            syncThemeUI(false);
+        } else {
+            syncThemeUI(true); // default dark
+        }
+
+        // --- 6. Real-time GitHub Star Count (Safe Fallback) ---
+        async function fetchGitHubStars() {
+            try {
+                const res = await fetch('https://api.github.com/repos/litch07/uiu-course-decoder');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.stargazers_count !== undefined) {
+                        document.getElementById('github-star-count').innerText = `★ ${data.stargazers_count}`;
+                    }
+                }
+            } catch (e) {
+                // Fallback gracefully
+                document.getElementById('github-star-count').innerText = '★';
+            }
+        }
+
+        // Initialize page behaviors
+        window.addEventListener('DOMContentLoaded', () => {
+            setupSmartCTA();
+            fetchGitHubStars();
+        });
+    </script>
+</body>
+
+</html>
