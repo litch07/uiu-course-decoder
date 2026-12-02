@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Decode UIU course codes on UCAM and eLMS, find prerequisites, and plan your exams, sections, and classrooms.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UIU Course Code Decoder">
+  <meta property="og:description" content="Read your routine and plan your trimester with a free browser extension for UIU students.">
+  <title>UIU Course Code Decoder</title>
+  <link rel="icon" href="icons/icon128.png">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="UIU Course Code Decoder home">
+        <img src="icons/icon128.png" width="38" height="38" alt="">
+        <span>UIU Course Code Decoder</span>
+      </a>
+      <nav aria-label="Main navigation" data-scroll-nav>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#help">Help</a>
+        <span class="header-page-link"><a href="manual.html">Manual</a></span>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Switch to dark mode" title="Switch to dark mode" hidden>
+        <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>
+        </svg>
+        <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero-section" aria-labelledby="hero-title">
+      <div class="container hero">
+        <div class="hero-copy">
+          <h1 id="hero-title">Read your routine.<br><span>Plan your trimester.</span></h1>
+          <p>Find course names on UCAM and eLMS, check prerequisites, and keep track of exams, sections, and rooms in your browser.</p>
+          <div class="hero-actions">
+            <a id="install-link" href="#install" class="button button-primary">Install extension</a>
+            <a href="#display-modes" class="button button-outline">See how it works</a>
+          </div>
+          <p class="hero-note">Free and open source for United International University students.</p>
+        </div>
+        <figure class="hero-figure">
+          <div class="hero-stage">
+            <img class="hero-routine" src="assets/img/extension/ucam/class-routine/inline.png"
+              width="480" height="600" alt="UCAM class routine displaying course names beside their codes"
+              fetchpriority="high">
+            <img class="hero-popup" src="assets/img/extension/light/home-inline.png"
+              data-dark-src="assets/img/extension/dark/home-inline.png" width="720" height="1000"
+              alt="Extension popup with Inline selected">
+          </div>
+          <figcaption>UCAM class routine with Inline enabled, alongside the extension popup.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-border" id="features" aria-labelledby="decoding-title">
+      <div class="container mode-layout" id="display-modes">
+        <div class="mode-copy" data-reveal>
+          <h2 id="decoding-title">Read course codes on the page</h2>
+          <p>Choose how course names and details appear on websites you enable. Try each mode using the same UCAM class routine.</p>
+          <div class="mode-tabs" role="tablist" aria-label="Display mode examples" hidden>
+            <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="example-highlight">Highlight</button>
+            <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="example-tooltip" tabindex="-1"
+              data-description="Tooltip adds a dotted underline. Hover or tap a marked code to read the course details.">Tooltip</button>
+            <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="example-inline" tabindex="-1"
+              data-description="Inline shows course names directly in the routine, so you can read the schedule at a glance.">Inline</button>
+          </div>
+          <p id="mode-description" class="mode-description" aria-live="polite">Highlight adds a tinted background to recognized course codes. Hover or tap a code to open its course card.</p>
+          <a class="text-link" href="manual.html">Read the user manual</a>
+        </div>
+        <div class="mode-preview" data-reveal>
+          <figure id="example-highlight" role="tabpanel" aria-labelledby="mode-highlight">
+            <div class="mode-screens">
+              <img src="assets/img/extension/ucam/class-routine/highlight.png" width="480" height="600"
+                alt="Highlighted course codes in a UCAM class routine" loading="lazy">
+              <img class="mode-popup" src="assets/img/extension/light/home.png" data-dark-src="assets/img/extension/dark/home.png"
+                width="720" height="1000" alt="Extension popup with Highlight selected" loading="lazy">
+            </div>
+            <figcaption>Highlight mode on a UCAM class routine</figcaption>
+          </figure>
+          <figure id="example-tooltip" role="tabpanel" aria-labelledby="mode-tooltip" hidden>
+            <div class="mode-screens">
+              <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="480" height="600"
+                alt="Underlined course codes in a UCAM class routine" loading="lazy">
+              <img class="mode-popup" src="assets/img/extension/light/home-tooltip.png" data-dark-src="assets/img/extension/dark/home-tooltip.png"
+                width="720" height="1000" alt="Extension popup with Tooltip selected" loading="lazy">
+            </div>
+            <figcaption>Tooltip mode on a UCAM class routine</figcaption>
+          </figure>
+          <figure id="example-inline" role="tabpanel" aria-labelledby="mode-inline" hidden>
+            <div class="mode-screens">
+              <img src="assets/img/extension/ucam/class-routine/inline.png" width="480" height="600"
+                alt="Course names and details displayed inline in a UCAM class routine" loading="lazy">
+              <img class="mode-popup" src="assets/img/extension/light/home-inline.png" data-dark-src="assets/img/extension/dark/home-inline.png"
+                width="720" height="1000" alt="Extension popup with Inline selected" loading="lazy">
+            </div>
+            <figcaption>Inline mode on a UCAM class routine</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section plan-section" aria-labelledby="plan-title">
+      <div class="container plan-layout">
+        <div class="plan-copy" data-reveal>
+          <h2 id="plan-title">Build your course plan</h2>
+          <p>Use <strong>My courses &amp; exams</strong> to gather the courses you’re considering and see their total credits.</p>
+          <dl class="feature-list">
+            <div>
+              <dt>Save your section and room</dt>
+              <dd>Open a planned course and use <strong>Add section or room</strong> to record your section and classroom together.</dd>
+            </div>
+            <div>
+              <dt>Spot exam overlaps</dt>
+              <dd>See when courses have exams on the same day or at overlapping times. Adjust the slot ranges in <strong>Settings</strong> to match your UCAM routine.</dd>
+            </div>
+            <div>
+              <dt>Take your routine with you</dt>
+              <dd>Export your personal exam routine as a Markdown file. Use UCAM for official registration and to confirm exam dates and times.</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="plan-figure" data-reveal>
+          <div class="plan-screens">
+            <img src="assets/img/extension/light/exam-clash.png" data-dark-src="assets/img/extension/dark/exam-clash.png"
+              width="720" height="1000" alt="My courses and exams showing overlapping exams" loading="lazy">
+            <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
+              width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
+          </div>
+          <figcaption>A sample exam plan and the section and room editor.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tools-section" aria-labelledby="tools-title">
+      <div class="container">
+        <h2 id="tools-title">Look up courses and keep details current</h2>
+        <div class="tool-grid">
+          <article class="tool-card" data-reveal>
+            <div class="tool-copy">
+              <h3>Catalog and prerequisites</h3>
+              <p>Search by course code or title. Open <strong>Course roadmap</strong> to see which courses to take first and what they unlock.</p>
+            </div>
+            <div class="tool-image">
+              <img src="assets/img/extension/light/prerequisite-roadmap.png" data-dark-src="assets/img/extension/dark/prerequisite-roadmap.png"
+                width="720" height="1000" alt="Course roadmap showing prerequisite stages" loading="lazy">
+            </div>
+          </article>
+          <article class="tool-card" data-reveal>
+            <div class="tool-copy">
+              <h3>UCAM attendance</h3>
+              <p>Open a course bar for its details and see the counts UCAM shows for present, absent, and remaining classes.</p>
+            </div>
+            <div class="tool-image chart-image">
+              <img src="assets/img/extension/ucam/attendance/overview.png"
+                width="480" height="456" alt="UCAM chart showing present, absent, and remaining classes by course" loading="lazy">
+            </div>
+          </article>
+          <article class="tool-card" data-reveal>
+            <div class="tool-copy">
+              <h3>Catalog updates</h3>
+              <p>Add or edit courses locally. Review changes before applying a JSON import or shared catalog update. Export course records when you need them.</p>
+            </div>
+            <div class="tool-image">
+              <img src="assets/img/extension/light/import-review.png" data-dark-src="assets/img/extension/dark/import-review.png"
+                width="720" height="1000" alt="JSON import review with additions and before-and-after course values" loading="lazy">
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section install-section" id="install" aria-labelledby="install-title">
+      <div class="container install-layout">
+        <div class="install-intro" data-reveal>
+          <h2 id="install-title">Install the extension</h2>
+          <p>Choose your browser. After installing, open a UCAM routine and check that decoding is enabled for that site.</p>
+        </div>
+        <div class="install-options" data-reveal>
+          <div class="store-grid">
+            <a id="edge-store" class="store-link" href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk">
+              <span><strong>Microsoft Edge</strong><small>Edge Add-ons</small></span>
+              <span class="store-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a id="firefox-store" class="store-link" href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">
+              <span><strong>Mozilla Firefox</strong><small>Firefox Add-ons</small></span>
+              <span class="store-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="mobile-install-note" id="mobile-install-note" hidden>On a phone or tablet, check whether the add-on appears in your browser’s Extensions menu. Manual installation requires a computer.</p>
+        </div>
+        <details class="manual-install" id="manual-install">
+          <summary>
+            <span>
+              <span class="manual-title">Manual installation</span>
+              <span class="manual-browsers">Chrome, Brave, and Opera on desktop</span>
+            </span>
+          </summary>
+          <div class="manual-guide">
+            <ol class="manual-steps">
+              <li>Open the <a href="https://github.com/litch07/uiu-course-code-decoder/releases/latest">latest GitHub release</a>. Under <strong>Assets</strong>, download the Chromium ZIP and extract it.</li>
+              <li>
+                Open the extensions page for your browser.
+                <dl class="browser-addresses">
+                  <dt>Chrome</dt><dd><code>chrome://extensions/</code></dd>
+                  <dt>Brave</dt><dd><code>brave://extensions/</code></dd>
+                  <dt>Opera</dt><dd><code>opera://extensions/</code></dd>
+                </dl>
+              </li>
+              <li>Turn on <strong>Developer mode</strong>.</li>
+              <li>Click <strong>Load unpacked</strong>.</li>
+              <li>Choose the extracted folder that contains <code>manifest.json</code>.</li>
+              <li>Confirm the folder. On Windows, click <strong>Select Folder</strong>.</li>
+            </ol>
+            <div class="manual-screenshots">
+              <h3>Chrome screenshots</h3>
+              <p>Select an image to view it at full size.</p>
+              <a href="assets/img/installation/chrome-developer-mode-enable.png" aria-label="View the Chrome Extensions screenshot at full size">
+                <img src="assets/img/installation/chrome-developer-mode-enable.png" width="1200" height="400"
+                  alt="Chrome Extensions with Developer mode and Load unpacked highlighted" loading="lazy">
+              </a>
+              <a href="assets/img/installation/chrome-developer-mode-load-unpacked.png" aria-label="View the Windows folder picker screenshot at full size">
+                <img src="assets/img/installation/chrome-developer-mode-load-unpacked.png" width="1200" height="400"
+                  alt="Windows folder picker with the extension folder and Select Folder button highlighted" loading="lazy">
+              </a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section section-border" id="help" aria-labelledby="help-title">
+      <div class="container help-layout">
+        <div class="help-copy" data-reveal>
+          <h2 id="help-title">Common questions</h2>
+          <details>
+            <summary>Why aren’t course names appearing?</summary>
+            <p>Open the extension on the affected tab and check that the site is enabled. Grant access if prompted, then reload the page. If only one code is missing, search for it in <strong>Course catalog</strong>.</p>
+          </details>
+          <details>
+            <summary>Can I use it on my phone?</summary>
+            <p>Check whether the add-on appears in your mobile browser’s extensions menu. Where it’s supported, tap a marked code in Highlight or Tooltip mode to open its card. Inline shows the names in the routine.</p>
+          </details>
+          <details>
+            <summary>How do I fix exam times that differ from UCAM?</summary>
+            <p>Open <strong>Settings → Exam slot times</strong>. Enter the start and end times from your UCAM routine, then select <strong>Save times</strong>.</p>
+          </details>
+          <details>
+            <summary>How do I report a missing or incorrect course?</summary>
+            <p><a href="#report">Email the course code and what needs to change</a>, or use <strong>Report a course error</strong> from the course details to open a GitHub draft. Include an official UIU source if you have one. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">Read the contribution guide.</a></p>
+          </details>
+        </div>
+        <aside class="privacy-note" aria-labelledby="privacy-title" data-reveal>
+          <h2 id="privacy-title">Privacy and storage</h2>
+          <p>Your course plan, classroom details, and settings are saved in your browser. Updating the catalog downloads the public course list. Opening a contribution draft sends the report details to GitHub for you to review.</p>
+          <a class="text-link" href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md">Read the privacy policy</a>
+        </aside>
+      </div>
+      <section class="container support-panel" id="report" aria-labelledby="report-title" data-reveal>
+        <div class="support-intro">
+          <h2 id="report-title">Report a problem</h2>
+          <p>Include what happened, the page you were on, and your browser. Remove student IDs and grades from any screenshots.</p>
+        </div>
+        <div class="support-options">
+          <div class="support-option support-email">
+            <h3>Email the maintainer</h3>
+            <p>Send a private report from Gmail or your usual email app.</p>
+            <div class="support-actions">
+              <a id="report-compose" class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ssadidahmed01%40gmail.com&amp;su=%5BUIU%20Decoder%5D%20Problem%20report&amp;body=What%20happened%3F%0D%0A%0D%0AWhat%20did%20you%20expect%20to%20happen%3F%0D%0A%0D%0AWhat%20were%20you%20doing%20when%20the%20problem%20happened%3F%0D%0A%0D%0AAffected%20page%20or%20course%20code%20(if%20relevant)%3A%0D%0A%0D%0ABrowser%20and%20device%3A%0D%0A%0D%0AExtension%20version%20(if%20known)%3A%0D%0A"
+                target="_blank" rel="noopener noreferrer">Compose in Gmail</a>
+              <button id="copy-report-address" class="button button-outline" type="button" hidden>Copy email address</button>
+            </div>
+            <p id="report-feedback" class="support-feedback" role="status" aria-atomic="true"></p>
+          </div>
+          <div class="support-option">
+            <h3>GitHub issues</h3>
+            <p>File a public report with your GitHub account to track replies and fixes.</p>
+            <div class="support-actions">
+              <a class="button button-outline" href="https://github.com/litch07/uiu-course-decoder/issues/new?body=What%20happened%3F%0D%0A%0D%0AWhat%20did%20you%20expect%20to%20happen%3F%0D%0A%0D%0AWhat%20were%20you%20doing%20when%20the%20problem%20happened%3F%0D%0A%0D%0AAffected%20page%20or%20course%20code%20(if%20relevant)%3A%0D%0A%0D%0ABrowser%20and%20device%3A%0D%0A%0D%0AExtension%20version%20(if%20known)%3A%0D%0A">Open a GitHub issue</a>
+              <a class="support-detail" href="https://github.com/litch07/uiu-course-decoder/issues">Browse existing issues</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-name">UIU Course Code Decoder</p>
+        <p>Developed by <a href="https://github.com/litch07">Sadid Ahmed</a> · <a href="https://github.com/litch07/uiu-course-decoder/blob/main/LICENSE">MIT License</a></p>
+      </div>
+      <nav aria-label="Project resources">
+        <a href="manual.html">User manual</a>
+        <a href="https://github.com/litch07/uiu-course-decoder">Source on GitHub</a>
+        <a href="https://github.com/litch07/uiu-course-decoder/releases">Release notes</a>
+        <a href="#report">Report a problem</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

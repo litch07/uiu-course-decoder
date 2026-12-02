@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" class="manual-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn to set up UIU Course Code Decoder, read UCAM routines, plan exams, and maintain your course catalog.">
+  <meta name="color-scheme" content="light dark">
+  <title>User manual | UIU Course Code Decoder</title>
+  <link rel="icon" href="icons/icon128.png">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="manual.css">
+  <script src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="UIU Course Code Decoder home">
+        <img src="icons/icon128.png" width="38" height="38" alt="">
+        <span>UIU Course Code Decoder</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Overview</a>
+        <span class="header-page-link"><a href="manual.html" aria-current="page">Manual</a></span>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Switch to dark mode" title="Switch to dark mode" hidden>
+        <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>
+        </svg>
+        <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="manual-hero">
+      <div class="container">
+        <h1>User manual</h1>
+        <p>Set up the decoder, read your UCAM routine, and build a course and exam plan in your browser.</p>
+        <a class="text-link" href="index.html#install">Need the extension? See installation options</a>
+      </div>
+    </header>
+
+    <div class="container manual-layout">
+      <aside class="manual-toc" aria-labelledby="topics-title">
+        <h2 id="topics-title">On this page</h2>
+        <nav aria-label="Manual topics" data-scroll-nav>
+          <a href="#setup">Set up</a>
+          <a href="#decoding">Read routines</a>
+          <a href="#course-lookup">Find a course</a>
+          <a href="#planning">Plan courses and exams</a>
+          <a href="#catalog">Manage the catalog</a>
+          <a href="#troubleshooting">Troubleshoot</a>
+        </nav>
+      </aside>
+
+      <div class="manual-content">
+        <section class="manual-chapter" id="setup" aria-labelledby="setup-title">
+          <div class="manual-split">
+            <div>
+              <h2 id="setup-title">Set up the extension</h2>
+              <ol class="manual-task">
+                <li>Open your browser’s extensions menu and select <strong>UIU Course Code Decoder</strong>. On desktop, pin it to the toolbar for easy access.</li>
+                <li>On the welcome screen, choose <strong>Go to Home</strong> to set up decoding or <strong>Browse catalog</strong> to look up a course.</li>
+                <li>Open UCAM or eLMS. Open the extension on that tab and turn on the switch next to the site. Grant access if your browser asks.</li>
+                <li>Under <strong>Website display</strong>, choose a mode and select which course details to show.</li>
+              </ol>
+              <p class="manual-note">Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong> or manage site access under <strong>Enabled websites</strong>.</p>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/welcome.png" aria-label="Open the welcome screenshot at full size">
+                <img src="assets/img/extension/light/welcome.png" data-dark-src="assets/img/extension/dark/welcome.png"
+                  width="720" height="1000" alt="Welcome screen with Browse catalog and Go to Home">
+              </a>
+              <figcaption>The first time you open the extension</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="decoding" aria-labelledby="decoding-title">
+          <h2 id="decoding-title">Read routines and attendance</h2>
+          <p>Try each display mode below. To apply one, select it under <strong>Website display</strong> in the extension.</p>
+          <div class="mode-tabs" role="tablist" aria-label="Compare display modes" hidden>
+            <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="manual-highlight">Highlight</button>
+            <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="manual-tooltip" tabindex="-1">Tooltip</button>
+            <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="manual-inline" tabindex="-1">Inline</button>
+          </div>
+          <div class="manual-modes">
+            <div class="manual-split" id="manual-highlight" role="tabpanel" aria-labelledby="mode-highlight">
+              <div>
+                <h3>Highlight</h3>
+                <p>Look for a tinted background on recognized codes. Hover, focus, or tap a code to open its course card.</p>
+              </div>
+              <figure class="manual-shot">
+                <a href="assets/img/extension/ucam/class-routine/highlight.png" aria-label="Open the Highlight example at full size">
+                  <img src="assets/img/extension/ucam/class-routine/highlight.png" width="480" height="600"
+                    alt="Course codes highlighted in a UCAM class routine" loading="lazy">
+                </a>
+              </figure>
+            </div>
+            <div class="manual-split" id="manual-tooltip" role="tabpanel" aria-labelledby="mode-tooltip">
+              <div>
+                <h3>Tooltip</h3>
+                <p>Look for a dotted underline. Hover, focus, or tap the code to open its course card.</p>
+              </div>
+              <figure class="manual-shot">
+                <a href="assets/img/extension/ucam/class-routine/tooltip.png" aria-label="Open the Tooltip example at full size">
+                  <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="480" height="600"
+                    alt="Underlined course codes in a UCAM class routine" loading="lazy">
+                </a>
+              </figure>
+            </div>
+            <div class="manual-split" id="manual-inline" role="tabpanel" aria-labelledby="mode-inline">
+              <div>
+                <h3>Inline</h3>
+                <p>Read course names directly in the routine. In the UCAM exam viewer, names appear underneath the codes in the existing cells.</p>
+              </div>
+              <figure class="manual-shot">
+                <a href="assets/img/extension/ucam/class-routine/inline.png" aria-label="Open the Inline example at full size">
+                  <img src="assets/img/extension/ucam/class-routine/inline.png" width="480" height="600"
+                    alt="Course names displayed inline in a UCAM class routine" loading="lazy">
+                </a>
+              </figure>
+            </div>
+          </div>
+          <div class="manual-answers help-copy">
+            <details>
+              <summary>Use a touchscreen or keyboard</summary>
+              <p>Tap a marked code to open its card, then tap outside to close it. A second tap on a linked code follows the link. With a keyboard, use <kbd>Tab</kbd> to focus a code and <kbd>Esc</kbd> to close its card.</p>
+            </details>
+            <details>
+              <summary>Read a UCAM attendance chart</summary>
+              <p>Hover over a course bar to see the <strong>Present</strong>, <strong>Absent</strong>, and <strong>Remaining</strong> counts. Click or tap the bar to keep the card open. Click outside or press <kbd>Esc</kbd> to close it.</p>
+              <p><a href="assets/img/extension/ucam/attendance/attendance-bar-details.png">View an attendance card example</a></p>
+            </details>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="course-lookup" aria-labelledby="lookup-title">
+          <div class="manual-split">
+            <div>
+              <h2 id="lookup-title">Find a course and its prerequisites</h2>
+              <ol class="manual-task">
+                <li>Open <strong>Course catalog</strong> and search by course code or title.</li>
+                <li>Select a course to check its credits, exam information, and prerequisites.</li>
+                <li>Open <strong>Course roadmap</strong> to see what to take first and which courses it unlocks. Check the prerequisite notes and the curriculum that applies to you.</li>
+              </ol>
+              <p>Use <strong>Edit details</strong> to correct the record in your browser. To suggest a shared correction, see <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">the contribution guide</a>.</p>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/prerequisite-roadmap.png" aria-label="Open the course roadmap screenshot at full size">
+                <img src="assets/img/extension/light/prerequisite-roadmap.png" data-dark-src="assets/img/extension/dark/prerequisite-roadmap.png"
+                  width="720" height="1000" alt="Course roadmap with prerequisites grouped by stage" loading="lazy">
+              </a>
+              <figcaption>The prerequisite roadmap</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="planning" aria-labelledby="planning-title">
+          <div class="manual-split">
+            <div>
+              <h2 id="planning-title">Plan courses and exams</h2>
+              <p>Open <strong>My courses &amp; exams</strong> to add courses you’re considering. You can also add a course from its details page.</p>
+              <ul class="manual-task">
+                <li><strong>Check exam notices.</strong> A same-day notice shows which courses have exams on the same day. A <strong>Time overlap</strong> label means their saved time ranges intersect. Review the list before choosing <strong>Add anyway</strong>.</li>
+                <li><strong>Save a section or room.</strong> Select <strong>Add section or room</strong> on a planned course and enter the class details.</li>
+                <li><strong>Export your plan.</strong> Use <strong>Export</strong> in My courses &amp; exams to save the exam routine as a Markdown file.</li>
+              </ul>
+              <p class="manual-note">Your plan is saved in this browser. Use UCAM for official registration and to confirm exam dates and times.</p>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/classroom-editor.png" aria-label="Open the section and room screenshot at full size">
+                <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
+                  width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
+              </a>
+              <figcaption>Saving a section and room</figcaption>
+            </figure>
+          </div>
+          <div class="manual-answers help-copy">
+            <details>
+              <summary>Set exam slot times</summary>
+              <p>Open <strong>Settings → Exam slot times</strong>, match each slot to the UCAM routine, and select <strong>Save times</strong>. These times control overlap checks and exports. To restore the starting times, choose <strong>Load defaults</strong> and save.</p>
+              <table class="manual-table">
+                <caption>Default slot times</caption>
+                <thead><tr><th scope="col">Slot</th><th scope="col">Start</th><th scope="col">End</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">T1</th><td>9:00 AM</td><td>11:00 AM</td></tr>
+                  <tr><th scope="row">T2</th><td>11:30 AM</td><td>1:30 PM</td></tr>
+                  <tr><th scope="row">T3</th><td>2:00 PM</td><td>4:00 PM</td></tr>
+                </tbody>
+              </table>
+            </details>
+            <details>
+              <summary>Remove a course from your plan</summary>
+              <p>Use the remove button in <strong>My courses &amp; exams</strong> or the plan button in the course details. The confirmation lists any section and room that will be removed with it. The course remains in the catalog. Use <strong>Undo</strong> in the notification to restore the planned course and its class details.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="catalog" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Manage your catalog</h2>
+          <p>Add or correct course details in your browser, back up your records, and review changes before applying an update on this device.</p>
+          <div class="manual-split">
+            <div class="manual-answers help-copy">
+              <details>
+                <summary>Add a course</summary>
+                <p>Go to <strong>Course catalog → Add courses → Add a course</strong>. Enter the code and title, then add credits, exam information, and prerequisites if known. Choose <strong>In-class</strong> for in-class evaluation, or leave the exam fields blank if the schedule is pending. Select <strong>Add course</strong>.</p>
+              </details>
+              <details>
+                <summary>Import a JSON catalog</summary>
+                <ol class="manual-task">
+                  <li>Go to <strong>Course catalog → Add courses → Import JSON</strong>. Choose a file or paste the data. The tab shows a sample format and accepts up to 2 MiB.</li>
+                  <li>Open the review. Check <strong>Additions</strong> and <strong>Updates</strong>, including before-and-after values and any skipped records or blocking issues.</li>
+                  <li>Select <strong>Apply</strong> when the changes look right. A complete record with a blank field can clear a saved value.</li>
+                </ol>
+              </details>
+              <details>
+                <summary>Export course records</summary>
+                <p>Choose <strong>Export</strong> in the catalog. Select <strong>Full catalog</strong>, <strong>Current results</strong> when a search or filter is active, or <strong>My additions and edits</strong>. The resulting JSON can be imported again.</p>
+              </details>
+              <details>
+                <summary>Move, restore, or delete a course</summary>
+                <p>Open a course, choose <strong>Move to Trash</strong>, and confirm. Use the notification’s <strong>Undo</strong>, or open <strong>Course catalog → menu → Trash</strong> to restore it.</p>
+                <p><strong>Delete permanently</strong> removes the trashed record and its local edits. A catalog reset can restore a shared course. To recover a deleted custom course, add it again or import an earlier export.</p>
+              </details>
+              <details>
+                <summary>Update or reset the catalog</summary>
+                <p>Open <strong>Settings → Catalog maintenance → Check for updates</strong>. Review the changes before applying an update. Updates keep your local additions and edits.</p>
+                <p>Under <strong>Reset catalog changes</strong>, select <strong>Review reset</strong> to see which shared courses will be restored and which edits will be cleared. Custom courses are kept.</p>
+              </details>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/import-review.png" aria-label="Open the catalog import screenshot at full size">
+                <img src="assets/img/extension/light/import-review.png" data-dark-src="assets/img/extension/dark/import-review.png"
+                  width="720" height="1000" alt="Catalog import review with proposed additions and before-and-after values" loading="lazy">
+              </a>
+              <figcaption>Reviewing a JSON import</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="troubleshooting" aria-labelledby="troubleshooting-title">
+          <h2 id="troubleshooting-title">Troubleshoot a problem</h2>
+          <div class="manual-answers help-copy">
+            <details>
+              <summary>No course codes are marked</summary>
+              <p>Open the extension on that page, turn on its site switch, and grant any browser permissions requested. Reload the page.</p>
+            </details>
+            <details>
+              <summary>The UCAM exam routine still shows codes only</summary>
+              <p>Choose <strong>Inline</strong> and reload. If UCAM embeds a Google Sheets routine, check that the decoder also has access to Google Sheets.</p>
+            </details>
+            <details>
+              <summary>A course is missing or its details are incorrect</summary>
+              <p>Search for the code in <strong>Course catalog</strong>. Check for catalog updates, edit your local copy, or report the correction with an official UIU source if you have one.</p>
+            </details>
+            <details>
+              <summary>A course card won’t open on my phone</summary>
+              <p>In Highlight or Tooltip, tap a marked code once. Try <strong>Inline</strong> if you want the names to appear directly on the page.</p>
+            </details>
+          </div>
+          <div class="manual-report">
+            <div>
+              <h3>Still need help?</h3>
+              <p>Include your browser, the affected page, your display mode, and the extension version from <strong>Settings → About</strong>.</p>
+            </div>
+            <a class="button button-outline" href="index.html#report">Report a problem</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-name">UIU Course Code Decoder</p>
+      <nav aria-label="Project resources">
+        <a href="index.html">Extension website</a>
+        <a href="https://github.com/litch07/uiu-course-decoder/blob/main/MANUAL.md">Manual on GitHub</a>
+        <a href="index.html#report">Report a problem</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
