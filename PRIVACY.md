@@ -45,4 +45,8 @@ Before sharing an issue, export, or screenshot, remove any student information y
 - **Reset catalog changes** reverts local edits to shared courses and restores removed shared courses. It uses the bundled catalog and any shared updates you’ve applied. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.
 
+## Project website
+
+The website saves your light or dark theme preference in your browser. **Compose in Gmail** and **Open a GitHub issue** open their respective services with report prompts for you to complete and submit there. **Copy email address** writes the maintainer’s address to your clipboard.
+
 For privacy questions, contact the maintainer at [ssadidahmed01@gmail.com](mailto:ssadidahmed01@gmail.com).

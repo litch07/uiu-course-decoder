@@ -86,6 +86,8 @@ Use UCAM for official registration and to verify exam dates and times.
 - [GitHub issues](https://github.com/litch07/uiu-course-decoder/issues) for bugs and requests. Include your browser and the extension version from **Settings → About**.
 - [Security policy](SECURITY.md) for reporting a vulnerability.
 
+For website changes, see the [website source and publishing guide](website/README.md).
+
 ## Privacy
 
 Decoding happens in your browser. Your settings, personal course plan, and local catalog edits are saved in your browser profile. Catalog update checks download the public catalog from GitHub. Opening a contribution draft passes the report details to GitHub for you to review and submit.

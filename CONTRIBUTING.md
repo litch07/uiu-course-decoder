@@ -98,6 +98,10 @@ node --test
 node scripts/validate_catalog.js
 ```
 
+## Work on the project website
+
+Use the [website guide](website/README.md) to preview the landing page and student manual. Check changes at phone and desktop widths in both themes. If a change affects student instructions, review both the [website manual](website/manual.html) and the [GitHub manual](MANUAL.md).
+
 ## Build release packages
 
 Run this from the repository root with Python 3.8 or later.
