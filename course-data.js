@@ -2,6 +2,38 @@
 (function (root) {
   "use strict";
   const codePattern = /^[A-Z]+ [0-9]+[A-Z]*$/;
+  const defaultExamSlotTimes = Object.freeze({
+    T1: Object.freeze({ start: "09:00", end: "11:00" }),
+    T2: Object.freeze({ start: "11:30", end: "13:30" }),
+    T3: Object.freeze({ start: "14:00", end: "16:00" })
+  });
+  const timePattern = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+  function isValidExamSlotRange(range) {
+    return typeof range?.start === "string" && typeof range.end === "string" &&
+      timePattern.test(range.start) && timePattern.test(range.end) && range.start < range.end;
+  }
+
+  function normalizeExamSlotTimes(times) {
+    return Object.fromEntries(Object.entries(defaultExamSlotTimes).map(([slot, defaults]) => {
+      const range = times?.[slot];
+      const { start, end } = isValidExamSlotRange(range) ? range : defaults;
+      return [slot, { start, end }];
+    }));
+  }
+
+  function formatExamSlotRange({ start, end }) {
+    function format(time) {
+      const [hours, minutes] = time.split(":");
+      const hour = String(Number(hours) % 12 || 12).padStart(2, "0");
+      return hour + ":" + minutes + (Number(hours) < 12 ? " AM" : " PM");
+    }
+    return format(start) + " – " + format(end);
+  }
+
+  function examSlotRangesOverlap(first, second) {
+    return !!first && !!second && first.start < second.end && second.start < first.end;
+  }
   function code(value) { return String(value).trim().toUpperCase().replace(/\s+/g, " ").replace(/^([A-Z]+)\s*([0-9]+)\s*([A-Z]*)$/, "$1 $2$3"); }
   function normalizeCourseData(val) {
     if (!val) return { name: "", examDay: "", examSlot: "", prerequisites: [], prerequisiteNote: "", credits: null };
@@ -164,6 +196,33 @@
     return JSON.stringify(Object.entries(value?.prerequisiteVariants || {}).sort(([a], [b]) => a.localeCompare(b))
       .map(([name, entry]) => [name, (Array.isArray(entry?.prerequisites) ? entry.prerequisites : []).map(code).sort(), String(entry?.source || "").trim()]));
   }
+  function describeChanges(before, after) {
+    const old = normalizeCourseData(before);
+    const next = normalizeCourseData(after);
+    const routine = value => value.examDay === "In-Class" ? "In-class / lab viva" :
+      [value.examDay, value.examSlot].filter(Boolean).join(" · ") || "Not listed";
+    const prerequisites = values => values.some(value => /^none$/i.test(value)) ?
+      "No prerequisites" : values.join(", ") || "Not listed";
+    const changes = [];
+    const add = (field, oldVal, newVal) => {
+      if (oldVal !== newVal) changes.push({ field, oldVal, newVal });
+    };
+
+    add("Course title", old.name, next.name);
+    add("Credits", String(old.credits ?? "Not listed"), String(next.credits ?? "Not listed"));
+    add("Exam routine", routine(old), routine(next));
+    add("Prerequisites", prerequisites(old.prerequisites), prerequisites(next.prerequisites));
+    add("Prerequisite note", old.prerequisiteNote || "None", next.prerequisiteNote || "None");
+
+    const variants = value => new Map(JSON.parse(variantSignature(value)).map(([name, codes, source]) =>
+      [name, prerequisites(codes) + (source ? "\nSource: " + source : "")]));
+    const oldVariants = variants(before);
+    const newVariants = variants(after);
+    for (const name of new Set([...oldVariants.keys(), ...newVariants.keys()])) {
+      add("Prerequisites · " + name, oldVariants.get(name) || "No separate rule", newVariants.get(name) || "No separate rule");
+    }
+    return changes;
+  }
   function mergeEntry(base, override) {
     const inherited = typeof base === "string" ? { name: base } : (base || {});
     if (typeof override === "string") return { ...inherited, name: override };
@@ -290,7 +349,11 @@
       "", "---", "Prepared with UIU Course Code Decoder for the community-maintained catalog.");
     return { title, body: lines.join("\n"), labels: addition ? "course-addition" : "data-correction" };
   }
-  const api = { code, normalizeCourseData, buildCourseReport, validate, normalizeMap, graph, audit, cycle, validateCatalog, mergeEntry, mergeCatalog, overrideIssues, variantSignature, parse };
+  const api = {
+    code, normalizeCourseData, buildCourseReport, validate, normalizeMap, graph, audit, cycle, validateCatalog,
+    mergeEntry, mergeCatalog, overrideIssues, variantSignature, describeChanges, parse,
+    defaultExamSlotTimes, isValidExamSlotRange, normalizeExamSlotTimes, formatExamSlotRange, examSlotRangesOverlap
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CourseData = api;
 })(globalThis);

@@ -5,32 +5,60 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UIU Course Code Decoder</title>
+  <style>
+    :root { color-scheme: light dark; }
+    :root[data-theme="light"] { color-scheme: light; }
+
+    /* The toolbar can measure the document before popup.css loads. */
+    html, body {
+      width: 360px;
+      height: 500px;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg, light-dark(#faf9f5, #191919));
+    }
+
+    @media (280px <= width < 360px) {
+      html, body { width: 100vw; }
+    }
+
+    @media (320px <= height < 500px) {
+      html, body { height: 100dvh; }
+    }
+  </style>
   <link rel="stylesheet" href="popup.css" />
 </head>
 
 <body>
 
-  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+  <div class="modal-overlay" inert id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
     aria-describedby="modalDescription">
     <div class="modal-content">
-      <div class="modal-text" id="modalText">
-        <h2 class="confirmation-title" id="modalTitle">Review action</h2>
-        <p class="confirmation-description" id="modalDescription" hidden></p>
+      <div class="dialog-heading">
+        <h2 class="dialog-title" id="modalTitle">Review action</h2>
+        <p class="dialog-description" id="modalDescription" hidden></p>
       </div>
-      <div class="modal-actions">
-        <button class="btn-modal-cancel" id="modalCancelBtn">Cancel</button>
-        <button class="btn-modal-confirm" id="modalConfirmBtn">Confirm</button>
+      <section class="modal-exam-summary" id="modalExamSummary" aria-labelledby="modalExamHeading" tabindex="0" hidden>
+        <h3 id="modalExamHeading">Exams already in My Courses</h3>
+        <ul id="modalExamList"></ul>
+      </section>
+      <div class="dialog-actions">
+        <button type="button" class="btn-modal-cancel" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn-modal-confirm" id="modalConfirmBtn">Confirm</button>
       </div>
     </div>
   </div>
 
   <!-- Export modal -->
-  <div class="modal-overlay" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle"
+  <div class="modal-overlay" inert id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle"
     aria-describedby="exportModalDescription">
     <div class="modal-content export-modal-content">
-      <div class="export-modal-header">
-        <h2 class="export-modal-title" id="exportModalTitle">Export courses</h2>
-        <button type="button" class="export-modal-close-btn" id="exportModalCloseBtn" title="Close export dialog"
+      <div class="dialog-header">
+        <div class="dialog-heading">
+          <h2 class="dialog-title" id="exportModalTitle">Export courses</h2>
+          <p class="dialog-description" id="exportModalDescription">Download course details as a JSON file.</p>
+        </div>
+        <button type="button" class="dialog-close" id="exportModalCloseBtn" title="Close export dialog"
           aria-label="Close export dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             aria-hidden="true">
@@ -38,11 +66,11 @@
           </svg>
         </button>
       </div>
-      <p class="export-modal-desc" id="exportModalDescription">Choose which courses to download.</p>
       <div class="export-options-list" id="exportOptionsList" role="group" aria-label="Courses to export"></div>
+      <div class="import-msg" id="exportFeedback" role="alert" aria-atomic="true"></div>
       <div class="export-modal-footer">
-        <p class="export-format-note">JSON file · Import again to restore course data</p>
-        <div class="export-modal-actions">
+        <p class="export-format-note">Use Import JSON to load this file into your catalog.</p>
+        <div class="dialog-actions">
           <button type="button" class="btn-modal-cancel" id="exportModalCancelBtn">Cancel</button>
           <button type="button" class="export-download-btn" id="exportDownloadBtn" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -57,24 +85,23 @@
   </div>
 
   <!-- Import preview modal -->
-  <div class="modal-overlay" id="importPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"
+  <div class="modal-overlay" inert id="importPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"
     aria-describedby="previewModalDescription">
     <div class="modal-content preview-modal-content">
-      <div class="preview-modal-header">
-        <div class="preview-modal-title-row">
-          <div class="preview-modal-icon-badge">
+      <div class="dialog-header">
+        <div class="dialog-title-row">
+          <div class="dialog-icon" aria-hidden="true">
             <svg class="preview-modal-icon" viewBox="0 0 24 24">
               <path
                 d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
             </svg>
           </div>
-          <div>
-            <div class="preview-modal-title" id="previewModalTitle">Review import</div>
-            <div class="preview-modal-subtitle" id="previewModalDescription">Review additions and changes to existing
-              courses.</div>
+          <div class="dialog-heading">
+            <h2 class="dialog-title" id="previewModalTitle" tabindex="-1">Review JSON import</h2>
+            <p class="dialog-description" id="previewModalDescription">Import adds new courses and updates matching course codes.</p>
           </div>
         </div>
-        <button type="button" class="preview-modal-close-btn" id="previewCloseBtn" title="Close preview"
+        <button type="button" class="dialog-close" id="previewCloseBtn" title="Close preview"
           aria-label="Close preview">
           <svg viewBox="0 0 24 24">
             <path
@@ -83,10 +110,11 @@
         </button>
       </div>
 
-      <div class="preview-summary-row" id="previewSummaryRow"></div>
-      <div class="preview-diff-list" id="previewDiffList"></div>
+      <div class="review-summary" id="previewSummaryRow" aria-label="Change counts"></div>
+      <div class="review-list" id="previewDiffList" role="region" aria-label="Course changes" tabindex="0"></div>
+      <div class="import-msg" id="previewFeedback" role="alert" aria-atomic="true"></div>
 
-      <div class="preview-modal-actions">
+      <div class="dialog-actions">
         <button type="button" class="btn-modal-cancel" id="previewCancelBtn">Cancel</button>
         <button type="button" class="btn-modal-confirm" id="previewConfirmBtn">
           <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; fill: currentColor;">
@@ -99,20 +127,23 @@
   </div>
 
   <!-- Contribution modal -->
-  <div class="modal-overlay" id="contributionModal" role="dialog" aria-modal="true"
-    aria-labelledby="contributionModalTitle">
+  <div class="modal-overlay" inert id="contributionModal" role="dialog" aria-modal="true"
+    aria-labelledby="contributionModalTitle" aria-describedby="contributionModalDescription">
     <div class="modal-content contrib-modal-content">
-      <div class="contrib-modal-header">
-        <div class="contrib-modal-title-row">
-          <div class="contrib-modal-icon-badge">
+      <div class="dialog-header">
+        <div class="dialog-title-row">
+          <div class="dialog-icon" aria-hidden="true">
             <svg class="contribution-outline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 10h8M12 6v8" />
             </svg>
           </div>
-          <h2 id="contributionModalTitle">Improve catalog</h2>
+          <div class="dialog-heading">
+            <h2 class="dialog-title" id="contributionModalTitle">Contribute to the catalog</h2>
+            <p class="dialog-description" id="contributionModalDescription">Each option opens a GitHub draft for you to review and submit.</p>
+          </div>
         </div>
-        <button type="button" class="preview-modal-close-btn" id="contribModalCloseBtn"
+        <button type="button" class="dialog-close" id="contribModalCloseBtn"
           aria-label="Close contribution dialog" title="Close dialog">
           <svg viewBox="0 0 24 24">
             <path
@@ -120,15 +151,14 @@
           </svg>
         </button>
       </div>
-      <p class="contrib-modal-desc">Help keep course details accurate and complete.</p>
       <div class="contrib-cards-list">
         <button type="button" class="contrib-action-card" id="contribReportIssueBtn">
           <svg class="catalog-report-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5" />
           </svg>
-          <span class="contrib-action-text"><strong>Report incorrect details</strong><span>Correct a course name,
-              prerequisites, credits, or exam routine.</span></span>
+          <span class="contrib-action-text"><strong>Report a correction</strong><span>Flag incorrect course or exam
+              details.</span></span>
           <svg class="catalog-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6m0-6L10 14M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
@@ -139,92 +169,103 @@
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span class="contrib-action-text"><strong>Request a missing course</strong><span>Suggest a course for the
-              shared catalog.</span></span>
+          <span class="contrib-action-text"><strong>Suggest a missing course</strong><span>Include the course code and any
+              details you have.</span></span>
           <svg class="catalog-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h6v6m0-6L10 14M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
           </svg>
         </button>
       </div>
-      <p class="contrib-draft-note">Review and submit on GitHub. A GitHub account is required.</p>
+      <p class="contrib-draft-note">A GitHub account is required to submit a draft.</p>
       <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank"
         rel="noopener noreferrer" class="contrib-guide-link">Contribution guide ↗</a>
-      <div class="modal-actions" style="margin-top: 12px;">
-        <button type="button" class="btn-modal-cancel" id="contribModalDoneBtn" style="width: 100%;">Close</button>
+      <div class="dialog-actions">
+        <button type="button" class="btn-modal-cancel" id="contribModalDoneBtn">Close</button>
       </div>
     </div>
   </div>
 
   <!-- Slide container -->
-  <div class="view-wrapper" id="viewWrapper">
+  <div class="view-wrapper" id="viewWrapper" inert>
 
     <!-- Welcome view -->
-    <div class="view welcome-view" id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
-      <div class="onboarding-layout">
-        <div class="onboarding-content">
-          <div class="onboarding-brand-row">
-            <img src="icons/icon.png" alt="" class="onboarding-logo" width="40" height="40" />
-            <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
-            <button type="button" class="onboarding-close" id="welcomeDismissBtn"
-              aria-label="Close welcome and open Home" title="Open Home"><svg viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                <path d="M6 6l12 12M6 18 18 6" />
-              </svg></button>
-          </div>
-          <p class="onboarding-tagline">Decode courses. Map prerequisites. Avoid exam clashes.</p>
-          <ul class="onboarding-features">
-            <li class="onboarding-feature"><span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                  aria-hidden="true">
-                  <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" />
-                </svg></span>
-              <div>
-                <h2>Decode course codes</h2>
-                <p>Enable a website from Home, then hover over course codes.</p>
-              </div>
-            </li>
-            <li class="onboarding-feature"><span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                  aria-hidden="true">
-                  <path d="M6 3v12a3 3 0 0 0 3 3h9m-4-4 4 4-4 4M6 7h8a3 3 0 0 1 3 3v1" />
-                </svg></span>
-              <div>
-                <h2>Explore prerequisites</h2>
-                <p>Follow prerequisite paths and see which courses come next.</p>
-              </div>
-            </li>
-            <li class="onboarding-feature"><span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                  aria-hidden="true">
-                  <path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2M8 14h3M8 17h6" />
-                </svg></span>
-              <div>
-                <h2>Plan your courses & exams</h2>
-                <p>Check exam clashes and busy days in My courses &amp; exams.</p>
-              </div>
-            </li>
-          </ul>
-          <aside class="onboarding-planning-note">Your plan stays on this device. Recheck exam dates and times in UCAM
-            before finalizing it.</aside>
-          <div class="onboarding-privacy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6l-8-3M8 12l3 3 5-6" />
-            </svg>
-            <p><strong>Offline lookups · No tracking</strong><span>Catalog updates use GitHub only when you
-                check.</span></p>
-          </div>
+    <div class="view welcome-view" inert id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
+      <header class="header">
+        <div class="header-icon">
+          <img src="icons/icon.png" alt="" width="24" height="24" />
         </div>
-        <div class="onboarding-actions">
-          <button type="button" class="btn-welcome-dismiss" id="welcomeActionBtn"><span>Get started</span><svg
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 12h16m-6-6 6 6-6 6" />
-            </svg></button>
+        <div class="header-text">
+          <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
+          <p>Welcome</p>
         </div>
+      </header>
+      <div class="body">
+        <ul class="card onboarding-features" role="list">
+          <li>
+            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="5.5" />
+                <path d="m15 15 4 4" />
+              </svg></span>
+            <div>
+              <h2>Find courses and prerequisites</h2>
+              <p>Search by code or name.</p>
+            </div>
+          </li>
+          <li>
+            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3v4M16 3v4M4 10h16M8 14h3m-3 3h6" />
+                <rect x="4" y="5" width="16" height="16" rx="2" />
+              </svg></span>
+            <div>
+              <h2>Plan your exams</h2>
+              <p>Check clashes in My courses &amp; exams.</p>
+            </div>
+          </li>
+          <li>
+            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" />
+              </svg></span>
+            <div>
+              <h2>Look up codes on a website</h2>
+              <p>Turn on the site switch in Home, then hover or tap a marked code.</p>
+            </div>
+          </li>
+        </ul>
+        <aside class="routine-source-note onboarding-resources" aria-labelledby="welcomeResourcesTitle">
+          <div class="onboarding-resource-heading">
+            <h2 id="welcomeResourcesTitle">Privacy and resources</h2>
+            <a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank"
+              rel="noopener noreferrer">Privacy policy <span aria-hidden="true">↗</span></a>
+          </div>
+          <p>Your course plan and settings stay in this browser.</p>
+          <div class="onboarding-resource-links">
+            <a href="https://github.com/litch07/uiu-course-decoder/blob/main/MANUAL.md" target="_blank"
+              rel="noopener noreferrer" aria-labelledby="welcomeManualLink" aria-describedby="welcomeManualDescription">
+              <span id="welcomeManualLink">User manual <span aria-hidden="true">↗</span></span>
+              <small id="welcomeManualDescription">Set up the extension and plan exams.</small>
+            </a>
+            <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank"
+              rel="noopener noreferrer" aria-labelledby="welcomeContributeLink"
+              aria-describedby="welcomeContributeDescription">
+              <span id="welcomeContributeLink">Contribution guide <span aria-hidden="true">↗</span></span>
+              <small id="welcomeContributeDescription">Report catalog errors or suggest missing courses.</small>
+            </a>
+          </div>
+        </aside>
       </div>
+      <footer class="footer onboarding-actions">
+        <button type="button" class="btn-welcome-catalog" id="welcomeActionBtn">Browse catalog<svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="M4 12h16m-6-6 6 6-6 6" />
+          </svg></button>
+        <button type="button" class="btn-welcome-home" id="welcomeDismissBtn">Go to Home</button>
+      </footer>
     </div>
 
     <!-- Home view -->
@@ -232,7 +273,7 @@
 
       <div class="header">
         <div class="header-icon">
-          <img src="icons/icon.png" alt="Logo" style="width:22px;height:22px;object-fit:contain;" />
+          <img src="icons/icon.png" alt="" width="24" height="24" style="object-fit:contain;" />
         </div>
         <div class="header-text" style="flex: 1;">
           <h1>UIU Course Code Decoder</h1>
@@ -322,13 +363,13 @@
                 <span class="site-domain" id="currentSite">—</span>
               </div>
               <div class="site-status">
-                <span class="status-dot active" id="statusDot"></span>
-                <span id="statusText">Active on this page</span>
+                <span class="status-dot inactive" id="statusDot"></span>
+                <span id="statusText">Checking this website…</span>
               </div>
             </div>
             <label class="switch" id="toggleLabel" title="Toggle extension on this domain">
               <input type="checkbox" id="siteToggle" aria-label="Enable course decoding on this website"
-                aria-describedby="statusText" checked />
+                aria-describedby="statusText" disabled />
               <span class="switch-track"></span>
             </label>
           </div>
@@ -336,10 +377,10 @@
 
         <div class="card" id="displaySettingsCard">
           <span class="card-title">Website display</span>
-          <div class="mode-group" role="radiogroup" aria-label="Decoder display mode">
+          <div class="mode-group" role="radiogroup" aria-label="Decoder display mode" aria-describedby="displayModeHint">
             <label class="mode-option">
               <input type="radio" name="mode" value="highlight" id="modeHighlight" />
-              <span class="mode-btn" title="Mark course codes with a background; hover or focus for details">
+              <span class="mode-btn" title="Mark course codes with a background">
                 <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 21h7M4 17l8-8 4 4-8 8H4zM14 3l7 7-3 3-7-7z" />
@@ -368,6 +409,7 @@
               </span>
             </label>
           </div>
+          <p class="display-mode-hint" id="displayModeHint"></p>
 
           <hr class="divider" style="margin: 4px 0;" />
 
@@ -387,6 +429,16 @@
             </div>
             <label class="switch">
               <input type="checkbox" id="showPrerequisitesToggle" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <label class="toggle-label" for="showSectionClassroomToggle">Section &amp; classroom</label>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showSectionClassroomToggle" checked />
               <span class="switch-track"></span>
             </label>
           </div>
@@ -415,7 +467,7 @@
     </div>
 
     <!-- Catalog view -->
-    <div class="view courses-view" role="region" aria-label="Course catalog">
+    <div class="view courses-view" inert role="region" aria-label="Course catalog">
 
       <div class="header">
         <button class="header-back" id="backBtn" title="Back" aria-label="Back">
@@ -519,13 +571,7 @@
         </div>
 
         <div class="course-table-card" id="courseTableCard">
-          <div class="course-grid-header" id="courseListHeader" style="display: none;">
-            <div>Code</div>
-            <div>Name</div>
-            <div>Type</div>
-            <div id="colHeaderAction" style="text-align: right;"></div>
-          </div>
-          <div class="course-scroll" id="courseList">
+          <div class="course-scroll" id="courseList" aria-label="Course results">
             <div class="empty-state">
               <div class="empty-icon">📚</div>
               <div class="empty-title">Loading Courses</div>
@@ -547,7 +593,7 @@
     </div>
 
     <!-- Details view -->
-    <div class="view details-view" role="region" aria-label="Course Details">
+    <div class="view details-view" inert role="region" aria-label="Course Details">
       <div class="header">
         <button class="header-back" id="detailsBackBtn" title="Back to Courses">
           <svg class="course-header-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -574,34 +620,36 @@
       </div>
 
       <div class="body">
-        <div class="detail-enroll-card" id="detailEnrollCard">
-          <div class="detail-enroll-status-col">
-            <div class="detail-enroll-status-row">
-              <span class="detail-enroll-indicator" id="detailEnrollIndicator"></span>
-              <span class="detail-enroll-status-text" id="detailEnrollStatusText">Not in My Courses</span>
-            </div>
-            <span class="detail-enroll-hint" id="detailEnrollHint">Add to track credits and detect exam schedule
-              clashes</span>
+        <section class="card detail-overview" id="detailOverview" aria-labelledby="detailOverviewTitle">
+          <div class="section-toolbar">
+            <h2 id="detailOverviewTitle">Course overview</h2>
+            <button type="button" class="secondary-action" id="detailEditBtn" aria-controls="detailsFormContainer"
+              aria-expanded="false">Edit details</button>
           </div>
-          <button type="button" class="btn-enroll-toggle" id="detailsEnrollBtn"
-            title="Add or remove this course from My Courses">
-            <svg class="enroll-star-icon" viewBox="0 0 24 24">
-              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-            </svg>
-            <span id="detailsEnrollBtnText">Add</span>
-          </button>
-        </div>
+          <dl class="detail-facts">
+            <div>
+              <dt>Exam schedule</dt>
+              <dd id="detailExamSummary"></dd>
+            </div>
+            <div>
+              <dt>Credits</dt>
+              <dd id="detailCreditSummary"></dd>
+            </div>
+            <div class="detail-fact-wide">
+              <dt>Prerequisites</dt>
+              <dd id="detailPrereqSummary"></dd>
+            </div>
+          </dl>
+          <details class="detail-requirement-note" id="detailRequirementNote" hidden>
+            <summary>Additional requirements</summary>
+            <p id="detailRequirementText"></p>
+          </details>
+        </section>
 
-        <div class="detail-clash-warning" id="detailClashWarning" role="status" aria-live="polite" aria-atomic="true"
-          style="display: none;">
-          <svg class="clash-alert-icon" viewBox="0 0 24 24">
-            <path
-              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-          </svg>
-          <span id="detailClashText">Exam routine clashes with another enrolled course</span>
-        </div>
-
-        <div class="detail-form-container" id="detailsFormContainer">
+        <div class="detail-form-container" id="detailsFormContainer" aria-labelledby="detailEditTitle" hidden>
+          <div class="section-toolbar detail-editor-heading">
+            <h2 id="detailEditTitle">Edit course details</h2>
+          </div>
           <div class="details-card">
 
 
@@ -633,7 +681,12 @@
               </div>
               <div class="form-group" style="flex: 1;">
                 <label class="form-label" for="detailSlot">Exam Slot</label>
-                <input type="text" id="detailSlot" class="form-input" placeholder="e.g. T2" />
+                <select id="detailSlot" class="form-input">
+                  <option value="">Not set</option>
+                  <option value="T1">T1</option>
+                  <option value="T2">T2</option>
+                  <option value="T3">T3</option>
+                </select>
               </div>
               <div class="form-group" style="flex: 1;">
                 <label class="form-label" for="detailCredits">Credits</label>
@@ -655,14 +708,59 @@
                 </svg>
                 Save changes
               </button>
-              <button class="btn-del-details" id="detailDelBtn">
-                <svg viewBox="0 0 24 24">
-                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
-                </svg>
-                Move to Trash
-              </button>
+              <button type="button" class="secondary-action" id="detailEditCancelBtn">Cancel</button>
             </div>
           </div>
+        </div>
+
+        <div class="detail-enroll-card" id="detailEnrollCard">
+          <div class="detail-enroll-status-col">
+            <div class="detail-enroll-status-row">
+              <span class="detail-enroll-indicator" id="detailEnrollIndicator"></span>
+              <span class="detail-enroll-status-text" id="detailEnrollStatusText">Not in My Courses</span>
+            </div>
+            <span class="detail-enroll-hint" id="detailEnrollHint">Add to track credits and detect exam schedule
+              clashes</span>
+          </div>
+          <button type="button" class="btn-enroll-toggle" id="detailsEnrollBtn"
+            title="Add or remove this course from My Courses">
+            <svg class="enroll-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path class="enroll-add-mark" d="M12 5v14" />
+            </svg>
+            <span id="detailsEnrollBtnText">Add</span>
+          </button>
+          <div class="detail-classroom" id="classroomDetails" hidden>
+            <div class="detail-classroom-row">
+              <span class="classroom-summary" id="classroomSummary" hidden></span>
+              <button type="button" class="btn-card-inspect classroom-edit" id="classroomEdit"
+                aria-controls="classroomForm" aria-expanded="false">Add section or room</button>
+            </div>
+            <form id="classroomForm" aria-label="Section and room" hidden>
+              <div class="form-row">
+                <div class="form-group classroom-section-field">
+                  <label class="form-label" for="classroomSection">Section</label>
+                  <input class="form-input" id="classroomSection" maxlength="5" pattern="(?:[A-Za-z]{1,2}[0-9]{0,3}|[0-9]{1,5})" placeholder="e.g. B">
+                </div>
+                <div class="form-group classroom-room-field">
+                  <label class="form-label" for="classroomRoom">Room</label>
+                  <input class="form-input" id="classroomRoom" maxlength="60" placeholder="e.g. Room 402">
+                </div>
+              </div>
+              <p class="classroom-hint" id="classroomHint" hidden>Clear both fields and save to remove these details.</p>
+              <button type="submit" class="btn-save-details">Save</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="detail-clash-warning" id="detailClashWarning" role="status" aria-live="polite" aria-atomic="true"
+          style="display: none;">
+          <svg class="clash-alert-icon" viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+          </svg>
+          <span id="detailClashText">Exam routine clashes with another enrolled course</span>
         </div>
 
         <div class="prereq-launcher-card" id="detailPrereqLauncherCard">
@@ -698,11 +796,20 @@
             </svg>
           </button>
         </div>
+        <div class="catalog-course-actions">
+          <div id="detailTrashFeedback" class="import-msg" role="alert" hidden></div>
+          <button type="button" class="btn-del-details" id="detailDelBtn">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+            </svg>
+            Move to Trash
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Roadmap view -->
-    <div class="view flow-view" id="prereqFlowView" role="region" aria-label="Course Roadmap and Prerequisite Tree">
+    <div class="view flow-view" inert id="prereqFlowView" role="region" aria-label="Course Roadmap and Prerequisite Tree">
       <div class="header">
         <button class="header-back" id="flowBackBtn" title="Back to Course Details" aria-label="Back to Course Details">
           <svg class="course-header-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -730,27 +837,6 @@
       <div class="body flow-body">
         <div class="prereq-tree-section" id="prereqTreeSection">
 
-          <details class="prereq-tree-card" id="prereqChainCard" open>
-            <summary class="prereq-tree-header">
-              <span class="prereq-tree-title-group">
-                <span class="prereq-tree-label">Prerequisite path</span>
-              </span>
-              <span class="prereq-tree-count" id="prereqChainCount">0</span>
-            </summary>
-            <div class="prereq-tree-body roadmap-stages" id="prereqChainBody"></div>
-          </details>
-
-          <div class="flow-note-card" id="flowPrereqNoteCard" style="display: none;">
-            <svg class="flow-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 8h.01M12 11v5M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" />
-            </svg>
-            <div class="flow-note-content">
-              <strong>Requirement</strong>
-              <span id="flowPrereqNoteText"></span>
-            </div>
-          </div>
-
           <div class="flow-anchor-card" id="flowAnchorCard" role="group" aria-label="Selected course">
             <div class="flow-anchor-inner">
               <div class="flow-anchor-meta">
@@ -761,10 +847,27 @@
             </div>
           </div>
 
+          <details class="prereq-tree-card" id="prereqChainCard" open>
+            <summary class="prereq-tree-header">
+              <span class="prereq-tree-title-group">
+                <span class="prereq-tree-label">Prerequisites</span>
+              </span>
+              <span class="prereq-tree-count" id="prereqChainCount">0</span>
+            </summary>
+            <div class="prereq-tree-body roadmap-stages" id="prereqChainBody"></div>
+          </details>
+
+          <details class="prereq-tree-card roadmap-notes" id="flowPrereqNoteCard" hidden>
+            <summary class="prereq-tree-header">
+              <span class="prereq-tree-label">Requirements and catalog notes</span>
+            </summary>
+            <div class="prereq-tree-body" id="flowPrereqNoteText"></div>
+          </details>
+
           <details class="prereq-tree-card" id="unlocksCard" open>
             <summary class="prereq-tree-header">
               <span class="prereq-tree-title-group">
-                <span class="prereq-tree-label">What comes next</span>
+                <span class="prereq-tree-label">Courses unlocked</span>
               </span>
               <span class="prereq-tree-count" id="unlocksCount">0</span>
             </summary>
@@ -776,7 +879,7 @@
     </div>
 
     <!-- Add & import view -->
-    <div class="view import-view" role="region" aria-label="Add or Import Courses">
+    <div class="view import-view" inert role="region" aria-label="Add or Import Courses">
       <div class="header">
         <button class="header-back" id="importBackBtn" title="Back" aria-label="Back">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">
@@ -884,8 +987,12 @@
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="singleCourseSlot">Exam Slot</label>
-                    <input type="text" class="form-input" id="singleCourseSlot" placeholder="e.g. T2"
-                      autocomplete="off" />
+                    <select class="form-input" id="singleCourseSlot">
+                      <option value="">Not set</option>
+                      <option value="T1">T1</option>
+                      <option value="T2">T2</option>
+                      <option value="T3">T3</option>
+                    </select>
                   </div>
                 </div>
 
@@ -914,7 +1021,7 @@
 
             <div class="import-actions">
               <button class="btn-import" id="addSingleCourseBtn">
-                <svg style="width:14px;height:14px;fill:white;" viewBox="0 0 24 24">
+                <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
                 </svg>
                 Add Course to Catalog
@@ -924,7 +1031,7 @@
                   <path
                     d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                 </svg>
-                Clear
+                Clear form
               </button>
             </div>
           </div>
@@ -997,68 +1104,61 @@
         </div>
 
         <div class="card bulk-import-card" id="bulkImportSection" style="display: none;">
-          <div class="bulk-import-header">
-            <div class="form-section-title">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-              </svg>
-              <span>Batch Upload (JSON)</span>
-            </div>
-            <button type="button" class="btn-copy-sample" id="copySampleBtn" title="Copy Sample JSON">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
-              </svg>
-              <span>Copy</span>
-            </button>
-          </div>
-          <div class="import-hint">
-            <svg class="import-hint-icon" viewBox="0 0 24 24">
-              <path
-                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-            </svg>
-            <div class="import-hint-text">
-              Import courses via JSON file or text. Click <strong>Copy</strong> for schema template. Course code &amp;
-              title required.
-            </div>
-          </div>
-          <div class="file-drop-zone" id="fileDropZone" tabindex="0" role="button"
-            aria-label="Upload JSON course catalog">
-            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;" />
-            <div class="drop-zone-idle" id="dropZoneIdle">
-              <div class="drop-zone-icon-circle">
-                <svg class="drop-zone-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
-                </svg>
-              </div>
-              <div class="drop-zone-text-group">
-                <div class="drop-zone-primary-line">
-                  <span class="drop-zone-main-text">Drop your JSON catalog here,</span>
-                  <span class="drop-zone-or">or</span>
-                  <button type="button" class="drop-zone-browse-pill" id="browseFileBtn">browse files</button>
+          <fieldset class="import-source-options">
+            <legend class="search-announcements">Import source</legend>
+            <label><input type="radio" name="importSource" id="importUploadSource" value="file" />
+              <span>Upload file</span>
+            </label>
+            <label><input type="radio" name="importSource" id="importPasteSource" value="paste" checked />
+              <span>Paste JSON</span>
+            </label>
+          </fieldset>
+          <div id="importUploadPanel" class="import-source-panel" hidden>
+            <div class="file-drop-zone" id="fileDropZone">
+              <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;" />
+              <div class="drop-zone-idle" id="dropZoneIdle">
+                <div class="drop-zone-icon-circle">
+                  <svg class="drop-zone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                  </svg>
                 </div>
-                <div class="drop-zone-sub">Supports valid UIU JSON schema up to 2 MB</div>
+                <div class="drop-zone-text-group">
+                  <div class="drop-zone-primary-line">
+                    <span class="drop-zone-main-text">Drop a JSON file here or</span>
+                    <button type="button" class="drop-zone-browse-pill" id="browseFileBtn">Choose file</button>
+                  </div>
+                  <div class="drop-zone-sub">JSON files up to 2 MB</div>
+                </div>
               </div>
+              <div class="drop-zone-file-info" id="dropZoneFileInfo" style="display: none;"></div>
             </div>
-            <div class="drop-zone-file-info" id="dropZoneFileInfo" style="display: none;"></div>
-          </div>
 
-          <div class="drop-zone-divider-bar">
-            <span>or paste JSON directly</span>
           </div>
-
-          <div class="editor-header-bar">
-            <span class="editor-label">JSON Editor</span>
-            <span class="editor-badge" id="batchJsonBadge">Ready</span>
+          <div id="importPastePanel" class="import-source-panel">
+            <details class="json-example">
+              <summary>View example</summary>
+              <div class="json-example-content">
+                <pre id="jsonExample">{&#10;  "CSE 1110": "Introduction to Computer Systems",&#10;  "CSE 1112": {&#10;    "name": "Structured Programming Language Laboratory",&#10;    "credits": 1,&#10;    "prerequisites": ["CSE 1110"]&#10;  }&#10;}</pre>
+                <button type="button" class="btn-copy-sample" id="copySampleBtn" title="Copy Sample JSON">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </details>
+            <div class="editor-header-bar">
+              <label class="editor-label" for="jsonInput">JSON editor</label>
+              <span class="editor-badge" id="batchJsonBadge">Ready</span>
+            </div>
+            <textarea class="json-textarea" id="jsonInput" spellcheck="false" placeholder="Paste your course JSON"></textarea>
           </div>
-          <textarea class="json-textarea" id="jsonInput" spellcheck="false"
-            placeholder='{&#10;  "CSE 1110": "Introduction to Computer Systems",&#10;  "CSE 1112": {&#10;    "name": "Structured Programming Language Laboratory",&#10;    "credits": 1,&#10;    "prerequisites": ["CSE 1110"]&#10;  }&#10;}'></textarea>
           <div class="import-msg" id="importMsg" role="status" aria-live="polite" aria-atomic="true"></div>
-          <div class="import-actions">
-            <button class="btn-import" id="importBtn">
-              <svg style="width:14px;height:14px;fill:white;" viewBox="0 0 24 24">
+          <div class="import-actions json-import-actions" id="jsonImportActions">
+            <button type="button" class="btn-import" id="importBtn">
+              <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z" />
               </svg>
               Review import
@@ -1068,7 +1168,7 @@
                 <path
                   d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
               </svg>
-              Clear
+              Clear editor
             </button>
           </div>
         </div>
@@ -1076,7 +1176,7 @@
     </div>
 
     <!-- My courses view -->
-    <div class="view mycourses-view" role="region" aria-label="My Courses and Exam Routine">
+    <div class="view mycourses-view" inert role="region" aria-label="My Courses and Exam Routine">
       <div class="header">
         <button class="header-back" id="myCoursesBackBtn" title="Back to home" aria-label="Back to home">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">
@@ -1099,41 +1199,30 @@
       </div>
 
       <div class="body">
-        <div class="mycourses-search-container" id="myCoursesAddCard">
+        <aside class="routine-source-note" id="routinePlanningNote" aria-labelledby="routinePlanningNoteTitle">
+          <strong id="routinePlanningNoteTitle">Course planning and registration</strong>
+          <p>My Courses saves your personal plan on this device. Use UCAM to manage your official registration and check
+            the latest exam dates and times.</p>
+        </aside>
+        <section class="card mycourses-search-container" id="myCoursesAddCard" aria-labelledby="plannerAddTitle">
+          <h2 class="section-title" id="plannerAddTitle">Add courses</h2>
           <div class="mycourses-search-box">
             <svg class="mycourses-search-icon" viewBox="0 0 24 24">
               <path
                 d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
             </svg>
-            <input type="text" id="myCoursesSearchInput" placeholder="Find a course to add…"
+            <input type="text" id="myCoursesSearchInput" placeholder="Search by course code or name…"
               aria-label="Find a course to add by code or name" autocomplete="off" spellcheck="false" />
             <button type="button" class="mycourses-search-clear" id="myCoursesSearchClearBtn" style="display: none;"
               title="Clear search" aria-label="Clear search">&times;</button>
           </div>
           <div class="mycourses-suggestions-list" id="myCoursesSuggestionsList" style="display: none;"></div>
-        </div>
-
-        <div class="clash-alert-box" id="clashAlertBox" role="status" aria-live="polite" aria-atomic="true"
-          style="display: none;">
-          <div class="clash-alert-header">
-            <span class="clash-alert-icon-wrap" id="clashAlertIconWrap">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-              </svg>
-            </span>
-            <div class="clash-alert-text">
-              <span class="clash-alert-title" id="clashAlertTitle">Same-Day Final Exams Scheduled</span>
-              <span class="clash-alert-subtitle" id="clashAlertSubtitle" style="display: none;"></span>
-            </div>
-          </div>
-          <div class="clash-alert-list" id="clashAlertList"></div>
-        </div>
+        </section>
 
         <div class="enrolled-summary-card" id="enrolledSummaryCard">
           <div class="enrolled-summary-header">
             <div class="enrolled-summary-title">
-              <span class="enrolled-summary-label">Exam routine</span>
+              <h2 class="enrolled-summary-label">Exam routine</h2>
 
             </div>
             <button type="button" class="btn-clear-enrolled" id="clearEnrolledBtn"
@@ -1146,6 +1235,8 @@
           </div>
         </div>
 
+        <div class="search-announcements" id="examRoutineStatus" role="status" aria-live="polite"
+          aria-atomic="true"></div>
         <div class="mycourses-list" id="myCoursesList"></div>
 
         <div class="mycourses-empty" id="myCoursesEmptyState" style="display: none;">
@@ -1163,20 +1254,14 @@
               <path
                 d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z" />
             </svg>
-            Browse Course catalog
+            Browse catalog
           </button>
         </div>
-        <aside class="routine-source-note" id="routinePlanningNote" aria-labelledby="routinePlanningNoteTitle" hidden>
-          <strong id="routinePlanningNoteTitle">Planning reminder</strong>
-          <p>Recheck the latest exam dates and times in UCAM before finalizing your plan.</p>
-          <p>Your selections are saved only on this device. You can remove or replace courses here without changing your
-            UCAM registration.</p>
-        </aside>
       </div>
     </div>
 
     <!-- Settings view -->
-    <div class="view settings-view" role="region" aria-label="Settings and Preferences">
+    <div class="view settings-view" inert role="region" aria-label="Settings and Preferences">
       <div class="header">
         <button class="header-back" id="settingsBackBtn" title="Back" aria-label="Back">
           <svg style="width:16px;height:16px;fill:currentColor;" viewBox="0 0 24 24">
@@ -1277,12 +1362,47 @@
           <p class="settings-hint" id="websitePatternHint">To include subdomains, use <code>*.uiu.ac.bd</code>.</p>
         </section>
 
+        <section class="settings-section" id="examSlotSettingsCard" aria-labelledby="examSlotSettingsTitle">
+          <h2 class="settings-section-title" id="examSlotSettingsTitle">
+            <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>Exam slot times
+          </h2>
+          <p class="settings-hint">Match these times to your UCAM routine. They apply to exam times, clash warnings, and exports on this device.</p>
+          <form id="examSlotTimesForm" novalidate>
+            <fieldset id="examSlotFields" class="exam-slot-fields">
+              <legend class="search-announcements">Start and end times by slot</legend>
+              <div class="exam-slot-grid">
+                <span aria-hidden="true">Slot</span>
+                <span aria-hidden="true">Start time</span>
+                <span aria-hidden="true">End time</span>
+                <strong>T1</strong>
+                <input type="time" name="T1-start" aria-label="T1 start time" required />
+                <input type="time" name="T1-end" aria-label="T1 end time" required />
+                <strong>T2</strong>
+                <input type="time" name="T2-start" aria-label="T2 start time" required />
+                <input type="time" name="T2-end" aria-label="T2 end time" required />
+                <strong>T3</strong>
+                <input type="time" name="T3-start" aria-label="T3 start time" required />
+                <input type="time" name="T3-end" aria-label="T3 end time" required />
+              </div>
+              <div class="exam-slot-actions">
+                <button type="submit" class="btn-save-details" id="saveExamSlotTimes" disabled>Save times</button>
+                <button type="button" class="secondary-action" id="loadDefaultExamSlotTimes">Load defaults</button>
+              </div>
+            </fieldset>
+            <div class="import-msg" id="examSlotFeedback" role="status" aria-atomic="true"></div>
+          </form>
+        </section>
+
         <section class="settings-section" id="catalogSettingsCard" aria-labelledby="catalogSettingsTitle">
           <h2 class="settings-section-title" id="catalogSettingsTitle"><svg class="settings-icon" viewBox="0 0 24 24"
               fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
               aria-hidden="true">
               <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5" />
-            </svg>Catalog updates</h2>
+            </svg>Catalog maintenance</h2>
           <p class="settings-hint">Get the latest shared catalog from GitHub. Your custom courses and edits stay saved.
           </p>
           <p id="syncReminderBanner" class="settings-update-reminder" style="display: none;">Last updated over 60 days
@@ -1322,6 +1442,48 @@
             <div id="syncResultBadges" class="sync-metrics-row" style="display: none;"></div>
             <div id="syncResultDetails" class="sync-diff-section" style="display: none;"></div>
           </div>
+          <section class="settings-reset-section catalog-maintenance-reset" id="dangerResetCard"
+            aria-labelledby="resetSettingsTitle">
+            <h3 class="settings-section-title" id="resetSettingsTitle"><svg class="settings-icon" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+              </svg>Reset catalog changes</h3>
+            <p class="settings-hint">Restore deleted catalog courses and remove your local edits. Your custom courses stay
+              saved.</p>
+            <button type="button" class="btn-reset-danger" id="resetDefaultsBtn"
+              title="Review and confirm resetting catalog changes">
+              <svg class="settings-icon reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+              </svg><span id="resetDefaultsBtnText">Review reset</span>
+            </button>
+            <p class="settings-hint" id="resetAvailabilityHint" hidden>No catalog changes to reset.</p>
+            <div id="resetResultBox" role="status" aria-live="polite" aria-atomic="true" class="sync-card">
+              <div class="sync-card-header">
+                <div class="sync-card-status">
+                  <span id="resetResultDot" class="sync-card-dot"></span>
+                  <span id="resetResultTitle">Catalog changes reset</span>
+                </div>
+                <div class="sync-card-header-actions">
+                  <div class="sync-card-time-group">
+                    <span class="sync-card-time-label">Status</span>
+                    <span id="resetResultTime" class="sync-card-time">Just now</span>
+                  </div>
+                  <button type="button" class="sync-card-dismiss-btn" id="resetResultDismissBtn" title="Dismiss summary"
+                    aria-label="Dismiss summary">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="resetResultDesc" class="sync-card-desc">Restored to default repository catalog.</div>
+              <div id="resetResultBadges" class="sync-metrics-row" style="display: none;"></div>
+              <div id="resetResultDetails" class="sync-diff-section" style="display: none;"></div>
+            </div>
+          </section>
         </section>
 
         <section class="settings-section" id="aboutSettingsCard" aria-labelledby="aboutSettingsTitle">
@@ -1333,7 +1495,7 @@
           <dl class="settings-about-list">
             <div>
               <dt>Version</dt>
-              <dd id="extVersion">v2.0.0</dd>
+              <dd id="extVersion"></dd>
             </div>
             <div>
               <dt>Developer</dt>
@@ -1345,49 +1507,6 @@
                   rel="noopener noreferrer">GitHub project ↗</a></dd>
             </div>
           </dl>
-        </section>
-
-        <section class="settings-section settings-reset-section danger-card" id="dangerResetCard"
-          aria-labelledby="resetSettingsTitle">
-          <h2 class="settings-section-title" id="resetSettingsTitle"><svg class="settings-icon" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
-              <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
-            </svg>Reset catalog changes</h2>
-          <p class="settings-hint">Restore deleted catalog courses and remove your local edits. Your custom courses stay
-            saved.</p>
-          <button type="button" class="btn-reset-danger" id="resetDefaultsBtn"
-            title="Review and confirm resetting catalog changes">
-            <svg class="settings-icon reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
-            </svg><span id="resetDefaultsBtnText">Review reset</span>
-          </button>
-          <p class="settings-hint" id="resetAvailabilityHint" hidden>No catalog changes to reset.</p>
-          <div id="resetResultBox" role="status" aria-live="polite" aria-atomic="true" class="sync-card">
-            <div class="sync-card-header">
-              <div class="sync-card-status">
-                <span id="resetResultDot" class="sync-card-dot"></span>
-                <span id="resetResultTitle">Catalog changes reset</span>
-              </div>
-              <div class="sync-card-header-actions">
-                <div class="sync-card-time-group">
-                  <span class="sync-card-time-label">Status</span>
-                  <span id="resetResultTime" class="sync-card-time">Just now</span>
-                </div>
-                <button type="button" class="sync-card-dismiss-btn" id="resetResultDismissBtn" title="Dismiss summary"
-                  aria-label="Dismiss summary">
-                  <svg viewBox="0 0 24 24">
-                    <path
-                      d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div id="resetResultDesc" class="sync-card-desc">Restored to default repository catalog.</div>
-            <div id="resetResultBadges" class="sync-metrics-row" style="display: none;"></div>
-            <div id="resetResultDetails" class="sync-diff-section" style="display: none;"></div>
-          </div>
         </section>
       </div>
     </div>

@@ -1,4 +1,4 @@
-name: Validate Course Catalog
+name: Test Extension and Validate Catalog
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate courses.json
+    name: Extension tests and course catalog
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,3 +24,6 @@ jobs:
 
       - name: Validate runtime schema and prerequisite graph
         run: node scripts/validate_catalog.js
+
+      - name: Run extension tests
+        run: node --test

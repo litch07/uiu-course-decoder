@@ -1,0 +1,26 @@
+# Changelog
+
+## [v2.1.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.1.0)
+
+### Course and exam planning
+
+- Set the start and end times for T1, T2, and T3 in **Settings → Exam slot times**. The planner uses them when checking exam overlaps and exporting a routine.
+- Review the other exams on a day before adding a course. The planner distinguishes exams on the same day from exams with overlapping times.
+- Confirm removals from **My courses & exams**, including from course details. **Undo** restores the course and its saved section and room while the notification is available.
+
+### Reading routines and using the popup
+
+- Tap a marked course code to open its details on touchscreens. On UCAM’s exam routine, Inline adds course names inside the existing table cells.
+- Updated the welcome screen, light and dark themes, and the compact popup layout. Routine notifications dismiss automatically, with a visible timer for actions that can be undone.
+- Chromium and Firefox packages use their own background configuration. The version in **Settings → About** comes from the manifest.
+- Extension upgrades preserve an empty list of enabled websites.
+
+### Catalog changes and documentation
+
+- Import, update, and reset reviews show the specific course fields that will change. Reset restores shared courses and reverts local edits to them while keeping courses you added.
+- Shared catalog updates are checked against local edits before applying prerequisite changes.
+- Updated the [README](README.md), [user manual](MANUAL.md), and [contribution guide](CONTRIBUTING.md) with installation and workflow screenshots.
+
+## Earlier releases
+
+See the [release history](https://github.com/litch07/uiu-course-decoder/releases).

@@ -25,6 +25,8 @@
   let mode = "highlight";
   let showExamInfo = false;
   let showPrerequisites = false;
+  let showSectionClassroom = true;
+  let classrooms = {};
   let enabled = false;
   let observer = null;
   const frameDocuments = new Map();
@@ -85,9 +87,23 @@
       content.appendChild(nameDiv);
     }
 
-    if (data.exam || data.prereq || data.credits) {
+    if (data.section || data.savedSection || data.classroom || data.exam || data.prereq || data.credits) {
       const details = document.createElement("div");
       details.className = "cce-tooltip-details";
+
+      for (const [name, value] of [["Section", data.section], ["Saved section", data.savedSection], ["Classroom", data.classroom]]) {
+        if (!value) continue;
+        const row = document.createElement("div");
+        row.className = "cce-detail-row";
+        const label = document.createElement("span");
+        label.className = "cce-detail-label";
+        label.textContent = name + ":";
+        const text = document.createElement("span");
+        text.className = "cce-detail-text";
+        text.textContent = value;
+        row.append(label, text);
+        details.appendChild(row);
+      }
 
       if (data.credits) {
         const row = document.createElement("div");
@@ -141,9 +157,17 @@
   function inlineTooltipData(data, compact) {
     if (compact) return data;
     return {
+      section: data.section,
+      savedSection: data.savedSection,
+      classroom: data.classroom,
       credits: data.credits || null,
       prereq: data.inlinePrereq && data.prereq !== data.inlinePrereq ? data.prereq : null
     };
+  }
+
+  function isSheetsHome(location) {
+    return location?.hostname === "docs.google.com" &&
+      /^\/spreadsheets(?:\/u\/\d+)?\/?$/.test(location.pathname);
   }
 
   function isSheetContext(parent) {
@@ -152,7 +176,7 @@
       !!parent.closest(".waffle, .ritz, .docs-sheet-container");
   }
 
-  function inlinePresentations(textNode) {
+  function coursePresentations(textNode) {
     const parent = textNode.parentElement;
     if (isSheetContext(parent)) return new Map();
     const root = parent.closest("h1, h2, h3, h4, h5, h6, td, th, p, li") || parent.closest("a") || parent;
@@ -179,31 +203,57 @@
         /^\s*\/\s*$/.test(original.slice(Math.min(item.end, other.end), Math.max(item.index, other.index)));
       const previous = linked(matches[i - 1]);
       const next = linked(matches[i + 1]);
+      // eLMS titles can pair a catalog code with an older code absent from the catalog.
+      const legacyPair = !next && parent.ownerDocument.location?.hostname === "elms.uiu.ac.bd"
+        ? original.slice(item.end).match(/^\s*\/\s*([A-Z]{2,5}\s*\d{3,4}[A-Z]?)\s*(\([A-Z0-9]{1,5}\))/i)
+        : null;
+      const aliasSuffix = next
+        ? original.slice(matches[i + 1].end).match(/^\s*\([A-Z0-9]{1,5}\)/i)?.[0]
+        : legacyPair && !resolve(legacyPair[1]) ? legacyPair[2] : undefined;
       const escapedName = normalize(item.course.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const namePresent = new RegExp("(^|[^a-z0-9])" + escapedName + "($|[^a-z0-9])", "i").test(normalize(original));
       result.set(item.index - offset, {
         alias: !!(previous || next),
-        omitName: !!next || namePresent
+        omitName: !!next || namePresent,
+        aliasKey: (next ? matches[i + 1] : previous ? matches[i - 1] : null)?.course.key,
+        aliasSuffix
       });
     }
     return result;
   }
 
+  function isExamTableCell(cell) {
+    if (!cell) return false;
+    const location = cell.ownerDocument.location;
+    return isSheetContext(cell) || (location?.hostname === "ucam.uiu.ac.bd" &&
+      /^\/Student\/ExamRoutineViewer\.aspx$/i.test(location.pathname));
+  }
+
   function prepareInlineLayout(wrap, parent, data) {
     const tableCell = parent.closest("td, th");
     const gridCell = parent.closest("[role='cell'], [role='gridcell'], .grid-cell");
-    const compact = !!(tableCell || gridCell);
+    const location = parent.ownerDocument.location;
+    const examTable = isExamTableCell(tableCell);
+    const classRoutine = !!tableCell && !examTable && location.hostname === "ucam.uiu.ac.bd" &&
+      (parent.closest(".panel")?.querySelector(".panel-heading")?.textContent.trim() === "Class Routine" ||
+        Array.from(tableCell.closest("table")?.rows || []).some(row =>
+          row.cells.length === 1 && /^(Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)$/i.test(row.cells[0].textContent.trim())));
+    const compact = !classRoutine && !!(tableCell || gridCell);
+    wrap.toggleAttribute("data-cce-class-routine", classRoutine);
+    wrap.toggleAttribute("data-cce-exam-table", examTable);
     if (compact) wrap.dataset.cceCompact = "1";
     else delete wrap.dataset.cceCompact;
-    if (tableCell) wrap.dataset.cceTableInline = "1";
+    if (tableCell && compact) wrap.dataset.cceTableInline = "1";
     else delete wrap.dataset.cceTableInline;
     const fullDetails = compact || wrap.dataset.cceAlias === "1";
-    updateInlineTooltipAccess(wrap, parent, data, fullDetails);
+    updateInlineTooltipAccess(wrap, parent, {
+      ...data, ...sectionDetails(wrap.dataset, parent.ownerDocument)
+    }, fullDetails);
   }
 
   function updateInlineTooltipAccess(wrap, parent, data, fullDetails) {
     const extra = inlineTooltipData(data, fullDetails);
-    if (fullDetails || extra.credits || extra.prereq) {
+    if (fullDetails || extra.section || extra.savedSection || extra.classroom || extra.credits || extra.prereq) {
       wrap.dataset.cceInlineDetails = "1";
       if (!parent.closest("a, button, input, select, textarea, [tabindex]")) wrap.setAttribute("tabindex", "0");
     } else {
@@ -214,6 +264,7 @@
 
   function refreshInlineTitles(root) {
     const area = root.closest?.("table") || root;
+    refreshExamNames(area);
     const names = [];
     for (const wrap of area.querySelectorAll("[data-cce-table-inline]")) {
       const name = wrap.querySelector(".cce-inline-name");
@@ -247,6 +298,41 @@
     }
   }
 
+  function refreshExamNames(area) {
+    if (mode !== "inline") return;
+    const coursesByCell = new Map();
+    const normalizeName = text => text.toLowerCase().replace(/&/g, "and").replace(/[\s.]+/g, "");
+    for (const marker of area.querySelectorAll("[data-cce-exam-table]")) {
+      const cell = marker.closest("td, th");
+      const course = resolve(marker.dataset.cceKey);
+      if (!cell || !course?.name) continue;
+      const nextCell = cell.nextElementSibling;
+      if (nextCell && !nextCell.querySelector("[data-cce-exam-table], .cce-exam-names")) {
+        // Some published routines already put the title beside the code.
+        const existing = nextCell.textContent;
+        if ([existing, ...existing.split("/")].some(name => normalizeName(name) === normalizeName(course.name))) continue;
+      }
+      if (!coursesByCell.has(cell)) coursesByCell.set(cell, new Map());
+      const names = coursesByCell.get(cell);
+      if (!names.has(course.name)) names.set(course.name, course.key);
+    }
+
+    for (const label of area.querySelectorAll(".cce-exam-names")) {
+      if (!coursesByCell.has(label.parentElement)) label.remove();
+    }
+
+    for (const [cell, names] of coursesByCell) {
+      const text = [...names].map(([name, code]) => names.size === 1 ? name : `${code} · ${name}`).join("\n");
+      let label = cell.querySelector(":scope > .cce-exam-names");
+      if (!label) {
+        label = cell.ownerDocument.createElement("span");
+        label.className = "cce-exam-names";
+      }
+      if (label.textContent !== text) label.textContent = text;
+      if (cell.lastChild !== label) cell.appendChild(label);
+    }
+  }
+
   function buildInlineDom(matchText, data, wrapEl) {
     wrapEl.removeAttribute("title");
     while (wrapEl.firstChild) wrapEl.removeChild(wrapEl.firstChild);
@@ -275,11 +361,18 @@
       section.textContent = wrapEl.dataset.cceSuffix;
       titleSpan.appendChild(section);
     }
-    if (table && wrapEl.dataset.cceOmitName !== "1") wrapEl.appendChild(nameSpan);
+    if (table && !wrapEl.hasAttribute("data-cce-exam-table") && wrapEl.dataset.cceOmitName !== "1") wrapEl.appendChild(nameSpan);
     if (wrapEl.dataset.cceCompact === "1" || wrapEl.dataset.cceAlias === "1") {
       return;
     }
-    const rows = [["Exam", data.exam], ["Prerequisites", data.inlinePrereq || data.prereq]];
+    const { section, savedSection, classroom } = sectionDetails(wrapEl.dataset, wrapEl.ownerDocument, true);
+    const rows = [
+      ["Section", section],
+      ["Saved section", savedSection],
+      ["Classroom", classroom],
+      ["Exam", data.exam],
+      ["Prerequisites", data.inlinePrereq || data.prereq]
+    ];
     for (const [labelText, value] of rows) {
       if (!value) continue;
       const row = document.createElement("span");
@@ -295,6 +388,28 @@
       row.appendChild(text);
       wrapEl.appendChild(row);
     }
+  }
+
+  function courseSection(suffix) {
+    return typeof suffix === "string"
+      ? suffix.trim().match(/^\(([A-Z]{1,2}\d{0,3}|\d{1,5})\)$/i)?.[1].toUpperCase()
+      : undefined;
+  }
+
+  function sectionDetails(marker, doc, inline = false) {
+    const host = doc.location?.hostname;
+    if (!showSectionClassroom || (host !== "ucam.uiu.ac.bd" && host !== "elms.uiu.ac.bd")) return {};
+    const headingSection = courseSection(marker.cceSuffix);
+    const pageSection = headingSection || courseSection(marker.cceAliasSuffix);
+    const saved = classrooms[marker.cceKey] || classrooms[marker.cceAliasKey];
+    const mismatch = pageSection && saved?.section && pageSection !== saved.section;
+    let classroom = mismatch ? undefined : saved?.room;
+    if (classroom && inline && !pageSection && saved?.section) classroom += " (" + saved.section + ")";
+    return {
+      section: inline && headingSection ? undefined : pageSection,
+      savedSection: !pageSection && (!inline || !classroom) ? saved?.section : undefined,
+      classroom
+    };
   }
 
   function buildExtendedData(resolved) {
@@ -363,7 +478,7 @@
       const data = buildExtendedData(resolved);
       const matchText = wrap.dataset.cceMatch;
 
-      if (wrap.classList.contains("cce-inline")) {
+      if (wrap.classList.contains("cce-inline") && !wrap.hasAttribute("data-cce-split-code")) {
         prepareInlineLayout(wrap, wrap.parentElement, data);
         buildInlineDom(matchText, data, wrap);
       }
@@ -458,11 +573,11 @@
       }
       .cce-global-tooltip {
         all: initial;
-        --cce-tip-bg: #ffffff;
-        --cce-tip-text: #182334;
-        --cce-tip-muted: #526174;
-        --cce-tip-border: #d7dfe9;
-        --cce-tip-accent: #945021;
+        --cce-tip-bg: #fffefa;
+        --cce-tip-text: #24221e;
+        --cce-tip-muted: #68645a;
+        --cce-tip-border: #e3dfd4;
+        --cce-tip-accent: #97452f;
         --cce-status-remaining: #245cb8;
         --cce-status-absent: #b4233a;
         --cce-status-present: #16744b;
@@ -482,35 +597,39 @@
         text-align: left;
         overflow-wrap: anywhere;
         box-shadow: 0 3px 8px #0000000d, 0 8px 24px #00000014;
-        transition: opacity 120ms ease, visibility 120ms ease;
         pointer-events: none;
       }
       .cce-global-tooltip[data-theme="dark"] {
-        --cce-tip-bg: #1c2534;
-        --cce-tip-text: #e6ebf2;
-        --cce-tip-muted: #b0bdce;
-        --cce-tip-border: #45536a;
-        --cce-tip-accent: #edb48b;
+        --cce-tip-bg: #282828;
+        --cce-tip-text: #efefef;
+        --cce-tip-muted: #b7b7b7;
+        --cce-tip-border: #363636;
+        --cce-tip-accent: #dc8966;
         --cce-status-remaining: #9fc2ff;
         --cce-status-absent: #ffadb5;
         --cce-status-present: #8dd8b0;
       }
       @media (prefers-color-scheme: dark) {
         .cce-global-tooltip[data-theme="system"] {
-          --cce-tip-bg: #1c2534;
-          --cce-tip-text: #e6ebf2;
-          --cce-tip-muted: #b0bdce;
-          --cce-tip-border: #45536a;
-          --cce-tip-accent: #edb48b;
-        --cce-status-remaining: #9fc2ff;
-        --cce-status-absent: #ffadb5;
-        --cce-status-present: #8dd8b0;
+          --cce-tip-bg: #282828;
+          --cce-tip-text: #efefef;
+          --cce-tip-muted: #b7b7b7;
+          --cce-tip-border: #363636;
+          --cce-tip-accent: #dc8966;
+          --cce-status-remaining: #9fc2ff;
+          --cce-status-absent: #ffadb5;
+          --cce-status-present: #8dd8b0;
         }
       }
       .cce-global-tooltip.cce-visible {
         visibility: visible;
         opacity: 1;
         pointer-events: auto;
+        animation: cce-tooltip-reveal 120ms ease-out;
+      }
+      @keyframes cce-tooltip-reveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
       .cce-global-tooltip::after {
         content: "";
@@ -543,9 +662,9 @@
         line-height: 1.5;
       }
       .cce-detail-label { font-weight: 500; color: var(--cce-tip-accent); }
-      .cce-detail-text { min-width: 0; font-weight: 400; color: var(--cce-tip-muted); }
+      .cce-detail-text { min-width: 0; font-weight: 400; color: var(--cce-tip-muted); overflow-wrap: anywhere; }
       @media (prefers-reduced-motion: reduce) {
-        .cce-global-tooltip { transition: none; }
+        .cce-global-tooltip.cce-visible { animation: none; }
       }
       .cce-chart-popup { width: 300px; }
       .cce-chart-popup .cce-tooltip-content { overflow-y: auto; }
@@ -625,6 +744,12 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      .cce-inline[data-cce-class-routine] { padding-block: 4px; }
+      .cce-inline[data-cce-class-routine] .cce-inline-title { margin-bottom: 0; }
+      .cce-inline[data-cce-exam-table] .cce-inline-code {
+        text-decoration: underline dotted;
+        text-underline-offset: 0.15em;
+      }
       .cce-inline[data-cce-inline-details="1"] { cursor: help; }
       .cce-inline[data-cce-inline-details="1"]:focus-visible { outline: 2px solid #bc713d; outline-offset: 2px; }
       .cce-inline[data-cce-table-inline] {
@@ -646,6 +771,35 @@
         top: 0;
         margin-inline-start: 4px;
         line-height: normal;
+      }
+      .cce-exam-names {
+        display: block;
+        /* Names can wrap and grow the row without changing column widths. */
+        contain: inline-size;
+        margin-block-start: 3px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        font-size: 0.92em;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) {
+          display: inline;
+          overflow: visible;
+          white-space: normal !important;
+          overflow-wrap: anywhere;
+        }
+        .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) .cce-inline-title,
+        .cce-inline[data-cce-compact="1"] .cce-inline-name {
+          display: inline;
+          white-space: normal;
+        }
+        .cce-inline[data-cce-compact="1"] .cce-inline-code { white-space: nowrap; }
+        .cce-inline[data-cce-table-inline] > .cce-inline-name {
+          display: inline !important;
+          position: static;
+        }
       }
       /* Highcharts supplies native attendance data; only the HTML card adds course details. */
       [data-cce-course-chart] .highcharts-tooltip:has([data-cce-key]) { visibility: hidden !important; pointer-events: none; }
@@ -677,7 +831,9 @@
     if (!resolved) return null;
     const doc = container.ownerDocument;
     container.textContent = "";
-    buildTooltipDom(buildExtendedData(resolved), container);
+    const data = buildExtendedData(resolved);
+    Object.assign(data, sectionDetails(marker.dataset, doc));
+    buildTooltipDom(data, container);
     const details = container.firstChild;
     const code = doc.createElement("div");
     code.className = "cce-tooltip-code";
@@ -770,6 +926,8 @@
     (doc.documentElement || doc.body).appendChild(globalTooltip);
     const selector = '.cce-tooltip-wrap, .cce-highlight, .cce-inline[data-cce-inline-details="1"]';
     let active = null;
+    let tappedCourse = null;
+    let pointerType = "";
     let hovered = null;
     let focused = null;
     let focusOwner = null;
@@ -827,6 +985,7 @@
         else descriptionTarget.removeAttribute("aria-describedby");
       }
       active = null;
+      tappedCourse = null;
       descriptionTarget = null;
     }
     function show(target) {
@@ -834,9 +993,10 @@
       const resolved = resolve(target.dataset.cceKey);
       if (!enabled || !target.isConnected || !resolved) return;
       const data = buildExtendedData(resolved);
+      Object.assign(data, sectionDetails(target.dataset, doc));
       const fullDetails = target.dataset.cceCompact === "1" || target.dataset.cceAlias === "1";
       const tooltipData = target.classList.contains("cce-inline") ? inlineTooltipData(data, fullDetails) : data;
-      if (!tooltipData.name && !tooltipData.credits && !tooltipData.exam && !tooltipData.prereq) return;
+      if (!tooltipData.name && !tooltipData.section && !tooltipData.savedSection && !tooltipData.classroom && !tooltipData.credits && !tooltipData.exam && !tooltipData.prereq) return;
       active = target;
       if (win.top !== win && win.IntersectionObserver) {
         cancelFrameRead = readVisibleFrame(doc, win, bounds => {
@@ -844,7 +1004,7 @@
           displayCourseTooltip(target, tooltipData, bounds, fullDetails);
         });
       } else {
-        displayCourseTooltip(target, tooltipData);
+        displayCourseTooltip(target, tooltipData, undefined, fullDetails);
       }
     }
     function displayCourseTooltip(target, tooltipData, frameBounds, fullDetails) {
@@ -852,7 +1012,9 @@
       const anchor = target.querySelector(".cce-inline-code") || target;
       const rect = anchor.getBoundingClientRect();
       const viewport = tooltipViewport(win, frameBounds);
-      const useRoutine = routineHost && focused !== target && fullDetails !== undefined;
+      const pageSection = courseSection(target.dataset.cceSuffix) || courseSection(target.dataset.cceAliasSuffix);
+      const showRoomInRoutine = routineHost && showSectionClassroom && (classrooms[target.dataset.cceKey] || pageSection);
+      const useRoutine = routineHost && fullDetails !== undefined && (showRoomInRoutine || focused !== target);
       const handoff = useRoutine ? () => {
         const id = crypto.randomUUID();
         const ready = event => {
@@ -881,9 +1043,15 @@
         }
         routineHost.postMessage({
           type: "cce-routine-tooltip-show", id, code: target.dataset.cceKey, fullDetails,
+          sectionSuffix: pageSection ? `(${pageSection})` : undefined,
           left, top, width: rect.width, height: rect.height
         }, routineOrigin);
       } : null;
+      // Keep personal classroom data in the UCAM document, even when the sheet has room for its own tooltip.
+      if (showRoomInRoutine && handoff) {
+        handoff();
+        return;
+      }
       if (!renderCourseTooltip(tooltipData, rect, viewport, handoff)) return;
       descriptionTarget = focused === target && focusOwner ? focusOwner : target;
       const ids = new Set((descriptionTarget.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
@@ -948,6 +1116,7 @@
       const resolved = resolve(message.code);
       if (!resolved) return;
       const data = buildExtendedData(resolved);
+      Object.assign(data, sectionDetails({ cceKey: resolved.key, cceSuffix: message.sectionSuffix }, doc));
       hide();
       if (renderCourseTooltip(mode === "inline" ? inlineTooltipData(data, message.fullDetails === true) : data, rect, viewport)) {
         sheetTooltip = { source: event.source, id: message.id, frame };
@@ -957,23 +1126,27 @@
     function scheduleHide() {
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
-      if (activePoint) return;
+      if (activePoint || tappedCourse) return;
       hideTimer = setTimeout(() => {
-        if (focused) show(focused);
-        else hide(true);
+        if (focused && focused !== active) show(focused);
+        else if (!focused) hide(true);
       }, 140);
     }
-    doc.addEventListener("mouseover", e => {
+    doc.addEventListener("pointerdown", e => { pointerType = e.pointerType; }, true);
+    doc.addEventListener("pointerover", e => {
+      if (e.pointerType === "touch") return;
       if (globalTooltip.contains(e.target)) { clearTimeout(hideTimer); return; }
       const target = courseTarget(e.target);
       if (!target || target.contains(e.relatedTarget)) return;
       hovered = target;
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
-      if (sheetTooltip || (active && active !== target)) hide();
+      if (active === target) return;
+      if (sheetTooltip || active) hide();
       showTimer = setTimeout(() => show(target), 220);
     });
-    doc.addEventListener("mouseout", e => {
+    doc.addEventListener("pointerout", e => {
+      if (e.pointerType === "touch") return;
       const target = courseTarget(e.target);
       if (target && target.contains(e.relatedTarget)) return;
       if (target) hovered = null;
@@ -986,17 +1159,23 @@
     doc.addEventListener("focusin", e => {
       focused = courseTarget(e.target) || (e.target.querySelector && e.target.querySelector(selector));
       focusOwner = focused ? e.target : null;
-      if (focused) show(focused);
+      if (focused && pointerType !== "touch") show(focused);
     });
-    doc.addEventListener("focusout", e => {
+    doc.addEventListener("focusout", () => {
       if (focused) {
         focused = null;
         focusOwner = null;
-        if (hovered) show(hovered);
-        else scheduleHide();
+        if (hovered && !tappedCourse) {
+          if (hovered !== active) show(hovered);
+        } else {
+          scheduleHide();
+        }
       }
     });
-    doc.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+    doc.addEventListener("keydown", e => {
+      pointerType = "";
+      if (e.key === "Escape") hide();
+    });
     doc.addEventListener("scroll", e => {
       if (!globalTooltip.contains(e.target)) hide();
     }, true);
@@ -1043,6 +1222,7 @@
     }
     let chartHoverQueued = false;
     doc.addEventListener("mousemove", e => {
+      if (e.sourceCapabilities?.firesTouchEvents) return;
       if (sheetTooltip && e.target !== sheetTooltip.frame && !globalTooltip.contains(e.target)) hide();
       const point = e.target.closest ? e.target.closest(".highcharts-point, .highcharts-tracker, .highcharts-series") : null;
       const chart = point && point.closest(".highcharts-container[data-cce-course-chart]");
@@ -1059,6 +1239,26 @@
 
     doc.addEventListener("click", e => {
       if (globalTooltip.contains(e.target)) return;
+      const touchClick = e.detail > 0 && ((e.pointerType || pointerType) === "touch" ||
+        e.sourceCapabilities?.firesTouchEvents);
+      const target = touchClick && enabled ? courseTarget(e.target) : null;
+      if (target) {
+        if (tappedCourse === target) {
+          hide();
+          return;
+        }
+        hovered = null;
+        focused = null;
+        focusOwner = null;
+        show(target);
+        if (active === target) {
+          // The first tap inspects the course. A second tap can follow the site's link.
+          tappedCourse = target;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
       const point = e.target.closest ? e.target.closest(".highcharts-point, .highcharts-tracker, .highcharts-series") : null;
       const chart = point && point.closest(".highcharts-container[data-cce-course-chart]");
       if (activePoint === point && point) { activePoint = null; return; }
@@ -1151,7 +1351,7 @@
 
   function shouldSkipElement(el) {
     if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
-    if (el.classList && el.classList.contains("cce-global-tooltip")) return true;
+    if (el.classList?.contains("cce-global-tooltip") || el.classList?.contains("cce-exam-names")) return true;
     if (SKIP_TAGS.has(el.tagName.toUpperCase())) return true;
     if (el.isContentEditable) return true;
     if (el.getAttribute && el.getAttribute("contenteditable") === "true") return true;
@@ -1159,6 +1359,10 @@
   }
 
   function isInsideSkippedElement(node) {
+    const location = node.ownerDocument?.location;
+    // The editable grid is outside the HTML decoder's scope.
+    if (location?.hostname === "docs.google.com" && /^\/spreadsheets(?:\/|$)/.test(location.pathname) &&
+      !isSheetsHome(location) && !/^\/spreadsheets\/.*\/pubhtml(?:\/sheet)?\/?$/.test(location.pathname)) return true;
     let el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
     while (el) {
       if (shouldSkipElement(el)) return true;
@@ -1170,7 +1374,7 @@
 
   // Merge split course codes caused by inline formatting or line breaks
   function normalizeCourseSplits(root) {
-    if (!root || !root.querySelectorAll) return;
+    if (!root?.querySelectorAll || isSheetsHome(root.ownerDocument?.location) || isInsideSkippedElement(root)) return;
 
     // Flatten single-code inline wrappers
     try {
@@ -1181,10 +1385,12 @@
         if (isInsideSkippedElement(el) || el.querySelector(`[${PROCESSED_ATTR}]`)) continue;
         if (el.children.length === 0) continue;
 
-        if (el.querySelector("div, p, table, ul, ol, li, section, article, tr, td")) continue;
+        if (el.querySelector("div, p, table, ul, ol, li, section, article, tr, td, a, button, input, select, textarea, [tabindex], [role='button'], [role='link']")) continue;
         const text = el.textContent.replace(/\s+/g, " ").trim();
         if (!resolve(text)) continue;
-        if (el.closest("td, th")) {
+        const cell = el.closest("td, th");
+        if (cell) {
+          if (isExamTableCell(cell) && el.querySelector("br")) continue;
           const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
           let child;
           while ((child = walker.nextNode()) && !resolve(child.nodeValue)) { }
@@ -1198,7 +1404,7 @@
     try {
       const brs = root.querySelectorAll("br");
       for (const br of brs) {
-        if (!br.parentNode) continue;
+        if (!br.parentNode || isInsideSkippedElement(br)) continue;
 
         let prev = br.previousSibling;
         let next = br.nextSibling;
@@ -1215,12 +1421,39 @@
           /[a-zA-Z]{2,4}\s*-?\s*$/.test(prev.nodeValue) &&
           /^\s*\d{3,4}/.test(next.nodeValue)
         ) {
+          if (isExamTableCell(br.closest("td, th"))) {
+            decorateSplitExamCode(prev, next);
+            continue;
+          }
           prev.nodeValue = prev.nodeValue.replace(/\s*$/, "") + " " + next.nodeValue.replace(/^\s*/, "");
           next.parentNode.removeChild(next);
           br.parentNode.removeChild(br);
         }
       }
     } catch (e) { }
+  }
+
+  function decorateSplitExamCode(first, last) {
+    const matched = first.nodeValue.trim() + " " + last.nodeValue.trim();
+    const course = resolve(matched);
+    if (!course) return;
+
+    const doc = first.ownerDocument;
+    const parent = first.parentElement;
+    const marker = doc.createElement("span");
+    marker.setAttribute(PROCESSED_ATTR, "1");
+    marker.setAttribute("data-cce-split-code", "1");
+    marker.dataset.cceKey = course.key;
+    marker.dataset.cceMatch = matched;
+    marker.className = mode === "inline" ? "cce-inline" : mode === "tooltip" ? "cce-tooltip-wrap" : "cce-highlight";
+    if (mode === "inline") prepareInlineLayout(marker, parent, buildExtendedData(course));
+    else if (!parent.closest("a, button, input, select, textarea, [tabindex]")) marker.tabIndex = 0;
+
+    // Keep the sheet's original line break inside the marker.
+    const range = doc.createRange();
+    range.setStartBefore(first);
+    range.setEndAfter(last);
+    range.surroundContents(marker);
   }
 
   // Scan text node and wrap matched course codes
@@ -1265,7 +1498,8 @@
 
     // Axis labels must keep their original dimensions, even in Inline mode.
     let effectiveMode = mode;
-    if (isSvg && !isTooltip && mode === "inline") effectiveMode = "highlight";
+    if (mode === "inline" && isSheetsHome(textNode.ownerDocument.location)) effectiveMode = "tooltip";
+    else if (isSvg && !isTooltip && mode === "inline") effectiveMode = "highlight";
     else if (isTooltip) effectiveMode = "inline";
     const chart = textNode.parentElement.closest(".highcharts-container");
     if (chart) {
@@ -1277,19 +1511,23 @@
     let match;
     let replaced = false;
     let lastMatchHadDetails = false;
-    const presentations = !isSvg && effectiveMode === "inline" ? inlinePresentations(textNode) : new Map();
+    const presentations = !isSvg && (effectiveMode === "inline" ||
+      /^(?:ucam|elms)\.uiu\.ac\.bd$/.test(textNode.ownerDocument.location?.hostname))
+      ? coursePresentations(textNode) : new Map();
 
     courseRegex.lastIndex = 0;
     while ((match = courseRegex.exec(matchText)) !== null) {
       const resolved = resolve(match[0]);
       if (!resolved) continue;
       replaced = true;
+      const suffix = matchText.slice(match.index + match[0].length).match(/^\s*\([A-Z0-9]{1,5}\)/i)?.[0];
 
       if (isHighchartsTruncated) {
         const data = buildExtendedData(resolved);
         const wrap = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
         wrap.setAttribute(PROCESSED_ATTR, "1");
         wrap.dataset.cceKey = resolved.key;
+        if (suffix) wrap.dataset.cceSuffix = suffix;
         wrap.dataset.cceMatch = text;
         wrap.classList.add(effectiveMode === "tooltip" ? "cce-tooltip-wrap" : "cce-highlight");
         wrap.style.cursor = "help";
@@ -1317,9 +1555,8 @@
         const wrap = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
         wrap.setAttribute(PROCESSED_ATTR, "1");
         wrap.dataset.cceKey = resolved.key;
+        if (suffix) wrap.dataset.cceSuffix = suffix;
         wrap.dataset.cceMatch = match[0];
-        const data = buildExtendedData(resolved);
-
         if (isTooltip) {
           const beforeText = text.slice(lastIndex, match.index);
           const afterText = text.slice(match.index + match[0].length);
@@ -1348,7 +1585,11 @@
         const wrap = document.createElement("span");
         wrap.setAttribute(PROCESSED_ATTR, "1");
         wrap.dataset.cceKey = resolved.key;
+        if (suffix) wrap.dataset.cceSuffix = suffix;
         wrap.dataset.cceMatch = match[0];
+        const presentation = presentations.get(match.index);
+        if (presentation?.aliasKey) wrap.dataset.cceAliasKey = presentation.aliasKey;
+        if (presentation?.aliasSuffix) wrap.dataset.cceAliasSuffix = presentation.aliasSuffix;
         const data = buildExtendedData(resolved);
         if (effectiveMode === "tooltip") {
           wrap.className = "cce-tooltip-wrap";
@@ -1358,17 +1599,12 @@
           wrap.textContent = match[0];
         } else {
           wrap.className = "cce-inline";
-          const presentation = presentations.get(match.index);
           if (presentation && presentation.alias) wrap.dataset.cceAlias = "1";
           if (presentation && presentation.omitName) wrap.dataset.cceOmitName = "1";
-          const suffix = text.slice(match.index + match[0].length).match(/^\s*\([A-Z0-9]{1,5}\)/);
-          if (suffix) {
-            wrap.dataset.cceSuffix = suffix[0];
-            wrap.dataset.cceOriginal = match[0] + suffix[0];
-          }
+          if (suffix) wrap.dataset.cceOriginal = match[0] + suffix;
           prepareInlineLayout(wrap, textNode.parentElement, data);
           buildInlineDom(match[0], data, wrap);
-          lastMatchHadDetails = wrap.dataset.cceCompact !== "1" && wrap.dataset.cceAlias !== "1" && !!(data.exam || data.prereq);
+          lastMatchHadDetails = !!wrap.querySelector(".cce-inline-row");
         }
         if (effectiveMode !== "inline" && !textNode.parentElement.closest("a, button, input, select, textarea, [tabindex]")) {
           wrap.setAttribute("tabindex", "0");
@@ -1377,9 +1613,9 @@
       }
 
       lastIndex = match.index + match[0].length;
-      if (!isSvg && effectiveMode === "inline") {
-        const suffix = text.slice(lastIndex).match(/^\s*\([A-Z0-9]{1,5}\)/);
-        if (suffix) { lastIndex += suffix[0].length; courseRegex.lastIndex = lastIndex; }
+      if (!isSvg && effectiveMode === "inline" && suffix) {
+        lastIndex += suffix.length;
+        courseRegex.lastIndex = lastIndex;
       }
     }
 
@@ -1436,7 +1672,7 @@
         parent.replaceChild(frag, textNode);
       }
     }
-    if (replacements.length) refreshInlineTitles(root);
+    if (replacements.length || (mode === "inline" && root.querySelector("[data-cce-split-code]"))) refreshInlineTitles(root);
   }
 
   // Debounce DOM mutations into 100ms batches
@@ -1551,6 +1787,8 @@
     mode = storageData.mode || "highlight";
     showExamInfo = storageData.showExamInfo || false;
     showPrerequisites = storageData.showPrerequisites || false;
+    showSectionClassroom = storageData.showSectionClassroom !== false;
+    classrooms = storageData.classrooms || {};
     const allowedSites = storageData.allowedSites || [];
     enabled = isHostAllowed(window.location.hostname, allowedSites);
 
@@ -1569,9 +1807,14 @@
 
   function undecorateAll(doc = document) {
     doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
+    doc.querySelectorAll(".cce-exam-names").forEach(label => label.remove());
     doc.querySelectorAll("[data-cce-break]").forEach(lineBreak => lineBreak.remove());
     doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`).forEach(wrap => {
       if (wrap.parentNode) {
+        if (wrap.hasAttribute("data-cce-split-code")) {
+          wrap.replaceWith(...wrap.childNodes);
+          return;
+        }
         if (wrap.dataset.cceOriginalTitle && !wrap.parentNode.querySelector("title")) {
           const title = wrap.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "title");
           title.textContent = wrap.dataset.cceOriginalTitle;
@@ -1594,7 +1837,7 @@
   if (chrome?.storage?.local?.get) {
     try {
       chrome.storage.local.get(
-        ["courses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "themePreference"],
+        ["courses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "themePreference", "classrooms", "showSectionClassroom"],
         (data) => {
           if (chrome.runtime?.lastError || !chrome.runtime?.id) return;
           if (data) {
@@ -1648,6 +1891,14 @@
 
           if (changes.showExamInfo !== undefined) {
             showExamInfo = changes.showExamInfo.newValue || false;
+            needsDomUpdate = true;
+          }
+          if (changes.showSectionClassroom !== undefined) {
+            showSectionClassroom = changes.showSectionClassroom.newValue !== false;
+            needsDomUpdate = true;
+          }
+          if (changes.classrooms !== undefined) {
+            classrooms = changes.classrooms.newValue || {};
             needsDomUpdate = true;
           }
           if (changes.showPrerequisites !== undefined) {
