@@ -1,6 +1,8 @@
 # Contributing
 
-Use the extension to report a missing or incorrect course. For larger changes, edit the shared catalog in a pull request. Send ordinary extension bugs to [GitHub Issues](https://github.com/litch07/uiu-course-decoder/issues) and report security concerns using the [security policy](SECURITY.md).
+Use the extension to report a missing or incorrect course. For larger changes, edit the shared catalog in a pull request. Report general extension bugs in [GitHub Issues](https://github.com/litch07/uiu-course-decoder/issues).
+
+For security concerns, follow the [security policy](SECURITY.md).
 
 ## Suggest changes from the extension
 

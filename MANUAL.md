@@ -134,4 +134,4 @@ In the popup, use `Tab` and `Shift + Tab` to move between controls. Press `Esc` 
 | Times differ from the UCAM routine | Open **Exam slot times** and confirm the start and end time for each slot. |
 | A marked code on your phone has no hover card | Tap the code once or choose **Inline** to read names in the table. Mobile installation depends on whether your browser offers the add-on for your device. |
 
-If a problem persists, include the browser, extension version from **Settings → About**, page, and decoding mode in a [GitHub issue](https://github.com/litch07/uiu-course-decoder/issues). Remove names, student IDs, and grades from screenshots before sharing them.
+If a problem persists, open a [GitHub issue](https://github.com/litch07/uiu-course-decoder/issues) with your browser, extension version from **Settings → About**, the affected page, and the decoding mode. Remove names, student IDs, and grades from screenshots before sharing them.

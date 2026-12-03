@@ -83,6 +83,8 @@ function configureSectionNavigation() {
     .filter(item => item.section);
   if (!links.length) return;
 
+  const topicMenu = document.querySelector(".manual-menu");
+  const topicLabel = topicMenu?.querySelector(".manual-current-topic");
   let active;
   let frame = 0;
 
@@ -97,14 +99,8 @@ function configureSectionNavigation() {
 
     active?.link.removeAttribute("aria-current");
     active = current;
-    if (!active) return;
-    active.link.setAttribute("aria-current", "location");
-
-    const nav = active.link.closest("[data-scroll-nav]");
-    const bounds = nav.getBoundingClientRect();
-    const linkBounds = active.link.getBoundingClientRect();
-    if (linkBounds.right > bounds.right - 6) nav.scrollLeft += linkBounds.right - bounds.right + 6;
-    if (linkBounds.left < bounds.left + 6) nav.scrollLeft -= bounds.left - linkBounds.left + 6;
+    active?.link.setAttribute("aria-current", "location");
+    if (topicLabel) topicLabel.textContent = active?.link.textContent.trim() ?? "";
   }
 
   function schedule() {
@@ -117,12 +113,33 @@ function configureSectionNavigation() {
   window.addEventListener("hashchange", schedule);
   document.addEventListener("toggle", schedule, true);
 
-  if (document.querySelector(".manual-toc") && "ResizeObserver" in window) {
-    const header = document.querySelector(".site-header");
-    new ResizeObserver(() => {
-      document.documentElement.style.setProperty("--manual-header", header.getBoundingClientRect().height + "px");
-      schedule();
-    }).observe(header);
+  if (topicMenu) {
+    const compact = matchMedia("(max-width: 50rem)");
+    const summary = topicMenu.querySelector("summary");
+    const syncMenu = () => { topicMenu.open = !compact.matches; };
+
+    syncMenu();
+    compact.addEventListener("change", syncMenu);
+    document.addEventListener("click", event => {
+      if (!compact.matches || !topicMenu.open) return;
+      if (!topicMenu.contains(event.target) || event.target.closest("[data-scroll-nav] a")) {
+        topicMenu.open = false;
+      }
+    });
+    topicMenu.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !compact.matches || !topicMenu.open) return;
+      event.preventDefault();
+      topicMenu.open = false;
+      summary.focus();
+    });
+
+    if ("ResizeObserver" in window) {
+      const header = document.querySelector(".site-header");
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty("--manual-header", header.getBoundingClientRect().height + "px");
+        schedule();
+      }).observe(header);
+    }
   }
 
   schedule();

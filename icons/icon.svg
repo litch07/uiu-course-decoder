@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title desc">
+  <title id="title">UIU Course Code Decoder icon</title>
+  <desc id="desc">A code chevron and two text lines on a cream card above a planner bar.</desc>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#A8492C"/>
+  <rect x="20" y="24" width="88" height="56" rx="16" fill="#FFF8F2"/>
+  <path d="M47 42 35 52 47 62" fill="none" stroke="#A8492C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="39" width="34" height="9" rx="4.5" fill="#A8492C"/>
+  <rect x="58" y="56" width="25" height="9" rx="4.5" fill="#A8492C"/>
+  <rect x="28" y="91" width="72" height="10" rx="5" fill="#FFD4BD"/>
+</svg>

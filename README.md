@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="icons/icon128.png" width="80" height="80" alt="UIU Course Code Decoder icon" />
+  <img src="icons/icon.svg" width="80" height="80" alt="UIU Course Code Decoder icon" />
 </p>
 
 <h1 align="center">UIU Course Code Decoder</h1>
 
-UIU Course Code Decoder is a browser extension for United International University students. It shows course names on UCAM and eLMS, helps you look up prerequisites, and flags exam overlaps in your personal course plan.
+UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, helps you look up prerequisites, and flags exam overlaps in your personal course plan.
 
 ## Install
 
@@ -80,6 +80,7 @@ Use UCAM for official registration and to verify exam dates and times.
 
 ## Guides and support
 
+- [Project website](https://litch07.github.io/uiu-course-decoder/) for installation options and display previews.
 - [User manual](MANUAL.md) for decoding, planning, and managing the catalog.
 - [Contribution guide](CONTRIBUTING.md) for suggesting catalog changes or opening a pull request.
 - [Release notes](CHANGELOG.md) for changes in each version.

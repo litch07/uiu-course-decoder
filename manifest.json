@@ -3,6 +3,7 @@
   "name": "UIU Course Code Decoder",
   "version": "2.1.0",
   "description": "Decode UIU course codes on enabled websites, explore prerequisites, and spot exam clashes in your plan.",
+  "homepage_url": "https://litch07.github.io/uiu-course-decoder/",
   "permissions": [
     "storage",
     "activeTab",

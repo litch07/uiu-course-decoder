@@ -6,7 +6,7 @@
   <meta name="description" content="Learn to set up UIU Course Code Decoder, read UCAM routines, plan exams, and maintain your course catalog.">
   <meta name="color-scheme" content="light dark">
   <title>User manual | UIU Course Code Decoder</title>
-  <link rel="icon" href="icons/icon128.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="manual.css">
   <script src="site.js"></script>
@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="UIU Course Code Decoder home">
-        <img src="icons/icon128.png" width="38" height="38" alt="">
+        <img src="icons/icon.svg" width="38" height="38" alt="">
         <span>UIU Course Code Decoder</span>
       </a>
       <nav aria-label="Main navigation">
@@ -39,24 +39,32 @@
 
   <main id="main">
     <header class="manual-hero">
-      <div class="container">
-        <h1>User manual</h1>
-        <p>Set up the decoder, read your UCAM routine, and build a course and exam plan in your browser.</p>
-        <a class="text-link" href="index.html#install">Need the extension? See installation options</a>
+      <div class="container manual-intro">
+        <div>
+          <h1>User manual</h1>
+          <p>Set up the decoder, read your UCAM routine, and plan courses and exams in your browser.</p>
+        </div>
+        <a class="button button-outline" href="index.html#install">Installation options</a>
       </div>
     </header>
 
     <div class="container manual-layout">
       <aside class="manual-toc" aria-labelledby="topics-title">
         <h2 id="topics-title">On this page</h2>
-        <nav aria-label="Manual topics" data-scroll-nav>
-          <a href="#setup">Set up</a>
-          <a href="#decoding">Read routines</a>
-          <a href="#course-lookup">Find a course</a>
-          <a href="#planning">Plan courses and exams</a>
-          <a href="#catalog">Manage the catalog</a>
-          <a href="#troubleshooting">Troubleshoot</a>
-        </nav>
+        <details class="manual-menu" open>
+          <summary>
+            <span>On this page</span>
+            <span class="manual-current-topic"></span>
+          </summary>
+          <nav aria-label="Manual topics" data-scroll-nav>
+            <a href="#setup">Set up</a>
+            <a href="#decoding">Read routines</a>
+            <a href="#course-lookup">Find a course</a>
+            <a href="#planning">Plan courses and exams</a>
+            <a href="#catalog">Manage the catalog</a>
+            <a href="#troubleshooting">Troubleshoot</a>
+          </nav>
+        </details>
       </aside>
 
       <div class="manual-content">
@@ -64,11 +72,11 @@
           <div class="manual-split">
             <div>
               <h2 id="setup-title">Set up the extension</h2>
-              <ol class="manual-task">
-                <li>Open your browser’s extensions menu and select <strong>UIU Course Code Decoder</strong>. On desktop, pin it to the toolbar for easy access.</li>
-                <li>On the welcome screen, choose <strong>Go to Home</strong> to set up decoding or <strong>Browse catalog</strong> to look up a course.</li>
-                <li>Open UCAM or eLMS. Open the extension on that tab and turn on the switch next to the site. Grant access if your browser asks.</li>
-                <li>Under <strong>Website display</strong>, choose a mode and select which course details to show.</li>
+              <ol class="manual-task setup-steps">
+                <li><strong>Open the extension.</strong> Select <strong>UIU Course Code Decoder</strong> in your browser’s extensions menu. On desktop, you can pin it to the toolbar.</li>
+                <li><strong>Choose Go to Home.</strong> Use <strong>Browse catalog</strong> from the welcome screen if you want to look up a course first.</li>
+                <li><strong>Enable decoding.</strong> Open UCAM or eLMS, turn on the site’s switch in the popup, and grant access if your browser asks.</li>
+                <li><strong>Choose a display mode.</strong> Use <strong>Website display</strong> to set the mode and select which course details to show.</li>
               </ol>
               <p class="manual-note">Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong> or manage site access under <strong>Enabled websites</strong>.</p>
             </div>
@@ -76,6 +84,7 @@
               <a data-image-link href="assets/img/extension/light/welcome.png" aria-label="Open the welcome screenshot at full size">
                 <img src="assets/img/extension/light/welcome.png" data-dark-src="assets/img/extension/dark/welcome.png"
                   width="720" height="1000" alt="Welcome screen with Browse catalog and Go to Home">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
               <figcaption>The first time you open the extension</figcaption>
             </figure>
@@ -83,47 +92,54 @@
         </section>
 
         <section class="manual-chapter" id="decoding" aria-labelledby="decoding-title">
-          <h2 id="decoding-title">Read routines and attendance</h2>
-          <p>Try each display mode below. To apply one, select it under <strong>Website display</strong> in the extension.</p>
-          <div class="mode-tabs" role="tablist" aria-label="Compare display modes" hidden>
-            <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="manual-highlight">Highlight</button>
-            <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="manual-tooltip" tabindex="-1">Tooltip</button>
-            <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="manual-inline" tabindex="-1">Inline</button>
+          <div class="manual-mode-header">
+            <div>
+              <h2 id="decoding-title">Read routines and attendance</h2>
+              <p>Choose a mode under <strong>Website display</strong> in the extension.</p>
+            </div>
+            <div class="mode-tabs" role="tablist" aria-label="Compare display modes" hidden>
+              <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="manual-highlight">Highlight</button>
+              <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="manual-tooltip" tabindex="-1">Tooltip</button>
+              <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="manual-inline" tabindex="-1">Inline</button>
+            </div>
           </div>
           <div class="manual-modes">
             <div class="manual-split" id="manual-highlight" role="tabpanel" aria-labelledby="mode-highlight">
               <div>
-                <h3>Highlight</h3>
+                <h3>Spot course codes quickly</h3>
                 <p>Look for a tinted background on recognized codes. Hover, focus, or tap a code to open its course card.</p>
               </div>
               <figure class="manual-shot">
                 <a href="assets/img/extension/ucam/class-routine/highlight.png" aria-label="Open the Highlight example at full size">
                   <img src="assets/img/extension/ucam/class-routine/highlight.png" width="480" height="600"
                     alt="Course codes highlighted in a UCAM class routine" loading="lazy">
+                  <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
                 </a>
               </figure>
             </div>
             <div class="manual-split" id="manual-tooltip" role="tabpanel" aria-labelledby="mode-tooltip">
               <div>
-                <h3>Tooltip</h3>
+                <h3>Open details from an underline</h3>
                 <p>Look for a dotted underline. Hover, focus, or tap the code to open its course card.</p>
               </div>
               <figure class="manual-shot">
                 <a href="assets/img/extension/ucam/class-routine/tooltip.png" aria-label="Open the Tooltip example at full size">
                   <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="480" height="600"
                     alt="Underlined course codes in a UCAM class routine" loading="lazy">
+                  <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
                 </a>
               </figure>
             </div>
             <div class="manual-split" id="manual-inline" role="tabpanel" aria-labelledby="mode-inline">
               <div>
-                <h3>Inline</h3>
+                <h3>Read course names in the routine</h3>
                 <p>Read course names directly in the routine. In the UCAM exam viewer, names appear underneath the codes in the existing cells.</p>
               </div>
               <figure class="manual-shot">
                 <a href="assets/img/extension/ucam/class-routine/inline.png" aria-label="Open the Inline example at full size">
                   <img src="assets/img/extension/ucam/class-routine/inline.png" width="480" height="600"
                     alt="Course names displayed inline in a UCAM class routine" loading="lazy">
+                  <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
                 </a>
               </figure>
             </div>
@@ -156,6 +172,7 @@
               <a data-image-link href="assets/img/extension/light/prerequisite-roadmap.png" aria-label="Open the course roadmap screenshot at full size">
                 <img src="assets/img/extension/light/prerequisite-roadmap.png" data-dark-src="assets/img/extension/dark/prerequisite-roadmap.png"
                   width="720" height="1000" alt="Course roadmap with prerequisites grouped by stage" loading="lazy">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
               <figcaption>The prerequisite roadmap</figcaption>
             </figure>
@@ -178,6 +195,7 @@
               <a data-image-link href="assets/img/extension/light/classroom-editor.png" aria-label="Open the section and room screenshot at full size">
                 <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
                   width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
               <figcaption>Saving a section and room</figcaption>
             </figure>
@@ -239,6 +257,7 @@
               <a data-image-link href="assets/img/extension/light/import-review.png" aria-label="Open the catalog import screenshot at full size">
                 <img src="assets/img/extension/light/import-review.png" data-dark-src="assets/img/extension/dark/import-review.png"
                   width="720" height="1000" alt="Catalog import review with proposed additions and before-and-after values" loading="lazy">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
               <figcaption>Reviewing a JSON import</figcaption>
             </figure>
@@ -263,6 +282,10 @@
             <details>
               <summary>A course card won’t open on my phone</summary>
               <p>In Highlight or Tooltip, tap a marked code once. Try <strong>Inline</strong> if you want the names to appear directly on the page.</p>
+            </details>
+            <details>
+              <summary>Exam times differ from UCAM</summary>
+              <p>Open <strong>Settings → Exam slot times</strong> and match the start and end times to your UCAM routine. Check the default times in <a href="#planning">Plan courses and exams</a>.</p>
             </details>
           </div>
           <div class="manual-report">
