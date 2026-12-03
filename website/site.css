@@ -231,7 +231,8 @@ nav a:hover {
 }
 
 .hero-section {
-  background: linear-gradient(var(--surface), var(--page));
+  background: radial-gradient(ellipse at 76% 2%, var(--accent-soft), transparent 62%),
+    linear-gradient(var(--surface), var(--page));
 }
 
 .hero {
@@ -314,37 +315,33 @@ figcaption {
 }
 
 .hero-note {
-  margin-top: 1.35rem;
+  margin-top: 1.05rem;
 }
 
 .hero-stage {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.32;
-  min-height: 14rem;
   border: 1px solid var(--image-edge);
-  border-radius: 1.6rem;
-  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
-}
-
-.hero-stage img {
-  position: absolute;
-  border: 1px solid var(--image-edge);
+  border-radius: 1.2rem;
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-.hero-routine {
-  width: 50%;
-  left: 8%;
-  top: 10%;
-  border-radius: 0.7rem;
+.demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  padding: 0.75rem clamp(0.8rem, 2vw, 1.2rem);
 }
 
-.hero-popup {
-  width: 41%;
-  right: 7%;
-  bottom: 8%;
-  border-radius: 0.85rem;
+.demo-header h2 {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.demo-header .mode-tabs {
+  margin: 0;
 }
 
 figcaption {
@@ -375,7 +372,6 @@ h3 {
   color: var(--muted);
 }
 
-.mode-layout,
 .plan-layout,
 .help-layout,
 .install-layout {
@@ -384,12 +380,10 @@ h3 {
   gap: clamp(1.5rem, 3.8vw, 3.5rem);
 }
 
-.mode-layout,
 .plan-layout {
   align-items: center;
 }
 
-.mode-copy>p:first-of-type,
 .plan-copy>p,
 .install-intro>p,
 .privacy-note>p {
@@ -430,8 +424,11 @@ h3 {
 }
 
 .mode-description {
-  min-height: 3.3rem;
-  margin-top: 0.8rem;
+  min-height: 4.05rem;
+  padding: 0.75rem clamp(0.8rem, 2vw, 1.2rem);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .text-link {
@@ -441,31 +438,39 @@ h3 {
 }
 
 .mode-preview {
-  padding: clamp(0.75rem, 2.6vw, 1.5rem);
-  border: 1px solid var(--line);
-  border-radius: 1.2rem;
-  background: var(--soft);
+  padding: clamp(0.65rem, 2.1vw, 1.4rem);
+  border-block: 1px solid var(--line);
+  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
 }
 
 .mode-screens {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  width: min(100%, 34rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(0.6rem, 2vw, 1.25rem);
+  margin-inline: auto;
+}
+
+.mode-screens a {
+  min-width: 0;
+  border-radius: 0.65rem;
 }
 
 .mode-screens img {
   width: 100%;
   border: 1px solid var(--image-edge);
-  border-radius: 0.6rem;
+  border-radius: inherit;
   background: var(--surface);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
 }
 
-.mode-preview figcaption {
-  text-align: center;
+.mode-screens a:hover img {
+  border-color: var(--accent);
 }
 
 .plan-section {
+  border-block: 1px solid var(--line);
   background: var(--feature);
 }
 
@@ -480,6 +485,10 @@ h3 {
 
 .plan-figure {
   grid-area: preview;
+  padding: clamp(0.8rem, 2.7vw, 1.65rem);
+  border: 1px solid var(--image-edge);
+  border-radius: 1.2rem;
+  background: var(--surface);
 }
 
 .feature-list {
@@ -487,7 +496,7 @@ h3 {
 }
 
 .feature-list>div {
-  padding-block: 0.85rem;
+  padding-block: 0.65rem;
   border-top: 1px solid var(--line);
 }
 
@@ -507,7 +516,7 @@ h3 {
 }
 
 .plan-screens img {
-  width: min(47%, 16.5rem);
+  width: min(47%, 14rem);
   border: 1px solid var(--image-edge);
   border-radius: 0.8rem;
   box-shadow: var(--shadow);
@@ -531,42 +540,19 @@ h3 {
 .tool-card {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  padding: clamp(1rem, 2.5vw, 1.6rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
 }
 
-.tool-copy {
-  flex: 1;
-  padding: 1.25rem 1.3rem;
+.tool-card p {
+  margin-block: 0.45rem 0.7rem;
 }
 
-.tool-copy h3 {
-  font-size: 1.2rem;
-}
-
-.tool-copy p {
-  margin-top: 0.5rem;
-}
-
-.tool-image {
-  display: grid;
-  place-items: center;
-  min-height: 19rem;
-  padding: 1rem;
-  border-top: 1px solid var(--line);
-  background: var(--soft);
-}
-
-.tool-image img {
-  width: min(100%, 13.25rem);
-  border: 1px solid var(--image-edge);
-  border-radius: 0.55rem;
-}
-
-.chart-image img {
-  width: min(100%, 16rem);
+.tool-card .text-link {
+  align-self: flex-start;
+  margin-top: auto;
 }
 
 .install-section {
@@ -903,7 +889,6 @@ code {
 @media (max-width: 50rem) {
 
   .hero,
-  .mode-layout,
   .plan-layout,
   .help-layout,
   .install-layout,
@@ -915,10 +900,9 @@ code {
     grid-template-areas: "copy" "preview";
   }
 
-  .hero-figure,
-  .mode-preview,
+  .hero-stage,
   .plan-figure {
-    width: min(100%, 34rem);
+    width: min(100%, 37rem);
     margin-inline: auto;
   }
 
@@ -934,18 +918,6 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .tool-card {
-    display: grid;
-    grid-template-columns: 1fr 0.9fr;
-    align-items: center;
-  }
-
-  .tool-image {
-    align-self: stretch;
-    min-height: 0;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
 }
 
 @media (max-width: 34rem) {
@@ -978,6 +950,10 @@ code {
     margin-top: 1.05rem;
   }
 
+  .hero h1 {
+    font-size: clamp(2.35rem, 10vw, 3.15rem);
+  }
+
   .hero-actions {
     gap: 0.5rem;
     margin-top: 1.2rem;
@@ -996,17 +972,8 @@ code {
     padding-inline: 0.6rem;
   }
 
-  .mode-screens {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-  }
-
-  .mode-screens img {
-    max-width: 18.5rem;
-  }
-
-  .mode-screens .mode-popup {
-    max-width: 13.5rem;
+  .mode-description {
+    min-height: 4.6rem;
   }
 
   .support-options {
@@ -1019,15 +986,6 @@ code {
 
   .store-link strong {
     font-size: 0.96rem;
-  }
-
-  .tool-card {
-    grid-template-columns: 1fr;
-  }
-
-  .tool-image {
-    border-top: 1px solid var(--line);
-    border-left: 0;
   }
 }
 
@@ -1044,7 +1002,7 @@ code {
   .hero h1,
   .hero-copy>p,
   .hero-actions,
-  .hero-figure {
+  .hero-stage {
     animation: rise-in 340ms var(--motion-ease) both;
   }
 
@@ -1053,7 +1011,7 @@ code {
   }
 
   .hero-actions,
-  .hero-figure {
+  .hero-stage {
     animation-delay: 65ms;
   }
 
@@ -1065,7 +1023,7 @@ code {
     animation: reveal-in 170ms ease-out;
   }
 
-  .mode-preview figure,
+  .mode-preview [role="tabpanel"],
   .help-copy details[open]>p {
     animation: fade-in 240ms var(--motion-ease);
   }
@@ -1143,13 +1101,5 @@ code {
   .button:hover,
   .store-link:hover {
     transform: translateY(-2px);
-  }
-
-  .hero-popup {
-    transition: transform 240ms var(--motion-ease);
-  }
-
-  .hero-stage:hover .hero-popup {
-    transform: translateY(-5px);
   }
 }

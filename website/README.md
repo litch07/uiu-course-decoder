@@ -27,6 +27,6 @@ Before publishing, check both themes at phone and desktop widths. Try the instal
 2. If branch rules apply in **Settings → Environments → github-pages**, allow deployments from `main` and from `website/landing-page` if you plan to deploy before merging.
 3. Push a website change or merge the website pull request into `main`. The [Deploy extension website workflow](../.github/workflows/deploy-website.yml) publishes `dist/website` when website files change on either branch.
 4. In **Actions**, open the latest run. If setup failed with **Get Pages site failed**, check that the source is **GitHub Actions**, then select **Re-run jobs → Re-run all jobs**. After the workflow is on `main`, you can also start a fresh deployment with **Run workflow**.
-5. Follow the deployment URL in the successful run. Verify the landing page and manual there before adding public links to the [project README](../README.md).
+5. Follow the deployment URL in the successful run and check the landing page and manual.
 
-The default project URL is `https://litch07.github.io/uiu-course-decoder/`. The manual is at `manual.html` under that URL. If the repository uses a custom domain, use the deployment URL shown in **Actions**.
+The student manual is at `manual.html` under the site URL. [Public project website](https://litch07.github.io/uiu-course-decoder/)

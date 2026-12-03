@@ -9,7 +9,7 @@
   <meta property="og:title" content="UIU Course Code Decoder">
   <meta property="og:description" content="Read your routine and plan your trimester with a free browser extension for UIU students.">
   <title>UIU Course Code Decoder</title>
-  <link rel="icon" href="icons/icon128.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="stylesheet" href="site.css">
   <script src="site.js"></script>
 </head>
@@ -18,7 +18,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#" aria-label="UIU Course Code Decoder home">
-        <img src="icons/icon128.png" width="38" height="38" alt="">
+        <img src="icons/icon.svg" width="38" height="38" alt="">
         <span>UIU Course Code Decoder</span>
       </a>
       <nav aria-label="Main navigation" data-scroll-nav>
@@ -45,94 +45,83 @@
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="container hero">
         <div class="hero-copy">
-          <h1 id="hero-title">Read your routine.<br><span>Plan your trimester.</span></h1>
-          <p>Find course names on UCAM and eLMS, check prerequisites, and keep track of exams, sections, and rooms in your browser.</p>
+          <h1 id="hero-title">Read your routine.<br><span>Plan your courses.</span></h1>
+          <p>See course names on UCAM and eLMS, check prerequisites, and keep track of exams, sections, and classrooms in your browser.</p>
           <div class="hero-actions">
             <a id="install-link" href="#install" class="button button-primary">Install extension</a>
-            <a href="#display-modes" class="button button-outline">See how it works</a>
+            <a href="manual.html" class="button button-outline">Open the user guide</a>
           </div>
-          <p class="hero-note">Free and open source for United International University students.</p>
+          <p class="hero-note">An independent, open-source project for United International University students.</p>
         </div>
-        <figure class="hero-figure">
-          <div class="hero-stage">
-            <img class="hero-routine" src="assets/img/extension/ucam/class-routine/inline.png"
-              width="480" height="600" alt="UCAM class routine displaying course names beside their codes"
-              fetchpriority="high">
-            <img class="hero-popup" src="assets/img/extension/light/home-inline.png"
-              data-dark-src="assets/img/extension/dark/home-inline.png" width="720" height="1000"
-              alt="Extension popup with Inline selected">
+        <section class="hero-stage" id="display-modes" aria-labelledby="demo-title">
+          <div class="demo-header">
+            <h2 id="demo-title">Try a display mode</h2>
+            <div class="mode-tabs" role="tablist" aria-label="Display mode examples" hidden>
+              <button id="mode-inline" type="button" role="tab" aria-selected="true" aria-controls="example-inline"
+                data-description="Inline shows course names directly in the routine.">Inline</button>
+              <button id="mode-highlight" type="button" role="tab" aria-selected="false" aria-controls="example-highlight" tabindex="-1"
+                data-description="In the extension, hover or tap a tinted code for details.">Highlight</button>
+              <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="example-tooltip" tabindex="-1"
+                data-description="In the extension, hover or tap an underlined code for details.">Tooltip</button>
+            </div>
           </div>
-          <figcaption>UCAM class routine with Inline enabled, alongside the extension popup.</figcaption>
-        </figure>
+          <div class="mode-preview">
+            <div class="mode-screens" id="example-inline" role="tabpanel" aria-labelledby="mode-inline">
+              <a href="assets/img/extension/ucam/class-routine/inline.png" aria-label="View the Inline routine at full size">
+                <img src="assets/img/extension/ucam/class-routine/inline.png" width="480" height="600"
+                  alt="Course names displayed inline in a UCAM class routine" fetchpriority="high">
+              </a>
+              <a data-image-link href="assets/img/extension/light/home-inline.png" aria-label="View the Inline popup at full size">
+                <img src="assets/img/extension/light/home-inline.png" data-dark-src="assets/img/extension/dark/home-inline.png"
+                  width="720" height="1000" alt="Extension popup with Inline selected">
+              </a>
+            </div>
+            <div class="mode-screens" id="example-highlight" role="tabpanel" aria-labelledby="mode-highlight" hidden>
+              <a href="assets/img/extension/ucam/class-routine/highlight.png" aria-label="View the Highlight routine at full size">
+                <img src="assets/img/extension/ucam/class-routine/highlight.png" width="480" height="600"
+                  alt="Highlighted course codes in a UCAM class routine" loading="lazy">
+              </a>
+              <a data-image-link href="assets/img/extension/light/home.png" aria-label="View the Highlight popup at full size">
+                <img src="assets/img/extension/light/home.png" data-dark-src="assets/img/extension/dark/home.png"
+                  width="720" height="1000" alt="Extension popup with Highlight selected" loading="lazy">
+              </a>
+            </div>
+            <div class="mode-screens" id="example-tooltip" role="tabpanel" aria-labelledby="mode-tooltip" hidden>
+              <a href="assets/img/extension/ucam/class-routine/tooltip.png" aria-label="View the Tooltip routine at full size">
+                <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="480" height="600"
+                  alt="Underlined course codes in a UCAM class routine" loading="lazy">
+              </a>
+              <a data-image-link href="assets/img/extension/light/home-tooltip.png" aria-label="View the Tooltip popup at full size">
+                <img src="assets/img/extension/light/home-tooltip.png" data-dark-src="assets/img/extension/dark/home-tooltip.png"
+                  width="720" height="1000" alt="Extension popup with Tooltip selected" loading="lazy">
+              </a>
+            </div>
+          </div>
+          <p id="mode-description" class="mode-description" aria-live="polite">Inline shows course names directly in the routine.</p>
+        </section>
       </div>
     </section>
 
-    <section class="section section-border" id="features" aria-labelledby="decoding-title">
-      <div class="container mode-layout" id="display-modes">
-        <div class="mode-copy" data-reveal>
-          <h2 id="decoding-title">Read course codes on the page</h2>
-          <p>Choose how course names and details appear on websites you enable. Try each mode using the same UCAM class routine.</p>
-          <div class="mode-tabs" role="tablist" aria-label="Display mode examples" hidden>
-            <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="example-highlight">Highlight</button>
-            <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="example-tooltip" tabindex="-1"
-              data-description="Tooltip adds a dotted underline. Hover or tap a marked code to read the course details.">Tooltip</button>
-            <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="example-inline" tabindex="-1"
-              data-description="Inline shows course names directly in the routine, so you can read the schedule at a glance.">Inline</button>
-          </div>
-          <p id="mode-description" class="mode-description" aria-live="polite">Highlight adds a tinted background to recognized course codes. Hover or tap a code to open its course card.</p>
-          <a class="text-link" href="manual.html">Read the user manual</a>
-        </div>
-        <div class="mode-preview" data-reveal>
-          <figure id="example-highlight" role="tabpanel" aria-labelledby="mode-highlight">
-            <div class="mode-screens">
-              <img src="assets/img/extension/ucam/class-routine/highlight.png" width="480" height="600"
-                alt="Highlighted course codes in a UCAM class routine" loading="lazy">
-              <img class="mode-popup" src="assets/img/extension/light/home.png" data-dark-src="assets/img/extension/dark/home.png"
-                width="720" height="1000" alt="Extension popup with Highlight selected" loading="lazy">
-            </div>
-            <figcaption>Highlight mode on a UCAM class routine</figcaption>
-          </figure>
-          <figure id="example-tooltip" role="tabpanel" aria-labelledby="mode-tooltip" hidden>
-            <div class="mode-screens">
-              <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="480" height="600"
-                alt="Underlined course codes in a UCAM class routine" loading="lazy">
-              <img class="mode-popup" src="assets/img/extension/light/home-tooltip.png" data-dark-src="assets/img/extension/dark/home-tooltip.png"
-                width="720" height="1000" alt="Extension popup with Tooltip selected" loading="lazy">
-            </div>
-            <figcaption>Tooltip mode on a UCAM class routine</figcaption>
-          </figure>
-          <figure id="example-inline" role="tabpanel" aria-labelledby="mode-inline" hidden>
-            <div class="mode-screens">
-              <img src="assets/img/extension/ucam/class-routine/inline.png" width="480" height="600"
-                alt="Course names and details displayed inline in a UCAM class routine" loading="lazy">
-              <img class="mode-popup" src="assets/img/extension/light/home-inline.png" data-dark-src="assets/img/extension/dark/home-inline.png"
-                width="720" height="1000" alt="Extension popup with Inline selected" loading="lazy">
-            </div>
-            <figcaption>Inline mode on a UCAM class routine</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="section plan-section" aria-labelledby="plan-title">
+    <section class="section plan-section" id="features" aria-labelledby="plan-title">
       <div class="container plan-layout">
         <div class="plan-copy" data-reveal>
-          <h2 id="plan-title">Build your course plan</h2>
-          <p>Use <strong>My courses &amp; exams</strong> to gather the courses you’re considering and see their total credits.</p>
+          <h2 id="plan-title">Plan classes and exams together</h2>
+          <p>Open <strong>My courses &amp; exams</strong> to organize the courses you’re considering and see their total credits.</p>
           <dl class="feature-list">
             <div>
               <dt>Save your section and room</dt>
-              <dd>Open a planned course and use <strong>Add section or room</strong> to record your section and classroom together.</dd>
+              <dd>Keep the class details with each course in your plan.</dd>
             </div>
             <div>
               <dt>Spot exam overlaps</dt>
-              <dd>See when courses have exams on the same day or at overlapping times. Adjust the slot ranges in <strong>Settings</strong> to match your UCAM routine.</dd>
+              <dd>Check which exams share a day or overlap. Adjust slot times to match your UCAM routine.</dd>
             </div>
             <div>
-              <dt>Take your routine with you</dt>
-              <dd>Export your personal exam routine as a Markdown file. Use UCAM for official registration and to confirm exam dates and times.</dd>
+              <dt>Export your exam routine</dt>
+              <dd>Save a Markdown copy of your plan. Use UCAM for official registration and to confirm exam times.</dd>
             </div>
           </dl>
+          <a class="text-link" href="manual.html#planning">See how to plan your courses <span aria-hidden="true">→</span></a>
         </div>
         <figure class="plan-figure" data-reveal>
           <div class="plan-screens">
@@ -141,44 +130,29 @@
             <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
               width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
           </div>
-          <figcaption>A sample exam plan and the section and room editor.</figcaption>
+          <figcaption>A sample exam overlap and the section and room editor</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section tools-section" aria-labelledby="tools-title">
       <div class="container">
-        <h2 id="tools-title">Look up courses and keep details current</h2>
+        <h2 id="tools-title">Course catalog and attendance</h2>
         <div class="tool-grid">
           <article class="tool-card" data-reveal>
-            <div class="tool-copy">
-              <h3>Catalog and prerequisites</h3>
-              <p>Search by course code or title. Open <strong>Course roadmap</strong> to see which courses to take first and what they unlock.</p>
-            </div>
-            <div class="tool-image">
-              <img src="assets/img/extension/light/prerequisite-roadmap.png" data-dark-src="assets/img/extension/dark/prerequisite-roadmap.png"
-                width="720" height="1000" alt="Course roadmap showing prerequisite stages" loading="lazy">
-            </div>
+            <h3>Find a course</h3>
+            <p>Search by code or name. Open the roadmap to see what a course requires and which courses it unlocks.</p>
+            <a class="text-link" href="manual.html#course-lookup">Find courses and prerequisites <span aria-hidden="true">→</span></a>
           </article>
           <article class="tool-card" data-reveal>
-            <div class="tool-copy">
-              <h3>UCAM attendance</h3>
-              <p>Open a course bar for its details and see the counts UCAM shows for present, absent, and remaining classes.</p>
-            </div>
-            <div class="tool-image chart-image">
-              <img src="assets/img/extension/ucam/attendance/overview.png"
-                width="480" height="456" alt="UCAM chart showing present, absent, and remaining classes by course" loading="lazy">
-            </div>
+            <h3>Check UCAM attendance</h3>
+            <p>Open a course bar to see how many classes you attended, missed, or have remaining.</p>
+            <a class="text-link" href="manual.html#decoding">Read the attendance guide <span aria-hidden="true">→</span></a>
           </article>
           <article class="tool-card" data-reveal>
-            <div class="tool-copy">
-              <h3>Catalog updates</h3>
-              <p>Add or edit courses locally. Review changes before applying a JSON import or shared catalog update. Export course records when you need them.</p>
-            </div>
-            <div class="tool-image">
-              <img src="assets/img/extension/light/import-review.png" data-dark-src="assets/img/extension/dark/import-review.png"
-                width="720" height="1000" alt="JSON import review with additions and before-and-after course values" loading="lazy">
-            </div>
+            <h3>Update your catalog</h3>
+            <p>Edit courses in your browser, review catalog changes before applying them, and export records when you need them.</p>
+            <a class="text-link" href="manual.html#catalog">Manage the course catalog <span aria-hidden="true">→</span></a>
           </article>
         </div>
       </div>
@@ -188,7 +162,8 @@
       <div class="container install-layout">
         <div class="install-intro" data-reveal>
           <h2 id="install-title">Install the extension</h2>
-          <p>Choose your browser. After installing, open a UCAM routine and check that decoding is enabled for that site.</p>
+          <p>Choose your browser, then follow the setup guide to enable decoding on UCAM or eLMS.</p>
+          <a class="text-link" href="manual.html#setup">Set up the extension <span aria-hidden="true">→</span></a>
         </div>
         <div class="install-options" data-reveal>
           <div class="store-grid">
