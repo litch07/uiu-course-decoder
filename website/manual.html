@@ -74,16 +74,17 @@
               <h2 id="setup-title">Set up the extension</h2>
               <ol class="manual-task setup-steps">
                 <li><strong>Open the extension.</strong> Select <strong>UIU Course Code Decoder</strong> in your browser’s extensions menu. On desktop, you can pin it to the toolbar.</li>
+                <li><strong>Choose your program.</strong> Pick the program you study on the welcome screen so roadmaps use its prerequisite rules. You can change it later in <strong>Settings → My program</strong>.</li>
                 <li><strong>Choose Go to Home.</strong> Use <strong>Browse catalog</strong> from the welcome screen if you want to look up a course first.</li>
                 <li><strong>Enable decoding.</strong> Open UCAM or eLMS, turn on the site’s switch in the popup, and grant access if your browser asks.</li>
                 <li><strong>Choose a display mode.</strong> Use <strong>Website display</strong> to set the mode and select which course details to show.</li>
               </ol>
-              <p class="manual-note">Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong> or manage site access under <strong>Enabled websites</strong>.</p>
+              <p class="manual-note">Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong>, choose your program under <strong>My program</strong>, or manage site access under <strong>Enabled websites</strong>.</p>
             </div>
             <figure class="manual-shot">
               <a data-image-link href="assets/img/extension/light/welcome.png" aria-label="Open the welcome screenshot at full size">
                 <img src="assets/img/extension/light/welcome.png" data-dark-src="assets/img/extension/dark/welcome.png"
-                  width="720" height="1000" alt="Welcome screen with Browse catalog and Go to Home">
+                  width="720" height="1000" alt="Welcome screen with a program picker, Browse catalog, and Go to Home">
                 <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
               <figcaption>The first time you open the extension</figcaption>
@@ -164,7 +165,7 @@
               <ol class="manual-task">
                 <li>Open <strong>Course catalog</strong> and search by course code or title.</li>
                 <li>Select a course to check its credits, exam information, and prerequisites.</li>
-                <li>Open <strong>Course roadmap</strong> to see what to take first and which courses it unlocks. Check the prerequisite notes and the curriculum that applies to you.</li>
+                <li>Open <strong>Course roadmap</strong> to see what to take first and which courses it unlocks. The roadmap names the program it follows; change it in <strong>Settings → My program</strong>. Check the prerequisite notes and the curriculum that applies to you.</li>
               </ol>
               <p>Use <strong>Edit details</strong> to correct the record in your browser. To suggest a shared correction, see <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">the contribution guide</a>.</p>
             </div>
@@ -274,6 +275,10 @@
             <details>
               <summary>The UCAM exam routine still shows codes only</summary>
               <p>Choose <strong>Inline</strong> and reload. If UCAM embeds a Google Sheets routine, check that the decoder also has access to Google Sheets.</p>
+            </details>
+            <details>
+              <summary>Prerequisites don’t match my curriculum</summary>
+              <p>Open <strong>Settings → My program</strong> and choose your program. If it is already correct, check the course’s prerequisite note and report the course with the curriculum version.</p>
             </details>
             <details>
               <summary>A course is missing or its details are incorrect</summary>

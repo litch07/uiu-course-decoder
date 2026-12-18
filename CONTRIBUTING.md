@@ -87,7 +87,7 @@ Use uppercase course codes with a space between the prefix and number. This reco
 | `examSlot` | `T1`, `T2`, or `T3`. Leave it empty or omit it for in-class or unscheduled assessments. |
 | `prerequisites` | An array of course codes in the shared catalog. Use `["None"]` only if the source confirms there are none. |
 | `prerequisiteNote` | Other requirements, such as a minimum number of completed credits. |
-| `prerequisiteVariants` | Optional map keyed by curriculum ID, such as `BSDS-233`. Each entry contains `prerequisites` and a `source`. Use it when a curriculum has different requirements. |
+| `prerequisiteVariants` | Optional map keyed by curriculum ID. Each entry contains `prerequisites` and a `source`. Use it when a curriculum has different requirements from the course’s default. The catalog currently uses `BSCSE-current` as the default CSE rule and variants such as `BSDS-233`, `AIS-231`, `BSECO-231`, `BSECO-263`, and `EMBA-211`. These IDs match the programs listed in **Settings → My program**. |
 
 The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
 
@@ -112,4 +112,4 @@ Run this from the repository root with Python 3.8 or later.
 python scripts/build_release.py
 ```
 
-The version in `manifest.json` determines the two ZIP filenames in `dist/`. Use the Chromium ZIP for Edge and other Chromium browsers. Use the Firefox ZIP for Firefox Add-ons or a temporary installation through `about:debugging`.
+The version in `manifest.json` determines the two ZIP filenames in `dist/`. Use the Chromium ZIP for Edge, the Chrome Web Store, and other Chromium browsers. Use the Firefox ZIP for Firefox Add-ons or a temporary installation through `about:debugging`.

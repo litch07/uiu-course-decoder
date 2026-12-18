@@ -12,15 +12,21 @@ Use UIU Course Code Decoder to read routines, look up prerequisites, and plan yo
 ## Set up the extension
 
 1. Open your browser’s extensions menu and select **UIU Course Code Decoder**. On desktop, you can pin it to the toolbar.
-2. On the welcome screen, choose **Browse catalog** to look up a course or **Go to Home** to set up decoding.
+2. On the welcome screen, choose your program so roadmaps use its prerequisite rules. You can change it later in **Settings → My program**. Then choose **Browse catalog** to look up a course or **Go to Home** to set up decoding.
 3. Open UCAM or eLMS. From the popup, turn on the switch beside the website if it is disabled. Grant access to the site if the browser asks.
 4. Under **Website display**, choose a mode. Use the switches below it to control whether cards show exam day and slot, prerequisites, or section and classroom details where available.
 
 | Welcome | Home |
 | :---: | :---: |
-| <img src="assets/img/extension/light/welcome.png" width="260" alt="Welcome screen with Browse catalog and Go to Home" /> | <img src="assets/img/extension/light/home.png" width="260" alt="Home with the site switch and website display modes" /> |
+| <img src="assets/img/extension/light/welcome.png" width="260" alt="Welcome screen with a program picker, Browse catalog, and Go to Home" /> | <img src="assets/img/extension/light/home.png" width="260" alt="Home with the site switch and website display modes" /> |
 
-Open **Settings** from the gear icon to choose **System**, **Light**, or **Dark** under **Appearance**. Under **Enabled websites**, you can review which sites can use the decoder or add a site you want to decode.
+Open **Settings** from the gear icon to choose **System**, **Light**, or **Dark** under **Appearance**. Under **My program**, pick the program you study. Under **Enabled websites**, you can review which sites can use the decoder or add a site you want to decode.
+
+<img src="assets/img/extension/light/settings.png" width="260" alt="Settings with Appearance, My program, and Enabled websites" />
+
+### Choose your program
+
+The built-in catalog covers all 18 UIU programs. Some courses list different prerequisites depending on the program or curriculum version. Under **Settings → My program**, choose yours, and the course roadmap and course cards use that rule. If you leave **Auto** selected, the extension guesses the program from the course you open, which can be wrong for courses that several programs share.
 
 ## Read course codes and attendance
 
@@ -46,7 +52,7 @@ On the attendance chart, hover over a course bar to see the course details and t
 
 1. Open **Course catalog** and search by code or title.
 2. Select a result to see its credits, available exam information, and prerequisites. **In-class assessments** are listed separately from scheduled slots in your plan.
-3. Open **Course roadmap** to see the prerequisite path and courses that depend on the selected course. Read any prerequisite notes and check which curriculum applies to you before using the roadmap for registration.
+3. Open **Course roadmap** to see the prerequisite path and courses that depend on the selected course. The line under the course name shows which program the roadmap follows; change it in **Settings → My program**. Read any prerequisite notes and check which curriculum applies to you before using the roadmap for registration.
 
 | Course details | Course roadmap |
 | :---: | :---: |
@@ -130,6 +136,7 @@ In the popup, use `Tab` and `Shift + Tab` to move between controls. Press `Esc` 
 | --- | --- |
 | No codes are marked | Open the popup on that page, check the site switch and browser permissions, then reload the page. |
 | The UCAM exam routine still shows only codes | Choose **Inline** and reload the routine. If it uses an embedded Google Sheets schedule, check that decoding is enabled for that site too. |
+| Prerequisites don’t match your curriculum | Open **Settings → My program** and choose your program. If it is already correct, check the course’s prerequisite note, then [report the course](CONTRIBUTING.md#report-a-course-error) with the curriculum version. |
 | One course is missing or incorrect | Search for the code in **Course catalog**. Check for catalog updates, edit your local record, or [report the course](CONTRIBUTING.md#report-a-course-error). |
 | Times differ from the UCAM routine | Open **Exam slot times** and confirm the start and end time for each slot. |
 | A marked code on your phone has no hover card | Tap the code once or choose **Inline** to read names in the table. Mobile installation depends on whether your browser offers the add-on for your device. |

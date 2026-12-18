@@ -12,7 +12,7 @@ If you enable **Section & classroom**, the extension can display the section and
 
 | Data | How it is used |
 | --- | --- |
-| Display mode, appearance, and enabled websites | Restores your display and site preferences. |
+| Display mode, appearance, enabled websites, and your program | Restores your display and site preferences and picks the prerequisite rules for your program. |
 | Course plan, saved sections and rooms, and exam slot times | Shows your selections and calculates exam overlaps. |
 | Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
 | Downloaded catalog updates and update status | Keeps the latest shared catalog you applied and records when it was applied. |

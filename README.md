@@ -4,7 +4,7 @@
 
 <h1 align="center">UIU Course Code Decoder</h1>
 
-UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, helps you look up prerequisites, and flags exam overlaps in your personal course plan.
+UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, helps you look up prerequisites, and flags exam overlaps in your personal course plan. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
 
 ## Install
 
@@ -41,7 +41,7 @@ To update an unpacked installation, replace the files in its existing folder, th
 ### Get started
 
 1. Open a UCAM routine, then select **UIU Course Code Decoder** from your browser’s extensions menu. You can pin it to your toolbar for quick access.
-2. On first launch, select **Go to Home**. Turn on the switch beside the website if it’s disabled, and grant site access if your browser asks.
+2. On first launch, choose your program so roadmaps follow your curriculum, then select **Go to Home**. Turn on the switch beside the website if it’s disabled, and grant site access if your browser asks.
 3. Under **Website display**, choose **Highlight**, **Tooltip**, or **Inline**. If codes still look unchanged, reload the page and check that the course is in the catalog.
 
 ## What you can do
@@ -63,6 +63,7 @@ On UCAM’s attendance chart, hover over a course bar to see its course details 
 ### Look up prerequisites and plan exams
 
 - Search the **Course catalog** by code or name for credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
+- Choose your program under **Settings → My program**. When programs list different prerequisites for the same course, the roadmap and course cards use the rule for your program.
 - Add courses to **My courses & exams** to track credits and save sections and rooms. The planner flags days with multiple exams and identifies exams whose times overlap.
 - Under **Settings → Exam slot times**, match the start and end times to your UCAM routine. The planner uses these times for overlap checks and Markdown exports.
 
