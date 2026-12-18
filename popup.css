@@ -6748,116 +6748,215 @@ textarea:focus-visible,
 }
 
 /* Welcome view */
-.onboarding-features {
-  list-style: none;
-  padding: 0 12px;
-  gap: 0;
-  box-shadow: none;
+.welcome-body {
+  gap: 10px;
+  padding: 14px 14px 10px;
 }
 
-.onboarding-features li {
+.welcome-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.welcome-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+}
+
+.welcome-eyebrow {
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.welcome-hero h1 {
+  margin-top: 1px;
+  color: var(--text-main);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.welcome-tagline {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.welcome-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--accent-edge);
+  border-radius: 12px;
+}
+
+.welcome-setup-heading {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding-block: 12px;
 }
 
-.onboarding-features li + li {
-  border-top: 1px solid var(--border-color);
-}
-
-.onboarding-features li > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.onboarding-feature-icon {
+.welcome-step {
   display: grid;
   place-items: center;
-  flex: 0 0 30px;
-  height: 30px;
-  border-radius: 8px;
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 50%;
   background: var(--accent-light);
   color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.onboarding-feature-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-.onboarding-features h2 {
-  margin-bottom: 2px;
+.welcome-setup h2 {
+  color: var(--text-main);
   font-size: 13px;
   font-weight: 650;
   line-height: 1.35;
 }
 
-.onboarding-features p {
+.welcome-setup p {
+  margin-top: 2px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.4;
 }
 
-.onboarding-resources {
+.welcome-program-select {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.welcome-section-label {
+  margin: 0 2px 6px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.welcome-features {
   flex-shrink: 0;
-  padding: 10px 12px;
 }
 
-.onboarding-resource-heading {
+.welcome-features ul {
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+
+.welcome-features li {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 8px;
-  margin-bottom: 3px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
 }
 
-.onboarding-resource-heading h2 {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--text-main);
-}
-
-.onboarding-resource-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 114px), 1fr));
-  gap: 6px 12px;
-  margin-top: 7px;
-  padding-top: 6px;
+.welcome-features li + li {
   border-top: 1px solid var(--border-color);
 }
 
-.onboarding-resources a {
+.welcome-features li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.welcome-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-light);
   color: var(--accent);
+}
+
+.welcome-feature-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.welcome-features h3 {
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.welcome-features p {
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.welcome-privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.welcome-privacy p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.welcome-privacy svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding-left: 19px;
+}
+
+.welcome-links a {
+  color: var(--accent);
+  font-size: 11.5px;
   font-weight: 650;
   text-decoration: none;
   text-underline-offset: 3px;
 }
 
-.onboarding-resource-links small {
-  display: block;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.onboarding-resources a:is(:hover, :focus-visible) {
+.welcome-links a:is(:hover, :focus-visible) {
   color: var(--accent-hover);
-}
-
-.onboarding-resource-heading a:is(:hover, :focus-visible),
-.onboarding-resource-links a:is(:hover, :focus-visible) > span {
   text-decoration: underline;
 }
 
-.onboarding-resources a:focus-visible {
+.welcome-links a:focus-visible {
   outline-offset: 2px;
   border-radius: 3px;
 }
 
 .onboarding-actions {
-  flex-wrap: wrap;
   gap: 8px;
   padding: 10px 14px;
 }
@@ -6867,8 +6966,8 @@ textarea:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
-  padding: 8px 13px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 8px;
   font-family: inherit;
   font-size: 12px;
@@ -6888,21 +6987,21 @@ textarea:focus-visible,
 .btn-welcome-home {
   background: var(--surface2);
   color: var(--text-main);
-  border-color: var(--border-color);
+  border: 1px solid var(--border-color);
 }
 
 @media (max-height: 440px) {
-  .welcome-view .body {
-    padding-block: 6px 4px;
-    gap: 6px;
+  .welcome-body {
+    padding-block: 10px 8px;
+    gap: 8px;
   }
 
-  .onboarding-features li {
-    padding-block: 6px;
+  .welcome-logo {
+    display: none;
   }
 
-  .onboarding-resources {
-    padding-block: 8px;
+  .welcome-features li {
+    padding-block: 7px;
   }
 
   .onboarding-actions {
@@ -8629,4 +8728,21 @@ button.review-count {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* My program setting */
+.program-select {
+  cursor: pointer;
+}
+
+.roadmap-program-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.roadmap-program-label strong {
+  color: var(--text-main);
+  font-weight: 600;
 }

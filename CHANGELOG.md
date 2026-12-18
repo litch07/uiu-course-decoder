@@ -1,5 +1,18 @@
 # Changelog
 
+## [v2.2.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.2.0)
+
+### Course catalog
+
+- The built-in catalog now covers all 18 UIU programs, undergraduate and graduate, with 1,365 courses (up from 315). Course names, credits, prerequisites, and exam days and slots come from each department's newest published curriculum.
+- When programs share a course but list different prerequisites, the catalog keeps each program's own rule.
+
+### Choose your program
+
+- Pick your program on the welcome screen or in **Settings → My program**. Roadmaps and course cards on websites then use your program's prerequisites. If you skip it, the extension guesses from the course, as before.
+- The roadmap shows which program's prerequisites it is using.
+- Refreshed the welcome screen.
+
 ## [v2.1.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.1.0)
 
 ### Course and exam planning

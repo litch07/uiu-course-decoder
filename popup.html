@@ -191,80 +191,103 @@
 
     <!-- Welcome view -->
     <div class="view welcome-view" inert id="welcomeCard" role="region" aria-labelledby="welcomeTitle">
-      <header class="header">
-        <div class="header-icon">
-          <img src="icons/icon.png" alt="" width="24" height="24" />
-        </div>
-        <div class="header-text">
-          <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
-          <p>Welcome</p>
-        </div>
-      </header>
-      <div class="body">
-        <ul class="card onboarding-features" role="list">
-          <li>
-            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="5.5" />
-                <path d="m15 15 4 4" />
-              </svg></span>
+      <div class="body welcome-body">
+        <header class="welcome-hero">
+          <span class="welcome-logo"><img src="icons/icon.png" alt="" width="28" height="28" /></span>
+          <div>
+            <p class="welcome-eyebrow">Welcome to</p>
+            <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
+            <p class="welcome-tagline">Courses, prerequisites and exam plans.</p>
+          </div>
+        </header>
+
+        <section class="welcome-setup" aria-labelledby="welcomeSetupTitle">
+          <div class="welcome-setup-heading">
+            <span class="welcome-step">1</span>
             <div>
-              <h2>Find courses and prerequisites</h2>
-              <p>Search by code or name.</p>
+              <h2 id="welcomeSetupTitle"><label for="welcomeProgramSelect">Choose your program</label></h2>
+              <p id="welcomeProgramHint">Roadmaps follow its curriculum. Change it anytime in Settings.</p>
             </div>
-          </li>
-          <li>
-            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 3v4M16 3v4M4 10h16M8 14h3m-3 3h6" />
-                <rect x="4" y="5" width="16" height="16" rx="2" />
-              </svg></span>
-            <div>
-              <h2>Plan your exams</h2>
-              <p>Check clashes in My courses &amp; exams.</p>
-            </div>
-          </li>
-          <li>
-            <span class="onboarding-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" />
-              </svg></span>
-            <div>
-              <h2>Look up codes on a website</h2>
-              <p>Turn on the site switch in Home, then hover or tap a marked code.</p>
-            </div>
-          </li>
-        </ul>
-        <aside class="routine-source-note onboarding-resources" aria-labelledby="welcomeResourcesTitle">
-          <div class="onboarding-resource-heading">
-            <h2 id="welcomeResourcesTitle">Privacy and resources</h2>
+          </div>
+          <select id="welcomeProgramSelect" class="form-input program-select welcome-program-select" data-program-select
+            aria-describedby="welcomeProgramHint">
+              <option value="">Not sure yet (guess from the course)</option>
+              <optgroup label="Undergraduate">
+                <option value="BSCSE-current">B.Sc. in CSE</option>
+                <option value="BSDS-233">B.Sc. in Data Science</option>
+                <option value="EEE-231">B.Sc. in EEE</option>
+                <option value="CE-251">B.Sc. in Civil Engineering</option>
+                <option value="BBA-231">BBA</option>
+                <option value="AIS-231">BBA in AIS</option>
+                <option value="BSECO-263">B.Sc. in Economics (Fall 2026 onward)</option>
+                <option value="BSECO-231">B.Sc. in Economics (before Fall 2026)</option>
+                <option value="EDS">BSS in Environment and Development Studies</option>
+                <option value="MSJ">BSS in Media Studies and Journalism</option>
+                <option value="ENG">BA in English</option>
+                <option value="BPHARM">Bachelor of Pharmacy</option>
+                <option value="BGE">B.Sc. in Biotechnology and Genetic Engineering</option>
+              </optgroup>
+              <optgroup label="Graduate">
+                <option value="MBA-211">MBA</option>
+                <option value="EMBA-211">Executive MBA</option>
+                <option value="MIHRM-211">MIHRM</option>
+                <option value="MSECO">M.Sc. in Economics</option>
+                <option value="MSCSE">M.Sc. in CSE</option>
+                <option value="MDS">Master in Development Studies</option>
+              </optgroup>
+          </select>
+        </section>
+
+        <section class="welcome-features" aria-labelledby="welcomeFeaturesTitle">
+          <h2 class="welcome-section-label" id="welcomeFeaturesTitle">What you can do</h2>
+          <ul role="list">
+            <li>
+              <span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></svg></span>
+              <div>
+                <h3>Find any course</h3>
+                <p>Search by code or name, then view its roadmap.</p>
+              </div>
+            </li>
+            <li>
+              <span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4M16 3v4M4 10h16M8 14h3m-3 3h6" /><rect x="4" y="5" width="16" height="16" rx="2" /></svg></span>
+              <div>
+                <h3>Plan your exams</h3>
+                <p>Build your list and catch exam clashes.</p>
+              </div>
+            </li>
+            <li>
+              <span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" /></svg></span>
+              <div>
+                <h3>Decode codes on websites</h3>
+                <p>Enable a site from Home, then hover a code.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <aside class="welcome-privacy" aria-labelledby="welcomeResourcesTitle">
+          <p id="welcomeResourcesTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Your plan and settings stay in this browser.</p>
+          <nav class="welcome-links" aria-label="Resources">
             <a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank"
-              rel="noopener noreferrer">Privacy policy <span aria-hidden="true">↗</span></a>
-          </div>
-          <p>Your course plan and settings stay in this browser.</p>
-          <div class="onboarding-resource-links">
+              rel="noopener noreferrer">Privacy</a>
             <a href="https://litch07.github.io/uiu-course-decoder/manual.html" target="_blank"
-              rel="noopener noreferrer" aria-labelledby="welcomeManualLink" aria-describedby="welcomeManualDescription">
-              <span id="welcomeManualLink">User manual <span aria-hidden="true">↗</span></span>
-              <small id="welcomeManualDescription">Set up the extension and plan exams.</small>
-            </a>
+              rel="noopener noreferrer">Manual</a>
             <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank"
-              rel="noopener noreferrer" aria-labelledby="welcomeContributeLink"
-              aria-describedby="welcomeContributeDescription">
-              <span id="welcomeContributeLink">Contribution guide <span aria-hidden="true">↗</span></span>
-              <small id="welcomeContributeDescription">Report catalog errors or suggest missing courses.</small>
-            </a>
-          </div>
+              rel="noopener noreferrer">Report an error</a>
+          </nav>
         </aside>
       </div>
       <footer class="footer onboarding-actions">
+        <button type="button" class="btn-welcome-home" id="welcomeDismissBtn">Go to Home</button>
         <button type="button" class="btn-welcome-catalog" id="welcomeActionBtn">Browse catalog<svg viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
             aria-hidden="true">
             <path d="M4 12h16m-6-6 6 6-6 6" />
           </svg></button>
-        <button type="button" class="btn-welcome-home" id="welcomeDismissBtn">Go to Home</button>
       </footer>
     </div>
 
@@ -847,6 +870,8 @@
             </div>
           </div>
 
+          <p class="roadmap-program-label" id="roadmapProgramLabel" hidden></p>
+
           <details class="prereq-tree-card" id="prereqChainCard" open>
             <summary class="prereq-tree-header">
               <span class="prereq-tree-title-group">
@@ -1310,6 +1335,41 @@
             </button>
           </div>
           <p id="themeStatusHint" class="settings-hint theme-status-hint" hidden></p>
+        </section>
+
+        <section class="settings-section" id="programSettingsCard" aria-labelledby="programSettingsTitle">
+          <h2 class="settings-section-title" id="programSettingsTitle"><svg class="settings-icon" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c2 2 10 2 12 0v-5" />
+            </svg>My program</h2>
+          <p class="settings-hint" id="myProgramHint">Course roadmaps use this program's prerequisite rules. Auto guesses the program from the course you open.</p>
+          <select id="myProgramSelect" class="form-input program-select" data-program-select aria-describedby="myProgramHint">
+            <option value="">Auto (guess from course code)</option>
+            <optgroup label="Undergraduate">
+              <option value="BSCSE-current">B.Sc. in CSE</option>
+              <option value="BSDS-233">B.Sc. in Data Science</option>
+              <option value="EEE-231">B.Sc. in EEE</option>
+              <option value="CE-251">B.Sc. in Civil Engineering</option>
+              <option value="BBA-231">BBA</option>
+              <option value="AIS-231">BBA in AIS</option>
+              <option value="BSECO-263">B.Sc. in Economics (Fall 2026 onward)</option>
+              <option value="BSECO-231">B.Sc. in Economics (before Fall 2026)</option>
+              <option value="EDS">BSS in Environment and Development Studies</option>
+              <option value="MSJ">BSS in Media Studies and Journalism</option>
+              <option value="ENG">BA in English</option>
+              <option value="BPHARM">Bachelor of Pharmacy</option>
+              <option value="BGE">B.Sc. in Biotechnology and Genetic Engineering</option>
+            </optgroup>
+            <optgroup label="Graduate">
+              <option value="MBA-211">MBA</option>
+              <option value="EMBA-211">Executive MBA</option>
+              <option value="MIHRM-211">MIHRM</option>
+              <option value="MSECO">M.Sc. in Economics</option>
+              <option value="MSCSE">M.Sc. in CSE</option>
+              <option value="MDS">Master in Development Studies</option>
+            </optgroup>
+          </select>
         </section>
 
         <section class="settings-section" id="websiteSettingsCard" aria-labelledby="websiteSettingsTitle">

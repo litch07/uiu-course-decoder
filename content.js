@@ -25,6 +25,7 @@
   let mode = "highlight";
   let showExamInfo = false;
   let showPrerequisites = false;
+  let myProgram = "";
   let showSectionClassroom = true;
   let classrooms = {};
   let enabled = false;
@@ -64,13 +65,16 @@
     if (!courseData) return null;
 
     const isObj = typeof courseData === "object" && courseData !== null;
+    // Use the student's program rule ("My program" in the popup) when the course has one.
+    const variant = isObj && myProgram ? courseData.prerequisiteVariants?.[myProgram] : null;
+    const programPrerequisites = variant && Array.isArray(variant.prerequisites) ? variant.prerequisites : null;
     return {
       key: key,
       name: isObj ? courseData.name : courseData,
       credits: (isObj && courseData.credits) ? courseData.credits : null,
       examDay: (isObj && courseData.examDay) ? courseData.examDay : "",
       examSlot: (isObj && courseData.examSlot) ? courseData.examSlot : "",
-      prerequisites: (isObj && courseData.prerequisites) ? courseData.prerequisites : [],
+      prerequisites: programPrerequisites || ((isObj && courseData.prerequisites) ? courseData.prerequisites : []),
       prerequisiteNote: (isObj && courseData.prerequisiteNote) ? courseData.prerequisiteNote : ""
     };
   }
@@ -1787,6 +1791,7 @@
     mode = storageData.mode || "highlight";
     showExamInfo = storageData.showExamInfo || false;
     showPrerequisites = storageData.showPrerequisites || false;
+    myProgram = typeof storageData.myProgram === "string" ? storageData.myProgram : "";
     showSectionClassroom = storageData.showSectionClassroom !== false;
     classrooms = storageData.classrooms || {};
     const allowedSites = storageData.allowedSites || [];
@@ -1837,7 +1842,7 @@
   if (chrome?.storage?.local?.get) {
     try {
       chrome.storage.local.get(
-        ["courses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "themePreference", "classrooms", "showSectionClassroom"],
+        ["courses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "themePreference", "classrooms", "showSectionClassroom", "myProgram"],
         (data) => {
           if (chrome.runtime?.lastError || !chrome.runtime?.id) return;
           if (data) {
@@ -1903,6 +1908,10 @@
           }
           if (changes.showPrerequisites !== undefined) {
             showPrerequisites = changes.showPrerequisites.newValue || false;
+            needsDomUpdate = true;
+          }
+          if (changes.myProgram !== undefined) {
+            myProgram = typeof changes.myProgram.newValue === "string" ? changes.myProgram.newValue : "";
             needsDomUpdate = true;
           }
 

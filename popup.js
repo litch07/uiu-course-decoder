@@ -328,6 +328,7 @@
   let currentMode = "highlight";
   let showExamInfo = false;
   let showPrerequisites = false;
+  let myProgram = "";
   const showSectionClassroomToggle = document.getElementById("showSectionClassroomToggle");
   let allowedSites = [];
   let currentTabId = null;
@@ -373,7 +374,7 @@
 
   async function loadStorageData() {
     const bundledReady = loadBundledCourses();
-    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "showSectionClassroom", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "classrooms", "welcomeDismissed", "examSlotTimes", "hiddenCourses", "permanentlyDeletedCourses"]);
+    const stored = await chrome.storage.local.get(["courses", "userCourses", "softDeletedCourses", "mode", "allowedSites", "showExamInfo", "showPrerequisites", "showSectionClassroom", "lastSyncedAt", "remoteCourses", "hardDeletedCourses", "lastSyncResult", "themePreference", "enrolledCourses", "classrooms", "welcomeDismissed", "examSlotTimes", "hiddenCourses", "permanentlyDeletedCourses", "myProgram"]);
     els.viewWrapper.classList.toggle("show-welcome", !stored.welcomeDismissed);
     applyTheme(stored.themePreference);
     userCourses = CourseData.normalizeMap(stored.userCourses || {});
@@ -383,6 +384,7 @@
     allowedSites = stored.allowedSites || [];
     showExamInfo = stored.showExamInfo || false;
     showPrerequisites = stored.showPrerequisites || false;
+    myProgram = typeof stored.myProgram === "string" && Object.hasOwn(PROGRAM_LABELS, stored.myProgram) ? stored.myProgram : "";
     lastSyncedAt = stored.lastSyncedAt || null;
     remoteCourses = CourseData.normalizeMap(stored.remoteCourses || {});
     lastSyncResult = stored.lastSyncResult || null;
@@ -453,6 +455,7 @@
 
     els.showExamInfoToggle.checked = showExamInfo;
     els.showPrerequisitesToggle.checked = showPrerequisites;
+    document.querySelectorAll("[data-program-select]").forEach(select => { select.value = myProgram; });
     els.syncTime.textContent = formatTimeAgo(lastSyncedAt);
     if (lastSyncResult) {
       renderSyncResult(lastSyncResult);
@@ -2763,8 +2766,34 @@
     showToast(`Added ${code} to My Courses`, "success");
   }
 
+  // Curriculum keys used by prerequisiteVariants in courses.json, one per program.
+  // Programs without a variant of their own simply use each course's default rule.
+  const PROGRAM_LABELS = {
+    "BSCSE-current": "B.Sc. in CSE",
+    "BSDS-233": "B.Sc. in Data Science",
+    "EEE-231": "B.Sc. in EEE",
+    "CE-251": "B.Sc. in Civil Engineering",
+    "BBA-231": "BBA",
+    "AIS-231": "BBA in AIS",
+    "BSECO-263": "B.Sc. in Economics (Fall 2026 onward)",
+    "BSECO-231": "B.Sc. in Economics (before Fall 2026)",
+    "EDS": "BSS in Environment and Development Studies",
+    "MSJ": "BSS in Media Studies and Journalism",
+    "ENG": "BA in English",
+    "BPHARM": "Bachelor of Pharmacy",
+    "BGE": "B.Sc. in Biotechnology and Genetic Engineering",
+    "MBA-211": "MBA",
+    "EMBA-211": "Executive MBA",
+    "MIHRM-211": "MIHRM",
+    "MSECO": "M.Sc. in Economics",
+    "MSCSE": "M.Sc. in CSE",
+    "MDS": "Master in Development Studies"
+  };
+
   // Prerequisite graph traversal
   function prerequisiteCatalog(rootCode, catalog) {
+    if (myProgram) return CourseData.graph(catalog, { curriculum: myProgram });
+    // Fallback when no program is chosen: guess from the course being viewed.
     const origin = typeof roadmapNavigationStack !== "undefined" && roadmapNavigationStack.length &&
       typeof currentEditingCode !== "undefined" && currentEditingCode === rootCode ? roadmapNavigationStack[0].code : rootCode;
     return CourseData.graph(catalog, { curriculum: CourseData.code(origin).startsWith("DS ") ? "BSDS-233" : "BSCSE-current" });
@@ -2871,11 +2900,21 @@
       var issues = CourseData.audit(courses, { curriculum: graph.curriculum });
       if (typeof bundledCourses !== "undefined") issues.push(...CourseData.overrideIssues(bundledCourses, remoteCourses, userCourses));
       var review = issues.filter(issue => reachable.has(issue.code)).map(issue => issue.message);
-      var note = [graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "", (cData.prerequisiteNote || "").trim(), ...new Set(review)].filter(Boolean).join(" · ");
+      var note = [!myProgram && graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "", (cData.prerequisiteNote || "").trim(), ...new Set(review)].filter(Boolean).join(" · ");
       if (note) {
         els.flowPrereqNoteText.textContent = note;
       }
       els.flowPrereqNoteCard.hidden = !note;
+    }
+
+    var programLabel = document.getElementById("roadmapProgramLabel");
+    if (programLabel) {
+      programLabel.textContent = "Prerequisites shown for: ";
+      var programName = document.createElement("strong");
+      programName.textContent = PROGRAM_LABELS[graph.curriculum] || graph.curriculum;
+      programLabel.appendChild(programName);
+      if (!myProgram) programLabel.appendChild(document.createTextNode(" (guessed; set My program in Settings)"));
+      programLabel.hidden = false;
     }
 
     // Render prerequisite chain
@@ -5307,6 +5346,15 @@
     showSectionClassroomToggle?.addEventListener("change", async () => {
       await chrome.storage.local.set({ showSectionClassroom: showSectionClassroomToggle.checked });
     });
+
+    document.querySelectorAll("[data-program-select]").forEach(programSelect => programSelect.addEventListener("change", async event => {
+      const value = event.target.value;
+      myProgram = Object.hasOwn(PROGRAM_LABELS, value) ? value : "";
+      document.querySelectorAll("[data-program-select]").forEach(select => { select.value = myProgram; });
+      await chrome.storage.local.set({ myProgram });
+      if (currentEditingCode) renderPrereqTree(currentEditingCode);
+      showToast(myProgram ? "Roadmaps now use " + PROGRAM_LABELS[myProgram] : "Roadmaps will guess the program from the course", "success");
+    }));
 
     els.showPrerequisitesToggle?.addEventListener("change", async () => {
       await chrome.storage.local.set({ showPrerequisites: els.showPrerequisitesToggle.checked });
