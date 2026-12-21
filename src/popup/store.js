@@ -1,8 +1,9 @@
 // Popup state: everything read from storage, plus the bundled catalog.
 // Writes to the catalog and My courses go through the background worker (send).
-import { catalogLayers, courseOrigin, mergeLayers, uniqueCodes } from "../shared/catalog.js";
+import { catalogLayers, courseOrigin, mergeLayers } from "../shared/catalog.js";
+import { cleanRecords } from "../shared/course-records.js";
 import { normalizeSlotTimes } from "../shared/exam-slots.js";
-import { isProgram } from "../shared/programs.js";
+import { cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES } from "../shared/sites.js";
 import { DISPLAY_MODES, KEYS } from "../shared/storage.js";
 
@@ -11,11 +12,11 @@ export const state = {
   layers: { bundled: {}, remote: {}, user: {}, trash: [], deleted: [] },
   catalog: {},
   diagnostics: [],
+  records: cleanRecords(),
   plan: [],
-  classrooms: {},
   slotTimes: normalizeSlotTimes(),
   theme: "system",
-  program: "",
+  profile: cleanProfile(),
   sites: [...DEFAULT_SITES],
   mode: "highlight",
   showExamInfo: false,
@@ -41,16 +42,16 @@ function apply(stored) {
   state.layers = catalogLayers(state.bundled, {
     userCourses: stored[KEYS.userCourses],
     remoteCourses: stored[KEYS.remoteCourses],
-    softDeletedCourses: stored[KEYS.trash] ?? stored.hiddenCourses,
-    hardDeletedCourses: stored[KEYS.deleted] ?? stored.permanentlyDeletedCourses
+    softDeletedCourses: stored[KEYS.trash],
+    hardDeletedCourses: stored[KEYS.deleted]
   });
   state.catalog = mergeLayers(state.layers);
   state.diagnostics = Array.isArray(stored[KEYS.catalogDiagnostics]) ? stored[KEYS.catalogDiagnostics] : [];
-  state.plan = uniqueCodes(stored[KEYS.enrolledCourses]);
-  state.classrooms = stored[KEYS.classrooms] && typeof stored[KEYS.classrooms] === "object" ? stored[KEYS.classrooms] : {};
+  state.records = cleanRecords(stored[KEYS.courseRecords]);
+  state.plan = state.records.order;
   state.slotTimes = normalizeSlotTimes(stored[KEYS.examSlotTimes]);
   state.theme = ["light", "dark"].includes(stored[KEYS.theme]) ? stored[KEYS.theme] : "system";
-  state.program = isProgram(stored[KEYS.myProgram]) ? stored[KEYS.myProgram] : "";
+  state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.sites = Array.isArray(stored[KEYS.allowedSites]) ? stored[KEYS.allowedSites] : [...DEFAULT_SITES];
   state.mode = DISPLAY_MODES.includes(stored[KEYS.mode]) ? stored[KEYS.mode] : "highlight";
   state.showExamInfo = stored[KEYS.showExamInfo] === true;
@@ -79,7 +80,7 @@ export const save = values => chrome.storage.local.set(values);
 /** Sends a request to the background worker. Rejects when it did not succeed. */
 export async function send(message) {
   const response = await chrome.runtime.sendMessage(message);
-  if (!response?.ok && !response?.success && !response?.planChanged) {
+  if (!response?.ok && !response?.success) {
     throw new Error(response?.validationError || response?.error || "Could not save. Try again.");
   }
   return response;

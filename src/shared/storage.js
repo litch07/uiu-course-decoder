@@ -1,5 +1,4 @@
-// Every chrome.storage.local key the extension uses. Names are kept from earlier
-// versions so upgrading students keep their data.
+// Every chrome.storage.local key the extension uses.
 
 export const KEYS = Object.freeze({
   courses: "courses",                     // merged catalog that content scripts read
@@ -16,15 +15,12 @@ export const KEYS = Object.freeze({
   showPrerequisites: "showPrerequisites",
   showSectionClassroom: "showSectionClassroom",
   theme: "themePreference",               // "system" | "light" | "dark"
-  enrolledCourses: "enrolledCourses",
-  classrooms: "classrooms",               // { code: { room, section } }
+  courseRecords: "courseRecords",         // My courses, see course-records.js
+  studentProfile: "studentProfile",       // { program, batch }
   welcomeDismissed: "welcomeDismissed",
   examSlotTimes: "examSlotTimes",
-  myProgram: "myProgram"
+  migratedFrom: "migratedFrom"            // set by migrate.js
 });
-
-// Older names, moved into the current keys by the background worker.
-export const LEGACY_KEYS = Object.freeze({ hiddenCourses: KEYS.trash, permanentlyDeletedCourses: KEYS.deleted });
 
 export const DISPLAY_MODES = ["highlight", "tooltip", "inline"];
 
@@ -33,7 +29,9 @@ export const MESSAGES = Object.freeze({
   editCourse: "EDIT_COURSE",
   updateTrash: "UPDATE_TRASH",
   resetCatalog: "RESET_CATALOG",
-  updatePlan: "UPDATE_COURSE_PLAN",
+  addRecords: "ADD_COURSE_RECORDS",
+  removeRecords: "REMOVE_COURSE_RECORDS",
+  saveRecord: "SAVE_COURSE_RECORD",
   dismissSyncResult: "DISMISS_SYNC_RESULT",
   checkForUpdates: "SYNC_COURSES",
   applyUpdate: "APPLY_CATALOG_UPDATE",

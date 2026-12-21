@@ -1,12 +1,11 @@
 // Every write to the catalog and to My courses goes through this service, one at a time.
 // It is created with its storage and network access passed in, so tests can run it directly.
 import {
-  auditCatalog, catalogLayers, catalogRevision, courseCode, describeChanges, findCycle, mergeCatalog, mergeEntry,
-  mergeLayers, newErrors, normalizeCatalog, overrideIssues, parseJson, sameCourse, uniqueCodes, validateCatalog,
-  validateCourse
+  auditCatalog, catalogLayers, catalogRevision, courseCode, describeChanges, findCycle, isCourseCode, mergeCatalog,
+  mergeEntry, mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, validateCatalog, validateCourse
 } from "../shared/catalog.js";
-import { normalizeClassroom } from "../shared/plan.js";
-import { KEYS, LEGACY_KEYS, MESSAGES } from "../shared/storage.js";
+import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
+import { KEYS, MESSAGES } from "../shared/storage.js";
 
 export const SHARED_CATALOG_URL = "https://raw.githubusercontent.com/litch07/uiu-course-decoder/main/courses.json";
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
@@ -24,24 +23,8 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     return run;
   };
 
-  /** Moves pre-2.0 key names to the current ones. */
-  async function migrateLegacyKeys() {
-    const names = Object.keys(LEGACY_KEYS);
-    const stored = await storage.get([...names, ...Object.values(LEGACY_KEYS)]);
-    const updates = {};
-    const legacy = names.filter(name => stored[name] !== undefined);
-    for (const name of legacy) {
-      const target = LEGACY_KEYS[name];
-      updates[target] = [...new Set([...(updates[target] || stored[target] || []), ...(stored[name] || [])])];
-    }
-    if (!legacy.length) return;
-    await storage.set(updates);
-    await storage.remove(legacy);
-  }
-
   async function readLayers() {
     const bundled = await loadBundled();
-    await migrateLegacyKeys();
     return catalogLayers(bundled, await storage.get([KEYS.userCourses, KEYS.remoteCourses, KEYS.trash, KEYS.deleted]));
   }
 
@@ -163,57 +146,29 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     return { ok: true };
   }
 
-  async function updatePlan(change) {
-    const stored = await storage.get([KEYS.enrolledCourses, KEYS.classrooms]);
-    const plan = uniqueCodes(stored[KEYS.enrolledCourses]);
-    const classrooms = { ...(stored[KEYS.classrooms] || {}) };
-    const code = typeof change.code === "string" ? courseCode(change.code) : "";
+  const readRecords = async () => cleanRecords((await storage.get(KEYS.courseRecords))[KEYS.courseRecords]);
 
-    if (Object.hasOwn(change, "classroom")) {
-      const details = normalizeClassroom(change.classroom, change.section);
-      if (!plan.includes(code) || !details) {
-        return { ok: false, validationError: "Choose an enrolled course and enter a valid room and section." };
-      }
-      if (details.room || details.section) classrooms[code] = details;
-      else delete classrooms[code];
-      await storage.set({ [KEYS.classrooms]: classrooms });
-      return { ok: true, classrooms };
-    }
+  /** entries: [{ code, record?, index? }] */
+  async function addToMyCourses({ entries }) {
+    if (!Array.isArray(entries) || !entries.length || !entries.every(entry => isCourseCode(entry?.code))) return { ok: false };
+    await storage.set({ [KEYS.courseRecords]: addRecords(await readRecords(), entries) });
+    return { ok: true };
+  }
 
-    if (Object.hasOwn(change, "restore")) {
-      if (!Array.isArray(change.restore) || !change.restore.length) return { ok: false };
-      const next = [...plan];
-      for (const entry of change.restore) {
-        if (typeof entry?.code !== "string" || validateCourse(entry.code, entry.code) ||
-            !Number.isInteger(entry.index) || entry.index < 0) return { ok: false };
-        const restored = courseCode(entry.code);
-        // Keep a course (and its class details) that was added again after the removal.
-        if (next.includes(restored)) continue;
-        const details = normalizeClassroom(entry.classroom?.room ?? "", entry.classroom?.section ?? "");
-        if (!details) return { ok: false };
-        next.splice(entry.index, 0, restored);
-        if (details.room || details.section) classrooms[restored] = details;
-        else delete classrooms[restored];
-      }
-      await storage.set({ [KEYS.enrolledCourses]: next, [KEYS.classrooms]: classrooms });
-      return { ok: true, enrolledCourses: next, classrooms };
-    }
+  async function removeFromMyCourses({ codes }) {
+    const { records, removed } = removeRecords(await readRecords(), codes);
+    if (removed.length) await storage.set({ [KEYS.courseRecords]: records });
+    return { ok: true, removed };
+  }
 
-    const removing = change.clear || !change.enrolled;
-    const removed = (change.clear ? plan : removing ? plan.filter(item => item === code) : [])
-      .map(item => ({ code: item, classroom: classrooms[item] ?? null }));
-    // The popup sends what it showed the student; refuse if the plan changed since.
-    if (Object.hasOwn(change, "expectedRemoval") && JSON.stringify(removed) !== JSON.stringify(change.expectedRemoval)) {
-      return { ok: false, planChanged: true, enrolledCourses: plan, classrooms: stored[KEYS.classrooms] || {} };
-    }
-    const next = change.clear ? [] : plan.filter(item => item !== code);
-    if (removing) for (const entry of removed) delete classrooms[entry.code];
-    else next.unshift(code);
-    await storage.set({ [KEYS.enrolledCourses]: next, [KEYS.classrooms]: classrooms });
-    return {
-      ok: true, enrolledCourses: next, classrooms,
-      removed: removed.map(entry => ({ ...entry, index: plan.indexOf(entry.code) }))
-    };
+  async function saveMyCourse({ code: raw, record }) {
+    const code = courseCode(raw);
+    const records = await readRecords();
+    if (!Object.hasOwn(records.courses, code)) return { ok: false, validationError: code + " is no longer in My Courses." };
+    if (normalizeSection(record?.section) === null) return { ok: false, validationError: "Enter a valid section." };
+    records.courses[code] = cleanRecord(record);
+    await storage.set({ [KEYS.courseRecords]: records });
+    return { ok: true };
   }
 
   async function dismissSyncResult({ result }) {
@@ -301,7 +256,9 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     [MESSAGES.editCourse]: editCourse,
     [MESSAGES.updateTrash]: updateTrash,
     [MESSAGES.resetCatalog]: resetCatalog,
-    [MESSAGES.updatePlan]: updatePlan,
+    [MESSAGES.addRecords]: addToMyCourses,
+    [MESSAGES.removeRecords]: removeFromMyCourses,
+    [MESSAGES.saveRecord]: saveMyCourse,
     [MESSAGES.dismissSyncResult]: dismissSyncResult,
     [MESSAGES.applyUpdate]: applyUpdate
   };

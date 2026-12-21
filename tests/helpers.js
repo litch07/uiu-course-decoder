@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { createCatalogService } from "../src/background/catalog-service.js";
 
-/** A catalog service with in-memory storage. Returns the service, the stored state and every write. */
-export function testService(initial = {}, { bundled = {}, shared = {} } = {}) {
+export const fixture = name => readFileSync(new URL("fixtures/" + name, import.meta.url), "utf8");
+
+/** In-memory chrome.storage.local. Returns the storage, its state and every write. */
+export function testStorage(initial = {}) {
   const state = structuredClone(initial);
   const writes = [];
   const storage = {
@@ -12,6 +15,12 @@ export function testService(initial = {}, { bundled = {}, shared = {} } = {}) {
     async set(values) { writes.push(structuredClone(values)); Object.assign(state, structuredClone(values)); },
     async remove(keys) { for (const key of [].concat(keys)) delete state[key]; }
   };
+  return { storage, state, writes };
+}
+
+/** A catalog service on in-memory storage. */
+export function testService(initial = {}, { bundled = {}, shared = {} } = {}) {
+  const { storage, state, writes } = testStorage(initial);
   const service = createCatalogService({
     storage,
     loadBundled: async () => structuredClone(bundled),

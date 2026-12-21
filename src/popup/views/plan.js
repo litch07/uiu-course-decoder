@@ -1,11 +1,11 @@
-// My courses & exams: quick add, exam routine grouped by day, clash checks and Markdown export.
+// My courses & exams: quick add, exam routine grouped by day and clash checks.
 import { normalizeCourse, searchCatalog } from "../../shared/catalog.js";
+import { recordLabel } from "../../shared/course-records.js";
 import {
-  classroomLabel, courseLabel, creditSummary, dateStamp, examClashes, examOverlap, routineGroups, routineMarkdown,
-  sameDayExams, slotLabel, slotTime
+  courseLabel, creditSummary, examClashes, examOverlap, routineGroups, sameDayExams, slotLabel, slotTime
 } from "../../shared/plan.js";
 import { MESSAGES } from "../../shared/storage.js";
-import { $, announce, creditText, downloadFile, h, highlight, icon, plural } from "../dom.js";
+import { $, announce, creditText, h, highlight, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { send, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
@@ -13,9 +13,9 @@ import { showToast } from "../ui/toast.js";
 
 let pending = false;
 
-async function updatePlan(change) {
+async function update(message) {
   pending = true;
-  try { return await send({ type: MESSAGES.updatePlan, ...change }); }
+  try { return await send(message); }
   finally { pending = false; }
 }
 
@@ -41,7 +41,7 @@ export async function requestAdd(code) {
     if (!ok) return;
   }
   try {
-    await updatePlan({ code, enrolled: true });
+    await update({ type: MESSAGES.addRecords, entries: [{ code }] });
     showToast(`Added ${code} to My Courses`, "success");
   } catch {
     showToast("Could not update My Courses. Try again.", "error");
@@ -52,11 +52,10 @@ export async function requestAdd(code) {
 export async function requestRemove(code = "") {
   if (pending || !state.plan.length || (code && !state.plan.includes(code))) return;
   const codes = code ? [code] : state.plan;
-  const expectedRemoval = codes.map(item => ({ code: item, classroom: state.classrooms[item] ?? null }));
   const name = code ? normalizeCourse(state.catalog[code]).name : "";
-  const withDetails = expectedRemoval.filter(entry => classroomLabel(entry.classroom));
+  const withDetails = codes.map(item => recordLabel(state.records.courses[item])).filter(Boolean);
   const warning = code
-    ? (withDetails.length ? `Removing this course also deletes its saved class details (${classroomLabel(withDetails[0].classroom)}).` : "")
+    ? (withDetails.length ? `Removing this course also deletes its saved class details (${withDetails[0]}).` : "")
     : (withDetails.length ? `Removal also deletes saved class details for ${plural(withDetails.length, "course")}.` : "");
   const ok = await confirm({
     title: code ? `Remove ${code} from My Courses?` : "Clear your course plan?",
@@ -66,17 +65,15 @@ export async function requestRemove(code = "") {
   if (!ok) return;
   let result;
   try {
-    result = await updatePlan({ ...(code ? { code, enrolled: false } : { clear: true }), expectedRemoval });
+    result = await update({ type: MESSAGES.removeRecords, codes });
   } catch {
     return showToast("Could not remove courses from My Courses. Try again.", "error");
   }
-  if (result.planChanged) return showToast("My Courses changed. Review the removal again.", "error");
-  const removed = result.removed;
   showToast(code ? `Removed ${code} from My Courses` : "All courses removed from My Courses", "info", {
     label: "Undo",
     run: async () => {
       try {
-        await updatePlan({ restore: removed });
+        await update({ type: MESSAGES.addRecords, entries: result.removed });
         showToast(code ? `Restored ${code} to My Courses` : "Courses restored to My Courses", "success");
       } catch { showToast("Could not restore. Try again.", "error"); }
     }
@@ -110,7 +107,7 @@ function renderSuggestions() {
 
 function routineCard(row, clashing) {
   const { code, name, credits, examDay, examSlot } = row;
-  const classroom = classroomLabel(state.classrooms[code]);
+  const classInfo = recordLabel(state.records.courses[code]);
   const open = () => go("details", { code });
   return h("article", { class: "card routine-card" + (clashing.has(code) ? " is-clash" : "") },
     h("div", { class: "routine-card-top" },
@@ -122,7 +119,7 @@ function routineCard(row, clashing) {
       examSlot ? h("span", { class: "chip", text: examSlot }) : null,
       h("span", { text: slotTime(examSlot, state.slotTimes) || "Exam time pending" }),
       clashing.has(code) ? h("span", { class: "routine-overlap", text: "Time overlap" }) : null) : null,
-    classroom ? h("div", { class: "routine-classroom", text: classroom })
+    classInfo ? h("div", { class: "routine-classroom", text: classInfo })
       : h("button", { type: "button", class: "link-btn", "aria-label": "Add section or room for " + code, text: "Add section or room",
         onclick: () => go("details", { code, classroom: true }) }),
     h("div", { class: "routine-card-foot" }, h("button", { type: "button", class: "link-btn", text: "View course details", onclick: open })));
@@ -135,7 +132,6 @@ function render() {
   $("#planEmpty").hidden = !!count;
   const list = $("#routineList");
   list.hidden = !count;
-  $("#exportRoutineBtn").disabled = !count;
   const days = new Map(sameDayExams(state.plan, state.catalog).map(day => [day.day, day.count]));
   const clashes = examClashes(state.plan, state.catalog, state.slotTimes);
   const clashDays = new Set(clashes.map(clash => clash.day));
@@ -176,11 +172,5 @@ export function setupPlan() {
   $("#planSearchClear").addEventListener("click", () => { $("#planSearch").value = ""; renderSuggestions(); $("#planSearch").focus(); });
   $("#removeAllBtn").addEventListener("click", () => requestRemove());
   $("#planBrowseBtn").addEventListener("click", () => go("catalog"));
-  $("#exportRoutineBtn").addEventListener("click", () => {
-    if (!state.plan.length) return;
-    const file = `uiu-course-routine-${dateStamp()}.md`;
-    downloadFile(file, routineMarkdown(state.plan, state.catalog, state.slotTimes), "text/markdown;charset=utf-8");
-    showToast("Download started: " + file, "success");
-  });
 }
 

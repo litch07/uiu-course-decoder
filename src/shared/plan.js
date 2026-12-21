@@ -1,23 +1,6 @@
-// My courses & exams: exam clashes, credits and the Markdown routine export. Pure functions.
+// Exam clashes, exam days and credits for a list of courses. Pure functions.
 import { normalizeCourse } from "./catalog.js";
 import { formatSlotRange, slotRangesOverlap } from "./exam-slots.js";
-
-/** Room up to 60 characters on one line; section like "A", "B2", "AA123" or "12345". Returns null when invalid. */
-export function normalizeClassroom(room, section) {
-  if (typeof room !== "string" || typeof section !== "string") return null;
-  const cleanRoom = room.trim();
-  const cleanSection = section.trim().toUpperCase();
-  if (cleanRoom.length > 60 || /[\r\n]/.test(cleanRoom)) return null;
-  if (cleanSection && !/^(?:[A-Z]{1,2}[0-9]{0,3}|[0-9]{1,5})$/.test(cleanSection)) return null;
-  return { room: cleanRoom, section: cleanSection };
-}
-
-/** "Section A · Room 604" */
-export function classroomLabel(classroom) {
-  const room = classroom?.room;
-  const roomText = room && (/^(?:room|lab)\b/i.test(room) ? room : "Room " + room);
-  return [classroom?.section && "Section " + classroom.section, roomText].filter(Boolean).join(" · ");
-}
 
 export function slotTime(slot, times) {
   return Object.hasOwn(times, slot || "") ? formatSlotRange(times[slot]) : "";
@@ -152,64 +135,4 @@ export function routineGroups(plan, catalog) {
     groups.at(-1).courses.push(row);
   }
   return groups;
-}
-
-export const dateStamp = (date = new Date()) =>
-  date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-
-/** The exam routine as a Markdown document. */
-export function routineMarkdown(plan, catalog, times, now = new Date()) {
-  const clashes = examClashes(plan, catalog, times);
-  const sameDay = sameDayExams(plan, catalog);
-  const status = clashes.length ? clashes.length + " exam time conflict" + (clashes.length > 1 ? "s" : "") + " detected"
-    : sameDay.length ? sameDay.length + " day" + (sameDay.length > 1 ? "s" : "") + " with multiple exams"
-      : "No time conflicts found in the available routine";
-  const time = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const lines = [
-    "# UIU Course Schedule & Exam Routine", "",
-    "> **Generated:** " + dateStamp(now) + " at " + time,
-    "> **Summary:** " + plan.length + " selected course" + (plan.length !== 1 ? "s" : "") + " • " + creditSummary(plan, catalog).label,
-    "> **Exam Status:** " + status,
-    "> Recheck the latest exam dates and times in UCAM before finalizing your plan. Your selections are saved only on this device. You can remove or replace courses here without changing your UCAM registration.",
-    "", "---", "", "## My courses", "",
-    "| Course Code | Course Title | Credits | Exam Day | Exam Slot | Scheduled Time | Prerequisites |",
-    "|:---|:---|:---:|:---:|:---:|:---|:---|"
-  ];
-  if (!plan.length) lines.push("| — | No courses added | — | — | — | — | — |");
-  for (const code of plan) {
-    const course = normalizeCourse(catalog[code]);
-    const inClass = course.examDay === "In-Class";
-    const timeText = inClass ? "In-Class Evaluation" : course.examSlot ? slotTime(course.examSlot, times) || course.examSlot : "Pending / TBA";
-    lines.push("| **" + code + "** | " + (course.name || "Course").replace(/\|/g, "\\|") + " | " +
-      (course.credits !== null ? course.credits.toFixed(1) + " Cr" : "Not listed") + " | " +
-      (inClass ? "In-Class" : course.examDay || "TBA") + " | " + (inClass ? "N/A" : course.examSlot || "TBA") + " | " +
-      timeText + " | " + (course.prerequisites.length ? course.prerequisites.join(", ") : "Not listed") + " |");
-  }
-  lines.push("", "---", "", "## Exam slot times", "", "Times use the exam slot settings on this device.", "",
-    "| Slot | Time |", "|:---|:---|");
-  for (const slot of Object.keys(times)) lines.push("| **" + slot + "** | " + slotTime(slot, times) + " |");
-  lines.push("", "---", "", "## ⚠️ Exam Conflict & Schedule Analysis", "");
-  if (!clashes.length && !sameDay.length) {
-    lines.push("- **Direct Clashes:** None detected.", "- **Same-Day Exams:** None detected.", "",
-      "No conflicts were found in the available exam routine. Exams with missing times or in-class evaluations are not checked for time conflicts.");
-  } else {
-    if (clashes.length) {
-      lines.push("### Exam time conflicts");
-      for (const clash of clashes) {
-        lines.push("- **" + clash.day + " (" + clash.slots.map(slot => slotLabel(slot, times)).join(" / ") + "):** " +
-          clash.courses.map(code => courseLabel(code, catalog)).join("; "));
-      }
-      lines.push("", "> **Planning suggestion:** Remove or replace conflicting courses in My Courses, then check your plan again.", "");
-    }
-    if (sameDay.length) {
-      lines.push("### ⚠️ Multiple Exams on the Same Day");
-      for (const day of sameDay) {
-        lines.push("- **" + day.day + ":** " + day.count + " exams scheduled (" +
-          day.courses.map(c => "**" + courseLabel(c.code, catalog) + "** · " + slotLabel(c.slot, times)).join(", ") + ")");
-      }
-      lines.push("");
-    }
-  }
-  lines.push("", "---", "*Exported via [UIU Course Code Decoder](https://github.com/litch07/uiu-course-decoder)*", "");
-  return lines.join("\n");
 }

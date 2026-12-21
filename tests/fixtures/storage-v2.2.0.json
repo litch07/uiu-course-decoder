@@ -1,0 +1,13 @@
+{
+  "enrolledCourses": ["CSE 1112", "CSE 1111", "MATH 1151"],
+  "classrooms": {
+    "CSE 1111": { "room": "604", "section": "A2" },
+    "MATH 1151": { "room": "", "section": "C" }
+  },
+  "myProgram": "BSDS-233",
+  "mode": "inline",
+  "allowedSites": ["ucam.uiu.ac.bd"],
+  "examSlotTimes": { "T1": { "start": "08:30", "end": "10:30" }, "T2": { "start": "11:30", "end": "13:30" }, "T3": { "start": "14:00", "end": "16:00" } },
+  "softDeletedCourses": ["CSE 2215"],
+  "welcomeDismissed": true
+}

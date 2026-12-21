@@ -274,7 +274,7 @@ async function reviewReset() {
 
 function render() {
   renderTheme();
-  $("#programSelect").value = state.program;
+  $("#programSelect").value = state.profile.program;
   renderSites();
   if (document.activeElement?.closest("#slotForm") == null) fillSlots(state.slotTimes);
   renderSync();
@@ -291,7 +291,7 @@ export const settings = {
   },
   refresh(keys) {
     renderTheme();
-    $("#programSelect").value = state.program;
+    $("#programSelect").value = state.profile.program;
     renderSites();
     if (keys.has(KEYS.examSlotTimes)) fillSlots(state.slotTimes);
     renderSync();
@@ -311,7 +311,7 @@ export function setupSettings() {
 
   for (const select of $$("[data-program-select]")) {
     select.addEventListener("change", async () => {
-      await save({ [KEYS.myProgram]: select.value });
+      await save({ [KEYS.studentProfile]: { ...state.profile, program: select.value } });
       if (select.id === "programSelect") {
         showToast(select.value ? "Roadmaps now use " + PROGRAM_LABELS[select.value] : "Roadmaps now guess the program from each course", "success");
       }

@@ -450,7 +450,7 @@ export function processTextInPlace(node) {
   return parent;
 }
 
-/** Rebuilds Inline mode content after a setting changed (exam, prerequisites, classrooms…). */
+/** Rebuilds Inline mode content after a setting changed (exam, prerequisites, my courses…). */
 export function refreshDecorations(doc) {
   for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
     const course = wrap.dataset.cceKey && resolve(wrap.dataset.cceKey);

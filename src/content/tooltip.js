@@ -2,7 +2,7 @@
 // UCAM exam routine, whose Google Sheet frame hands the card to the UCAM page.
 import { inlineCardDetails, processNode, refreshInlineTitles } from "./decorate.js";
 import {
-  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasCourse, isPublishedSheet, isRoutineViewer, resolve,
+  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasCourse, isPublishedSheet, isRoutineViewer, resolve, savedClass,
   sectionDetails, sectionFromSuffix, settings
 } from "./state.js";
 
@@ -262,7 +262,7 @@ export function attachTooltip(doc, win) {
     const rect = (target.querySelector(".cce-inline-code") || target).getBoundingClientRect();
     const viewport = viewportBounds(win, frameBounds);
     const pageSection = sectionFromSuffix(target.dataset.cceSuffix) || sectionFromSuffix(target.dataset.cceAliasSuffix);
-    const roomInRoutine = routineHost && settings.showSectionClassroom && (settings.classrooms[target.dataset.cceKey] || pageSection);
+    const roomInRoutine = routineHost && settings.showSectionClassroom && (savedClass(target.dataset.cceKey) || pageSection);
     const useRoutine = routineHost && fullDetails !== undefined && (roomInRoutine || focused !== target);
     const handoff = useRoutine ? () => handOff(target, cardDetails, frameBounds, rect, fullDetails, pageSection) : null;
     // Saved classroom details stay in the UCAM page, even when the Sheet has room for its own card.

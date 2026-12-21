@@ -27,9 +27,52 @@ export const PROGRAM_GROUPS = [
   ]]
 ];
 
+const SCIENCE = "School of Science & Engineering";
+const BUSINESS = "School of Business & Economics";
+const HUMANITIES = "School of Humanities & Social Sciences";
+const LIFE = "School of Life Sciences";
+
+/** Program -> [school, department], as listed on uiu.ac.bd. Business programs and MDS belong to the school itself. */
+const PROGRAM_UNITS = {
+  "BSCSE-current": [SCIENCE, "Computer Science and Engineering"],
+  "BSDS-233": [SCIENCE, "Computer Science and Engineering"],
+  "EEE-231": [SCIENCE, "Electrical and Electronic Engineering"],
+  "CE-251": [SCIENCE, "Civil Engineering"],
+  "BBA-231": [BUSINESS, ""],
+  "AIS-231": [BUSINESS, ""],
+  "BSECO-263": [BUSINESS, "Economics"],
+  "BSECO-231": [BUSINESS, "Economics"],
+  EDS: [HUMANITIES, "Environment and Development Studies"],
+  MSJ: [HUMANITIES, "Media Studies and Journalism"],
+  ENG: [HUMANITIES, "English"],
+  BPHARM: [LIFE, "Pharmacy"],
+  BGE: [LIFE, "Biotechnology & Genetic Engineering"],
+  "MBA-211": [BUSINESS, ""],
+  "EMBA-211": [BUSINESS, ""],
+  "MIHRM-211": [BUSINESS, ""],
+  MSECO: [BUSINESS, "Economics"],
+  MSCSE: [SCIENCE, "Computer Science and Engineering"],
+  MDS: [HUMANITIES, ""]
+};
+
 export const PROGRAM_LABELS = Object.fromEntries(PROGRAM_GROUPS.flatMap(([, programs]) => programs));
 
 export const isProgram = value => typeof value === "string" && Object.hasOwn(PROGRAM_LABELS, value);
+
+/** { school, department } of a program, or null. The department is "" when the school runs the program. */
+export function programUnit(program) {
+  if (!isProgram(program)) return null;
+  const [school, department] = PROGRAM_UNITS[program];
+  return { school, department };
+}
+
+/** The stored student profile with unknown values dropped. */
+export function cleanProfile(value) {
+  return {
+    program: isProgram(value?.program) ? value.program : "",
+    batch: typeof value?.batch === "string" ? value.batch.trim() : ""
+  };
+}
 
 /** Used when the student has not chosen a program: Data Science courses suggest BSDS. */
 export function guessProgram(code) {

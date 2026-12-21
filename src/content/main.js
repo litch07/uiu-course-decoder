@@ -1,4 +1,6 @@
 // Page script entry: reads settings, decorates the page and keeps it up to date.
+import { cleanRecords } from "../shared/course-records.js";
+import { cleanProfile } from "../shared/programs.js";
 import { isHostEnabled } from "../shared/sites.js";
 import { KEYS } from "../shared/storage.js";
 import {
@@ -176,8 +178,8 @@ function applySettings(data) {
   settings.showExamInfo = !!data[KEYS.showExamInfo];
   settings.showPrerequisites = !!data[KEYS.showPrerequisites];
   settings.showSectionClassroom = data[KEYS.showSectionClassroom] !== false;
-  settings.myProgram = typeof data[KEYS.myProgram] === "string" ? data[KEYS.myProgram] : "";
-  settings.classrooms = data[KEYS.classrooms] || {};
+  settings.program = cleanProfile(data[KEYS.studentProfile]).program;
+  settings.records = cleanRecords(data[KEYS.courseRecords]).courses;
 }
 
 function decorateAll() {
@@ -190,7 +192,7 @@ function decorateAll() {
 }
 
 const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
-  KEYS.classrooms, KEYS.showSectionClassroom, KEYS.myProgram];
+  KEYS.courseRecords, KEYS.showSectionClassroom, KEYS.studentProfile];
 
 function onStorageChange(changes, area) {
   if (area !== "local" || !chrome.runtime?.id) return;
@@ -213,12 +215,8 @@ function onStorageChange(changes, area) {
   if (changes[KEYS.showExamInfo]) { settings.showExamInfo = !!value(KEYS.showExamInfo); refresh = true; }
   if (changes[KEYS.showPrerequisites]) { settings.showPrerequisites = !!value(KEYS.showPrerequisites); refresh = true; }
   if (changes[KEYS.showSectionClassroom]) { settings.showSectionClassroom = value(KEYS.showSectionClassroom) !== false; refresh = true; }
-  if (changes[KEYS.classrooms]) { settings.classrooms = value(KEYS.classrooms) || {}; refresh = true; }
-  if (changes[KEYS.myProgram]) {
-    const program = value(KEYS.myProgram);
-    settings.myProgram = typeof program === "string" ? program : "";
-    refresh = true;
-  }
+  if (changes[KEYS.courseRecords]) { settings.records = cleanRecords(value(KEYS.courseRecords)).courses; refresh = true; }
+  if (changes[KEYS.studentProfile]) { settings.program = cleanProfile(value(KEYS.studentProfile)).program; refresh = true; }
 
   if (!settings.enabled) return;
   if (redecorate) decorateAll();

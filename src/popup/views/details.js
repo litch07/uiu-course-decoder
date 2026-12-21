@@ -1,6 +1,7 @@
 // Course details: overview, editor, My courses status, class details, roadmap link and reports.
 import { courseCode, normalizeCourse, ORIGIN_LABELS, prerequisiteGraph, sameCourse } from "../../shared/catalog.js";
-import { classroomLabel, examNotice, normalizeClassroom, slotLabel } from "../../shared/plan.js";
+import { normalizeSection, recordLabel, recordRooms } from "../../shared/course-records.js";
+import { examNotice, slotLabel } from "../../shared/plan.js";
 import { guessProgram } from "../../shared/programs.js";
 import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
@@ -20,7 +21,7 @@ let saving = false;
 const form = () => $("#detailEditor");
 
 /** Curriculum used for this course's roadmap: My program, or a guess from where the roadmap started. */
-export const curriculumFor = start => state.program || guessProgram(start);
+export const curriculumFor = start => state.profile.program || guessProgram(start);
 
 function readForm() {
   const value = id => $(id).value.trim();
@@ -94,7 +95,7 @@ function renderPlanStatus() {
   setIcon(button.querySelector("svg"), planned ? "enroll-remove" : "enroll-add");
   button.title = (planned ? "Remove " + code + " from" : "Add " + code + " to") + " My Courses";
   $("#classroom").hidden = !planned;
-  const label = classroomLabel(state.classrooms[code]);
+  const label = recordLabel(state.records.courses[code]);
   $("#classroomSummary").textContent = label;
   $("#classroomSummary").hidden = !label;
   const editing = !$("#classroomForm").hidden;
@@ -111,12 +112,12 @@ function setClassroomEditor(open) {
   const formElement = $("#classroomForm");
   formElement.hidden = !open;
   $("#classroomEditBtn").setAttribute("aria-expanded", String(open));
-  const details = state.classrooms[code];
-  $("#classroomEditBtn").textContent = open ? "Cancel" : classroomLabel(details) ? "Edit" : "Add section or room";
+  const record = state.records.courses[code];
+  $("#classroomEditBtn").textContent = open ? "Cancel" : recordLabel(record) ? "Edit" : "Add section or room";
   if (open) {
-    $("#classroomSection").value = details?.section || "";
-    $("#classroomRoom").value = details?.room || "";
-    $("#classroomHint").hidden = !classroomLabel(details);
+    $("#classroomSection").value = record?.section || "";
+    $("#classroomRoom").value = recordRooms(record)[0] || "";
+    $("#classroomHint").hidden = !recordLabel(record);
     $("#classroomMsg").hidden = true;
     $("#classroomSection").focus();
   }
@@ -272,18 +273,19 @@ export function setupDetails() {
     const section = $("#classroomSection").value.trim();
     const room = $("#classroomRoom").value.trim();
     const message = $("#classroomMsg");
-    if (!normalizeClassroom(room, section)) {
-      message.textContent = "Use a section like A, B2 or 12345, and a room of up to 60 characters.";
+    if (normalizeSection(section) === null) {
+      message.textContent = "Use a section like A, B2 or 12345.";
       message.className = "form-msg error";
       message.hidden = false;
       return;
     }
-    const target = code;
+    const record = state.records.courses[code];
+    const meetings = record?.meetings.length ? record.meetings : [{}];
     try {
-      const result = await send({ type: MESSAGES.updatePlan, code: target, classroom: room, section });
+      await send({ type: MESSAGES.saveRecord, code, record: { ...record, section, meetings: meetings.map(meeting => ({ ...meeting, room })) } });
       setClassroomEditor(false);
       $("#classroomEditBtn").focus();
-      showToast(result.classrooms[target] ? "Class details saved" : "Class details cleared", "success");
+      showToast(section || room ? "Class details saved" : "Class details cleared", "success");
     } catch {
       showToast("Could not save the section and room. Try again.", "error");
     }

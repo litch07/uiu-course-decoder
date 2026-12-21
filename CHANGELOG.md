@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.0 (unreleased)
+
+### Under the hood
+
+- Rebuilt the extension code as small ES modules for the popup, the page scripts, and the background, with shared logic and tests in one place. Settings, saved courses, class details, and catalog edits carry over when you update from v2.2.0.
+- Removed the Markdown export of the exam routine.
+
 ## [v2.2.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.2.0)
 
 ### Course catalog

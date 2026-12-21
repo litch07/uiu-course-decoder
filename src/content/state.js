@@ -1,4 +1,5 @@
 // Settings from storage and the lookups every part of the page script shares.
+import { recordRooms } from "../shared/course-records.js";
 
 export const PROCESSED_ATTR = "data-cce-done";
 export const ROUTINE_ORIGIN = "https://ucam.uiu.ac.bd";
@@ -14,8 +15,8 @@ export const settings = {
   showExamInfo: false,
   showPrerequisites: false,
   showSectionClassroom: true,
-  myProgram: "",
-  classrooms: {},
+  program: "",
+  records: {},
   theme: "system"
 };
 
@@ -37,7 +38,7 @@ export function resolve(text) {
   const data = courses[key];
   const record = data && typeof data === "object" ? data : { name: data };
   // "My program" in the popup selects that program's prerequisite rule when the course has one.
-  const variant = settings.myProgram ? record.prerequisiteVariants?.[settings.myProgram] : null;
+  const variant = settings.program ? record.prerequisiteVariants?.[settings.program] : null;
   return {
     key,
     name: record.name,
@@ -79,6 +80,13 @@ export function sectionFromSuffix(suffix) {
     ? suffix.trim().match(/^\(([A-Z]{1,2}\d{0,3}|\d{1,5})\)$/i)?.[1].toUpperCase() : undefined;
 }
 
+/** The student's saved section and room for a course, or null when neither is saved. */
+export function savedClass(key) {
+  const record = settings.records[key];
+  const room = recordRooms(record).join(", ");
+  return record?.section || room ? { section: record.section, room } : null;
+}
+
 /**
  * Section and classroom rows for UCAM and eLMS. A section printed on the page wins;
  * the saved room is hidden when the page shows a different section.
@@ -88,7 +96,7 @@ export function sectionDetails(marker, doc, inline = false) {
   if (!settings.showSectionClassroom || (host !== "ucam.uiu.ac.bd" && host !== "elms.uiu.ac.bd")) return {};
   const headingSection = sectionFromSuffix(marker.cceSuffix);
   const pageSection = headingSection || sectionFromSuffix(marker.cceAliasSuffix);
-  const saved = settings.classrooms[marker.cceKey] || settings.classrooms[marker.cceAliasKey];
+  const saved = savedClass(marker.cceKey) || savedClass(marker.cceAliasKey);
   const mismatch = pageSection && saved?.section && pageSection !== saved.section;
   let classroom = mismatch ? undefined : saved?.room;
   if (classroom && inline && !pageSection && saved?.section) classroom += " (" + saved.section + ")";

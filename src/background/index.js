@@ -1,6 +1,7 @@
 // Background worker: builds the catalog, answers popup messages and manages page script registration.
 import { createCatalogService, SHARED_CATALOG_URL } from "./catalog-service.js";
 import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-scripts.js";
+import { migrate } from "./migrate.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 
@@ -24,8 +25,13 @@ async function fetchShared() {
 
 const catalog = createCatalogService({ storage, loadBundled, fetchShared });
 
-chrome.runtime.onInstalled.addListener(async () => {
+async function prepare() {
+  await migrate(storage).catch(error => console.error("[CourseDecoder] Could not move data from the older version:", error));
   await catalog.rebuild();
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+  await prepare();
   const stored = await storage.get([KEYS.mode, KEYS.allowedSites]);
   const defaults = {};
   if (!stored[KEYS.mode]) defaults[KEYS.mode] = "highlight";
@@ -37,7 +43,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.runtime.onStartup.addListener(async () => {
-  await catalog.rebuild();
+  await prepare();
   await syncRegistration();
 });
 

@@ -114,10 +114,10 @@ export const home = {
 
 export const welcome = {
   enter() {
-    $("#welcomeProgramSelect").value = state.program;
+    $("#welcomeProgramSelect").value = state.profile.program;
   },
   refresh() {
-    $("#welcomeProgramSelect").value = state.program;
+    $("#welcomeProgramSelect").value = state.profile.program;
   }
 };
 

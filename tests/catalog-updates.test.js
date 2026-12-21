@@ -50,16 +50,6 @@ test("refuses an update reviewed against an older shared catalog", async () => {
   assert.match(result.error, /changed since review/);
 });
 
-test("moves legacy Trash keys to the current names", async () => {
-  const { service, state } = testService({ hiddenCourses: [first], permanentlyDeletedCourses: [second] }, { bundled });
-  await service.rebuild();
-  assert.deepEqual(state.softDeletedCourses, [first]);
-  assert.deepEqual(state.hardDeletedCourses, [second]);
-  assert.equal(state.hiddenCourses, undefined);
-  assert.equal(state.permanentlyDeletedCourses, undefined);
-  assert.deepEqual(Object.keys(state.courses), []);
-});
-
 test("drops a saved edit that matches the shared catalog", async () => {
   const { service, state } = testService({ userCourses: { [first]: { name: "First course" } } }, { bundled });
   await service.rebuild();

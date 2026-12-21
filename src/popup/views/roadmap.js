@@ -43,7 +43,7 @@ function render() {
 
   const program = $("#roadmapProgram");
   program.replaceChildren("Prerequisites shown for: ", h("strong", { text: PROGRAM_LABELS[graph.curriculum] || graph.curriculum }),
-    state.program ? "" : " (guessed; set My program in Settings)");
+    state.profile.program ? "" : " (guessed; set My program in Settings)");
   program.hidden = false;
 
   // Stages
@@ -74,7 +74,7 @@ function render() {
   const issues = [...auditCatalog(state.catalog, graph.curriculum), ...overrideIssues(state.layers.bundled, state.layers.remote, state.layers.user)]
     .filter(issue => reachable.has(issue.code)).map(issue => issue.message);
   const notes = [
-    !state.program && graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "",
+    !state.profile.program && graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "",
     data.prerequisiteNote, ...new Set(issues)
   ].filter(Boolean);
   $("#notesFold").hidden = !notes.length;

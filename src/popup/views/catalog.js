@@ -1,16 +1,15 @@
 // Course catalog, Trash, export and the "Improve catalog" dialog.
 import { exportRecord, normalizeCourse, ORIGIN_LABELS, searchCatalog } from "../../shared/catalog.js";
-import { dateStamp, examClashes } from "../../shared/plan.js";
+import { examClashes } from "../../shared/plan.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
+import { dateStamp } from "../../shared/time.js";
 import { $, $$, announce, arrowKeys, downloadFile, h, highlight, icon, plural } from "../dom.js";
 import { go, setParams } from "../router.js";
 import { origin, send, state } from "../store.js";
 import { confirm, openDialog } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
 
-// Old filter names are kept for export file names.
-const FILE_FILTER = { custom: "user", edited: "edited", catalog: "official" };
 const EMPTY_FILTER = {
   custom: ["No custom courses", "Select Add courses to create a custom entry."],
   edited: ["No edited courses", "Catalog courses you customize will appear here."],
@@ -183,9 +182,9 @@ function exportOptions() {
     const label = query.length > 64 ? query.slice(0, 64) + "…" : query;
     const safe = query.toLowerCase().replace(/[^a-z0-9]/gi, "_").slice(0, 64);
     const filterName = ORIGIN_LABELS[view.filter];
-    const [desc, part] = view.filter !== "all" && query ? [`Matches “${label}” in ${filterName}.`, FILE_FILTER[view.filter] + "-" + safe]
+    const [desc, part] = view.filter !== "all" && query ? [`Matches “${label}” in ${filterName}.`, view.filter + "-" + safe]
       : query ? [`Matches “${label}”.`, "search-" + safe]
-      : [`${filterName} courses in your current filter.`, FILE_FILTER[view.filter]];
+      : [`${filterName} courses in your current filter.`, view.filter];
     options.push({ id: "view", title: "Current results", entries, file: `uiu-courses-${part}-${stamp}.json`,
       desc: entries.length ? desc : "No courses match the current search and filter." });
   }
