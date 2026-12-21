@@ -2,6 +2,7 @@
 // Writes to the catalog and My courses go through the background worker (send).
 import { catalogLayers, courseOrigin, mergeLayers } from "../shared/catalog.js";
 import { cleanRecords } from "../shared/course-records.js";
+import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
 import { normalizeSlotTimes } from "../shared/exam-slots.js";
 import { cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES } from "../shared/sites.js";
@@ -22,8 +23,9 @@ export const state = {
   showExamInfo: false,
   showPrerequisites: false,
   showSectionClassroom: true,
-  lastSyncedAt: 0,
-  lastSyncResult: null,
+  feed: cleanFeed(),
+  notice: cleanNotice(),
+  backup: null,
   welcomeDismissed: false
 };
 
@@ -57,8 +59,9 @@ function apply(stored) {
   state.showExamInfo = stored[KEYS.showExamInfo] === true;
   state.showPrerequisites = stored[KEYS.showPrerequisites] === true;
   state.showSectionClassroom = stored[KEYS.showSectionClassroom] !== false;
-  state.lastSyncedAt = Number(stored[KEYS.lastSyncedAt]) || 0;
-  state.lastSyncResult = stored[KEYS.lastSyncResult] || null;
+  state.feed = cleanFeed(stored[KEYS.dataFeed]);
+  state.notice = cleanNotice(stored[KEYS.updateNotice]);
+  state.backup = stored[KEYS.catalogBackup] || null;
   state.welcomeDismissed = stored[KEYS.welcomeDismissed] === true;
 }
 
@@ -80,7 +83,7 @@ export const save = values => chrome.storage.local.set(values);
 /** Sends a request to the background worker. Rejects when it did not succeed. */
 export async function send(message) {
   const response = await chrome.runtime.sendMessage(message);
-  if (!response?.ok && !response?.success) {
+  if (!response?.ok) {
     throw new Error(response?.validationError || response?.error || "Could not save. Try again.");
   }
   return response;

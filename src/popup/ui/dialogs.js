@@ -1,8 +1,8 @@
 // Confirmation and review dialogs, built on <dialog> (it traps focus and closes on Escape).
 import { describeChanges, normalizeCourse } from "../../shared/catalog.js";
 import { changeCount } from "../../shared/review.js";
-import { $, h } from "../dom.js";
-import { state } from "../store.js";
+import { $, h, setIcon } from "../dom.js";
+import { isPlanned, state } from "../store.js";
 
 /** Opens a dialog and resolves with its return value ("confirm" or "cancel") when it closes. */
 export function openDialog(dialog, focus) {
@@ -36,7 +36,7 @@ export async function confirm({ title, desc = "", warning = "", confirmLabel = "
 
 const REVIEW_TEXT = {
   import: ["Review JSON import", "Import adds new courses and updates matching course codes.", ["In your catalog", "From JSON"]],
-  update: ["Review catalog update", "The update keeps your course additions and edits.", ["Current shared catalog", "New shared catalog"]],
+  update: ["What the last update changed", "Your own courses and edits were kept.", ["Before", "Now"]],
   reset: ["Review catalog reset", "Restore removed catalog courses and revert edits to shared courses. Courses you added stay in your catalog.",
     ["Your saved edit", "Catalog default"]]
 };
@@ -70,15 +70,15 @@ function renderReview(diff, kind) {
     return h("article", { class: "review-card " + tone }, h("h4", { text: item.code }), showName && name ? h("p", { text: name }) : null);
   };
   const impacts = (card, item) => {
-    if (kind === "update" && Object.hasOwn(state.layers.user, item.code)) card.append(note("You’ll keep your saved version of this course."));
-    if (kind === "update" && hidden.has(item.code)) card.append(note("This course will stay out of your catalog."));
+    if (kind === "update" && Object.hasOwn(state.layers.user, item.code)) card.append(note("You keep your saved version of this course."));
+    if (kind === "update" && hidden.has(item.code)) card.append(note("This course stays out of your catalog."));
     if ((kind === "import" && hidden.has(item.code)) || (kind === "reset" && restoring.has(item.code))) {
       card.append(note("This course will return to your catalog."));
     }
     return card;
   };
 
-  section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update", "update", toUpdate, item => {
+  const updateCard = item => {
     const card = courseCard(item, "update", !item.changes.some(change => change.field === "Course title"));
     card.append(h("dl", { class: "review-fields" }, item.changes.map(change => h("div", {},
       h("dt", { text: change.field }),
@@ -86,7 +86,11 @@ function renderReview(diff, kind) {
         h("div", {}, h("small", { text: labels[0] }), h("span", { text: change.oldVal })),
         h("div", {}, h("small", { text: labels[1] }), h("span", { text: change.newVal })))))));
     return impacts(card, item);
-  });
+  };
+  const mine = kind === "update" ? toUpdate.filter(item => isPlanned(item.code)) : [];
+  section("In My courses", "in My courses", "update", mine, updateCard);
+  section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update", "update",
+    toUpdate.filter(item => !mine.includes(item)), updateCard);
   section("Additions", "addition", "add", toAdd, item => {
     const card = courseCard(item, "add");
     const facts = describeChanges({ name: normalizeCourse(item.incoming).name }, item.incoming);
@@ -95,7 +99,7 @@ function renderReview(diff, kind) {
   });
   section("Removals", "removal", "remove", toRemove, item => {
     const card = courseCard(item, "remove");
-    card.append(note("This update removes the course from the shared catalog."));
+    card.append(note("The update removed this course from the shared catalog."));
     return impacts(card, item);
   });
   const edits = new Set(toUpdate.map(item => item.code));
@@ -129,12 +133,14 @@ export async function review(diff, kind, apply) {
   const count = renderReview(diff, kind);
   const confirmButton = $("#reviewConfirm");
   const label = confirmButton.querySelector("span");
-  const idle = { import: "Apply " + count + (count === 1 ? " change" : " changes"), update: "Apply update", reset: "Reset changes" }[kind];
+  const idle = { import: "Apply " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes" }[kind];
   label.textContent = idle;
   confirmButton.hidden = !count;
   confirmButton.disabled = false;
+  confirmButton.className = "btn " + (kind === "update" ? "btn-danger-soft" : "btn-primary");
+  setIcon(confirmButton.querySelector("svg"), kind === "update" ? "restore" : "check");
   const cancel = dialog.querySelector(".modal-actions .btn-secondary");
-  cancel.textContent = count ? "Cancel" : "Close";
+  cancel.textContent = count && kind !== "update" ? "Cancel" : "Close";
   const message = $("#reviewMsg");
   message.hidden = true;
   $("#reviewList").scrollTop = 0;
@@ -148,7 +154,7 @@ export async function review(diff, kind, apply) {
     closers.forEach(button => { button.disabled = true; });
     confirmButton.disabled = true;
     confirmButton.setAttribute("aria-busy", "true");
-    label.textContent = { import: "Applying…", update: "Applying…", reset: "Resetting…" }[kind];
+    label.textContent = { import: "Applying…", update: "Undoing…", reset: "Resetting…" }[kind];
     message.hidden = true;
     try {
       await apply();

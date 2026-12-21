@@ -53,14 +53,15 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 ## Edit the shared catalog in a pull request
 
 1. Fork the repository, create a branch, and edit [`courses.json`](courses.json). Limit changes to courses covered by your sources.
-2. Run the catalog validator from the repository root. Review any warnings, including cross-program prerequisites. A warning can describe a valid requirement. Check it against the applicable curriculum.
+2. Run both commands below from the repository root. The first checks the catalog. The second updates `data/meta.json`, the list of checksums that installed copies use to find and verify new data, so commit that file too. Review any warnings, including cross-program prerequisites. A warning can describe a valid requirement. Check it against the applicable curriculum.
 3. Open a pull request against `main`. List the course codes and fields that changed. Include the UIU source and your validation result. For curriculum changes, name the program and curriculum version.
 
 ```sh
 node scripts/validate-catalog.js
+node scripts/build-meta.js
 ```
 
-The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same validator on pull requests to `main`. It checks record formats, missing prerequisite references, and cycles. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
+The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same validator on pull requests to `main`. It checks record formats, missing prerequisite references, and cycles, and that `data/meta.json` matches the catalog. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
 
 ### Catalog fields
 
@@ -98,13 +99,14 @@ The extension runs as ES modules straight from the repository root, with no buil
 | Path | What it holds |
 | --- | --- |
 | `manifest.json` | The extension manifest. Its version names the release packages. |
-| `courses.json` | The shared course catalog. Installed copies download it from `main` when they check for updates. |
-| `src/background/` | The service worker that loads the catalog and registers the page scripts for enabled sites. |
+| `courses.json` | The shared course catalog. Installed copies download it from `main` when its checksum changes. |
+| `data/meta.json` | The checksum of every data file and an optional announcement. Written by `scripts/build-meta.js`. |
+| `src/background/` | The service worker that loads the catalog, checks for new data, and registers the page scripts for enabled sites. |
 | `src/content/` | The scripts that mark course codes on UCAM, eLMS, and other enabled sites. |
 | `src/popup/` | The popup page, with one module per screen in `views/` and its styles in `styles/`. |
 | `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, plan, and exam slots. |
 | `tests/` | Tests for `node --test`. |
-| `scripts/` | The catalog validator, the release build, and the website build. |
+| `scripts/` | The catalog and data validators, the data list builder, the release build, and the website build. |
 
 ## Test an extension change
 
@@ -113,9 +115,10 @@ Load the checkout using the [manual installation steps](README.md#manual-install
 ```sh
 node --test
 node scripts/validate-catalog.js
+node scripts/validate-data.js
 ```
 
-`npm test` and `npm run validate` run the same two commands.
+`npm test` runs the first command and `npm run validate` runs the other two.
 
 ## Work on the project website
 

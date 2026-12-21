@@ -55,12 +55,10 @@ test("lists what a shared catalog update adds, changes and removes", () => {
   const bundled = { "CSE 1111": current["CSE 1111"] };
   const previous = { "CSE 9001": { name: "Old elective" } };
   const next = { "CSE 1111": { ...current["CSE 1111"], examDay: "Day 5" }, "CSE 9002": { name: "New elective" } };
-  const warnings = [{ code: "CSE 9002", severity: "warning" }, { code: "CSE 9001", severity: "warning" }];
-  const diff = updateDiff(bundled, previous, next, warnings);
+  const diff = updateDiff(bundled, previous, next);
   assert.deepEqual(diff.toAdd.map(item => item.code), ["CSE 9002"]);
   assert.deepEqual(diff.toUpdate.map(item => item.code), ["CSE 1111"]);
   assert.deepEqual(diff.toRemove.map(item => item.code), ["CSE 9001"]);
-  assert.deepEqual(diff.warnings.map(issue => issue.code), ["CSE 9002"]);
   assert.equal(changeCount(diff), 3);
 });
 

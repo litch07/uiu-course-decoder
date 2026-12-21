@@ -1,27 +1,20 @@
 // Every write to the catalog and to My courses goes through this service, one at a time.
 // It is created with its storage and network access passed in, so tests can run it directly.
 import {
-  auditCatalog, catalogLayers, catalogRevision, courseCode, describeChanges, findCycle, isCourseCode, mergeCatalog,
+  auditCatalog, catalogLayers, catalogRevision, courseCode, findCycle, isCourseCode, mergeCatalog,
   mergeEntry, mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, validateCatalog, validateCourse
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
+import { changeCount, updateDiff } from "../shared/review.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
-
-export const SHARED_CATALOG_URL = "https://raw.githubusercontent.com/litch07/uiu-course-decoder/main/courses.json";
-const MAX_CATALOG_BYTES = 2 * 1024 * 1024;
+import { serializer } from "./serialize.js";
 
 /**
  * storage: { get(keys) -> Promise<object>, set(values) -> Promise, remove(keys) -> Promise }
  * loadBundled: () -> Promise<object>         the courses.json shipped with the extension
- * fetchShared: () -> Promise<string>         the shared catalog text from GitHub
  */
-export function createCatalogService({ storage, loadBundled, fetchShared, now = () => Date.now(), log = console }) {
-  let queue = Promise.resolve();
-  const serialized = task => {
-    const run = queue.then(task);
-    queue = run.catch(() => {});
-    return run;
-  };
+export function createCatalogService({ storage, loadBundled, now = () => Date.now(), log = console }) {
+  const serialized = serializer();
 
   async function readLayers() {
     const bundled = await loadBundled();
@@ -87,7 +80,6 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     await save(layers, layerUpdate(layers));
     return { ok: true, addedCount, updatedCount: codes.size - addedCount };
   }
-
 
   async function editCourse({ code: raw, incoming, previous }) {
     const code = courseCode(raw);
@@ -171,84 +163,55 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     return { ok: true };
   }
 
-  async function dismissSyncResult({ result }) {
-    const stored = await storage.get(KEYS.lastSyncResult);
-    if (stored[KEYS.lastSyncResult] && JSON.stringify(stored[KEYS.lastSyncResult]) === JSON.stringify(result)) {
-      await storage.remove(KEYS.lastSyncResult);
-    }
-    return { ok: true };
-  }
-
-  /** Validates a shared catalog and compares it with the current one. Throws a readable error. */
-  async function reviewShared(text, layers) {
-    if (new Blob([text]).size > MAX_CATALOG_BYTES) throw new Error("Remote catalog too large (exceeds 2 MB safety limit)");
+  /** Checks a shared catalog against the saved one. Returns the clean catalog or throws a readable error. */
+  function checkShared(text, layers) {
     let data;
-    try { data = parseJson(text); } catch { throw new Error("Invalid format: Not valid JSON"); }
-    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid format: Not a JSON object");
+    try { data = parseJson(text); } catch { throw new Error("The downloaded catalog is not valid JSON."); }
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("The downloaded catalog is not in the expected format.");
     data = validateCatalog(data);
+    refuseNewErrors(layers, { ...layers, remote: data });
+    return data;
+  }
 
-    // Compare whole catalogs, so problems that already exist (e.g. a prerequisite in Trash) do not block an update.
-    const before = current(layers);
-    const after = mergeCatalog(layers.bundled, data, layers.user, layers.trash, layers.deleted);
-    const conflict = newErrors(before, after)[0];
-    if (conflict) throw new Error("The update conflicts with your saved catalog. " + conflict.message + ".");
+  /** Compares whole catalogs, so problems that already exist (e.g. a prerequisite in Trash) do not block a change. */
+  function refuseNewErrors(layers, next) {
+    const conflict = newErrors(current(layers), current(next))[0];
+    if (conflict) throw new Error("The course data conflicts with your saved catalog. " + conflict.message + ".");
+  }
 
-    const oldShared = mergeCatalog(layers.bundled, layers.remote);
-    const newShared = mergeCatalog(layers.bundled, data);
-    const addedCodes = [];
-    const updatedCodes = [];
-    const updatedDetails = {};
-    for (const [code, course] of Object.entries(newShared)) {
-      if (!Object.hasOwn(oldShared, code)) { addedCodes.push(code); continue; }
-      const changes = describeChanges(oldShared[code], course);
-      if (changes.length) {
-        updatedCodes.push(code);
-        updatedDetails[code] = changes.map(change => change.field);
-      }
-    }
-    const removedCodes = Object.keys(oldShared).filter(code => !Object.hasOwn(newShared, code));
-    const stats = {
-      added: addedCodes.length, updated: updatedCodes.length, removed: removedCodes.length,
-      addedCodes, updatedCodes, removedCodes, updatedDetails,
-      total: Object.keys(data).length,
-      warnings: auditCatalog(data).filter(issue => issue.severity === "warning"),
-      timestamp: now()
+  /**
+   * Replaces the shared catalog and keeps a copy of the old one for undoShared. Local edits stay on top.
+   * extra({ before, after, changed, firstUpdate }) returns more values to store in the same write.
+   */
+  async function applyShared(text, extra) {
+    const layers = await readLayers();
+    const data = checkShared(text, layers);
+    const next = { ...layers, remote: data, user: { ...layers.user } };
+    pruneMatchingEdits(next);
+    const diff = updateDiff(layers.bundled, layers.remote, data);
+    const changed = changeCount(diff);
+    const dropped = Object.entries(layers.user).filter(([code]) => !Object.hasOwn(next.user, code));
+    const backup = {
+      remote: layers.remote, edits: Object.fromEntries(dropped), appliedAt: now(),
+      added: diff.toAdd.length, updated: diff.toUpdate.length, removed: diff.toRemove.length
     };
-    return { data, stats };
+    await save(next, {
+      [KEYS.remoteCourses]: data, [KEYS.userCourses]: next.user,
+      ...(changed ? { [KEYS.catalogBackup]: backup } : {}),
+      ...extra({ before: current(layers), after: current(next), changed, firstUpdate: !Object.keys(layers.remote).length })
+    });
+    return { changed };
   }
 
-  async function checkForUpdates() {
-    try {
-      const text = await fetchShared();
-      const stored = await storage.get(KEYS.remoteCourses);
-      const layers = await readLayers();
-      const { data, stats } = await reviewShared(text, layers);
-      return { success: true, catalog: data, baselineRevision: JSON.stringify(stored[KEYS.remoteCourses] || {}), stats };
-    } catch (error) {
-      log.warn?.("[CourseDecoder] Update check failed:", error.message || error);
-      return { success: false, error: error.message || "Failed to fetch remote courses" };
-    }
-  }
-
-  async function applyUpdate({ catalog, baselineRevision }) {
-    try {
-      const stored = await storage.get(KEYS.remoteCourses);
-      if (baselineRevision == null || baselineRevision !== JSON.stringify(stored[KEYS.remoteCourses] || {})) {
-        throw new Error("Catalog changed since review. Check for updates again.");
-      }
-      const layers = await readLayers();
-      const { data, stats } = await reviewShared(JSON.stringify(catalog), layers);
-      layers.remote = data;
-      pruneMatchingEdits(layers);
-      await save(layers, {
-        [KEYS.remoteCourses]: data, [KEYS.userCourses]: layers.user,
-        [KEYS.lastSyncedAt]: stats.timestamp, [KEYS.lastSyncResult]: stats
-      });
-      return { success: true, lastSyncedAt: stats.timestamp, stats };
-    } catch (error) {
-      log.warn?.("[CourseDecoder] Update failed:", error.message || error);
-      return { success: false, error: error.message || "Could not apply the update" };
-    }
+  /** Puts back the shared catalog from before the last update, with the edits that update made unnecessary. */
+  async function undoShared(extra) {
+    const backup = (await storage.get(KEYS.catalogBackup))[KEYS.catalogBackup];
+    if (!backup) return { ok: false, validationError: "There is no update to undo." };
+    const layers = await readLayers();
+    const next = { ...layers, remote: backup.remote, user: { ...backup.edits, ...layers.user } };
+    try { refuseNewErrors(layers, next); } catch (error) { return { ok: false, validationError: error.message }; }
+    await save(next, { [KEYS.remoteCourses]: next.remote, [KEYS.userCourses]: next.user, [KEYS.catalogBackup]: null, ...extra });
+    return { ok: true };
   }
 
   const handlers = {
@@ -258,9 +221,7 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
     [MESSAGES.resetCatalog]: resetCatalog,
     [MESSAGES.addRecords]: addToMyCourses,
     [MESSAGES.removeRecords]: removeFromMyCourses,
-    [MESSAGES.saveRecord]: saveMyCourse,
-    [MESSAGES.dismissSyncResult]: dismissSyncResult,
-    [MESSAGES.applyUpdate]: applyUpdate
+    [MESSAGES.saveRecord]: saveMyCourse
   };
 
   return {
@@ -268,11 +229,11 @@ export function createCatalogService({ storage, loadBundled, fetchShared, now = 
       log.error?.("[CourseDecoder] Could not build the catalog:", error);
       return { ok: false };
     }),
-    checkForUpdates,
-    handles: type => Object.hasOwn(handlers, type) || type === MESSAGES.checkForUpdates,
+    applyShared: (text, extra) => serialized(() => applyShared(text, extra)),
+    undoShared: extra => serialized(() => undoShared(extra)),
+    handles: type => Object.hasOwn(handlers, type),
     /** Answers one popup message. */
     handle(message) {
-      if (message?.type === MESSAGES.checkForUpdates) return checkForUpdates();
       const handler = handlers[message?.type];
       if (!handler) return Promise.resolve({ ok: false });
       return serialized(() => handler(message)).catch(error => {

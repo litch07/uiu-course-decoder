@@ -40,6 +40,13 @@
 
 /* Home */
 .home-view .body { padding: 8px 14px; }
+.banner {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 8px 8px 11px;
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-md); background: var(--surface);
+}
+.banner.is-mine { border-color: var(--warning-edge); background: var(--warning-tint); }
+.banner-copy { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.banner .search-clear { position: static; flex: none; }
 .catalog-card { overflow: hidden; }
 .catalog-link {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -51,13 +58,6 @@
 .catalog-link-copy span { font-size: 10px; font-weight: 500; color: var(--muted); }
 .catalog-count { font-size: 14.4px; font-weight: 700; color: var(--accent); }
 .chevron { width: 16px; height: 16px; color: var(--muted); }
-.sync-alert {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  padding: 6px 12px; border: 0; border-top: 1px solid var(--border);
-  background: var(--surface); color: var(--muted); font-size: 11px; text-align: left;
-}
-.sync-alert:hover { background: var(--surface-2); }
-.sync-alert-action { color: var(--accent); font-weight: 600; white-space: nowrap; }
 
 .plan-card {
   display: flex; flex-direction: column; gap: 7px; width: 100%;
@@ -441,8 +441,8 @@
 .slot-grid strong { color: var(--text); font-size: 12px; }
 .slot-grid .input { min-height: 34px; padding: 6px 8px; }
 #slotForm .form-msg { margin-top: 8px; }
-.reminder { padding: 6px 9px; border-left: 2px solid var(--accent); font-size: 11px; }
 .update-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.update-actions { display: flex; gap: 6px; }
 .reset-section { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 .reset-section .btn { margin-top: 6px; min-height: 34px; font-size: 11px; }
 .result-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }

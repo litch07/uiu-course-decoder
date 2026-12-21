@@ -1,24 +1,18 @@
 // Home and the first-run welcome page.
+import { banner } from "../../shared/data-feed.js";
 import { creditSummary, examClashes, homeExamSummary, sameDayExams } from "../../shared/plan.js";
 import { isHostEnabled, originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { $, $$, plural } from "../dom.js";
 import { go } from "../router.js";
-import { save, state } from "../store.js";
+import { save, send, state } from "../store.js";
+import { showUpdate } from "../ui/update.js";
 
-export const SYNC_OVERDUE_DAYS = 60;
-const DAY = 24 * 60 * 60 * 1000;
 const MODE_HINTS = {
   highlight: "Marks course codes with a colored background.",
   tooltip: "Shows details when you hover or tap a course code.",
   inline: "Shows course names alongside their codes."
 };
-
-/** Days since the last catalog update, when it is overdue; otherwise 0. */
-export function overdueDays() {
-  const days = state.lastSyncedAt ? Math.floor((Date.now() - state.lastSyncedAt) / DAY) : 0;
-  return days > SYNC_OVERDUE_DAYS ? days : 0;
-}
 
 let tab = { id: null, host: "" };
 
@@ -69,6 +63,25 @@ async function toggleSite(event) {
   await renderSite();
 }
 
+const answerBanner = action => send({ type: MESSAGES.answerBanner, action }).catch(() => {});
+
+function renderBanner() {
+  const shown = banner(state.notice);
+  const box = $("#homeBanner");
+  box.hidden = !shown;
+  if (!shown) return;
+  box.classList.toggle("is-mine", shown.kind === "mine");
+  $("#bannerText").textContent = shown.text;
+  $("#bannerDetails").hidden = shown.kind === "announcement" || !state.backup;
+  if (shown.unseen) answerBanner("seen");
+}
+
+async function openBannerDetails() {
+  await showUpdate();
+  // Undo in the dialog already cleared the message.
+  if (state.notice.update) await answerBanner("dismiss");
+}
+
 function renderPlanCard() {
   const count = state.plan.length;
   const credits = creditSummary(state.plan, state.catalog);
@@ -93,9 +106,7 @@ function renderDisplay() {
 
 function render() {
   $("#courseCount").textContent = Object.keys(state.catalog).length.toLocaleString();
-  const days = overdueDays();
-  $("#homeSyncAlert").hidden = !days;
-  $("#homeSyncAge").textContent = "Last synced " + days + " days ago";
+  renderBanner();
   renderPlanCard();
   renderDisplay();
 }
@@ -130,7 +141,8 @@ async function leaveWelcome(thenCatalog) {
 export function setupHome() {
   $("#openCatalogBtn").addEventListener("click", () => go("catalog"));
   $("#homePlanCard").addEventListener("click", () => go("plan"));
-  $("#homeSyncAlert").addEventListener("click", () => go("settings", { section: "maintenance" }));
+  $("#bannerDetails").addEventListener("click", openBannerDetails);
+  $("#bannerClose").addEventListener("click", () => answerBanner("dismiss"));
   $("#siteToggle").addEventListener("change", toggleSite);
   for (const radio of $$('input[name="mode"]')) {
     radio.addEventListener("change", () => {

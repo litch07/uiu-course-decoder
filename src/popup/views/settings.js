@@ -1,7 +1,8 @@
-// Settings: theme, program, enabled websites, exam slot times, catalog maintenance and About.
+// Settings: theme, program, enabled websites, exam slot times, course data and About.
+import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { DEFAULT_EXAM_SLOT_TIMES, isValidSlotRange } from "../../shared/exam-slots.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { resetPlan, updateDiff } from "../../shared/review.js";
+import { resetPlan } from "../../shared/review.js";
 import { normalizeSiteInput, originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { $, $$, arrowKeys, h, icon, plural } from "../dom.js";
@@ -9,7 +10,7 @@ import { go } from "../router.js";
 import { save, send, state } from "../store.js";
 import { confirm, review } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
-import { overdueDays } from "./home.js";
+import { showUpdate, undoUpdate } from "../ui/update.js";
 
 const SLOTS = ["T1", "T2", "T3"];
 let siteQuery = "";
@@ -30,8 +31,6 @@ export function relativeTime(timestamp) {
   if (days < 30) return plural(days, "day") + " ago";
   return plural(Math.floor(days / 30), "month") + " ago";
 }
-
-const timeAgo = timestamp => !timestamp ? "Not updated yet" : relativeTime(timestamp) === "Just now" ? "Just now" : "Last updated: " + relativeTime(timestamp);
 
 /* Theme */
 
@@ -147,7 +146,7 @@ async function saveSlots(event) {
   }
 }
 
-/* Catalog maintenance */
+/* Course data */
 
 function resultCard(container, { title, time, timeLabel, desc, tone, metrics, rows, onDismiss }) {
   const chips = h("div", { class: "result-chips" }, metrics.map(([kind, text]) => h("span", { class: "metric " + kind, text })));
@@ -163,10 +162,8 @@ function resultCard(container, { title, time, timeLabel, desc, tone, metrics, ro
   container.hidden = false;
 }
 
-function row({ label, codes, details, removed }) {
-  const chip = code => removed
-    ? h("span", { class: "code-chip", title: "Course removed from catalog", text: code })
-    : h("button", { type: "button", class: "code-chip", text: code, title: (details?.[code]?.join(" & ") || "") + (details?.[code] ? " · " : "") + "View " + code,
+function row({ label, codes, details }) {
+  const chip = code => h("button", { type: "button", class: "code-chip", text: code, title: (details?.[code]?.join(" & ") || "") + (details?.[code] ? " · " : "") + "View " + code,
       onclick: () => state.catalog[code] && go("details", { code }) });
   const list = h("div", {}, codes.slice(0, 6).map(chip));
   if (codes.length > 6) {
@@ -182,28 +179,18 @@ function row({ label, codes, details, removed }) {
   return h("div", { class: "result-row" }, h("h4", { text: label }), list);
 }
 
-function renderSync() {
-  const days = overdueDays();
-  $("#syncReminder").hidden = !days;
-  if (!checking) $("#syncTime").textContent = timeAgo(state.lastSyncedAt);
-  const result = state.lastSyncResult;
-  const box = $("#syncResult");
-  if (!result) { box.hidden = true; return; }
-  const { added = 0, updated = 0, removed = 0, addedCodes = [], updatedCodes = [], removedCodes = [], updatedDetails = {} } = result;
-  const changed = added + updated + removed > 0;
-  resultCard(box, {
-    title: changed ? "Catalog updated" : "Catalog is up to date",
-    timeLabel: "Last updated", time: relativeTime(result.timestamp || state.lastSyncedAt),
-    desc: changed ? "Changes applied to your local catalog:" : "Your catalog matches the latest downloaded catalog. This does not verify the current exam routine.",
-    tone: changed ? "has-changes" : "",
-    metrics: [added && ["add", `+${added} new`], updated && ["update", `${updated} updated`], removed && ["remove", `${removed} removed`]].filter(Boolean),
-    rows: [
-      addedCodes.length && { label: "Added", codes: addedCodes },
-      updatedCodes.length && { label: "Updated", codes: updatedCodes, details: updatedDetails },
-      removedCodes.length && { label: "Removed", codes: removedCodes, removed: true }
-    ].filter(Boolean),
-    onDismiss: () => send({ type: MESSAGES.dismissSyncResult, result }).catch(() => {})
-  });
+function renderUpdates() {
+  const { checkedAt, error, undone } = state.feed;
+  if (!checking) $("#updateTime").textContent = checkedAt ? (error ? "Last successful check: " : "Last checked: ") + relativeTime(checkedAt).toLowerCase() : "Not checked yet";
+  $("#updateError").textContent = error;
+  $("#updateError").hidden = !error || checking;
+  const last = state.backup;
+  $("#lastUpdate").hidden = !last;
+  $("#undoneHint").hidden = !!last || !undone[CATALOG_FILE];
+  if (!last) return;
+  $("#lastUpdateTime").textContent = relativeTime(last.appliedAt);
+  $("#lastUpdateCounts").replaceChildren(...[["add", last.added, "new"], ["update", last.updated, "changed"], ["remove", last.removed, "removed"]]
+    .filter(([, count]) => count).map(([kind, count, label]) => h("span", { class: "metric " + kind, text: count + " " + label })));
 }
 
 function renderReset() {
@@ -227,37 +214,21 @@ function renderReset() {
 async function checkForUpdates() {
   if (checking) return;
   checking = true;
-  const button = $("#syncBtn");
-  const label = $("span", button);
+  const button = $("#updateBtn");
   button.disabled = true;
   button.classList.add("is-busy");
-  label.textContent = "Checking…";
-  $("#syncTime").textContent = "Fetching latest course data…";
-  let failed = false;
+  $("#updateTime").textContent = "Checking…";
+  $("#updateError").hidden = true;
   try {
-    const response = await send({ type: MESSAGES.checkForUpdates });
-    const diff = updateDiff(state.layers.bundled, state.layers.remote, response.catalog, response.stats?.warnings || []);
-    if (!diff.toAdd.length && !diff.toUpdate.length && !diff.toRemove.length) {
-      showToast("Your catalog is up to date", "success");
-    } else {
-      checking = false;
-      renderSync();
-      await review(diff, "update", async () => {
-        await send({ type: MESSAGES.applyUpdate, catalog: response.catalog, baselineRevision: response.baselineRevision });
-        showToast("Catalog update applied", "success");
-      });
-    }
-  } catch (error) {
-    failed = true;
-    label.textContent = "Update failed";
-    $("#syncTime").textContent = "Check your connection and try again.";
-    showToast(error.message || "Could not check for updates.", "error");
+    const { changed } = await send({ type: MESSAGES.checkForUpdates });
+    showToast(changed ? "Course data updated: " + plural(changed, "course") + " changed" : "Your course data is up to date", "success");
+  } catch {
+    // renderUpdates shows the stored reason.
   } finally {
     checking = false;
     button.disabled = false;
     button.classList.remove("is-busy");
-    if (failed) setTimeout(() => { label.textContent = "Try again"; }, 1500);
-    else { label.textContent = "Check for updates"; renderSync(); }
+    renderUpdates();
   }
 }
 
@@ -277,24 +248,21 @@ function render() {
   $("#programSelect").value = state.profile.program;
   renderSites();
   if (document.activeElement?.closest("#slotForm") == null) fillSlots(state.slotTimes);
-  renderSync();
+  renderUpdates();
   renderReset();
 }
 
 export const settings = {
-  enter(params) {
+  enter() {
     render();
     $("#version").textContent = "v" + chrome.runtime.getManifest().version;
-    if (params.section === "maintenance") {
-      requestAnimationFrame(() => $("#maintenanceCard").scrollIntoView({ block: "start" }));
-    }
   },
   refresh(keys) {
     renderTheme();
     $("#programSelect").value = state.profile.program;
     renderSites();
     if (keys.has(KEYS.examSlotTimes)) fillSlots(state.slotTimes);
-    renderSync();
+    renderUpdates();
     renderReset();
   }
 };
@@ -334,6 +302,8 @@ export function setupSettings() {
     slotMessage("", $("#saveSlotsBtn").disabled ? "Default times are already saved." : "Default times loaded. Select Save times to apply.");
   });
 
-  $("#syncBtn").addEventListener("click", checkForUpdates);
+  $("#updateBtn").addEventListener("click", checkForUpdates);
+  $("#showUpdateBtn").addEventListener("click", showUpdate);
+  $("#undoUpdateBtn").addEventListener("click", undoUpdate);
   $("#resetBtn").addEventListener("click", reviewReset);
 }

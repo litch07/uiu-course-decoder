@@ -7,8 +7,9 @@ export const KEYS = Object.freeze({
   remoteCourses: "remoteCourses",         // last applied shared catalog from GitHub
   trash: "softDeletedCourses",            // codes in Trash
   deleted: "hardDeletedCourses",          // codes deleted permanently
-  lastSyncedAt: "lastSyncedAt",
-  lastSyncResult: "lastSyncResult",
+  dataFeed: "dataFeed",                   // update checks and file checksums, see data-feed.js
+  catalogBackup: "catalogBackup",         // the shared catalog before the last update, for Undo
+  updateNotice: "updateNotice",           // what the Home banner shows, see data-feed.js
   mode: "mode",                           // "highlight" | "tooltip" | "inline"
   allowedSites: "allowedSites",
   showExamInfo: "showExamInfo",
@@ -32,8 +33,8 @@ export const MESSAGES = Object.freeze({
   addRecords: "ADD_COURSE_RECORDS",
   removeRecords: "REMOVE_COURSE_RECORDS",
   saveRecord: "SAVE_COURSE_RECORD",
-  dismissSyncResult: "DISMISS_SYNC_RESULT",
-  checkForUpdates: "SYNC_COURSES",
-  applyUpdate: "APPLY_CATALOG_UPDATE",
+  checkForUpdates: "CHECK_FOR_UPDATES",
+  undoUpdate: "UNDO_UPDATE",
+  answerBanner: "ANSWER_BANNER",
   enableTab: "ENABLE_TAB"
 });

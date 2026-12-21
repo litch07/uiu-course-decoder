@@ -134,16 +134,19 @@
       <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
     </header>
     <div class="body">
+      <div class="banner" id="homeBanner" role="status" hidden>
+        <div class="banner-copy">
+          <p id="bannerText"></p>
+          <button type="button" class="link-btn" id="bannerDetails">See what changed</button>
+        </div>
+        <button type="button" class="search-clear" id="bannerClose" title="Dismiss" aria-label="Dismiss this message"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
       <div class="card catalog-card">
         <button type="button" class="catalog-link" id="openCatalogBtn" aria-label="Browse Course catalog">
           <span class="tile-icon small"><svg class="icon"><use href="#i-collection"/></svg></span>
           <span class="catalog-link-copy"><strong>Course catalog</strong><span>Search by code or name</span></span>
           <span class="catalog-count" id="courseCount">—</span>
           <svg class="icon chevron"><use href="#i-chevron"/></svg>
-        </button>
-        <button type="button" class="sync-alert" id="homeSyncAlert" hidden>
-          <span id="homeSyncAge">Catalog update available</span>
-          <span class="sync-alert-action">Check for updates</span>
         </button>
       </div>
       <button type="button" class="card plan-card" id="homePlanCard" aria-label="Open My Courses and Exam Routine">
@@ -595,15 +598,23 @@
         </form>
       </section>
 
-      <section class="card settings-card" aria-labelledby="maintenanceTitle" id="maintenanceCard">
-        <h2 id="maintenanceTitle"><svg class="icon"><use href="#i-sync"/></svg>Catalog maintenance</h2>
-        <p class="hint">Get the latest shared catalog from GitHub. Your custom courses and edits stay saved.</p>
-        <p class="reminder" id="syncReminder" hidden>Last updated over 60 days ago. Check for catalog updates.</p>
+      <section class="card settings-card" aria-labelledby="dataTitle">
+        <h2 id="dataTitle"><svg class="icon"><use href="#i-sync"/></svg>Course data</h2>
+        <p class="hint">New course data is checked and installed automatically. Your own courses and edits stay saved.</p>
         <div class="update-row">
-          <span class="hint small" id="syncTime" role="status" aria-live="polite">Not updated yet</span>
-          <button type="button" class="btn btn-accent-soft btn-small" id="syncBtn"><svg class="icon"><use href="#i-sync"/></svg><span>Check for updates</span></button>
+          <span class="hint small" id="updateTime" role="status" aria-live="polite">Not checked yet</span>
+          <button type="button" class="btn btn-accent-soft btn-small" id="updateBtn"><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
         </div>
-        <div class="result-card" id="syncResult" role="status" aria-live="polite" hidden></div>
+        <p class="form-msg error" id="updateError" role="alert" hidden></p>
+        <div class="result-card has-changes" id="lastUpdate" hidden>
+          <div class="result-head"><span class="result-title">Last update</span><span class="result-time" id="lastUpdateTime"></span></div>
+          <div class="result-chips" id="lastUpdateCounts"></div>
+          <div class="update-actions">
+            <button type="button" class="btn btn-secondary btn-small" id="showUpdateBtn">See what changed</button>
+            <button type="button" class="btn btn-secondary btn-small" id="undoUpdateBtn"><svg class="icon"><use href="#i-restore"/></svg>Undo</button>
+          </div>
+        </div>
+        <p class="hint" id="undoneHint" hidden>You undid the last update. The next one installs as usual, or use Check now to get this one again.</p>
         <section class="reset-section" aria-labelledby="resetTitle">
           <h3 id="resetTitle"><svg class="icon"><use href="#i-restore"/></svg>Reset catalog changes</h3>
           <p class="hint">Restore deleted catalog courses and remove your local edits. Your custom courses stay saved.</p>

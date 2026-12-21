@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "updated": "2026-12-22",
+  "term": "263",
+  "files": {
+    "courses.json": {
+      "sha256": "0e2435451bb8f38c32a23e4e849dfc196022eac123ec3faf81c8c28971e2ead7",
+      "bytes": 239370
+    }
+  },
+  "announcement": null
+}

@@ -1,4 +1,4 @@
-// Builds the change lists shown before an import, a shared catalog update or a reset.
+// Builds the change lists shown before an import or a reset, and after a shared catalog update.
 import {
   auditCatalog, catalogRevision, courseCode, describeChanges, findCycle, issueKey, mergeCatalog, mergeEntry,
   normalizeCourse, validateCourse
@@ -63,10 +63,10 @@ export function importDiff(parsed, current) {
 }
 
 /** What replacing the applied shared catalog with `next` would change. */
-export function updateDiff(bundled, previous, next, warnings = []) {
+export function updateDiff(bundled, previous, next) {
   const before = mergeCatalog(bundled, previous);
   const after = mergeCatalog(bundled, next);
-  const diff = { toAdd: [], toUpdate: [], toRemove: [], warnings: [] };
+  const diff = { toAdd: [], toUpdate: [], toRemove: [] };
   for (const [code, incoming] of Object.entries(after)) {
     if (!Object.hasOwn(before, code)) diff.toAdd.push({ code, incoming });
     else {
@@ -77,8 +77,6 @@ export function updateDiff(bundled, previous, next, warnings = []) {
   for (const [code, incoming] of Object.entries(before)) {
     if (!Object.hasOwn(after, code)) diff.toRemove.push({ code, incoming });
   }
-  const changed = new Set([...diff.toAdd, ...diff.toUpdate].map(item => item.code));
-  diff.warnings = warnings.filter(issue => changed.has(issue.code));
   return diff;
 }
 

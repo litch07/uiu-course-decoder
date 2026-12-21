@@ -25,6 +25,9 @@ jobs:
       - name: Validate runtime schema and prerequisite graph
         run: node scripts/validate-catalog.js
 
+      - name: Check that data/meta.json matches the data files
+        run: node scripts/validate-data.js
+
       - name: Run extension tests
         run: node --test
 

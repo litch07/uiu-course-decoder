@@ -9,5 +9,7 @@
   "allowedSites": ["ucam.uiu.ac.bd"],
   "examSlotTimes": { "T1": { "start": "08:30", "end": "10:30" }, "T2": { "start": "11:30", "end": "13:30" }, "T3": { "start": "14:00", "end": "16:00" } },
   "softDeletedCourses": ["CSE 2215"],
+  "lastSyncedAt": 1765000000000,
+  "lastSyncResult": { "added": 1, "updated": 0, "removed": 0, "addedCodes": ["CSE 9001"] },
   "welcomeDismissed": true
 }

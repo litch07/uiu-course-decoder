@@ -4,7 +4,7 @@ import { addRecords, cleanRecords } from "../shared/course-records.js";
 import { cleanProfile } from "../shared/programs.js";
 import { KEYS } from "../shared/storage.js";
 
-const OLD_KEYS = ["enrolledCourses", "classrooms", "myProgram"];
+const OLD_KEYS = ["enrolledCourses", "classrooms", "myProgram", "lastSyncedAt", "lastSyncResult"];
 
 /** Returns true when old data was found. Safe to call again if an earlier run was interrupted. */
 export async function migrate(storage) {

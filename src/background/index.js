@@ -1,9 +1,14 @@
-// Background worker: builds the catalog, answers popup messages and manages page script registration.
-import { createCatalogService, SHARED_CATALOG_URL } from "./catalog-service.js";
+// Background worker: builds the catalog, checks for new data, answers popup messages and registers the page script.
+import { createCatalogService } from "./catalog-service.js";
 import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-scripts.js";
+import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { migrate } from "./migrate.js";
+import { banner, cleanNotice } from "../shared/data-feed.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
+
+const UPDATE_ALARM = "data-updates";
+const UPDATE_MINUTES = 12 * 60;
 
 const storage = {
   get: keys => chrome.storage.local.get(keys),
@@ -17,13 +22,29 @@ async function loadBundled() {
   return response.json();
 }
 
-async function fetchShared() {
-  const response = await fetch(SHARED_CATALOG_URL, { cache: "no-cache" });
-  if (!response.ok) throw new Error("HTTP " + response.status);
-  return response.text();
+/** The version in the address keeps GitHub's cache from answering with an older copy of the file. */
+async function fetchBytes(path, version) {
+  const response = await fetch(DATA_URL + path + (version ? "?v=" + version : ""), { cache: "no-cache" })
+    .catch(() => { throw new Error("Could not reach GitHub. Check your connection and try again."); });
+  if (!response.ok) throw new Error("Could not download the course data (HTTP " + response.status + "). Try again later.");
+  return new Uint8Array(await response.arrayBuffer());
 }
 
-const catalog = createCatalogService({ storage, loadBundled, fetchShared });
+const catalog = createCatalogService({ storage, loadBundled });
+const updates = createDataUpdates({ storage, catalog, fetchBytes });
+
+/** A dot on the toolbar icon while the Home banner has something new. */
+async function showBadge() {
+  const unseen = banner(cleanNotice((await storage.get(KEYS.updateNotice))[KEYS.updateNotice]))?.unseen;
+  await chrome.action.setBadgeBackgroundColor({ color: "#a8492c" });
+  await chrome.action.setBadgeTextColor({ color: "#ffffff" });
+  await chrome.action.setBadgeText({ text: unseen ? "•" : "" });
+}
+
+async function checkForUpdates() {
+  await updates.check();
+  await showBadge();
+}
 
 async function prepare() {
   await migrate(storage).catch(error => console.error("[CourseDecoder] Could not move data from the older version:", error));
@@ -40,11 +61,20 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (Object.keys(defaults).length) await storage.set(defaults);
   await syncRegistration();
   await injectIntoOpenTabs(defaults[KEYS.allowedSites] || stored[KEYS.allowedSites]);
+  await checkForUpdates();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await prepare();
   await syncRegistration();
+  await checkForUpdates();
+});
+
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === UPDATE_ALARM) checkForUpdates(); });
+
+// Creating an alarm again would restart its countdown, so only a missing one is created.
+chrome.alarms.get(UPDATE_ALARM).then(alarm => {
+  if (!alarm) chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: UPDATE_MINUTES, periodInMinutes: UPDATE_MINUTES });
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -52,13 +82,16 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     syncRegistration().then(() => injectIntoTab(message.tabId)).then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (!catalog.handles(message?.type)) return false;
-  catalog.handle(message).then(sendResponse);
+  const service = [catalog, updates].find(item => item.handles(message?.type));
+  if (!service) return false;
+  service.handle(message).then(sendResponse);
   return true;
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes[KEYS.allowedSites]) syncRegistration();
+  if (area !== "local") return;
+  if (changes[KEYS.allowedSites]) syncRegistration();
+  if (changes[KEYS.updateNotice]) showBadge();
 });
 
 chrome.permissions.onRemoved?.addListener(() => syncRegistration());

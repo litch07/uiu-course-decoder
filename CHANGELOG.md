@@ -2,6 +2,12 @@
 
 ## v3.0.0 (unreleased)
 
+### Automatic course data updates
+
+- Course data now updates by itself: the extension checks GitHub when the browser starts and every 12 hours, downloads the catalog only when it changed, and checks it before use. Your own courses and edits stay on top.
+- Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses**, and for announcements. The toolbar icon shows a dot until you have seen it.
+- **Settings → Course data** shows the last check and the last update, with **Check now**, **See what changed**, and **Undo**.
+
 ### Under the hood
 
 - Rebuilt the extension code as small ES modules for the popup, the page scripts, and the background, with shared logic and tests in one place. Settings, saved courses, class details, and catalog edits carry over when you update from v2.2.0.

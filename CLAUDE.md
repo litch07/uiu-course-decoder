@@ -4,11 +4,12 @@ Browser extension (Chrome, Edge, Firefox; Manifest V3) that decodes UIU course c
 
 ## Layout
 
-- `src/background/`: service worker. `index.js` wires browser events, `catalog-service.js` handles every write to the catalog and My courses, `content-scripts.js` registers the page script, `migrate.js` converts v2.2.0 storage.
+- `src/background/`: service worker. `index.js` wires browser events, `catalog-service.js` handles every write to the catalog and My courses, `data-updates.js` downloads new public data and undoes the last update, `content-scripts.js` registers the page script, `migrate.js` converts v2.2.0 storage.
 - `src/content/`: page script. `loader.js` imports `main.js`; `decorate.js` marks codes, `tooltip.js` shows the card, `state.js` holds settings and lookups.
 - `src/popup/`: popup UI. One file per view in `views/`, storage state in `store.js`, navigation in `router.js`, all markup in `popup.html`.
 - `src/shared/`: pure modules used by every part and tested in Node. `storage.js` lists every storage key and message.
 - `courses.json`: the course catalog. It stays at the root because installed versions download it from GitHub.
+- `data/`: other public data. `meta.json` lists every data file with its checksum; extensions download only changed files that match it.
 - `tests/`: `node --test` files; `helpers.js` has in-memory storage, `fixtures/` has synthetic pages and data.
 
 ## Commands
@@ -17,6 +18,8 @@ Browser extension (Chrome, Edge, Firefox; Manifest V3) that decodes UIU course c
 |---|---|
 | Tests | `node --test` |
 | Catalog check | `node scripts/validate-catalog.js` |
+| Data list check | `node scripts/validate-data.js` |
+| Update the data list | `node scripts/build-meta.js` (after any change to `courses.json` or `data/`) |
 | Store zips | `python scripts/build.py` |
 | Website build | `python scripts/build_website.py` |
 
