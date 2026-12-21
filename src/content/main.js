@@ -1,0 +1,241 @@
+// Page script entry: reads settings, decorates the page and keeps it up to date.
+import { isHostEnabled } from "../shared/sites.js";
+import { KEYS } from "../shared/storage.js";
+import {
+  isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
+} from "./decorate.js";
+import { hasCourses, setCourses, settings } from "./state.js";
+import { attachTooltip } from "./tooltip.js";
+
+const frameDocuments = new Map();
+const queued = new Set();
+let observer = null;
+let scanTimer = null;
+let frameStyles = null;
+
+/** This frame, or a page that embeds it, is an enabled website. */
+function pageEnabled(sites) {
+  if (isHostEnabled(location.hostname, sites)) return true;
+  for (const origin of location.ancestorOrigins || []) {
+    try { if (origin && origin !== "null" && isHostEnabled(new URL(origin).hostname, sites)) return true; } catch { /* opaque */ }
+  }
+  try { return window !== window.top && isHostEnabled(window.top.location.hostname, sites); } catch { return false; }
+}
+
+/** The main document plus same-origin frames this script decorates. Forgets frames that went away. */
+function documents() {
+  const before = frameDocuments.size;
+  for (const [frame, doc] of frameDocuments) {
+    if (frame.isConnected && frame.contentDocument === doc) continue;
+    if (frame.contentDocument === doc && frame.contentWindow?.__UIU_COURSE_DECODER_INJECTED__ === doc) {
+      delete frame.contentWindow.__UIU_COURSE_DECODER_INJECTED__;
+    }
+    undecorate(doc);
+    frameDocuments.delete(frame);
+  }
+  if (observer && frameDocuments.size !== before) startObserver();
+  return [document, ...frameDocuments.values()];
+}
+
+async function addFrameStyles(doc) {
+  if (doc.getElementById("cce-custom-styles")) return;
+  frameStyles ??= fetch(chrome.runtime.getURL("src/content/content.css")).then(response => response.text()).catch(() => "");
+  const style = doc.createElement("style");
+  style.id = "cce-custom-styles";
+  (doc.head || doc.documentElement).append(style);
+  style.textContent = await frameStyles;
+}
+
+/**
+ * Same-origin frames without their own copy of this script (about:blank, srcdoc, …) are decorated from here.
+ * A frame belongs to this script or to its own injected copy, never both.
+ */
+function adoptFrame(frame) {
+  if (!frame || !settings.enabled || !hasCourses()) return;
+  try {
+    const doc = frame.contentDocument || frame.contentWindow?.document;
+    if (!doc || frameDocuments.get(frame) === doc) return;
+    if (frameDocuments.has(frame)) {
+      undecorate(frameDocuments.get(frame));
+      frameDocuments.delete(frame);
+      if (observer) startObserver();
+    }
+    const frameWindow = frame.contentWindow;
+    const marker = frameWindow?.__UIU_COURSE_DECODER_INJECTED__;
+    if (!frameWindow || marker === true || marker === doc) return;
+    const root = doc.body || doc.documentElement;
+    if (!root) return;
+    frameWindow.__UIU_COURSE_DECODER_INJECTED__ = doc;
+    frameDocuments.set(frame, doc);
+    addFrameStyles(doc);
+    attachTooltip(doc, frameWindow);
+    decorate(root);
+    observer?.observe(root, { childList: true, subtree: true, characterData: true });
+  } catch { /* cross-origin or sandboxed frame */ }
+}
+
+function watchFrames(root) {
+  if (!root?.querySelectorAll) return;
+  for (const frame of root.querySelectorAll("iframe")) {
+    if (!frame.dataset.cceHooked) {
+      frame.dataset.cceHooked = "1";
+      frame.addEventListener("load", () => setTimeout(() => adoptFrame(frame), 100));
+    }
+    adoptFrame(frame);
+  }
+}
+
+function decorate(root) {
+  normalizeCourseSplits(root);
+  processNode(root);
+  watchFrames(root);
+}
+
+/* ---------- Live page changes, in 100 ms batches ---------- */
+
+function processQueue() {
+  scanTimer = null;
+  if (!settings.enabled || !hasCourses()) return;
+  const tables = new Set();
+  const managed = documents();
+  for (const node of queued) {
+    if (!node.isConnected || !managed.includes(node.ownerDocument)) continue;
+    if (settings.mode === "inline") {
+      const table = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest("table");
+      if (table) tables.add(table);
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      normalizeCourseSplits(node);
+      processNode(node);
+    } else if (node.nodeType === Node.TEXT_NODE && !isInsideSkipped(node)) {
+      if (node.parentNode) normalizeCourseSplits(node.parentNode);
+      processTextInPlace(node);
+    }
+  }
+  for (const table of tables) refreshInlineTitles(table);
+  queued.clear();
+}
+
+function queue(node) {
+  queued.add(node);
+  scanTimer ??= setTimeout(processQueue, 100);
+}
+
+const inChartTooltip = node => node.nodeType === Node.ELEMENT_NODE && node.classList?.contains("highcharts-tooltip") ||
+  !!node.parentElement?.closest?.(".highcharts-tooltip");
+
+function onMutations(mutations) {
+  for (const mutation of mutations) {
+    if (mutation.type === "characterData") {
+      const target = mutation.target;
+      if (target?.nodeType !== Node.TEXT_NODE) continue;
+      // Chart tooltips change on every mouse move and must be decorated right away.
+      if (inChartTooltip(target)) processTextInPlace(target);
+      else queue(target);
+      continue;
+    }
+    if (settings.mode === "inline" && !mutation.addedNodes.length && mutation.target.closest?.("table")) queue(mutation.target);
+    for (const node of mutation.addedNodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.TEXT_NODE) continue;
+      if (node.nodeType === Node.ELEMENT_NODE && (node.tagName === "IFRAME" || node.querySelector?.("iframe"))) {
+        watchFrames(node.tagName === "IFRAME" ? node.parentElement || document.body : node);
+      }
+      if (!inChartTooltip(node)) { queue(node); continue; }
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parent = processTextInPlace(node);
+        if (parent) refreshInlineTitles(parent);
+      } else {
+        processNode(node);
+      }
+    }
+  }
+  documents();
+}
+
+function startObserver() {
+  observer?.disconnect();
+  observer = new MutationObserver(onMutations);
+  for (const doc of documents()) {
+    observer.observe(doc.body || doc.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+}
+
+function stopObserver() {
+  observer?.disconnect();
+  observer = null;
+  clearTimeout(scanTimer);
+  scanTimer = null;
+  queued.clear();
+}
+
+/* ---------- Settings ---------- */
+
+function applySettings(data) {
+  settings.theme = data[KEYS.theme] || "system";
+  settings.mode = data[KEYS.mode] || "highlight";
+  settings.showExamInfo = !!data[KEYS.showExamInfo];
+  settings.showPrerequisites = !!data[KEYS.showPrerequisites];
+  settings.showSectionClassroom = data[KEYS.showSectionClassroom] !== false;
+  settings.myProgram = typeof data[KEYS.myProgram] === "string" ? data[KEYS.myProgram] : "";
+  settings.classrooms = data[KEYS.classrooms] || {};
+}
+
+function decorateAll() {
+  stopObserver();
+  for (const doc of documents()) undecorate(doc);
+  if (!settings.enabled || !hasCourses()) return;
+  attachTooltip(document, window);
+  for (const doc of documents()) decorate(doc.body || doc.documentElement);
+  startObserver();
+}
+
+const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
+  KEYS.classrooms, KEYS.showSectionClassroom, KEYS.myProgram];
+
+function onStorageChange(changes, area) {
+  if (area !== "local" || !chrome.runtime?.id) return;
+  for (const doc of documents()) doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
+  const value = key => changes[key]?.newValue;
+  let redecorate = false;
+  let refresh = false;
+
+  if (changes[KEYS.theme]) settings.theme = value(KEYS.theme) || "system";
+  if (changes[KEYS.allowedSites]) {
+    const enabled = pageEnabled(value(KEYS.allowedSites) || []);
+    if (enabled !== settings.enabled) {
+      settings.enabled = enabled;
+      if (enabled) redecorate = true;
+      else { stopObserver(); for (const doc of documents()) undecorate(doc); }
+    }
+  }
+  if (changes[KEYS.mode]) { settings.mode = value(KEYS.mode) || "highlight"; redecorate = true; }
+  if (changes[KEYS.courses]) { setCourses(value(KEYS.courses) || {}); redecorate = true; }
+  if (changes[KEYS.showExamInfo]) { settings.showExamInfo = !!value(KEYS.showExamInfo); refresh = true; }
+  if (changes[KEYS.showPrerequisites]) { settings.showPrerequisites = !!value(KEYS.showPrerequisites); refresh = true; }
+  if (changes[KEYS.showSectionClassroom]) { settings.showSectionClassroom = value(KEYS.showSectionClassroom) !== false; refresh = true; }
+  if (changes[KEYS.classrooms]) { settings.classrooms = value(KEYS.classrooms) || {}; refresh = true; }
+  if (changes[KEYS.myProgram]) {
+    const program = value(KEYS.myProgram);
+    settings.myProgram = typeof program === "string" ? program : "";
+    refresh = true;
+  }
+
+  if (!settings.enabled) return;
+  if (redecorate) decorateAll();
+  else if (refresh) {
+    stopObserver();
+    for (const doc of documents()) refreshDecorations(doc);
+    startObserver();
+  }
+}
+
+export async function start() {
+  let data;
+  try { data = await chrome.storage.local.get(WATCHED); } catch { return; } // extension reloaded
+  if (!chrome.runtime?.id) return;
+  applySettings(data);
+  setCourses(data[KEYS.courses] || {});
+  settings.enabled = pageEnabled(data[KEYS.allowedSites] || []);
+  chrome.storage.onChanged.addListener(onStorageChange);
+  if (settings.enabled && hasCourses()) decorateAll();
+}

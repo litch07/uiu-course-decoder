@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UIU Course Code Decoder</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/views.css">
+  <script src="boot.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+<symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" /></symbol>
+<symbol id="i-feedback-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 10h8M12 6v8" /></symbol>
+<symbol id="i-feedback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5" /></symbol>
+<symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6m0-6L10 14M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4M16 3v4M4 10h16M8 14h3m-3 3h6" /><rect x="4" y="5" width="16" height="16" rx="2" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></symbol>
+<symbol id="i-collection" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z" /></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" /></symbol>
+<symbol id="i-school" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.45 9L12 4.34 20.55 9 12 13.66 3.45 9zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" /></symbol>
+<symbol id="i-public" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" /></symbol>
+<symbol id="i-highlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h7M4 17l8-8 4 4-8 8H4zM14 3l7 7-3 3-7-7z" /></symbol>
+<symbol id="i-tooltip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="i-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10" /></symbol>
+<symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></symbol>
+<symbol id="i-back" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16" /></symbol>
+<symbol id="i-trash-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" /></symbol>
+<symbol id="i-search-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></symbol>
+<symbol id="i-add" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /></symbol>
+<symbol id="i-back-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7" /></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" /></symbol>
+<symbol id="i-roadmap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12a3 3 0 0 0 3 3h9m-4-4 4 4-4 4M6 7h8a3 3 0 0 1 3 3v1" /></symbol>
+<symbol id="i-chevron-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></symbol>
+<symbol id="i-file" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" /></symbol>
+<symbol id="i-info-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" /></symbol>
+<symbol id="i-schedule" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" /></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" /></symbol>
+<symbol id="i-github-mark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" /></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" /></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" /></symbol>
+<symbol id="i-import" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z" /></symbol>
+<symbol id="i-browse" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z" /></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.3h2a4 4 0 0 0 4-4c0-4-4-7-9-7zM7 10h.01M10 7h.01M15 7h.01" /></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v12H4zM8 21h8M12 15v6" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" /></symbol>
+<symbol id="i-program" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5zM6 11v5c2 2 10 2 12 0v-5" /></symbol>
+<symbol id="i-websites" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /> <path d="M12 7v5l3 2" /></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5" /></symbol>
+<symbol id="i-about" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8h.01M11 12h1v4m9-4a9 9 0 1 1-18 0 9 9 0 0 1 18 0" /></symbol>
+<symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+<symbol id="i-enroll-remove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+<symbol id="i-enroll-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M19 5H9M19 5V15"/></symbol>
+</svg>
+
+
+<main id="views">
+
+  <!-- Welcome -->
+  <section class="view welcome-view" data-view="welcome" aria-labelledby="welcomeTitle" hidden>
+    <div class="body welcome-body">
+      <header class="welcome-hero">
+        <span class="welcome-logo"><img src="../../icons/icon.png" alt="" width="28" height="28"></span>
+        <div>
+          <p class="eyebrow">Welcome to</p>
+          <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
+          <p class="welcome-tagline">Courses, prerequisites and exam plans.</p>
+        </div>
+      </header>
+      <section class="welcome-setup" aria-labelledby="welcomeSetupTitle">
+        <div class="welcome-setup-heading">
+          <span class="welcome-step">1</span>
+          <div>
+            <h2 id="welcomeSetupTitle"><label for="welcomeProgramSelect">Choose your program</label></h2>
+            <p id="welcomeProgramHint">Roadmaps follow its curriculum. Change it anytime in Settings.</p>
+          </div>
+        </div>
+        <select id="welcomeProgramSelect" class="input" data-program-select data-empty-label="Not sure yet (guess from the course)" aria-describedby="welcomeProgramHint"></select>
+      </section>
+      <section aria-labelledby="welcomeFeaturesTitle">
+        <h2 class="eyebrow muted welcome-label" id="welcomeFeaturesTitle">What you can do</h2>
+        <ul class="welcome-features" role="list">
+          <li><span class="tile-icon"><svg class="icon"><use href="#i-search"/></svg></span>
+            <div><h3>Find any course</h3><p>Search by code or name, then view its roadmap.</p></div></li>
+          <li><span class="tile-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+            <div><h3>Plan your exams</h3><p>Build your list and catch exam clashes.</p></div></li>
+          <li><span class="tile-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
+            <div><h3>Decode codes on websites</h3><p>Enable a site from Home, then hover a code.</p></div></li>
+        </ul>
+      </section>
+      <aside class="welcome-privacy" aria-labelledby="welcomePrivacyText">
+        <p id="welcomePrivacyText"><svg class="icon"><use href="#i-lock"/></svg>Your plan and settings stay in this browser.</p>
+        <nav class="welcome-links" aria-label="Resources">
+          <a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a href="https://litch07.github.io/uiu-course-decoder/manual.html" target="_blank" rel="noopener noreferrer">Manual</a>
+          <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Report an error</a>
+        </nav>
+      </aside>
+    </div>
+    <footer class="footer welcome-actions">
+      <button type="button" class="btn btn-secondary" id="welcomeHomeBtn">Go to Home</button>
+      <button type="button" class="btn btn-primary" id="welcomeCatalogBtn">Browse catalog<svg class="icon"><use href="#i-arrow-right"/></svg></button>
+    </footer>
+  </section>
+
+  <!-- Home -->
+  <section class="view home-view" data-view="home" aria-label="Home" hidden>
+    <header class="header">
+      <span class="header-logo"><img src="../../icons/icon.png" alt="" width="24" height="24"></span>
+      <div class="header-text">
+        <h1>UIU Course Code Decoder</h1>
+        <p>Decode. Map. Plan.</p>
+      </div>
+      <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
+    </header>
+    <div class="body">
+      <div class="card catalog-card">
+        <button type="button" class="catalog-link" id="openCatalogBtn" aria-label="Browse Course catalog">
+          <span class="tile-icon small"><svg class="icon"><use href="#i-collection"/></svg></span>
+          <span class="catalog-link-copy"><strong>Course catalog</strong><span>Search by code or name</span></span>
+          <span class="catalog-count" id="courseCount">—</span>
+          <svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <button type="button" class="sync-alert" id="homeSyncAlert" hidden>
+          <span id="homeSyncAge">Catalog update available</span>
+          <span class="sync-alert-action">Check for updates</span>
+        </button>
+      </div>
+      <button type="button" class="card plan-card" id="homePlanCard" aria-label="Open My Courses and Exam Routine">
+        <span class="plan-card-top">
+          <span class="tile-icon plan-icon"><svg class="icon"><use href="#i-school"/></svg></span>
+          <span class="plan-card-info">
+            <span class="plan-card-title">My courses &amp; exams <span class="count-chip" id="homePlanCount">0</span></span>
+            <span class="plan-card-sub"><span id="homePlanCredits">Add courses to plan your exams</span><span class="dot-sep" id="homePlanSep">&bull;</span><span id="homePlanHint">Plan exam routine</span></span>
+          </span>
+          <svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </span>
+        <span class="plan-badges" id="homeExamSummary" role="status" aria-live="polite" hidden>
+          <span class="badge badge-danger" id="homeClashBadge" hidden></span>
+          <span class="badge badge-warning" id="homeSameDayBadge" hidden></span>
+        </span>
+      </button>
+      <div class="card site-card">
+        <div class="site-info">
+          <span class="site-domain"><svg class="icon"><use href="#i-public"/></svg><span id="currentSite">—</span></span>
+          <span class="site-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking this website…</span></span>
+        </div>
+        <label class="switch" title="Toggle extension on this domain">
+          <input type="checkbox" id="siteToggle" aria-label="Enable course decoding on this website" aria-describedby="statusText" disabled>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="card display-card">
+        <h2 class="card-title">Website display</h2>
+        <div class="mode-group" role="radiogroup" aria-label="Decoder display mode" aria-describedby="displayModeHint">
+          <label class="mode-option"><input type="radio" name="mode" value="highlight"><span class="mode-btn"><svg class="icon"><use href="#i-highlight"/></svg><span>Highlight</span></span></label>
+          <label class="mode-option"><input type="radio" name="mode" value="tooltip"><span class="mode-btn"><svg class="icon"><use href="#i-tooltip"/></svg><span>Tooltip</span></span></label>
+          <label class="mode-option"><input type="radio" name="mode" value="inline"><span class="mode-btn"><svg class="icon"><use href="#i-inline"/></svg><span>Inline</span></span></label>
+        </div>
+        <p class="hint" id="displayModeHint"></p>
+        <hr class="divider">
+        <label class="toggle-row"><span>Exam day &amp; slot</span><span class="switch"><input type="checkbox" data-setting="showExamInfo"><span class="switch-track"></span></span></label>
+        <label class="toggle-row"><span>Prerequisites</span><span class="switch"><input type="checkbox" data-setting="showPrerequisites"><span class="switch-track"></span></span></label>
+        <label class="toggle-row"><span>Section &amp; classroom</span><span class="switch"><input type="checkbox" data-setting="showSectionClassroom"><span class="switch-track"></span></span></label>
+      </div>
+    </div>
+    <footer class="footer home-footer">
+      <span>Developed by <a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer" class="footer-author">Sadid Ahmed</a></span>
+      <a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer" class="footer-github" title="View Source on GitHub"><svg class="icon"><use href="#i-github"/></svg>GitHub</a>
+    </footer>
+  </section>
+
+  <!-- Catalog and Trash -->
+  <section class="view catalog-view" data-view="catalog" aria-labelledby="catalogTitle" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text">
+        <h1 id="catalogTitle">Course catalog</h1>
+        <p id="catalogSubtitle">Browse &amp; search all courses</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="exportCatalogBtn" aria-haspopup="dialog" title="Export courses as JSON"><svg class="icon"><use href="#i-download"/></svg><span>Export</span></button>
+        <details class="menu" id="catalogMenu">
+          <summary class="icon-btn" aria-label="More catalog options" title="More catalog options"><svg class="icon"><use href="#i-menu"/></svg><span class="menu-dot" id="trashDot" hidden></span></summary>
+          <div class="menu-panel">
+            <button type="button" class="menu-item" id="openTrashBtn"><svg class="icon"><use href="#i-trash-fill"/></svg><span>Trash</span><span class="menu-count" id="trashCount" hidden></span></button>
+            <button type="button" class="menu-item" id="openContributeBtn"><svg class="icon"><use href="#i-feedback-add"/></svg><span>Improve catalog</span></button>
+            <button type="button" class="menu-item" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <div class="body">
+      <div class="search-field">
+        <svg class="icon"><use href="#i-search-fill"/></svg>
+        <input type="search" id="catalogSearch" placeholder="Search by code or name…" autocomplete="off" spellcheck="false" aria-label="Search courses">
+        <button type="button" class="search-clear" id="catalogSearchClear" aria-label="Clear search" title="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="filter-row" id="catalogFilters" role="radiogroup" aria-label="Course list filters">
+        <button type="button" class="filter-btn" data-filter="all" role="radio">All</button>
+        <button type="button" class="filter-btn" data-filter="custom" role="radio"><span class="filter-dot custom"></span>Custom</button>
+        <button type="button" class="filter-btn" data-filter="edited" role="radio"><span class="filter-dot edited"></span>Edited</button>
+        <button type="button" class="filter-btn" data-filter="catalog" role="radio"><span class="filter-dot catalog"></span>Catalog</button>
+      </div>
+      <p class="hint trash-only" hidden>Restore courses to the catalog, or delete them permanently.</p>
+      <div class="trash-actions trash-only" hidden>
+        <button type="button" class="btn btn-success-soft" id="restoreAllBtn"><svg class="icon"><use href="#i-restore"/></svg>Restore all</button>
+        <button type="button" class="btn btn-danger-soft" id="emptyTrashBtn"><svg class="icon"><use href="#i-trash"/></svg>Empty Trash</button>
+      </div>
+      <div class="course-list" id="courseList" aria-label="Course results"></div>
+      <button type="button" class="btn btn-primary btn-large catalog-only" id="openAddBtn"><svg class="icon"><use href="#i-add"/></svg>Add courses</button>
+    </div>
+  </section>
+
+  <!-- Course details -->
+  <section class="view details-view" data-view="details" aria-labelledby="detailsCode" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
+      <div class="header-text">
+        <div class="title-row"><h1 id="detailsCode">Course</h1><span class="origin-badge" id="detailsOrigin"></span></div>
+        <p id="detailsName"></p>
+      </div>
+      <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
+    </header>
+    <div class="body details-body">
+      <section class="card overview-card" id="detailOverview" aria-labelledby="overviewTitle">
+        <div class="section-toolbar">
+          <h2 id="overviewTitle">Course overview</h2>
+          <button type="button" class="btn btn-secondary btn-small" id="detailEditBtn" aria-controls="detailEditor" aria-expanded="false">Edit details</button>
+        </div>
+        <dl class="facts">
+          <div><dt>Exam schedule</dt><dd id="detailExam"></dd></div>
+          <div><dt>Credits</dt><dd id="detailCredits"></dd></div>
+          <div class="wide"><dt>Prerequisites</dt><dd id="detailPrereqs"></dd></div>
+        </dl>
+        <details class="requirement-note" id="detailNote" hidden>
+          <summary>Additional requirements<svg class="icon"><use href="#i-expand"/></svg></summary>
+          <p id="detailNoteText"></p>
+        </details>
+      </section>
+
+      <form class="card editor-card" id="detailEditor" aria-labelledby="editorTitle" novalidate hidden>
+        <h2 id="editorTitle">Edit course details</h2>
+        <div class="field">
+          <label class="label" for="editName">Course name <span class="required">*</span></label>
+          <input type="text" id="editName" class="input" placeholder="Course name (required)">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label class="label" for="editPrereqs">Prerequisites</label>
+            <label class="check-inline"><input type="checkbox" id="editNoPrereqs"><span>No prerequisites</span></label>
+          </div>
+          <input type="text" id="editPrereqs" class="input" placeholder="e.g. CSE 1110, CSE 1112">
+        </div>
+        <div class="field">
+          <label class="label" for="editNote">Prerequisite note</label>
+          <input type="text" id="editNote" class="input" placeholder="Any additional requirement">
+        </div>
+        <div class="grid-3">
+          <div class="field"><label class="label" for="editDay">Exam day</label><input type="text" id="editDay" class="input" placeholder="e.g. Day 4"></div>
+          <div class="field"><label class="label" for="editSlot">Exam slot</label><select id="editSlot" class="input" data-slot-select></select></div>
+          <div class="field"><label class="label" for="editCredits">Credits</label><input type="number" id="editCredits" class="input" placeholder="e.g. 3.0" step="0.5" min="0" max="15"></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="editInClass"><span>In-class evaluation / Lab viva (No central routine exam)</span></label>
+        <p class="form-msg" id="editMsg" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-save" id="editSaveBtn" disabled><svg class="icon"><use href="#i-check"/></svg>Save changes</button>
+          <button type="button" class="btn btn-secondary" id="editCancelBtn">Cancel</button>
+        </div>
+      </form>
+
+      <div class="card enroll-card" id="enrollCard">
+        <div class="enroll-status">
+          <span class="enroll-row"><span class="enroll-dot" id="enrollDot"></span><strong id="enrollStatus">Not in My Courses</strong></span>
+          <span class="hint" id="enrollHint">Add to track credits and detect exam schedule clashes</span>
+        </div>
+        <button type="button" class="btn-enroll" id="enrollBtn"><svg class="icon"><use href="#i-enroll-add"/></svg><span>Add</span></button>
+        <div class="classroom" id="classroom" hidden>
+          <div class="classroom-row">
+            <span class="hint" id="classroomSummary" hidden></span>
+            <button type="button" class="link-btn" id="classroomEditBtn" aria-controls="classroomForm" aria-expanded="false">Add section or room</button>
+          </div>
+          <form id="classroomForm" aria-label="Section and room" novalidate hidden>
+            <div class="classroom-fields">
+              <div class="field"><label class="label" for="classroomSection">Section</label><input class="input" id="classroomSection" maxlength="5" placeholder="e.g. B"></div>
+              <div class="field"><label class="label" for="classroomRoom">Room</label><input class="input" id="classroomRoom" maxlength="60" placeholder="e.g. Room 402"></div>
+            </div>
+            <p class="hint" id="classroomHint" hidden>Clear both fields and save to remove these details.</p>
+            <p class="form-msg" id="classroomMsg" role="alert" hidden></p>
+            <button type="submit" class="btn btn-secondary btn-small">Save</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="exam-notice" id="examNotice" role="status" aria-live="polite" hidden>
+        <svg class="icon"><use href="#i-alert"/></svg><span id="examNoticeText"></span>
+      </div>
+
+      <button type="button" class="card action-card roadmap-launch" id="openRoadmapBtn">
+        <svg class="icon lead"><use href="#i-roadmap"/></svg>
+        <span class="action-copy"><strong>Course roadmap</strong><span id="roadmapCounts"></span></span>
+        <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+      </button>
+
+      <button type="button" class="card action-card report-card" id="reportBtn">
+        <svg class="icon lead"><use href="#i-feedback"/></svg>
+        <span class="action-copy"><strong id="reportTitle">Report a course error</strong><span id="reportSubtitle">Suggest corrections to course or exam details on GitHub</span></span>
+        <svg class="icon trail"><use href="#i-external"/></svg>
+      </button>
+
+      <button type="button" class="btn btn-danger-soft btn-trash" id="trashCourseBtn"><svg class="icon"><use href="#i-trash-fill"/></svg>Move to Trash</button>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="view roadmap-view" data-view="roadmap" aria-labelledby="roadmapTitle" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back to course details" aria-label="Back to course details"><svg class="icon"><use href="#i-back-line"/></svg></button>
+      <div class="header-text">
+        <div class="title-row"><h1 id="roadmapTitle">Course roadmap</h1><span class="origin-badge" id="roadmapOrigin"></span></div>
+        <p>Requirements and course dependencies</p>
+      </div>
+      <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
+    </header>
+    <div class="body roadmap-body">
+      <div class="anchor-card" role="group" aria-label="Selected course">
+        <div class="anchor-meta"><strong id="anchorCode"></strong><span id="anchorCredits"></span></div>
+        <h2 id="anchorName"></h2>
+      </div>
+      <p class="hint" id="roadmapProgram" hidden></p>
+      <details class="fold" id="stagesFold" open>
+        <summary><span>Prerequisites</span><span class="fold-count" id="stagesCount">0</span><svg class="icon"><use href="#i-expand"/></svg></summary>
+        <div class="fold-body stages" id="stagesBody"></div>
+      </details>
+      <details class="fold" id="notesFold" hidden>
+        <summary><span>Requirements and catalog notes</span><svg class="icon"><use href="#i-expand"/></svg></summary>
+        <div class="fold-body notes" id="notesBody"></div>
+      </details>
+      <details class="fold" id="unlocksFold" open>
+        <summary><span>Courses unlocked</span><span class="fold-count" id="unlocksCount">0</span><svg class="icon"><use href="#i-expand"/></svg></summary>
+        <div class="fold-body" id="unlocksBody"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Add courses -->
+  <section class="view add-view" data-view="add" aria-label="Add courses" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Add courses</h1></div>
+      <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
+    </header>
+    <div class="body">
+      <div class="segmented tabs" role="tablist" aria-label="Course import options">
+        <button type="button" role="tab" id="tabSingle" aria-controls="singlePanel" aria-selected="true"><svg class="icon"><use href="#i-add"/></svg>Add a course</button>
+        <button type="button" role="tab" id="tabImport" aria-controls="importPanel" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-file"/></svg>Import JSON</button>
+      </div>
+
+      <div id="singlePanel" role="tabpanel" aria-labelledby="tabSingle">
+        <form class="card form-card" id="singleForm" novalidate>
+          <div class="form-section-title"><svg class="icon"><use href="#i-info-fill"/></svg>Course identity</div>
+          <div class="grid-code">
+            <div class="field"><label class="label" for="newCode">Course code <span class="required">*</span></label><input type="text" class="input" id="newCode" placeholder="e.g. CSE 1111" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label class="label" for="newCredits">Credits</label><input type="number" class="input" id="newCredits" placeholder="3.0" step="0.5" min="0" max="15" autocomplete="off"></div>
+          </div>
+          <div class="field"><label class="label" for="newName">Course title <span class="required">*</span></label><input type="text" class="input" id="newName" placeholder="e.g. Structured Programming Language" autocomplete="off"></div>
+          <div class="accordion">
+            <button type="button" class="accordion-toggle" id="newMoreToggle" aria-expanded="false" aria-controls="newMore">
+              <span class="accordion-label"><svg class="icon"><use href="#i-schedule"/></svg>Schedule &amp; Prerequisites<span class="pill">Optional</span></span>
+              <svg class="icon accordion-arrow"><use href="#i-expand"/></svg>
+            </button>
+            <div class="accordion-body" id="newMore" hidden>
+              <div class="segmented schedule-mode" role="radiogroup" aria-label="Exam type">
+                <label><input type="radio" name="newExamMode" value="routine" checked><span>Central Routine</span></label>
+                <label><input type="radio" name="newExamMode" value="inclass"><span>In-Class / Lab Viva</span></label>
+              </div>
+              <div class="grid-2" id="newRoutineFields">
+                <div class="field"><label class="label" for="newDay">Exam day</label><input type="text" class="input" id="newDay" placeholder="e.g. Day 4" autocomplete="off"></div>
+                <div class="field"><label class="label" for="newSlot">Exam slot</label><select class="input" id="newSlot" data-slot-select></select></div>
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label class="label" for="newPrereqs">Prerequisites</label>
+                  <label class="check-inline"><input type="checkbox" id="newNoPrereqs"><span>No prerequisites</span></label>
+                </div>
+                <input type="text" class="input" id="newPrereqs" placeholder="e.g. CSE 1110" autocomplete="off">
+              </div>
+              <div class="field"><label class="label" for="newNote">Prerequisite note</label><input type="text" class="input" id="newNote" placeholder="Any additional requirement" autocomplete="off"></div>
+            </div>
+          </div>
+          <p class="form-msg" id="singleMsg" role="status" aria-live="polite" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-add"/></svg>Add Course to Catalog</button>
+            <button type="button" class="btn btn-ghost" id="singleClearBtn"><svg class="icon"><use href="#i-x"/></svg>Clear form</button>
+          </div>
+        </form>
+
+        <div class="card form-card success-card" id="singleSuccess" hidden>
+          <div class="success-head">
+            <span class="success-icon"><svg class="icon"><use href="#i-check"/></svg></span>
+            <div><h3>Course added</h3><p>Saved on this device</p></div>
+          </div>
+          <div class="added-preview">
+            <div class="added-top"><strong id="addedCode"></strong><span id="addedCredits"></span></div>
+            <div id="addedName"></div>
+            <div class="added-meta"><span class="chip" id="addedExam"></span><span class="chip" id="addedPrereqs"></span></div>
+          </div>
+          <div class="contribute-prompt" id="addedContribute">
+            <div class="contribute-head">
+              <span class="tile-icon small"><svg class="icon"><use href="#i-github-mark"/></svg></span>
+              <div><strong>Suggest this course for everyone</strong><span>Saved on this device. You can also suggest it for the shared catalog.</span></div>
+              <button type="button" class="icon-btn small" id="addedContributeDismiss" title="Dismiss" aria-label="Dismiss"><svg class="icon"><use href="#i-x"/></svg></button>
+            </div>
+            <button type="button" class="btn btn-secondary" id="addedContributeBtn"><svg class="icon"><use href="#i-feedback"/></svg>Open GitHub draft ↗</button>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="addAnotherBtn"><svg class="icon"><use href="#i-add"/></svg>Add Another Course</button>
+            <button type="button" class="btn btn-primary" id="viewAddedBtn"><svg class="icon"><use href="#i-browse"/></svg>View in Catalog</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card form-card" id="importPanel" role="tabpanel" aria-labelledby="tabImport" hidden>
+        <fieldset class="source-options">
+          <legend class="sr-only">Import source</legend>
+          <label><input type="radio" name="importSource" value="file"><span>Upload file</span></label>
+          <label><input type="radio" name="importSource" value="paste" checked><span>Paste JSON</span></label>
+        </fieldset>
+        <div id="uploadSource" hidden>
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept=".json,application/json" hidden>
+            <div class="drop-idle" id="dropIdle">
+              <span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+              <div>
+                <div class="drop-line"><span>Drop a JSON file here or</span><button type="button" class="pill-btn" id="chooseFileBtn">Choose file</button></div>
+                <div class="hint">JSON files up to 2 MB</div>
+              </div>
+            </div>
+            <div class="file-card" id="fileCard" hidden></div>
+          </div>
+        </div>
+        <div id="pasteSource" class="paste-source">
+          <details class="json-example">
+            <summary>View example</summary>
+            <div class="json-example-body">
+              <pre id="jsonExample">{
+  "CSE 1110": "Introduction to Computer Systems",
+  "CSE 1112": {
+    "name": "Structured Programming Language Laboratory",
+    "credits": 1,
+    "prerequisites": ["CSE 1110"]
+  }
+}</pre>
+              <button type="button" class="pill-btn" id="copyExampleBtn"><svg class="icon"><use href="#i-copy"/></svg><span>Copy</span></button>
+            </div>
+          </details>
+        </div>
+        <div class="editor-wrap" id="editorWrap">
+          <div class="editor-bar">
+            <label class="label muted" for="jsonInput">JSON editor</label>
+            <span class="editor-badge" id="jsonBadge">Ready</span>
+          </div>
+          <textarea class="input json-input" id="jsonInput" spellcheck="false" placeholder="Paste your course JSON"></textarea>
+        </div>
+        <p class="form-msg" id="importMsg" role="status" aria-live="polite" hidden></p>
+        <div class="form-actions" id="importActions">
+          <button type="button" class="btn btn-primary" id="reviewImportBtn"><svg class="icon"><use href="#i-import"/></svg>Review import</button>
+          <button type="button" class="btn btn-ghost" id="clearImportBtn"><svg class="icon"><use href="#i-x"/></svg>Clear editor</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My courses -->
+  <section class="view plan-view" data-view="plan" aria-label="My courses and exams" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text">
+        <h1>My courses &amp; exams</h1>
+        <p id="planSubtitle">0 courses · 0 credits</p>
+      </div>
+      <button type="button" class="btn-header" id="exportRoutineBtn" title="Download exam routine as Markdown (.md)" aria-label="Export exam routine"><svg class="icon"><use href="#i-download"/></svg><span>Export</span></button>
+    </header>
+    <div class="body">
+      <aside class="note-card" aria-labelledby="planNoteTitle">
+        <strong id="planNoteTitle">Course planning and registration</strong>
+        <p>My Courses saves your personal plan on this device. Use UCAM to manage your official registration and check the latest exam dates and times.</p>
+      </aside>
+      <section class="card add-search-card" aria-labelledby="planAddTitle">
+        <h2 id="planAddTitle">Add courses</h2>
+        <div class="search-field boxed">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input type="search" id="planSearch" placeholder="Search by course code or name…" aria-label="Find a course to add by code or name" autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" id="planSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="suggestions" id="planSuggestions" hidden></div>
+      </section>
+      <div class="card routine-head" id="routineHead">
+        <h2>Exam routine</h2>
+        <button type="button" class="btn-chip danger" id="removeAllBtn" title="Remove all courses from My Courses"><svg class="icon"><use href="#i-trash-fill"/></svg>Remove all</button>
+      </div>
+      <div class="routine" id="routineList"></div>
+      <div class="empty-state plan-empty" id="planEmpty" hidden>
+        <span class="empty-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+        <strong>No courses added yet</strong>
+        <p>Quickly add your courses using the search box above to calculate credits, build your exam routine, and detect schedule clashes.</p>
+        <button type="button" class="btn btn-secondary" id="planBrowseBtn"><svg class="icon"><use href="#i-browse"/></svg>Browse catalog</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="view settings-view" data-view="settings" aria-label="Settings" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Settings</h1><p>Appearance, websites &amp; course data</p></div>
+    </header>
+    <div class="body settings-body">
+      <section class="card settings-card" aria-labelledby="themeTitle">
+        <h2 id="themeTitle"><svg class="icon"><use href="#i-palette"/></svg>Appearance</h2>
+        <div class="segmented theme-options" role="radiogroup" aria-label="Theme">
+          <button type="button" role="radio" data-theme-value="system"><svg class="icon"><use href="#i-monitor"/></svg>System</button>
+          <button type="button" role="radio" data-theme-value="light"><svg class="icon"><use href="#i-sun"/></svg>Light</button>
+          <button type="button" role="radio" data-theme-value="dark"><svg class="icon"><use href="#i-moon"/></svg>Dark</button>
+        </div>
+        <p class="hint" id="themeHint" hidden></p>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="programTitle" id="programCard">
+        <h2 id="programTitle"><svg class="icon"><use href="#i-program"/></svg>My program</h2>
+        <p class="hint" id="programHint">Course roadmaps use this program's prerequisite rules. Auto guesses the program from the course you open.</p>
+        <select id="programSelect" class="input" data-program-select data-empty-label="Auto (guess from course code)" aria-describedby="programHint"></select>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="sitesTitle">
+        <div class="settings-heading"><h2 id="sitesTitle"><svg class="icon"><use href="#i-websites"/></svg>Enabled websites</h2><span class="count-badge" id="sitesCount">0 websites</span></div>
+        <p class="hint">Decode course codes only on websites you enable.</p>
+        <form class="site-add" id="siteForm" novalidate>
+          <label class="field-label" for="siteInput">Website address</label>
+          <div class="site-add-row">
+            <input type="text" class="input" id="siteInput" placeholder="ucam.uiu.ac.bd" aria-describedby="sitePatternHint" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button type="submit" class="btn btn-primary btn-small" aria-label="Enable website">Enable</button>
+          </div>
+          <p class="form-msg" id="siteMsg" role="alert" hidden></p>
+        </form>
+        <div class="search-field small" id="siteSearchRow" hidden>
+          <svg class="icon"><use href="#i-search-fill"/></svg>
+          <input type="search" id="siteSearch" placeholder="Find a website…" aria-label="Find an enabled website">
+        </div>
+        <div class="site-toolbar" id="siteToolbar" hidden>
+          <label class="check-inline strong"><input type="checkbox" id="siteSelectAll"><span id="siteSelectAllText">Select all</span></label>
+          <button type="button" class="btn-chip" id="removeSitesBtn" disabled><svg class="icon"><use href="#i-trash-fill"/></svg><span>Remove selected</span></button>
+        </div>
+        <div class="site-list" id="siteList"></div>
+        <p class="hint" id="sitePatternHint">To include subdomains, use <code>*.uiu.ac.bd</code>.</p>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="slotsTitle">
+        <h2 id="slotsTitle"><svg class="icon"><use href="#i-clock"/></svg>Exam slot times</h2>
+        <p class="hint">Match these times to your UCAM routine. They apply to exam times, clash warnings, and exports on this device.</p>
+        <form id="slotForm" novalidate>
+          <fieldset class="slot-fields">
+            <legend class="sr-only">Start and end times by slot</legend>
+            <div class="slot-grid">
+              <span aria-hidden="true">Slot</span><span aria-hidden="true">Start time</span><span aria-hidden="true">End time</span>
+              <strong>T1</strong><input class="input" type="time" name="T1-start" aria-label="T1 start time" required><input class="input" type="time" name="T1-end" aria-label="T1 end time" required>
+              <strong>T2</strong><input class="input" type="time" name="T2-start" aria-label="T2 start time" required><input class="input" type="time" name="T2-end" aria-label="T2 end time" required>
+              <strong>T3</strong><input class="input" type="time" name="T3-start" aria-label="T3 start time" required><input class="input" type="time" name="T3-end" aria-label="T3 end time" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-save" id="saveSlotsBtn" disabled>Save times</button>
+              <button type="button" class="btn btn-secondary" id="defaultSlotsBtn">Load defaults</button>
+            </div>
+          </fieldset>
+          <p class="form-msg" id="slotMsg" role="status" hidden></p>
+        </form>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="maintenanceTitle" id="maintenanceCard">
+        <h2 id="maintenanceTitle"><svg class="icon"><use href="#i-sync"/></svg>Catalog maintenance</h2>
+        <p class="hint">Get the latest shared catalog from GitHub. Your custom courses and edits stay saved.</p>
+        <p class="reminder" id="syncReminder" hidden>Last updated over 60 days ago. Check for catalog updates.</p>
+        <div class="update-row">
+          <span class="hint small" id="syncTime" role="status" aria-live="polite">Not updated yet</span>
+          <button type="button" class="btn btn-accent-soft btn-small" id="syncBtn"><svg class="icon"><use href="#i-sync"/></svg><span>Check for updates</span></button>
+        </div>
+        <div class="result-card" id="syncResult" role="status" aria-live="polite" hidden></div>
+        <section class="reset-section" aria-labelledby="resetTitle">
+          <h3 id="resetTitle"><svg class="icon"><use href="#i-restore"/></svg>Reset catalog changes</h3>
+          <p class="hint">Restore deleted catalog courses and remove your local edits. Your custom courses stay saved.</p>
+          <button type="button" class="btn btn-danger-soft" id="resetBtn"><svg class="icon"><use href="#i-restore"/></svg><span>Review reset</span></button>
+          <p class="hint" id="resetHint" hidden>No catalog changes to reset.</p>
+          <div class="result-card" id="resetResult" role="status" aria-live="polite" hidden></div>
+        </section>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="aboutTitle">
+        <h2 id="aboutTitle"><svg class="icon"><use href="#i-about"/></svg>About</h2>
+        <dl class="about-list">
+          <div><dt>Version</dt><dd id="version"></dd></div>
+          <div><dt>Developer</dt><dd><a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer">Sadid Ahmed ↗</a></dd></div>
+          <div><dt>Website</dt><dd><a href="https://litch07.github.io/uiu-course-decoder/" target="_blank" rel="noopener noreferrer">Visit site ↗</a></dd></div>
+          <div><dt>User manual</dt><dd><a href="https://litch07.github.io/uiu-course-decoder/manual.html" target="_blank" rel="noopener noreferrer">Read the guide ↗</a></dd></div>
+          <div><dt>Source code</dt><dd><a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer">GitHub project ↗</a></dd></div>
+        </dl>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- Dialogs -->
+<dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle">
+  <form method="dialog" class="modal-box">
+    <div class="modal-heading">
+      <h2 class="modal-title" id="confirmTitle">Review action</h2>
+      <p class="modal-desc" id="confirmDesc" hidden></p>
+    </div>
+    <section class="exam-list" id="confirmExams" aria-labelledby="confirmExamsTitle" tabindex="0" hidden>
+      <h3 id="confirmExamsTitle">Exams already in My Courses</h3>
+      <ul id="confirmExamList"></ul>
+    </section>
+    <div class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary" id="confirmOk">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="exportDialog" aria-labelledby="exportTitle" aria-describedby="exportDesc">
+  <form method="dialog" class="modal-box">
+    <div class="modal-header">
+      <div class="modal-heading">
+        <h2 class="modal-title" id="exportTitle">Export courses</h2>
+        <p class="modal-desc" id="exportDesc">Download course details as a JSON file.</p>
+      </div>
+      <button type="submit" value="cancel" class="icon-btn modal-close" title="Close export dialog" aria-label="Close export dialog"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="export-options" id="exportOptions" role="radiogroup" aria-label="Courses to export"></div>
+    <p class="hint small">Use Import JSON to load this file into your catalog.</p>
+    <div class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary" id="exportDownloadBtn"><svg class="icon"><use href="#i-download"/></svg>Download JSON</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal review-modal" id="reviewDialog" aria-labelledby="reviewTitle" aria-describedby="reviewDesc">
+  <form method="dialog" class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-row">
+        <span class="tile-icon"><svg class="icon"><use href="#i-doc"/></svg></span>
+        <div class="modal-heading">
+          <h2 class="modal-title" id="reviewTitle" tabindex="-1">Review JSON import</h2>
+          <p class="modal-desc" id="reviewDesc"></p>
+        </div>
+      </div>
+      <button type="submit" value="cancel" class="icon-btn modal-close" title="Close preview" aria-label="Close preview"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="review-summary" id="reviewSummary" aria-label="Change counts"></div>
+    <div class="review-list" id="reviewList" role="region" aria-label="Course changes" tabindex="0"></div>
+    <p class="form-msg" id="reviewMsg" role="alert" hidden></p>
+    <div class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+      <button type="button" class="btn btn-primary" id="reviewConfirm"><svg class="icon"><use href="#i-check"/></svg><span>Apply changes</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="contributeDialog" aria-labelledby="contributeTitle" aria-describedby="contributeDesc">
+  <form method="dialog" class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-row">
+        <span class="tile-icon"><svg class="icon"><use href="#i-feedback-add"/></svg></span>
+        <div class="modal-heading">
+          <h2 class="modal-title" id="contributeTitle">Contribute to the catalog</h2>
+          <p class="modal-desc" id="contributeDesc">Each option opens a GitHub draft for you to review and submit.</p>
+        </div>
+      </div>
+      <button type="submit" value="cancel" class="icon-btn modal-close" title="Close dialog" aria-label="Close contribution dialog"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="contribute-list">
+      <button type="button" class="card action-card" data-contribute="correction">
+        <svg class="icon lead"><use href="#i-feedback"/></svg>
+        <span class="action-copy"><strong>Report a correction</strong><span>Flag incorrect course or exam details.</span></span>
+        <svg class="icon trail"><use href="#i-external"/></svg>
+      </button>
+      <button type="button" class="card action-card" data-contribute="missing">
+        <svg class="icon lead"><use href="#i-plus"/></svg>
+        <span class="action-copy"><strong>Suggest a missing course</strong><span>Include the course code and any details you have.</span></span>
+        <svg class="icon trail"><use href="#i-external"/></svg>
+      </button>
+    </div>
+    <p class="hint small">A GitHub account is required to submit a draft.</p>
+    <a class="text-link" href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contribution guide ↗</a>
+    <div class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <svg class="icon toast-icon"><use href="#i-success"/></svg>
+  <span class="toast-message" id="toastMessage"></span>
+  <button type="button" class="btn-chip toast-action" id="toastAction" hidden></button>
+  <button type="button" class="icon-btn small" id="toastClose" title="Dismiss" aria-label="Dismiss notification"><svg class="icon"><use href="#i-x"/></svg></button>
+  <span class="toast-countdown"><span id="toastBar"></span></span>
+</div>
+<div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

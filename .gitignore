@@ -31,6 +31,4 @@ scratch/
 *.pem
 releases/
 .git_backup/
-
-# Local rebuild in progress
-v3/
+docs/plan/

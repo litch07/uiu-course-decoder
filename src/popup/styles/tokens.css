@@ -1,0 +1,78 @@
+/* Design tokens. Every color has a light and a dark value; the theme only
+   switches color-scheme, so components never need dark overrides. */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#faf9f5, #191919);
+  --surface: light-dark(#fffefa, #1f1f1f);
+  --surface-2: light-dark(#f1efe7, #282828);
+  --field-bg: light-dark(#fffefa, #191919);
+  --text: light-dark(#24221e, #efefef);
+  --muted: light-dark(#68645a, #b7b7b7);
+  --border: light-dark(#e3dfd4, #363636);
+  --control-border: light-dark(#8e8678, #6b6b6b);
+  --hover: light-dark(#e9e6dc, #303030);
+  --press: light-dark(#e3dfd4, #404040);
+
+  --accent: light-dark(#97452f, #dc8966);
+  --accent-hover: light-dark(#793524, #eaa07f);
+  --accent-tint: light-dark(#f7e7df, #302621);
+  --accent-tint-hover: light-dark(#f1e0d6, #3a2b24);
+  --accent-tint-press: light-dark(#ebd5c9, #463228);
+  --accent-edge: light-dark(#e0c4b5, #654535);
+  --action: light-dark(#a8492c, #b45636);
+  --action-hover: light-dark(#973d26, #ab4d31);
+  --action-press: light-dark(#87351f, #9f4329);
+  --on-action: #fff8f2;
+
+  --success: light-dark(#076b4b, #8bc9a8);
+  --success-tint: light-dark(#e9f3ed, #23322a);
+  --success-tint-hover: light-dark(#dfeedf, #293c31);
+  --success-tint-press: light-dark(#d0e5d8, #304639);
+  --success-edge: light-dark(#bed9c9, #4b6756);
+  --success-dot: #10b981;
+
+  --warning: light-dark(#7d4710, #f4d59c);
+  --warning-tint: light-dark(#fbf2e2, #302a20);
+  --warning-edge: light-dark(#ebd2a4, #75603d);
+
+  --danger: light-dark(#b52b28, #f1a2a9);
+  --danger-action: light-dark(#b52b28, #a23b49);
+  --danger-action-hover: light-dark(#9e2623, #ad424f);
+  --danger-action-press: light-dark(#86201f, #8c303d);
+  --danger-tint: light-dark(#fcf0ef, #30212c);
+  --danger-tint-hover: light-dark(#f9e4e1, #3c262e);
+  --danger-tint-press: light-dark(#f4d9d5, #482b35);
+  --danger-edge: light-dark(#e6c3bf, #74454e);
+
+  --custom: light-dark(#4338ca, #b7b7b7);
+  --custom-tint: light-dark(#eef2ff, #282828);
+  --custom-edge: light-dark(#c7d2fe, #363636);
+  --edited: light-dark(#b45309, #b7b7b7);
+  --edited-tint: light-dark(#fff7ed, #282828);
+  --edited-edge: light-dark(#fed7aa, #363636);
+  --dot-custom: #4338ca;
+  --dot-edited: #b45309;
+  --dot-catalog: #047857;
+  --credit-tint: light-dark(#eef2ff, #282828);
+  --match: light-dark(rgba(242, 101, 34, .14), rgba(251, 146, 60, .22));
+  --idle-dot: light-dark(#94a3b8, #b7b7b7);
+  --backdrop: light-dark(rgba(36, 32, 25, .42), rgba(0, 0, 0, .68));
+
+  --shadow-sm: 0 1px 3px light-dark(rgba(0, 0, 0, .05), rgba(0, 0, 0, .14));
+  --shadow-md: light-dark(0 4px 6px -1px rgba(0, 0, 0, .05), 0 5px 16px rgba(0, 0, 0, .22));
+  --shadow-pop: 0 10px 25px -3px rgba(0, 0, 0, .2), 0 4px 6px -2px rgba(0, 0, 0, .05);
+  --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, .15), 0 8px 10px -6px rgba(0, 0, 0, .1);
+
+  --radius: 12px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
+  --motion-fast: 130ms;
+  --motion-panel: 180ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

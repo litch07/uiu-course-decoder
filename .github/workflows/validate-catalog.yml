@@ -23,7 +23,7 @@ jobs:
           node-version: '24'
 
       - name: Validate runtime schema and prerequisite graph
-        run: node scripts/validate_catalog.js
+        run: node scripts/validate-catalog.js
 
       - name: Run extension tests
         run: node --test

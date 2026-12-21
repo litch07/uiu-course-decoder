@@ -57,7 +57,7 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 3. Open a pull request against `main`. List the course codes and fields that changed. Include the UIU source and your validation result. For curriculum changes, name the program and curriculum version.
 
 ```sh
-node scripts/validate_catalog.js
+node scripts/validate-catalog.js
 ```
 
 The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same validator on pull requests to `main`. It checks record formats, missing prerequisite references, and cycles. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
@@ -91,14 +91,31 @@ Use uppercase course codes with a space between the prefix and number. This reco
 
 The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
 
+## Find your way around the code
+
+The extension runs as ES modules straight from the repository root, with no build step. The tests and the validator run on Node.js 24, the version CI uses.
+
+| Path | What it holds |
+| --- | --- |
+| `manifest.json` | The extension manifest. Its version names the release packages. |
+| `courses.json` | The shared course catalog. Installed copies download it from `main` when they check for updates. |
+| `src/background/` | The service worker that loads the catalog and registers the page scripts for enabled sites. |
+| `src/content/` | The scripts that mark course codes on UCAM, eLMS, and other enabled sites. |
+| `src/popup/` | The popup page, with one module per screen in `views/` and its styles in `styles/`. |
+| `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, plan, and exam slots. |
+| `tests/` | Tests for `node --test`. |
+| `scripts/` | The catalog validator, the release build, and the website build. |
+
 ## Test an extension change
 
 Load the checkout using the [manual installation steps](README.md#manual-installation). Verify the affected workflow in the browser and note the browser and any sample data needed to reproduce it in your pull request.
 
 ```sh
 node --test
-node scripts/validate_catalog.js
+node scripts/validate-catalog.js
 ```
+
+`npm test` and `npm run validate` run the same two commands.
 
 ## Work on the project website
 
@@ -109,7 +126,7 @@ Use the [website guide](website/README.md) to preview the landing page and stude
 Run this from the repository root with Python 3.8 or later.
 
 ```sh
-python scripts/build_release.py
+python scripts/build.py
 ```
 
 The version in `manifest.json` determines the two ZIP filenames in `dist/`. Use the Chromium ZIP for Edge, the Chrome Web Store, and other Chromium browsers. Use the Firefox ZIP for Firefox Add-ons or a temporary installation through `about:debugging`.

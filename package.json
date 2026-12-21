@@ -1,0 +1,9 @@
+{
+  "name": "uiu-course-code-decoder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate-catalog.js"
+  }
+}
