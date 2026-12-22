@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Check that the built catalog matches the files in catalog/
+        run: node scripts/build-catalog.js --check
+
       - name: Validate runtime schema and prerequisite graph
         run: node scripts/validate-catalog.js
 

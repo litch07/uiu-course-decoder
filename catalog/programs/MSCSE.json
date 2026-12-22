@@ -1,0 +1,99 @@
+{
+  "curriculum": "No version published (page of December 2026)",
+  "source": "https://cse.uiu.ac.bd/graduate-program/course-description/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites for single courses and no trimester plan are published.",
+    "The thesis (18 credits) and the project (6 credits) have no course codes on the website.",
+    "Exams have two slots a day, kept here as T1 (morning) and T2 (afternoon). They are not at the undergraduate times.",
+    "CSE 6073, CSE 6155 and CSE 6171 are in the course list but in no track."
+  ],
+  "credits": 36,
+  "categories": [
+    {
+      "name": "Bridging courses",
+      "optional": true,
+      "note": "For students without a CSE background. Which ones depends on the track.",
+      "courses": [
+        "CSE 5001", "CSE 5031", "CSE 5005", "CSE 5029", "CSE 5013", "CSE 5019", "CSE 5021", "CSE 5023",
+        "CSE 5025", "CSE 5027", "CSE 5033", "CSE 5035", "CSE 5037"
+      ]
+    },
+    { "name": "Research methodology", "note": "Mandatory from batch 181.", "courses": ["CSE 6093"] },
+    {
+      "name": "Track courses",
+      "note": "12 courses, or 10 with a 6-credit project, or 6 with an 18-credit thesis.",
+      "groups": [
+        {
+          "name": "Data Science",
+          "courses": [
+            "CSE 6207", "CSE 6023", "CSE 6197", "CSE 6209", "CSE 6211", "CSE 6213", "CSE 6215", "CSE 6115",
+            "CSE 6113", "CSE 6309", "CSE 6127", "CSE 6067", "CSE 6217", "CSE 6021", "CSE 6001", "CSE 6009",
+            "CSE 6145", "CSE 6131", "CSE 6011", "CSE 6199"
+          ]
+        },
+        {
+          "name": "Cyber Security",
+          "courses": [
+            "CSE 6127", "CSE 6177", "CSE 6179", "CSE 6299", "CSE 6301", "CSE 6183", "CSE 6185", "CSE 6187",
+            "CSE 6189", "CSE 6191", "CSE 6193", "CSE 6195", "CSE 6145", "CSE 6067", "CSE 6125", "CSE 6197",
+            "CSE 6199", "CSE 6201", "CSE 6203", "CSE 6205", "CSE 6259", "CSE 6181", "CSE 6091"
+          ]
+        },
+        {
+          "name": "Network and Communication Engineering",
+          "courses": [
+            "CSE 6259", "CSE 6127", "CSE 6125", "CSE 6299", "CSE 6301", "CSE 6065", "CSE 6119", "CSE 6121",
+            "CSE 6067", "CSE 6075", "CSE 6081", "CSE 6145", "CSE 6091", "CSE 6095", "CSE 6197", "CSE 6199",
+            "CSE 6179", "CSE 6177", "CSE 6195", "CSE 6243", "CSE 6245", "CSE 6187", "CSE 6057", "CSE 6059"
+          ]
+        },
+        {
+          "name": "Software Engineering",
+          "courses": [
+            "CSE 6147", "CSE 6237", "CSE 6003", "CSE 6005", "CSE 6087", "CSE 6007", "CSE 6031", "CSE 6039",
+            "CSE 6029", "CSE 6095", "CSE 6135", "CSE 6143", "CSE 6239", "CSE 6151", "CSE 6157", "CSE 6159",
+            "CSE 6041", "CSE 6145", "CSE 6165", "CSE 6001", "CSE 6235", "CSE 6231"
+          ]
+        },
+        {
+          "name": "Intelligent Computing",
+          "courses": [
+            "CSE 6009", "CSE 6131", "CSE 6011", "CSE 6027", "CSE 6013", "CSE 6015", "CSE 6019", "CSE 6021",
+            "CSE 6025", "CSE 6309", "CSE 6113", "CSE 6115", "CSE 6153", "CSE 6023", "CSE 6211", "CSE 6229",
+            "CSE 6221", "CSE 6225", "CSE 6213", "CSE 6241"
+          ]
+        },
+        {
+          "name": "Business Intelligence",
+          "courses": [
+            "CSE 6219", "CSE 6113", "CSE 6221", "CSE 6223", "CSE 6115", "CSE 6199", "CSE 6001", "CSE 6207",
+            "CSE 6197", "CSE 6145", "CSE 6181", "CSE 6011", "CSE 6023", "CSE 6211", "CSE 6131", "CSE 6009",
+            "CSE 6225", "CSE 6227", "CSE 6217", "CSE 6309", "CSE 6085", "CSE 6229", "CSE 6231", "CSE 6233",
+            "CSE 6195", "CSE 6235"
+          ]
+        },
+        {
+          "name": "Health Informatics",
+          "courses": [
+            "CSE 6255", "CSE 6307", "CSE 6221", "CSE 6207", "CSE 6265", "CSE 6267", "CSE 6269", "CSE 6271",
+            "CSE 6011", "CSE 6027", "CSE 6277", "CSE 6213", "CSE 6281", "CSE 6283", "CSE 6285", "CSE 6287",
+            "CSE 6289", "CSE 6291", "CSE 6293", "CSE 6295", "CSE 6297", "CSE 6309", "CSE 6253", "CSE 6153",
+            "CSE 6209", "CSE 6145", "CSE 6001", "CSE 6235", "CSE 6085", "CSE 6081", "CSE 6023", "CSE 6197",
+            "CSE 6305"
+          ]
+        },
+        {
+          "name": "Miscellaneous",
+          "note": "For any track.",
+          "courses": [
+            "CSE 6043", "CSE 6093", "CSE 6141", "CSE 6163", "CSE 6071", "CSE 6045", "CSE 6047", "CSE 6049",
+            "CSE 6247", "CSE 6249", "CSE 6251", "CSE 6253", "CSE 6255", "CSE 6257", "CSE 6303", "CSE 6167",
+            "CSE 6169"
+          ]
+        },
+        { "name": "In no track", "courses": ["CSE 6073", "CSE 6155", "CSE 6171"] }
+      ]
+    }
+  ]
+}

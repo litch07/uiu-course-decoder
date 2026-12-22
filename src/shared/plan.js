@@ -1,18 +1,11 @@
 // Exam clashes, exam days and credits for a list of courses. Pure functions.
 import { normalizeCourse } from "./catalog.js";
-import { formatSlotRange, slotRangesOverlap } from "./exam-slots.js";
 
-export function slotTime(slot, times) {
-  return Object.hasOwn(times, slot || "") ? formatSlotRange(times[slot]) : "";
-}
+/** "Day 5, Slot T3", or only the part that is known. */
+export const examLabel = (day, slot) => [day, slot && slotText(slot)].filter(Boolean).join(", ");
 
-/** "T2 (11:30 AM – 01:30 PM)", or "time not listed". */
-export function slotLabel(slot, times) {
-  const value = (slot || "").trim();
-  if (!value || /^(n\/a|none|tba)$/i.test(value)) return "time not listed";
-  const time = slotTime(value, times);
-  return value + (time ? " (" + time + ")" : "");
-}
+/** "Slot T3" or "Slot not listed" */
+export const slotText = slot => slot ? "Slot " + slot : "Slot not listed";
 
 /** "Data Structure (CSE 2215)" */
 export function courseLabel(code, catalog) {
@@ -28,64 +21,47 @@ export function sameDayExams(plan, catalog) {
     const { examDay, examSlot, name } = normalizeCourse(catalog[code]);
     if (!examDay || examDay === "In-Class") continue;
     if (!days.has(examDay)) days.set(examDay, []);
-    days.get(examDay).push({ code, slot: examSlot || "TBA", name });
+    days.get(examDay).push({ code, slot: examSlot, name });
   }
   return [...days].filter(([, courses]) => courses.length > 1)
     .map(([day, courses]) => ({ day, count: courses.length, courses }));
 }
 
-/** Exams whose times overlap: [{day, slots:[...], courses:[...]}]. */
-export function examClashes(plan, catalog, times) {
-  const clashes = [];
-  for (const { day, courses } of sameDayExams(plan, catalog)) {
-    const bySlot = new Map();
-    for (const { code, slot } of courses) {
-      if (!Object.hasOwn(times, slot)) continue;
-      if (!bySlot.has(slot)) bySlot.set(slot, []);
-      bySlot.get(slot).push(code);
-    }
-    const slots = [...bySlot.keys()].sort();
-    slots.forEach((slot, index) => {
-      const codes = bySlot.get(slot);
-      if (codes.length > 1) clashes.push({ day, slots: [slot], courses: codes });
-      for (const other of slots.slice(index + 1)) {
-        if (slotRangesOverlap(times[slot], times[other])) {
-          clashes.push({ day, slots: [slot, other], courses: [...codes, ...bySlot.get(other)] });
-        }
-      }
-    });
-  }
-  return clashes;
+/** Exams on the same day in the same slot: [{day, slot, courses:[...]}]. */
+export function examClashes(plan, catalog) {
+  return sameDayExams(plan, catalog).flatMap(({ day, courses }) => {
+    const slots = [...new Set(courses.map(course => course.slot))].filter(Boolean).sort();
+    return slots.map(slot => ({ day, slot, courses: courses.filter(course => course.slot === slot).map(course => course.code) }))
+      .filter(clash => clash.courses.length > 1);
+  });
 }
 
-/** Other planned exams on the same day as `code`, and which of them overlap in time. */
-export function examOverlap(code, plan, catalog, times) {
+/** Other planned exams on the same day as `code`, and which of them share its slot. */
+export function examOverlap(code, plan, catalog) {
   const { examDay: day, examSlot: slot } = normalizeCourse(catalog[code]);
   if (!day || day === "In-Class") return null;
   const others = [...new Set(plan)].filter(other => other !== code && normalizeCourse(catalog[other]).examDay === day);
   if (!others.length) return null;
-  const conflicts = others.filter(other => slotRangesOverlap(times[slot], times[normalizeCourse(catalog[other]).examSlot]));
+  const conflicts = others.filter(other => slot && normalizeCourse(catalog[other]).examSlot === slot);
   return { day, slot, others, conflicts };
 }
 
 /** Notice shown on a planned course's details page, or null. */
-export function examNotice(code, plan, catalog, times) {
-  const overlap = examOverlap(code, plan, catalog, times);
+export function examNotice(code, plan, catalog) {
+  const overlap = examOverlap(code, plan, catalog);
   if (!overlap) return null;
   const { day, slot, others, conflicts } = overlap;
   if (conflicts.length) {
     return {
       kind: "danger",
-      text: "Exam time conflict on " + day + ", " + slotLabel(slot, times) + ". This exam overlaps with " +
-        conflicts.map(other => courseLabel(other, catalog)).join("; ") +
-        ". Remove or replace conflicting courses in My Courses, then check your plan again."
+      text: `Exam clash on ${examLabel(day, slot)} with ${conflicts.map(other => courseLabel(other, catalog)).join("; ")}. ` +
+        "Replace one of them in My courses, then check again."
     };
   }
-  const exams = others.map(other => courseLabel(other, catalog) + " — " + slotLabel(normalizeCourse(catalog[other]).examSlot, times));
+  const exams = others.map(other => `${courseLabel(other, catalog)}: ${slotText(normalizeCourse(catalog[other]).examSlot)}`);
   return {
     kind: "warning",
-    text: "You have " + (others.length + 1) + " exams on " + day + ". " +
-      (others.length === 1 ? "Other exam: " : "Other exams: ") + exams.join("; ") + ". Plan your preparation for this day."
+    text: `You have ${others.length + 1} exams on ${day}. ${others.length === 1 ? "Other exam" : "Other exams"}: ${exams.join("; ")}.`
   };
 }
 
@@ -108,7 +84,7 @@ export function homeExamSummary(clashes, sameDay) {
   const slotsByDay = new Map();
   for (const clash of clashes) {
     if (!slotsByDay.has(clash.day)) slotsByDay.set(clash.day, new Set());
-    clash.slots.forEach(slot => slotsByDay.get(clash.day).add(slot));
+    slotsByDay.get(clash.day).add(clash.slot);
   }
   const conflictParts = [...slotsByDay].sort((a, b) => compareDays(a[0], b[0]))
     .map(([day, slots]) => day + " (" + [...slots].sort(compareDays).join(", ") + ")");
@@ -119,7 +95,7 @@ export function homeExamSummary(clashes, sameDay) {
     full: prefix + parts.join("; ")
   } : null;
   return {
-    conflicts: compact(conflictParts, clashes.length === 1 ? "Time conflict: " : "Time conflicts: "),
+    conflicts: compact(conflictParts, clashes.length === 1 ? "Exam clash: " : "Exam clashes: "),
     sameDay: compact(dayParts, "")
   };
 }

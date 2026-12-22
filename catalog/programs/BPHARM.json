@@ -1,0 +1,59 @@
+{
+  "curriculum": "No version published (page of February 2025)",
+  "source": "https://pharmacy.uiu.ac.bd/ug-program/course-curriculum/",
+  "planSource": "https://pharmacy.uiu.ac.bd/ug-program/course-plan/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "PHR 1006L is in the lab list but not in the semester plan. It belongs in semester 2, where it makes up the 17 credits UIU gives.",
+    "PHR 1006 has 3 credits in the course list and 1 in the plan, and PHR 4013 has 1 and 3. The values that match the semester totals are used here.",
+    "The website shows the prerequisites of PHR 1008, PHR 2001 and PHR 2002 one row too early. They are corrected here, with a note on each course.",
+    "No course offering or exam routine is published."
+  ],
+  "credits": 160,
+  "categories": [
+    {
+      "name": "Pharmacy core",
+      "credits": 140,
+      "courses": [
+        "PHR 1001", "PHR 1002", "PHR 1002L", "PHR 1003", "PHR 1003L", "PHR 1004", "PHR 1005", "PHR 1005L",
+        "PHR 1006", "PHR 1007", "PHR 1008", "PHR 2001", "PHR 2001L", "PHR 2002", "PHR 2002L", "PHR 2003",
+        "PHR 2003L", "PHR 2004", "PHR 2004L", "PHR 2005", "PHR 2006", "PHR 2006L", "PHR 2007", "PHR 2007L",
+        "PHR 2008", "PHR 2009", "PHR 2009L", "PHR 2010", "PHR 2011", "PHR 3001", "PHR 3001L", "PHR 3002",
+        "PHR 3002L", "PHR 3003", "PHR 3003L", "PHR 3004", "PHR 3004L", "PHR 3005", "PHR 3006", "PHR 3006L",
+        "PHR 3007", "PHR 3007L", "PHR 3008", "PHR 3008L", "PHR 3009", "PHR 3009L", "PHR 3010", "PHR 3011",
+        "PHR 3012", "PHR 4001", "PHR 4001L", "PHR 4002", "PHR 4003", "PHR 4003L", "PHR 4004", "PHR 4004L",
+        "PHR 4005", "PHR 4006", "PHR 4007", "PHR 4008", "PHR 4008L", "PHR 4009", "PHR 4010", "PHR 4011",
+        "PHR 4012", "PHR 4013", "PHR 1006L"
+      ]
+    },
+    {
+      "name": "General education",
+      "credits": 17,
+      "courses": ["GED 1101", "GED 1102", "GED 1103", "GED 2101", "GED 2102", "GED 4101"]
+    },
+    {
+      "name": "General education, year 1 option",
+      "credits": 3,
+      "choose": 1,
+      "courses": ["GED 1104", "GED 1105", "GED 1106"]
+    },
+    {
+      "name": "Extra courses",
+      "optional": true,
+      "note": "GED 1107H is only for students without HSC mathematics. PHR 4014 is non-credit hospital training.",
+      "courses": ["GED 1107H", "PHR 4014"]
+    }
+  ],
+  "termName": "semester",
+  "planCredits": [18, 17, 22, 22, 19, 22, 18, 22],
+  "plan": [
+    ["PHR 1001", "PHR 1002", "PHR 1002L", "PHR 1003", "PHR 1003L", "GED 1101", "GED 1102", "GED 1103"],
+    ["PHR 1004", "PHR 1005", "PHR 1005L", "PHR 1006", "PHR 1007", "PHR 1008", "@General education, year 1 option"],
+    ["PHR 2001", "PHR 2001L", "PHR 2002", "PHR 2002L", "PHR 2003", "PHR 2003L", "PHR 2004", "PHR 2004L", "PHR 2005", "GED 2101"],
+    ["PHR 2006", "PHR 2006L", "PHR 2007", "PHR 2007L", "PHR 2008", "PHR 2009", "PHR 2009L", "PHR 2010", "GED 2102", "PHR 2011"],
+    ["PHR 3001", "PHR 3001L", "PHR 3002", "PHR 3002L", "PHR 3003", "PHR 3003L", "PHR 3004", "PHR 3004L", "PHR 3005"],
+    ["PHR 3006", "PHR 3006L", "PHR 3007", "PHR 3007L", "PHR 3008", "PHR 3008L", "PHR 3009", "PHR 3009L", "PHR 3010", "PHR 3011", "PHR 3012"],
+    ["PHR 4001", "PHR 4001L", "PHR 4002", "PHR 4003", "PHR 4003L", "PHR 4004", "PHR 4004L", "PHR 4005"],
+    ["PHR 4006", "PHR 4007", "PHR 4008", "PHR 4008L", "PHR 4009", "PHR 4010", "GED 4101", "PHR 4011", "PHR 4012", "PHR 4013"]
+  ]
+}

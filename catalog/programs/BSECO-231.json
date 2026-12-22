@@ -1,0 +1,212 @@
+{
+  "curriculum": "Spring 2023 to Summer 2026",
+  "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/",
+  "checked": "2026-12-22",
+  "gaps": [
+    "No trimester plan is published for this curriculum. The Fall 2026 plan pairs its codes with the older ones, but it is a plan for the newer curriculum.",
+    "The Spring 2027 offering prints other prerequisites than the curriculum for ECO 2314, ECO 2315, ECO 1334, ECO 1374, ECO 2303, ECO 3311 and ECO 3371. The curriculum is used here.",
+    "FIN 4219 is listed twice with different prerequisites.",
+    "MIS 2220, MKT 4102, MKT 4309, MKT 4313, MKT 4319, ACN 4350 and ACN 4351 have blank prerequisite cells. The catalog shows the BBA rule for them."
+  ],
+  "credits": 122,
+  "categories": [
+    {
+      "name": "General education",
+      "credits": 26,
+      "courses": [
+        "BUS 1102", "CST 1206", "ECO 1303", "ECO 1334", "BUS 2112", "ENG 1011", "ENG 1013", "BDS 1201",
+        "ECO 3360"
+      ]
+    },
+    {
+      "name": "General education, optional",
+      "credits": 9,
+      "choose": 3,
+      "courses": [
+        "ACN 1205", "ACN 1309", "BNG 1102", "MAT 1300", "ECN 3230", "ENV 3227", "ENV 2308", "FIN 2319",
+        "HRM 4357", "ITR 2311", "MGT 1307", "MKT 2320", "PAM 1301", "SOC 1105", "SOC 2306", "MIS 2220",
+        "URC 1101", "SOC 4301", "FLN 1101", "SWL 4101", "BHV 2101", "MKT 4313", "MKT 4319", "ACN 4351",
+        "ACN 4350"
+      ]
+    },
+    {
+      "name": "Core economics",
+      "credits": 57,
+      "courses": [
+        "ECO 2303", "ECO 1301", "ECO 1302", "ECO 1374", "ECO 2314", "ECO 2315", "ECO 2365", "ECO 3301",
+        "ECO 3302", "ECO 3310", "ECO 3311", "ECO 3326", "ECO 3327", "ECO 3350", "ECO 3361", "ECO 3370",
+        "ECO 3371", "ECO 4350", "ECO 4390"
+      ]
+    },
+    {
+      "name": "Open electives",
+      "credits": 27,
+      "choose": 9,
+      "note": "At least 12 credits must be ECO courses, all at 3000 level or above. 15 credits from one specialization area make a major in it.",
+      "groups": [
+        {
+          "name": "General economics",
+          "courses": [
+            "ECO 3340", "ECO 3342", "ECO 4155", "ECO 4338", "ECO 4349", "ECO 4375", "ECO 4380", "ECO 4386",
+            "ECO 4351", "ECO 4392", "ECO 4391", "ECO 3329", "ECO 4345", "ECO 4360"
+          ]
+        },
+        {
+          "name": "Quantitative Economics",
+          "courses": ["ECO 3337", "ECO 3339", "ECO 4123", "ECO 4353", "ECO 3331", "ECO 4371", "ECO 3330"]
+        },
+        {
+          "name": "International Economics and Development",
+          "courses": ["ECO 3349", "ECO 3353", "ECO 4320", "ECO 4329", "ECO 4319", "ECO 4344", "ECO 4348"]
+        },
+        {
+          "name": "Business Economics",
+          "courses": [
+            "FIN 3123", "FIN 4219", "FIN 3337", "FIN 4321", "IBS 3121", "MGT 3224", "MGT 3341", "MGT 3229",
+            "MKT 4102", "MKT 4309"
+          ]
+        },
+        {
+          "name": "Resource and Environment",
+          "courses": ["ECO 4386", "ECO 3335", "ECO 4387", "ECO 3383", "ECO 4388"]
+        },
+        {
+          "name": "Financial Economics",
+          "courses": [
+            "ECO 3351", "ECO 4379", "FIN 4117", "ECO 4346", "ECO 4356", "ECO 4357", "FIN 4219", "ECO 4358",
+            "ECO 4359"
+          ]
+        }
+      ]
+    },
+    { "name": "Guided research or internship", "credits": 3, "courses": ["ECO 4394"] },
+    {
+      "name": "Older codes in the Spring 2027 offering",
+      "optional": true,
+      "note": "From the Spring 2021 to Fall 2022 curriculum, taught together with the newer courses.",
+      "courses": ["ECO 2301", "ECO 2304", "ECO 2302", "ECO 2305"]
+    }
+  ],
+  "prerequisites": {
+    "BUS 2112": {
+      "prerequisites": ["ENG 1013"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECN 3230": {
+      "prerequisites": ["ECO 1301"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 2365": {
+      "prerequisites": ["ECO 1334", "ECO 2314"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 3310": {
+      "prerequisites": ["ECO 2315"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 3331": {
+      "prerequisites": ["ECO 2314"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 3350": {
+      "prerequisites": ["ECO 2303", "ECO 2314", "ECO 2315"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 3361": {
+      "prerequisites": ["ECO 2314"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4338": {
+      "prerequisites": ["ECO 2315"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4345": {
+      "prerequisites": ["ECO 2314", "ECO 3310", "ECO 3350"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4350": {
+      "prerequisites": ["ECO 1301", "ECO 1302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4351": {
+      "prerequisites": ["ECO 2314"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4353": {
+      "prerequisites": ["ECO 3301"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4360": {
+      "prerequisites": ["ECO 2314", "ECO 2315"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4375": {
+      "prerequisites": ["ECO 1301", "ECO 1302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4380": {
+      "prerequisites": ["ECO 1301", "ECO 1302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4386": {
+      "prerequisites": ["ECO 3301"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4390": {
+      "prerequisites": ["ECO 1374", "ECO 3371"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4391": {
+      "prerequisites": ["ECO 3301", "ECO 3302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ECO 4392": {
+      "prerequisites": ["ECO 2314"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "ENV 3227": {
+      "prerequisites": ["ECO 1303"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "FIN 2319": {
+      "prerequisites": ["ACN 1205", "ECO 1334"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "FIN 3123": {
+      "prerequisites": ["ACN 1205", "ECO 1301", "FIN 2319"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "FIN 3337": {
+      "prerequisites": ["ECO 1302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "FIN 4117": {
+      "prerequisites": ["ECO 1374", "ECO 3301", "FIN 3123"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "HRM 4357": {
+      "prerequisites": ["SOC 1105"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "IBS 3121": {
+      "prerequisites": ["ECO 1302"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "MGT 1307": {
+      "prerequisites": ["ENG 1013"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "MGT 3224": {
+      "prerequisites": ["ECO 1303", "ECO 1334"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "MGT 3229": {
+      "prerequisites": ["ECO 1302", "MGT 1307"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    },
+    "MKT 2320": {
+      "prerequisites": ["ECO 1301"],
+      "source": "https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/"
+    }
+  }
+}

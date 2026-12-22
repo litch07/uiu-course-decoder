@@ -1,0 +1,28 @@
+{
+  "curriculum": "No version published (page of December 2023)",
+  "source": "https://sohss.uiu.ac.bd/programs/mds/about-mds/mds-course-details/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites, trimester plan, course offering or exam routine are published."
+  ],
+  "credits": 39,
+  "categories": [
+    {
+      "name": "Core",
+      "credits": 27,
+      "courses": ["MDS 501", "MDS 503", "MDS 505", "MDS 510", "MDS 511", "MDS 530", "MDS 633", "MDS 686", "MDS 690"]
+    },
+    {
+      "name": "Electives",
+      "credits": 6,
+      "choose": 2,
+      "courses": ["MDS 521", "MDS 550", "MDS 605", "MDS 622", "MDS 640", "MDS 682"]
+    },
+    {
+      "name": "Thesis",
+      "credits": 6,
+      "note": "Students who skip the thesis take two more electives.",
+      "courses": ["MDS 698"]
+    }
+  ]
+}

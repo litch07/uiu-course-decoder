@@ -1,0 +1,71 @@
+{
+  "curriculum": "No version published (page of March 2024)",
+  "source": "https://msj.uiu.ac.bd/ug-program/course-curriculum/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites are published.",
+    "The Fall 2026 offering uses many codes that are not in the published curriculum. They are listed below as codes from the offering.",
+    "The curriculum calls GED 2003 Bangla Language and Literature. The offering uses GED 2003 for Social and Political Institutions and GED 2005 for Bangla."
+  ],
+  "credits": 130,
+  "categories": [
+    {
+      "name": "General",
+      "credits": 27,
+      "courses": [
+        "ENG 1001", "IOC 1001", "BDS 1001", "ENG 1002", "GED 2001", "GED 2002", "GED 2003", "SSAP 1001",
+        "GED 3004"
+      ]
+    },
+    {
+      "name": "Core: Journalism",
+      "credits": 31,
+      "courses": [
+        "MSJ 1101", "MSJ 1102", "MSJ 4001", "MSJ 2105", "MSJ 2106", "MSJ 2107", "MSJ 2108", "MSJ 2109",
+        "MSJ 3110", "MSJ 3111", "MSJ 3112", "MSJ 3113", "MSJ 3114", "MSJ 4115"
+      ]
+    },
+    {
+      "name": "Core: Media Studies",
+      "credits": 21,
+      "courses": [
+        "MSJ 1201", "MSJ 1202", "MSJ 2203", "MSJ 2204", "MSJ 2205", "MSJ 3205", "MSJ 3206", "MSJ 4207",
+        "MSJ 1104"
+      ]
+    },
+    {
+      "name": "Core: Strategic Communication and Public Relations",
+      "credits": 12,
+      "courses": ["MSJ 3301", "MSJ 3302", "MSJ 4303", "MSJ 4304", "MSJ 3406"]
+    },
+    {
+      "name": "Core: Communication",
+      "credits": 15,
+      "courses": ["MSJ 1401", "MSJ 1402", "MSJ 1403", "MSJ 1404", "MSJ 2405", "MSJ 4407"]
+    },
+    { "name": "Core: other", "credits": 9, "courses": ["MSJ 1502", "MSJ 3503", "MSJ 3504"] },
+    {
+      "name": "Core, optional",
+      "credits": 12,
+      "choose": 4,
+      "note": "One from each pair.",
+      "groups": [
+        { "name": "Pair 1", "courses": ["MSJ 2001", "MSJ 2002"] },
+        { "name": "Pair 2", "courses": ["MSJ 2003", "MSJ 2004"] },
+        { "name": "Pair 3", "courses": ["MSJ 3005", "MSJ 3006"] },
+        { "name": "Pair 4", "courses": ["MSJ 4007", "MSJ 4008"] }
+      ]
+    },
+    { "name": "Internship or project", "credits": 3, "courses": ["MSJ 4009"] },
+    {
+      "name": "Codes from the Fall 2026 offering",
+      "optional": true,
+      "note": "Newer codes the department offers. Most replace a course above, for example MSJ 1105 for MSJ 1101 and ENG 1011 for ENG 1001.",
+      "courses": [
+        "URC 1001", "MSJ 1203", "MSJ 1103", "MSJ 3101", "MSJ 2101", "MSJ 2102", "MSJ 2502", "MSJ 1301",
+        "MSJ 1105", "GED 2007", "GED 2005", "CST 1001", "ENG 1011", "ENG 1013", "BDS 1202", "MSJ 3109",
+        "MSJ 3204"
+      ]
+    }
+  ]
+}

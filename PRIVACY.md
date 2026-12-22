@@ -30,7 +30,7 @@ A schedule loaded on the UCAM page is kept on your device until you save or disc
 | --- | --- |
 | Display mode, appearance, enabled websites, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
 | My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
-| Courses planned for the next trimester, and exam slot times | Shows credits and exam overlaps. |
+| Courses planned for the next trimester | Shows credits and exam clashes. |
 | Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
 | Downloaded course data, academic calendars, update status, and the catalog before the last update | Keeps course data current and lets you undo an update. |
 

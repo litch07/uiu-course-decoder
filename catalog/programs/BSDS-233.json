@@ -1,0 +1,109 @@
+{
+  "curriculum": "Fall 2023 onward (233)",
+  "source": "https://datascience.uiu.ac.bd/wp-content/uploads/sites/11/2025/08/Data_Science_Curriculum-233.pdf",
+  "planSource": "https://datascience.uiu.ac.bd/ug-program/course-plan/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "The curriculum PDF lists no prerequisite for several courses that the course plan and the Spring 2027 offering give one. The newer pages are used here.",
+    "PMG 4101, CSE 4531, CSE 4337 and CSE 3811 have no prerequisite in the BSDS documents, but BSCSE requires one.",
+    "Only the Option I and II electives in the Spring 2027 offering have published prerequisites."
+  ],
+  "credits": 138,
+  "categories": [
+    { "name": "Language", "credits": 6, "courses": ["ENG 1011", "ENG 1013"] },
+    { "name": "Sciences", "credits": 7, "courses": ["PHY 2105", "PHY 2106", "BIO 3107"] },
+    { "name": "Humanities", "credits": 2, "courses": ["BDS 1201"] },
+    {
+      "name": "Humanities, optional",
+      "credits": 9,
+      "choose": 3,
+      "courses": [
+        "SOC 2102", "TEC 2499", "ECO 4101", "PMG 4101", "ACT 2111", "SOC 4101", "IPE 3401", "BAN 2501",
+        "URC 1101", "SOC 4301", "FLN 1101", "SWL 4101", "BHV 2101", "MKT 4313", "PSY 2101", "GED 1005"
+      ]
+    },
+    { "name": "Mathematics", "credits": 12, "courses": ["MATH 1151", "MATH 1153", "MATH 2107", "MATH 2205"] },
+    { "name": "Core: programming", "credits": 8, "courses": ["DS 1501", "DS 1502", "DS 1115", "DS 1116"] },
+    { "name": "Core: statistics", "credits": 9, "courses": ["DS 3101", "DS 4523", "DS 2251"] },
+    {
+      "name": "Core: computing",
+      "credits": 15,
+      "courses": ["CSE 2213", "CSE 2215", "CSE 2216", "CSE 2217", "CSE 2218", "CSE 3521", "CSE 3522"]
+    },
+    {
+      "name": "Core: systems and development, optional",
+      "credits": 6,
+      "choose": 2,
+      "courses": ["CSE 4511", "CSE 3411", "CSE 3421", "CSE 4197", "CSE 4587", "CSE 4531"]
+    },
+    {
+      "name": "Core: data science and analytics",
+      "credits": 34,
+      "courses": [
+        "DS 1101", "DS 3885", "DS 4217", "DS 3521", "DS 3522", "DS 4891", "DS 4892", "DS 4889", "DS 4817",
+        "DS 4211", "DS 4491", "DS 3881", "DS 3120"
+      ]
+    },
+    {
+      "name": "Option I: Advanced Data Science and Computing",
+      "credits": 12,
+      "choose": 4,
+      "courses": [
+        "DS 4213", "DS 4215", "DS 4219", "DS 4221", "DS 4223", "DS 4225", "DS 4227", "DS 4229", "CSE 4337",
+        "CSE 3811", "DS 4821", "DS 4823", "DS 4825", "DS 4921"
+      ]
+    },
+    {
+      "name": "Option II: Application Area",
+      "credits": 12,
+      "choose": 4,
+      "courses": [
+        "DS 4111", "DS 4113", "DS 4115", "DS 4117", "DS 4119", "DS 4121", "DS 4123", "DS 4125", "DS 4127",
+        "DS 4129", "DS 4131", "DS 4923"
+      ]
+    },
+    { "name": "Capstone Project", "credits": 6, "courses": ["DS 4000A", "DS 4000B", "DS 4000C"] }
+  ],
+  "planCredits": [9, 10, 13, 13, 10, 11, 12, 12, 12, 14, 11, 11],
+  "plan": [
+    ["DS 1501", "DS 1502", "ENG 1011", "BDS 1201"],
+    ["DS 1115", "DS 1116", "ENG 1013", "MATH 1151"],
+    ["DS 1101", "BIO 3107", "MATH 2107", "PHY 2105", "PHY 2106"],
+    ["CSE 2215", "CSE 2216", "MATH 1153", "CSE 2213", "@Humanities, optional"],
+    ["CSE 2217", "CSE 2218", "MATH 2205", "DS 3885"],
+    ["CSE 3521", "CSE 3522", "DS 3101", "DS 3521", "DS 3522"],
+    ["DS 4889", "DS 4523", "DS 4891", "DS 4892", "DS 3120"],
+    ["DS 4491", "DS 2251", "@Core: systems and development, optional", "DS 3881"],
+    ["DS 4211", "@Core: systems and development, optional", "@Option I: Advanced Data Science and Computing", "@Option II: Application Area"],
+    ["DS 4000A", "DS 4217", "@Option I: Advanced Data Science and Computing", "@Option II: Application Area", "DS 4817"],
+    ["DS 4000B", "@Humanities, optional", "@Option I: Advanced Data Science and Computing", "@Option II: Application Area"],
+    ["DS 4000C", "@Humanities, optional", "@Option I: Advanced Data Science and Computing", "@Option II: Application Area"]
+  ],
+  "prerequisites": {
+    "CSE 2215": {
+      "prerequisites": ["DS 1115", "DS 1116"],
+      "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
+    },
+    "CSE 2216": {
+      "prerequisites": ["DS 1115", "DS 1116"],
+      "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
+    },
+    "CSE 2217": {
+      "prerequisites": ["CSE 2215", "CSE 2216"],
+      "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
+    },
+    "CSE 2218": {
+      "prerequisites": ["CSE 2215", "CSE 2216"],
+      "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
+    },
+    "CSE 3811": { "prerequisites": [], "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/" },
+    "CSE 4337": { "prerequisites": [], "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/" },
+    "CSE 4531": { "prerequisites": [], "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/" },
+    "CSE 4587": {
+      "prerequisites": ["CSE 4511"],
+      "source": "https://datascience.uiu.ac.bd/wp-content/uploads/sites/11/2026/12/BSDS-Course-Offering-Spring-27.pdf"
+    },
+    "MKT 4313": { "prerequisites": [], "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/" },
+    "PMG 4101": { "prerequisites": [], "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/" }
+  }
+}

@@ -97,7 +97,7 @@ function renderPlanCard() {
   const next = comingClass();
   $("#homeNextClass").hidden = !next;
   $("#homeNextClass").textContent = next ? `Next: ${next.code}, ${next.label}` : "";
-  const summary = homeExamSummary(examClashes(state.mine, state.catalog, state.slotTimes), sameDayExams(state.mine, state.catalog));
+  const summary = homeExamSummary(examClashes(state.mine, state.catalog), sameDayExams(state.mine, state.catalog));
   for (const [id, part] of [["#homeClashBadge", summary.conflicts], ["#homeSameDayBadge", summary.sameDay]]) {
     const badge = $(id);
     badge.hidden = !part;

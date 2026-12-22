@@ -1,0 +1,12 @@
+{
+  "programs": ["BGE"],
+  "term": "261",
+  "complete": true,
+  "published": "2026-01",
+  "source": "https://bge.uiu.ac.bd/wp-content/uploads/sites/17/2026/01/Course-CodeA2.jpg",
+  "courses": [
+    "BDS 1202", "MATH 1105", "ENG 1011", "PHY 1203", "CSE 2001", "CHEM 2103", "CHEM 1103", "BGE 1003",
+    "BGE 2003", "BGE 2001", "BGE 1008", "BGE 1010", "BGE 2006", "BGE 1002", "BGE 2002", "BGE 2004",
+    "BGE 1001", "BGE 1004", "BGE 2008"
+  ]
+}

@@ -708,27 +708,6 @@
         <p class="hint" id="sitePatternHint">To include subdomains, use <code>*.uiu.ac.bd</code>.</p>
       </section>
 
-      <section class="card settings-card" aria-labelledby="slotsTitle">
-        <h2 id="slotsTitle"><svg class="icon"><use href="#i-clock"/></svg>Exam slot times</h2>
-        <p class="hint">Match these times to your UCAM routine. They apply to exam times and clash warnings on this device.</p>
-        <form id="slotForm" novalidate>
-          <fieldset class="slot-fields">
-            <legend class="sr-only">Start and end times by slot</legend>
-            <div class="slot-grid">
-              <span aria-hidden="true">Slot</span><span aria-hidden="true">Start time</span><span aria-hidden="true">End time</span>
-              <strong>T1</strong><input class="input" type="time" name="T1-start" aria-label="T1 start time" required><input class="input" type="time" name="T1-end" aria-label="T1 end time" required>
-              <strong>T2</strong><input class="input" type="time" name="T2-start" aria-label="T2 start time" required><input class="input" type="time" name="T2-end" aria-label="T2 end time" required>
-              <strong>T3</strong><input class="input" type="time" name="T3-start" aria-label="T3 start time" required><input class="input" type="time" name="T3-end" aria-label="T3 end time" required>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-save" id="saveSlotsBtn" disabled>Save times</button>
-              <button type="button" class="btn btn-secondary" id="defaultSlotsBtn">Load defaults</button>
-            </div>
-          </fieldset>
-          <p class="form-msg" id="slotMsg" role="status" hidden></p>
-        </form>
-      </section>
-
       <section class="card settings-card" aria-labelledby="dataTitle">
         <h2 id="dataTitle"><svg class="icon"><use href="#i-sync"/></svg>Course data</h2>
         <p class="hint">New course data is checked and installed automatically. Your own courses and edits stay saved.</p>

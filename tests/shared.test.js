@@ -3,8 +3,7 @@ import test from "node:test";
 import {
   cleanAliases, codeInText, courseCode, describeChanges, findCode, parseJson, prerequisiteGraph, searchCatalog
 } from "../src/shared/catalog.js";
-import { formatSlotRange, isValidSlotRange, normalizeSlotTimes, slotRangesOverlap } from "../src/shared/exam-slots.js";
-import { creditSummary, examClashes, homeExamSummary, sameDayExams } from "../src/shared/plan.js";
+import { creditSummary, examClashes, examLabel, examNotice, examOverlap, homeExamSummary, sameDayExams } from "../src/shared/plan.js";
 import { isHostEnabled, normalizeSiteInput, originPattern, sitePatterns } from "../src/shared/sites.js";
 import { buildCourseReport } from "../src/shared/report.js";
 
@@ -30,24 +29,6 @@ test("reports a curriculum-only change and retains both source values", () => {
   }]);
   assert.deepEqual(describeChanges(record(first), record(first)), []);
   assert.equal(describeChanges(record(first), "Data Structures")[0].newVal, "No separate rule");
-});
-
-test("uses the default exam ranges when settings are missing or invalid", () => {
-  const times = normalizeSlotTimes({ T1: { start: "08:30", end: "10:30" }, T2: { start: "13:30", end: "11:30" }, T4: { start: "17:00", end: "18:00" } });
-  assert.deepEqual(times, { T1: { start: "08:30", end: "10:30" }, T2: { start: "11:30", end: "13:30" }, T3: { start: "14:00", end: "16:00" } });
-  assert.equal(formatSlotRange(times.T3), "02:00 PM – 04:00 PM");
-  assert.equal(formatSlotRange(times.T2), "11:30 AM – 01:30 PM");
-});
-
-test("requires valid, forward ranges and distinguishes overlap from adjacent slots", () => {
-  const first = { start: "09:00", end: "11:00" };
-  assert.equal(isValidSlotRange(first), true);
-  assert.equal(isValidSlotRange({ start: "24:01", end: "23:50" }), false);
-  assert.equal(isValidSlotRange({ start: "09:00", end: "09:00" }), false);
-  assert.equal(isValidSlotRange({ start: "09:00" }), false);
-  assert.equal(slotRangesOverlap(first, { start: "10:45", end: "12:00" }), true);
-  assert.equal(slotRangesOverlap(first, { start: "11:00", end: "13:00" }), false);
-  assert.equal(slotRangesOverlap(first, undefined), false);
 });
 
 test("normalizes course codes", () => {
@@ -80,7 +61,6 @@ test("rejects duplicate JSON keys", () => {
 });
 
 test("finds same-day exams, clashes and credits", () => {
-  const times = normalizeSlotTimes();
   const catalog = {
     "A 1": { name: "One", examDay: "Day 1", examSlot: "T1", credits: 3 },
     "A 2": { name: "Two", examDay: "Day 1", examSlot: "T1" },
@@ -88,9 +68,28 @@ test("finds same-day exams, clashes and credits", () => {
   };
   const plan = ["A 1", "A 2", "A 3"];
   assert.deepEqual(sameDayExams(plan, catalog)[0].count, 3);
-  assert.deepEqual(examClashes(plan, catalog, times), [{ day: "Day 1", slots: ["T1"], courses: ["A 1", "A 2"] }]);
+  assert.deepEqual(examClashes(plan, catalog), [{ day: "Day 1", slot: "T1", courses: ["A 1", "A 2"] }]);
   assert.equal(creditSummary(plan, catalog).label, "4.5 known credits · 1 missing");
-  assert.equal(homeExamSummary(examClashes(plan, catalog, times), sameDayExams(plan, catalog)).conflicts.label, "Time conflict: Day 1 (T1)");
+  assert.equal(homeExamSummary(examClashes(plan, catalog), sameDayExams(plan, catalog)).conflicts.label, "Exam clash: Day 1 (T1)");
+});
+
+test("the same day and slot is a clash, another or a missing slot is only the same day", () => {
+  const catalog = {
+    "A 1": { name: "One", examDay: "Day 5", examSlot: "T3" }, "A 2": { name: "Two", examDay: "Day 5", examSlot: "T3" },
+    "A 3": { name: "Three", examDay: "Day 5", examSlot: "T4" }, "A 4": { name: "Four", examDay: "Day 5" }, "A 5": { name: "Five", examDay: "Day 5" },
+    "A 6": { name: "Lab", examDay: "In-Class" }, "A 7": { name: "Alone", examDay: "Day 2", examSlot: "T3" }
+  };
+  assert.deepEqual(examOverlap("A 1", ["A 2", "A 3", "A 4", "A 7"], catalog), { day: "Day 5", slot: "T3", others: ["A 2", "A 3", "A 4"], conflicts: ["A 2"] });
+  assert.deepEqual(examOverlap("A 4", ["A 5"], catalog).conflicts, [], "two missing slots are not a clash");
+  assert.deepEqual(examClashes(["A 3", "A 4", "A 5"], catalog), []);
+  assert.equal(examOverlap("A 6", ["A 1"], catalog), null);
+  assert.equal(examOverlap("A 7", ["A 1"], catalog), null);
+  assert.equal(examLabel("Day 5", "T3"), "Day 5, Slot T3");
+  assert.equal(examLabel("Day 5", ""), "Day 5");
+  assert.deepEqual(examNotice("A 1", ["A 2", "A 3"], catalog),
+    { kind: "danger", text: "Exam clash on Day 5, Slot T3 with Two (A 2). Replace one of them in My courses, then check again." });
+  assert.deepEqual(examNotice("A 1", ["A 3", "A 4"], catalog),
+    { kind: "warning", text: "You have 3 exams on Day 5. Other exams: Three (A 3): Slot T4; Four (A 4): Slot not listed." });
 });
 
 test("matches enabled websites and their permission patterns", () => {

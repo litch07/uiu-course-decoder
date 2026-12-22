@@ -1,0 +1,14 @@
+{
+  "programs": ["ENG"],
+  "term": "263",
+  "complete": true,
+  "published": "2026-09",
+  "source": "https://english.uiu.ac.bd/wp-content/uploads/sites/15/2026/09/Pre-Adsining-Notice-263.pdf",
+  "courses": [
+    "ENG 1011", "ENG 1102", "BDS 1202", "ENG 1013", "ENG 1103", "CSE 1105", "ENG 1202", "ENG 1203",
+    "ENG 1205", "GED 2005", "ENG 2101", "ENG 2201", "GED 2103", "ENG 2102", "ENG 2103", "ENG 2104",
+    "ENG 2205", "ENG 2202", "ENG 2203", "ENG 2206", "ENG 3101", "GED 3101", "ENG 3105", "ENG 3201",
+    "ENG 3203", "ENG 3102", "ENG 3205", "ENG 3202", "ENG 3104", "GED 3202", "ENG 3204", "ENG 4201A",
+    "ENG 4103", "ENG 4210"
+  ]
+}

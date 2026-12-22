@@ -1,0 +1,97 @@
+{
+  "curriculum": "Fall 2026 onward (263)",
+  "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf",
+  "planSource": "https://sobe.uiu.ac.bd/economics/course-plan/",
+  "checked": "2026-12-22",
+  "gaps": [
+    "The Spring 2027 offering prints other prerequisites than the curriculum for ECO 2316, ECO 2319, ECO 1335 and ECO 3374. The curriculum is used here.",
+    "ECO 4373 lists ECO 3306 twice, probably instead of a second course."
+  ],
+  "credits": 122,
+  "categories": [
+    {
+      "name": "General education",
+      "credits": 29,
+      "courses": [
+        "BUS 1102", "ACN 1205", "CST 1206", "ECO 1304", "ECO 1335", "BUS 2112", "ENG 1011", "ENG 1013",
+        "BDS 1201", "ECO 3362"
+      ]
+    },
+    {
+      "name": "General education, optional",
+      "credits": 6,
+      "choose": 2,
+      "courses": ["ACN 1309", "ECN 3230", "MGT 1307", "MKT 2320", "SOC 1105", "ECO 2313", "FIN 4332", "GED 4003"]
+    },
+    {
+      "name": "Core economics",
+      "credits": 54,
+      "courses": [
+        "ECO 1301", "ECO 1302", "ECO 1376", "ECO 2307", "ECO 2316", "ECO 2319", "ECO 2365", "ECO 3305",
+        "ECO 3306", "ECO 3310", "ECO 3313", "ECO 3325", "ECO 3350", "ECO 3361", "ECO 3373", "ECO 3374",
+        "ECO 4350", "ECO 4390"
+      ]
+    },
+    { "name": "Foundations of finance", "credits": 3, "choose": 1, "courses": ["ECO 2320", "FIN 2319"] },
+    {
+      "name": "Open electives",
+      "credits": 27,
+      "choose": 9,
+      "courses": [
+        "ECO 3103", "ECO 3318", "ECO 3331", "ECO 3332", "ECO 3333", "ECO 4338", "ECO 4340", "ECO 4341",
+        "ECO 4345", "ECO 4347", "ECO 4351", "ECO 4352", "ECO 4353", "ECO 4360", "ECO 4370", "ECO 4373",
+        "ECO 4375", "ECO 4376", "ECO 4380", "ECO 4386", "ECO 4391", "ECO 4392", "ECO 4399"
+      ]
+    },
+    {
+      "name": "Research monograph or internship",
+      "credits": 3,
+      "choose": 1,
+      "courses": ["ECO 4396", "ECO 4397"]
+    }
+  ],
+  "plan": [
+    ["ECO 1304", "ECO 1301", "ENG 1011"],
+    ["ECO 1335", "ENG 1013", "ECO 1302"],
+    ["ECO 2307", "CST 1206", "BDS 1201", "BUS 1102"],
+    ["ECO 1376", "ECO 2316", "ECO 2319"],
+    ["ECO 3305", "ECO 3306", "BUS 2112"],
+    ["ECO 3362", "ECO 3310", "ECO 2365"],
+    ["ECO 3350", "ECO 3373", "ACN 1205", "@Open electives"],
+    ["ECO 3325", "ECO 3374", "@Open electives", "@Open electives"],
+    ["ECO 3361", "@Foundations of finance", "@Open electives", "@General education, optional"],
+    ["ECO 3313", "ECO 4350", "@General education, optional", "@Open electives"],
+    ["ECO 4390", "@Open electives", "@Open electives", "@Open electives"],
+    ["@Research monograph or internship", "@Open electives"]
+  ],
+  "prerequisites": {
+    "BDS 1201": {
+      "prerequisites": ["ENG 1011"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "BUS 2112": {
+      "prerequisites": ["ENG 1013"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "ECN 3230": {
+      "prerequisites": ["ECO 1301"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "FIN 2319": {
+      "prerequisites": ["ACN 1205", "BUS 1102"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "FIN 4332": {
+      "prerequisites": ["ECO 1376", "ECO 2307"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "MGT 1307": {
+      "prerequisites": ["ENG 1013"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    },
+    "MKT 2320": {
+      "prerequisites": ["ECO 1301"],
+      "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/08/For-Website_Fall-2026-to-Onwards.pdf"
+    }
+  }
+}

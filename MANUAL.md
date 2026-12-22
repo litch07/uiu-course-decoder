@@ -117,23 +117,11 @@ Use **Edit details** to correct a local record, then select **Save changes**. Fo
 - **Exams** lists the usual exam day and slot of this trimester’s courses. For your real dates and rooms, select **Open my exam routine**, which opens UIU’s exam site.
 - **Plan next** is for the courses you want to take next. Search for a course to add it, or use **Plan next** on its details page. You see the total credits and any exam clashes before you register. Use UCAM for the registration itself.
 
-When a course adds another exam to a day already in your list, the confirmation lists the other exams. Check the times before selecting **Add anyway**. A **Time overlap** label identifies exams whose times overlap. **In-class assessments** are listed separately from scheduled slots.
+When a course adds another exam to a day already in your list, the confirmation lists the other exams and their slots. Two exams on the same day in the same slot are an exam clash, marked in red. Exams on the same day in different slots are marked in amber, with the number of exams on that day. The extension shows slots such as T3 and not clock times, because UIU sets the times for each routine. **In-class assessments** are listed separately from scheduled slots.
 
 | Exams | Exam clash | Clash confirmation |
 | :---: | :---: | :---: |
 | <img src="assets/img/extension/light/exams-tab.png" width="230" alt="Exams tab with the usual exam days and a link to UIU’s exam site" /> | <img src="assets/img/extension/light/exam-clash.png" width="230" alt="Plan next showing an exam clash on one day" /> | <img src="assets/img/extension/light/exam-clash-confirm.png" width="230" alt="Confirmation listing exams that overlap before a course is added" /> |
-
-### Set exam slot times
-
-Open **Settings → Exam slot times**. Match each slot to your UCAM routine and select **Save times**. The extension uses these times on the Exams and Plan next tabs and in overlap warnings. Select **Load defaults**, then **Save times**, to restore the starting values.
-
-| Slot | Start | End |
-| --- | --- | --- |
-| T1 | 9:00 AM | 11:00 AM |
-| T2 | 11:30 AM | 1:30 PM |
-| T3 | 2:00 PM | 4:00 PM |
-
-<img src="assets/img/extension/light/exam-slot-settings.png" width="280" alt="Exam slot settings with start and end times and a Save times button" />
 
 ## Manage your catalog
 
@@ -192,7 +180,7 @@ In the popup, use `Tab` and `Shift + Tab` to move between controls. Press `Esc` 
 | The UCAM exam routine still shows only codes | Choose **Inline** and reload the routine. If it uses an embedded Google Sheets schedule, check that decoding is enabled for that site too. |
 | Prerequisites don’t match your curriculum | Open **Settings → My program** and choose your program. If it is already correct, check the course’s prerequisite note, then [report the course](CONTRIBUTING.md#report-a-course-error) with the curriculum version. |
 | One course is missing or incorrect | Search for the code in **Course catalog**. Choose **Settings → Course data → Check now**, edit your local record, or [report the course](CONTRIBUTING.md#report-a-course-error). |
-| Times differ from the UCAM routine | Open **Exam slot times** and confirm the start and end time for each slot. |
+| No exam times are shown | The catalog holds the usual exam day and slot, not clock times. Select **Open my exam routine** on the **Exams** tab for your real dates, times, and rooms. |
 | A marked code on your phone has no hover card | Tap the code once or choose **Inline** to read names in the table. Mobile installation depends on whether your browser offers the add-on for your device. |
 
 If a problem persists, open a [GitHub issue](https://github.com/litch07/uiu-course-decoder/issues) with your browser, extension version from **Settings → About**, the affected page, and the decoding mode. Remove names, student IDs, and grades from screenshots before sharing them.

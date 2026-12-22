@@ -1,0 +1,86 @@
+{
+  "curriculum": "Spring 2025 onward",
+  "source": "https://ce.uiu.ac.bd/wp-content/uploads/sites/7/2026/05/Curriculum-BSCE-2025.pdf",
+  "checked": "2026-12-16",
+  "gaps": [
+    "Only 11 courses have a published prerequisite.",
+    "The website's course sequence page still shows the older two-semester plan. The 2025 curriculum PDF is used here.",
+    "The PDF's course details say URC 1103 and MGT 3101 where its course list says URC 1101 and MGT 3107.",
+    "No course offering or exam routine is published.",
+    "The plan names ACT 2111, ECO 4101 and SDV 1107 as the three optional general education courses."
+  ],
+  "credits": 151.5,
+  "categories": [
+    { "name": "Language", "credits": 6, "courses": ["ENG 1011", "ENG 1013"] },
+    { "name": "Mathematics", "credits": 12, "courses": ["MATH 1101", "MATH 1201", "MATH 2101", "MATH 2103"] },
+    { "name": "General education", "credits": 2, "courses": ["BDS 1201"] },
+    {
+      "name": "General education, optional",
+      "credits": 9,
+      "choose": 3,
+      "courses": [
+        "SDV 1107", "ACT 2111", "ECO 4101", "IPE 3401", "PSY 2101", "BAN 2501", "URC 1101", "MGT 3107",
+        "SOC 4101"
+      ]
+    },
+    { "name": "Basic sciences", "credits": 9, "courses": ["PHY 1201", "CHEM 1211", "PHY 1202", "CHEM 1212"] },
+    {
+      "name": "Civil engineering basics",
+      "credits": 37.5,
+      "courses": [
+        "CE 1101", "CE 1201", "CE 2101", "CE 2111", "CE 2171", "CE 2201", "CE 2203", "CE 2211", "CE 1100",
+        "CE 1200", "CE 1202", "CE 2100", "CE 2102", "CE 2104", "CE 2172", "CE 2200", "CE 2212"
+      ]
+    },
+    {
+      "name": "Core: structural",
+      "credits": 16.5,
+      "courses": ["CE 3111", "CE 3113", "CE 3211", "CE 4111", "CE 3112", "CE 3212", "CE 4110"]
+    },
+    { "name": "Core: environmental", "credits": 7.5, "courses": ["CE 3131", "CE 3231", "CE 3132"] },
+    { "name": "Core: geotechnical", "credits": 7.5, "courses": ["CE 3241", "CE 4141", "CE 3242"] },
+    { "name": "Core: transportation", "credits": 7.5, "courses": ["CE 3251", "CE 4151", "CE 4152"] },
+    {
+      "name": "Core: water resources",
+      "credits": 10.5,
+      "courses": ["CE 2271", "CE 3171", "CE 4171", "CE 3172"]
+    },
+    {
+      "name": "Electives",
+      "credits": 8,
+      "choose": 4,
+      "note": "Two from each of two divisions.",
+      "groups": [
+        {
+          "name": "Structural Engineering",
+          "courses": ["CE 4211", "CE 4213", "CE 4215", "CE 4217", "CE 4219", "CE 4221"]
+        },
+        { "name": "Environmental Engineering", "courses": ["CE 4231", "CE 4233", "CE 4235"] },
+        { "name": "Geotechnical Engineering", "courses": ["CE 4241", "CE 4243", "CE 4245"] },
+        { "name": "Transportation Engineering", "courses": ["CE 4251", "CE 4253", "CE 4255"] },
+        {
+          "name": "Water Resources Engineering",
+          "courses": ["CE 4271", "CE 4273", "CE 4275", "CE 4277", "CE 4279"]
+        }
+      ]
+    },
+    { "name": "Civil engineering practices", "credits": 7.5, "courses": ["CE 3201", "CE 4201", "CE 4202"] },
+    { "name": "Final Year Design Project", "credits": 6, "courses": ["CE 4100A", "CE 4100B", "CE 4100C"] },
+    { "name": "Other engineering", "credits": 5, "courses": ["EEE 1201", "CSE 2100", "ARCH 3200"] }
+  ],
+  "planCredits": [12.5, 12, 12.5, 13.5, 13.5, 13.5, 12, 12, 13.5, 12.5, 12, 12],
+  "plan": [
+    ["ENG 1011", "MATH 1101", "BDS 1201", "CE 1201", "CE 1100"],
+    ["ENG 1013", "CE 1101", "CHEM 1211", "CHEM 1212", "CE 1200"],
+    ["PHY 1201", "MATH 1201", "EEE 1201", "PHY 1202", "CSE 2100", "CE 1202"],
+    ["MATH 2101", "CE 2101", "CE 2111", "ACT 2111", "CE 2102"],
+    ["MATH 2103", "CE 2171", "ECO 4101", "CE 2203", "CE 2172"],
+    ["CE 2201", "CE 2211", "CE 2271", "CE 2200", "CE 2104", "CE 2212"],
+    ["CE 3111", "CE 3113", "CE 3131", "CE 3132", "CE 2100"],
+    ["CE 4111", "CE 3241", "CE 3251", "CE 3242", "CE 3112"],
+    ["CE 3231", "CE 4141", "CE 3171", "SDV 1107", "CE 3172"],
+    ["CE 3201", "CE 3211", "CE 4151", "CE 4110", "CE 4100A"],
+    ["CE 4171", "@Electives", "@Electives", "CE 3212", "CE 4152", "CE 4100B"],
+    ["CE 4201", "@Electives", "@Electives", "ARCH 3200", "CE 4202", "CE 4100C"]
+  ]
+}

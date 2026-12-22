@@ -52,43 +52,76 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 
 ## Edit the shared catalog in a pull request
 
-1. Fork the repository, create a branch, and edit [`courses.json`](courses.json). Limit changes to courses covered by your sources.
-2. Run both commands below from the repository root. The first checks the catalog. The second updates `data/meta.json`, the list of checksums that installed copies use to find and verify new data, so commit that file too. Review any warnings, including cross-program prerequisites. A warning can describe a valid requirement. Check it against the applicable curriculum.
-3. Open a pull request against `main`. List the course codes and fields that changed. Include the UIU source and your validation result. For curriculum changes, name the program and curriculum version.
+The catalog is kept in small files in [`catalog/`](catalog/README.md). Two scripts turn them into the files installed copies download. Do not edit `courses.json`, `data/programs.json`, `data/offerings.json`, or the pages in `catalog/pages/` by hand.
+
+1. Fork the repository, create a branch, and edit the file that holds what you want to correct. Limit changes to courses covered by your sources.
+
+   | To change | Edit |
+   | --- | --- |
+   | A course’s title, credits, or usual prerequisites | The department file with its code prefix, in `catalog/departments/` |
+   | A prerequisite that is different in one program | `prerequisites` in that program’s file, in `catalog/programs/` |
+   | A program’s courses, credits, or trimester plan | The program’s file, in `catalog/programs/` |
+   | Which courses are offered in a trimester | A file in `catalog/offerings/` |
+   | An exam day or slot | `catalog/exam-days.json` |
+
+2. Run the three commands below from the repository root and commit every file they change. The first builds the catalog and its pages. The second checks it. The third updates `data/meta.json`, the list of checksums that installed copies use to find and verify new data.
+3. Review the warnings, and read the “To check” list on the page of the program you changed. A warning can describe a valid requirement or a gap in UIU’s own documents. Check it against the curriculum.
+4. Open a pull request against `main`. List the course codes and fields that changed. Include the UIU source and your validation result. For curriculum changes, name the program and curriculum version.
 
 ```sh
+node scripts/build-catalog.js
 node scripts/validate-catalog.js
 node scripts/build-meta.js
 ```
 
-The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same validator on pull requests to `main`. It checks record formats, missing prerequisite references, and cycles, and that `data/meta.json` matches the catalog. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
+The [GitHub Actions workflow](.github/workflows/validate-catalog.yml) runs the same checks on pull requests to `main`. They cover record formats, missing prerequisite references, cycles, and that the built files and `data/meta.json` match the files in `catalog/`. A title such as `fix(catalog): correct prerequisites for CSE 1111` helps reviewers identify the change.
 
-### Catalog fields
+### Department files
 
-Use uppercase course codes with a space between the prefix and number. This record shows the format used by the current catalog.
+Use uppercase course codes with a space between the prefix and number. A course goes in the file that lists its prefix.
 
 ```json
-{
-  "CSE 1111": {
-    "name": "Structured Programming Language",
-    "credits": 3,
-    "examDay": "Day 4",
-    "examSlot": "T2",
-    "prerequisites": ["CSE 1110"]
-  }
-}
+"CSE 1111": { "name": "Structured Programming Language", "credits": 3, "prerequisites": ["CSE 1110"] }
 ```
 
 | Field | What to enter |
 | --- | --- |
 | Course code (record key) | A code such as `CSE 1111` or `CSE 4000A`. |
 | `name` | The course title. |
-| `credits` | A positive number, or `null` if the value is unknown. |
-| `examDay` | A day such as `Day 4`, `In-class` for in-class evaluation, or `null` when unspecified. |
-| `examSlot` | `T1`, `T2`, or `T3`. Leave it empty or omit it for in-class or unscheduled assessments. |
-| `prerequisites` | An array of course codes in the shared catalog. Use `["None"]` only if the source confirms there are none. |
+| `credits` | A positive number. Leave it out if the value is unknown. |
+| `prerequisites` | A list of course codes from the catalog. Leave it out if none are published. Use `["None"]` only if the source confirms there are none. |
 | `prerequisiteNote` | Other requirements, such as a minimum number of completed credits. |
-| `prerequisiteVariants` | Optional map keyed by curriculum ID. Each entry contains `prerequisites` and a `source`. Use it when a curriculum has different requirements from the course’s default. The catalog currently uses `BSCSE-current` as the default CSE rule and variants such as `BSDS-233`, `AIS-231`, `BSECO-231`, `BSECO-263`, and `EMBA-211`. These IDs match the programs listed in **Settings → My program**. |
+
+### Exam days
+
+`catalog/exam-days.json` has one line per course, such as `"CSE 1111": ["Day 4", "T2"]`. Write `["Day 4"]` when no slot is published and `["In-class"]` for in-class evaluation. Slots are `T1` to `T4`. Update the list of `sources` too.
+
+### Program files
+
+The file name is the program’s ID, the same one used in `src/shared/programs.js`.
+
+| Field | What to enter |
+| --- | --- |
+| `curriculum`, `source`, `planSource`, `checked` | Which curriculum this is, the UIU page or PDF, a second link if the plan is on another page, and the date you compared them. |
+| `gaps` | What UIU’s documents leave open or contradict, one sentence each. |
+| `credits` | The credits the degree needs. Leave it out if UIU publishes no total. |
+| `categories` | `name`, `credits`, and `courses`. Add `choose` when students pick some of them, `groups` for majors or areas, `optional` for courses outside the required credits, `after` for a last requirement such as an internship, and `note` for a rule in words. |
+| `plan` | One list of course codes per trimester. Write `"@Electives"` for one course from the category named Electives. Leave it out if UIU publishes none. |
+| `planCredits` | The credits UIU prints for each trimester, if it does. |
+| `termName` | `"semester"` if the plan is by semester. |
+| `prerequisites` | Rules that differ from the department file, each with `prerequisites` and a `source`. |
+
+### Offering files
+
+Name the file by term code and program, such as `271-BSCSE-current.json`. Term codes are the two-digit year plus 1 for Spring, 2 for Summer, or 3 for Fall. The newest file of a program is used.
+
+| Field | What to enter |
+| --- | --- |
+| `programs`, `term` | The program IDs the list is for, and its term code. |
+| `complete` | `false` when UIU has published only a part, such as an exam routine. |
+| `published`, `source` | The date and link of the notice. |
+| `courses` | Every code on the list. |
+| `plan`, `notes` | Optional: the trimester the list prints for a course, and a short note such as “Offered in alternate trimesters”. |
 
 The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
 
@@ -112,7 +145,9 @@ The extension runs as ES modules straight from the repository root, with no buil
 | Path | What it holds |
 | --- | --- |
 | `manifest.json` | The extension manifest. Its version names the release packages. |
-| `courses.json` | The shared course catalog. Installed copies download it from `main` when its checksum changes. |
+| `catalog/` | The files the course catalog is made from, and a readable page per program. |
+| `courses.json` | The course catalog, made by `scripts/build-catalog.js`. Installed copies download it from `main` when its checksum changes. |
+| `data/programs.json`, `data/offerings.json` | Each program’s courses and trimester plan, and its newest list of offered courses. Made by the same script. |
 | `data/calendar/` | UIU’s academic calendars by trimester and audience, such as `263-ug.json`. Made by `scripts/import-calendar.js`. |
 | `data/sources/` | The calendar text copied from UIU’s website that those files are made from. |
 | `data/aliases.json` | Old three-digit course codes and their current codes, from UIU’s Fall 2026 mid-term exam schedules. |
@@ -120,9 +155,9 @@ The extension runs as ES modules straight from the repository root, with no buil
 | `src/background/` | The service worker that loads the catalog, checks for new data, and registers the page scripts for enabled sites. |
 | `src/content/` | The scripts that mark course codes on UCAM, eLMS, and other enabled sites. |
 | `src/popup/` | The popup page, with one module per screen in `views/` and its styles in `styles/`. |
-| `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, class import, timetable, and exam slots. |
+| `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, class import, and timetable. |
 | `tests/` | Tests for `node --test`. |
-| `scripts/` | The catalog and data validators, the calendar importer, the data list builder, the release build, and the website build. |
+| `scripts/` | The catalog builder, the catalog and data validators, the calendar importer, the data list builder, the release build, and the website build. |
 
 ## Test an extension change
 
@@ -130,11 +165,12 @@ Load the checkout using the [manual installation steps](README.md#manual-install
 
 ```sh
 node --test
+node scripts/build-catalog.js --check
 node scripts/validate-catalog.js
 node scripts/validate-data.js
 ```
 
-`npm test` runs the first command and `npm run validate` runs the other two.
+`npm test` runs the first command and `npm run validate` runs the other three.
 
 ## Work on the project website
 

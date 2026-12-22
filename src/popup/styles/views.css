@@ -463,11 +463,6 @@ button.class-card-name:hover { color: var(--accent); text-decoration: underline;
 .site-row label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-row .search-clear, .result-head .search-clear { position: static; }
 .site-empty { padding: 10px; text-align: center; font-size: 11px; color: var(--muted); }
-.slot-fields { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
-.slot-grid { display: grid; grid-template-columns: 26px 1fr 1fr; align-items: center; gap: 6px 8px; font-size: 11px; color: var(--muted); }
-.slot-grid strong { color: var(--text); font-size: 12px; }
-.slot-grid .input { min-height: 34px; padding: 6px 8px; }
-#slotForm .form-msg { margin-top: 8px; }
 .update-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .update-actions { display: flex; gap: 6px; }
 .reset-section { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }

@@ -22,7 +22,6 @@ export const KEYS = Object.freeze({
   pendingImport: "pendingImport",         // a class schedule captured on UCAM, waiting for review
   studentProfile: "studentProfile",       // { program, batch }
   welcomeDismissed: "welcomeDismissed",
-  examSlotTimes: "examSlotTimes",
   migratedFrom: "migratedFrom"            // set by migrate.js
 });
 

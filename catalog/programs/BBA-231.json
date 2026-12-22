@@ -1,0 +1,203 @@
+{
+  "curriculum": "Spring 2023 onward",
+  "source": "https://sobe.uiu.ac.bd/bba/course-summary/batch-spring-2023-to-onwards/",
+  "checked": "2026-12-22",
+  "gaps": [
+    "The course status depends on the admission batch. IBS 3121 is core up to Fall 2022 and general education from Spring 2023. ACN 4342 is an elective up to Fall 2022 and compulsory for the Accounting major from Spring 2023.",
+    "SOC 1105 and MGT 1307 have other prerequisites in the trimester plan than in the course list on the same page.",
+    "The page prints Industrial Organization as ECO 4531 in the Economics minor. The Economics curriculum has it as ECO 4351.",
+    "MKT 4314 needs MKT 3336 and BST 2216 in the Marketing list, and CST 2321 as well in the Business Analytics list."
+  ],
+  "credits": 125,
+  "categories": [
+    {
+      "name": "Core business",
+      "credits": 66,
+      "courses": [
+        "BUS 1102", "BUS 2112", "ECN 2111", "ECN 2214", "BST 1308", "BST 2216", "BMT 2113", "ACN 1205",
+        "ACN 1309", "ACN 2215", "MGT 1307", "MGT 2318", "MGT 3225", "MGT 3224", "MGT 3122", "MGT 4356",
+        "MKT 2320", "MKT 3336", "FIN 2319", "FIN 3123", "LAW 4151", "ACN 4135"
+      ]
+    },
+    {
+      "name": "General education: university requirement",
+      "credits": 8,
+      "courses": ["ENG 1011", "ENG 1013", "BDS 1201"]
+    },
+    {
+      "name": "General education: program requirement",
+      "credits": 21,
+      "courses": ["BMT 1103", "CST 1206", "SOC 1105", "MIS 2218", "CST 2321", "BUS 3339", "IBS 3121"]
+    },
+    {
+      "name": "GED electives",
+      "credits": 6,
+      "choose": 2,
+      "courses": [
+        "ENV 3227", "SOC 3228", "ECN 3230", "ECN 3343", "IBS 3338", "MGT 3341", "MGT 3340", "MGT 3229",
+        "MGT 3342", "MIS 3124", "MIS 3231", "FIN 3337", "BUS 3231", "BNG 1102", "BUS 4201", "URC 1101",
+        "MIS 2220"
+      ]
+    },
+    {
+      "name": "Major",
+      "credits": 21,
+      "choose": 7,
+      "note": "Choose one major: its five compulsory courses and two of its electives.",
+      "groups": [
+        {
+          "name": "Marketing, compulsory",
+          "courses": ["MKT 4203", "MKT 4101", "MKT 4102", "MKT 4204", "MKT 4311"]
+        },
+        {
+          "name": "Marketing, electives",
+          "courses": [
+            "MKT 4313", "MKT 4306", "MKT 4307", "MKT 4308", "MKT 4309", "MKT 4310", "MKT 4312", "MKT 4315",
+            "MKT 4314", "MKT 4319"
+          ]
+        },
+        {
+          "name": "Finance and FinTech, compulsory",
+          "courses": ["FIN 4116", "FIN 4117", "FIN 4218", "FIN 4219", "FIN 4331"]
+        },
+        {
+          "name": "Finance and FinTech, electives",
+          "courses": [
+            "FIN 4320", "FIN 4321", "FIN 4322", "FIN 4324", "FIN 4325", "FIN 4326", "FIN 4327", "FIN 4328",
+            "FIN 4330", "FIN 4329", "FIN 4323", "FIN 4332", "FIN 4333", "FIN 4334", "FIN 4335", "FIN 4336",
+            "FIN 4337"
+          ]
+        },
+        {
+          "name": "Accounting, compulsory",
+          "courses": ["ACN 4136", "ACN 4237", "ACN 4238", "ACN 4340", "ACN 4342"]
+        },
+        {
+          "name": "Accounting, electives",
+          "courses": [
+            "LAW 4339", "ACN 4343", "ACN 4344", "ACN 4345", "ACN 4346", "FIN 4320", "FIN 4323", "FIN 4218",
+            "ACN 4350", "ACN 4351", "ACN 4352", "ACN 4353"
+          ]
+        },
+        {
+          "name": "Human Resource Management, compulsory",
+          "courses": ["HRM 4152", "HRM 4153", "HRM 4269", "HRM 4270", "HRM 4366"]
+        },
+        {
+          "name": "Human Resource Management, electives",
+          "courses": [
+            "HRM 4357", "HRM 4358", "HRM 4359", "HRM 4360", "HRM 4361", "HRM 4362", "HRM 4363", "HRM 4364",
+            "HRM 4365", "HRM 4367", "HRM 4368"
+          ]
+        },
+        {
+          "name": "International Business, compulsory",
+          "courses": ["IBS 4170", "ECN 4171", "MKT 4309", "FIN 4322", "IBS 4169"]
+        },
+        {
+          "name": "International Business, electives",
+          "courses": [
+            "IBS 4372", "IBS 4373", "IBS 4374", "ECN 4375", "LAW 4376", "IBS 4377", "IBS 4378", "HRM 4363",
+            "IBS 4379"
+          ]
+        },
+        {
+          "name": "Management Information System, compulsory",
+          "courses": ["MIS 4181", "MIS 4395", "MIS 4385", "MIS 4388", "MIS 4394"]
+        },
+        {
+          "name": "Management Information System, electives",
+          "courses": [
+            "MIS 4283", "MIS 4284", "MIS 4386", "MIS 4387", "MIS 4390", "MIS 4391", "MIS 4392", "MIS 4393",
+            "MIS 4396", "MIS 4397", "MIS 4398", "MIS 4399"
+          ]
+        },
+        {
+          "name": "Supply Chain Management, compulsory",
+          "courses": ["SCM 4101", "SCM 4103", "SCM 4102", "SCM 4202", "SCM 4203"]
+        },
+        {
+          "name": "Supply Chain Management, electives",
+          "courses": [
+            "SCM 4311", "SCM 4312", "SCM 4313", "SCM 4314", "MGT 3341", "SCM 4316", "SCM 4317", "SCM 4318",
+            "SCM 4319", "SCM 4320"
+          ]
+        },
+        {
+          "name": "Business Analytics, compulsory",
+          "courses": ["BSA 4101", "BSA 4201", "BSA 4202", "BSA 4401", "BSA 4316"]
+        },
+        {
+          "name": "Business Analytics, electives",
+          "courses": [
+            "BSA 4311", "MKT 4314", "BSA 4313", "BSA 4314", "BSA 4315", "BSA 4317", "BSA 4318", "BSA 4319",
+            "BSA 4320", "BSA 4321", "BSA 4322", "BSA 4323", "FIN 4332", "FIN 4333", "BSA 4324", "HRM 4368",
+            "BSA 4102"
+          ]
+        },
+        {
+          "name": "Technology Management, compulsory",
+          "courses": ["TEM 4101", "TEM 4102", "TEM 4201", "TEM 4202", "TEM 4401"]
+        },
+        {
+          "name": "Technology Management, electives",
+          "courses": [
+            "TEM 4211", "TEM 4212", "TEM 4213", "TEM 4214", "BSA 4315", "BSA 4316", "BSA 4318", "TEM 4318",
+            "TEM 4320", "TEM 4321", "BSA 4323"
+          ]
+        },
+        {
+          "name": "Business Innovation and Entrepreneurship, compulsory",
+          "courses": ["BIE 4101", "BIE 4102", "BIE 4103", "BIE 4201", "BIE 4202"]
+        },
+        {
+          "name": "Business Innovation and Entrepreneurship, electives",
+          "courses": [
+            "BIE 4211", "BIE 4212", "BIE 4213", "BIE 4314", "BIE 4315", "BIE 4316", "BIE 4317", "BIE 4318",
+            "BIE 4401", "BIE 4319", "BIE 4320"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Internship or project",
+      "credits": 3,
+      "after": "after the 12th trimester, with 119 credits (internship) or 116 credits (project) completed",
+      "courses": ["INT 4399"]
+    },
+    {
+      "name": "Second major or minor in Economics",
+      "credits": 18,
+      "optional": true,
+      "note": "One of ECN 3230, ECN 3343 or MGT 3341 comes first. The second major adds 18 credits, the minor 15.",
+      "groups": [
+        {
+          "name": "Second major",
+          "courses": ["ECO 2314", "ECO 2315", "ECO 3370", "ECO 3371", "ECO 3301", "ECO 3302"]
+        },
+        {
+          "name": "Minor",
+          "courses": [
+            "ECO 2314", "ECO 2315", "ECO 3310", "ECO 3311", "ECO 3326", "ECO 3327", "ECO 3349", "ECO 3350",
+            "ECO 3353", "ECO 3361", "ECO 3370", "ECO 3371", "ECO 4155", "ECO 4320", "ECO 4319", "ECO 4329",
+            "ECO 4350", "ECO 4379", "ECO 3331", "ECO 4392", "ECO 4351", "ECO 4380", "ECO 4390"
+          ]
+        }
+      ]
+    }
+  ],
+  "plan": [
+    ["ENG 1011", "BUS 1102", "BMT 1103"],
+    ["ENG 1013", "CST 1206", "SOC 1105"],
+    ["BDS 1201", "ACN 1205", "MGT 1307", "BMT 2113"],
+    ["ACN 1309", "ECN 2111", "BUS 2112", "BST 1308"],
+    ["ECN 2214", "ACN 2215", "BST 2216", "MIS 2218"],
+    ["MGT 2318", "FIN 2319", "MKT 2320", "CST 2321"],
+    ["MGT 3122", "FIN 3123", "MKT 3336", "IBS 3121"],
+    ["MGT 3224", "ACN 4135", "@GED electives"],
+    ["MGT 3225", "@GED electives", "BUS 3339"],
+    ["LAW 4151", "@Major", "@Major"],
+    ["@Major", "@Major", "@Major"],
+    ["@Major", "@Major", "MGT 4356"]
+  ]
+}

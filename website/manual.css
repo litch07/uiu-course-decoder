@@ -248,29 +248,6 @@
   margin-inline: 0.85rem;
 }
 
-.manual-table {
-  width: min(calc(100% - 1.7rem), 27rem);
-  margin: 0 0.85rem 1rem;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.manual-table caption {
-  padding-bottom: 0.45rem;
-  color: var(--muted);
-  text-align: left;
-}
-
-.manual-table th,
-.manual-table td {
-  padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.manual-table thead {
-  background: var(--soft);
-}
-
 .manual-report {
   display: flex;
   flex-wrap: wrap;

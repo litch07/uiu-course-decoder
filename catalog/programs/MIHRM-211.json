@@ -1,0 +1,33 @@
+{
+  "curriculum": "Spring 2021 onward",
+  "source": "https://sobe.uiu.ac.bd/mihrm/mihrm-course-curriculum/spring-2021-and-onward-trimester/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites, trimester plan, course offering or exam routine are published."
+  ],
+  "credits": 42,
+  "categories": [
+    {
+      "name": "Foundation",
+      "credits": 18,
+      "courses": ["MIHRM 501", "MIHRM 712", "MIHRM 503", "MIHRM 502", "MIHRM 507", "MIHRM 506"]
+    },
+    { "name": "Core", "credits": 12, "courses": ["MIHRM 602", "MIHRM 704", "MIHRM 706", "MIHRM 708"] },
+    {
+      "name": "Optional courses",
+      "credits": 12,
+      "choose": 4,
+      "courses": [
+        "MIHRM 603", "MIHRM 604", "MIHRM 701", "MIHRM 702", "MIHRM 703", "MIHRM 705", "MIHRM 707",
+        "MIHRM 710", "MIHRM 711", "MIHRM 713", "MIHRM 714", "MIHRM 715", "MIHRM 716", "MIHRM 717",
+        "MIHRM 718", "MIHRM 719", "MIHRM 720"
+      ]
+    },
+    {
+      "name": "Dissertation or project",
+      "optional": true,
+      "note": "MIHRM 802 (6 credits) replaces two optional courses, and MIHRM 801 (3 credits) replaces one.",
+      "courses": ["MIHRM 801", "MIHRM 802"]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "curriculum": "Summer 2026 onward",
+  "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/04/BSCSE_Curriculum__UIU_2026.pdf",
+  "checked": "2026-12-22",
+  "gaps": [
+    "The website's course description page gives other prerequisites for CSE 1115, CSE 1116, CSE 2215, CSE 2216, CSE 3411, CSE 3521, CSE 3522, CSE 4000C and SOC 4101. The curriculum PDF and the course plan page agree with each other, so they are used here.",
+    "The Spring 2027 offering puts 11 courses one trimester earlier than this plan. The plan below is the curriculum's.",
+    "GED 1005 is on the course plan page but not in the PDF. TEC 2499 is only in the offering; the curriculum has it as GED 4003.",
+    "The credit minimums on CSE 4000A and CSE 4451 are not in the curriculum."
+  ],
+  "credits": 141,
+  "categories": [
+    { "name": "Language", "credits": 6, "courses": ["ENG 1011", "ENG 1013"] },
+    { "name": "General education", "credits": 8, "courses": ["SOC 2101", "PMG 4101", "BDS 1201"] },
+    {
+      "name": "General education, optional",
+      "credits": 9,
+      "choose": 3,
+      "courses": [
+        "ECO 4101", "SOC 4101", "ACT 2111", "IPE 3401", "GED 4003", "PSY 2101", "BDS 2201", "BAN 2501",
+        "SOC 4301", "FLN 1101", "SWL 4101", "BHV 2101", "URC 1101", "GED 1005"
+      ]
+    },
+    { "name": "Basic sciences", "credits": 7, "courses": ["PHY 2105", "PHY 2106", "BIO 3105"] },
+    { "name": "Mathematics", "credits": 12, "courses": ["MATH 1151", "MATH 2183", "MATH 2201", "MATH 2205"] },
+    {
+      "name": "Other engineering",
+      "credits": 10,
+      "courses": ["EEE 2113", "EEE 2123", "EEE 2124", "EEE 4261"]
+    },
+    {
+      "name": "Core: programming",
+      "credits": 13,
+      "courses": ["CSE 1110", "CSE 1111", "CSE 1112", "CSE 1115", "CSE 1116", "CSE 2118", "CSE 4165"]
+    },
+    {
+      "name": "Core: hardware",
+      "credits": 11,
+      "courses": ["CSE 1325", "CSE 1326", "CSE 3313", "CSE 4325", "CSE 4326"]
+    },
+    {
+      "name": "Core: logic and algorithms",
+      "credits": 14,
+      "courses": ["CSE 2213", "CSE 2215", "CSE 2216", "CSE 2217", "CSE 2218", "CSE 2233"]
+    },
+    { "name": "Core: software", "credits": 8, "courses": ["CSE 3411", "CSE 3412", "CSE 3421", "CSE 3422"] },
+    {
+      "name": "Core: systems",
+      "credits": 22,
+      "courses": [
+        "CSE 4531", "CSE 3521", "CSE 3522", "CSE 4509", "CSE 4510", "CSE 3711", "CSE 3712", "CSE 3811",
+        "CSE 3812", "CSE 4889"
+      ]
+    },
+    {
+      "name": "Electives",
+      "credits": 15,
+      "choose": 5,
+      "note": "A major is declared after at least four electives from one area.",
+      "groups": [
+        {
+          "name": "Network and Cyber Security",
+          "courses": [
+            "CSE 4121", "CSE 4759", "CSE 4123", "CSE 4125", "CSE 4127", "CSE 4129", "CSE 4131", "CSE 3715",
+            "CSE 4199", "CSE 4793", "CSE 4783", "CSE 4777", "CSE 4943", "CSE 4949", "CSE 3542"
+          ]
+        },
+        {
+          "name": "Software Engineering",
+          "courses": [
+            "CSE 4435", "CSE 4181", "CSE 4495", "CSE 4587", "CSE 4567", "CSE 4413", "CSE 4611", "CSE 4123",
+            "CSE 4945", "CSE 4871", "CSE 4299", "CSE 4133", "CSE 4451", "CSE 4485", "CSE 4519", "CSE 4523",
+            "CSE 4621", "CSE 4601", "CSE 4633", "CSE 4655", "CSE 4547", "CSE 4613", "CSE 4949", "CSE 3542"
+          ]
+        },
+        {
+          "name": "Embedded Systems and Robotics",
+          "courses": [
+            "CSE 4379", "CSE 4337", "CSE 4399", "CSE 4327", "CSE 4853", "CSE 4819", "CSE 4813", "CSE 4815",
+            "CSE 4329", "CSE 4397", "CSE 3542"
+          ]
+        },
+        {
+          "name": "Business System Engineering",
+          "courses": [
+            "CSE 4133", "CSE 4891", "CSE 4871", "CSE 4823", "CSE 4817", "CSE 4821", "CSE 4945", "CSE 4451",
+            "CSE 4941", "CSE 4765", "CSE 4949", "CSE 4499", "CSE 3542"
+          ]
+        },
+        {
+          "name": "AI and Data Science",
+          "courses": [
+            "CSE 4811", "CSE 4813", "CSE 4815", "CSE 4893", "CSE 4883", "CSE 4819", "CSE 4891", "CSE 4871",
+            "CSE 4817", "CSE 4825", "CSE 4949", "CSE 4599", "CSE 3542"
+          ]
+        }
+      ]
+    },
+    { "name": "Final Year Design Project", "credits": 6, "courses": ["CSE 4000A", "CSE 4000B", "CSE 4000C"] }
+  ],
+  "planCredits": [9, 10, 11, 11, 13, 11, 11, 12, 13, 12, 14, 14],
+  "plan": [
+    ["ENG 1011", "BDS 1201", "CSE 1110", "MATH 1151"],
+    ["ENG 1013", "CSE 1111", "CSE 1112", "CSE 2213"],
+    ["MATH 2183", "PHY 2105", "PHY 2106", "CSE 2215", "CSE 2216"],
+    ["MATH 2201", "CSE 1325", "CSE 1326", "CSE 1115", "CSE 1116"],
+    ["MATH 2205", "SOC 2101", "CSE 2217", "CSE 2218", "EEE 2113"],
+    ["CSE 3521", "CSE 3522", "CSE 4165", "EEE 2123", "EEE 2124"],
+    ["CSE 3313", "CSE 2118", "BIO 3105", "CSE 3411", "CSE 3412"],
+    ["CSE 4325", "CSE 4326", "CSE 3421", "CSE 3422", "CSE 3811", "CSE 3812"],
+    ["CSE 2233", "PMG 4101", "CSE 3711", "CSE 3712", "CSE 4889"],
+    ["CSE 4000A", "@Electives", "CSE 4509", "CSE 4510", "@General education, optional"],
+    ["CSE 4000B", "@Electives", "@Electives", "CSE 4531", "@General education, optional"],
+    ["CSE 4000C", "@Electives", "@Electives", "EEE 4261", "@General education, optional"]
+  ]
+}

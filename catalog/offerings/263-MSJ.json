@@ -1,0 +1,13 @@
+{
+  "programs": ["MSJ"],
+  "term": "263",
+  "complete": true,
+  "published": "2026-09",
+  "source": "https://msj.uiu.ac.bd/wp-content/uploads/sites/13/2026/09/Course-offer-exam-routine_-Fall-26-1.pdf",
+  "courses": [
+    "GED 2003", "MSJ 3113", "MSJ 2203", "MSJ 3406", "MSJ 1402", "URC 1001", "MSJ 1203", "MSJ 3101",
+    "MSJ 2101", "MSJ 1301", "MSJ 1105", "GED 2007", "GED 2005", "CST 1001", "ENG 1011", "ENG 1013",
+    "BDS 1202", "MSJ 3109", "MSJ 3204", "MSJ 1103", "MSJ 2102", "MSJ 2502", "MSJ 3114", "BDS 1001",
+    "MSJ 4009"
+  ]
+}

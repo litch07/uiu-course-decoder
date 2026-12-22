@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "validate": "node scripts/validate-catalog.js && node scripts/validate-data.js"
+    "validate": "node scripts/build-catalog.js --check && node scripts/validate-catalog.js && node scripts/validate-data.js"
   }
 }

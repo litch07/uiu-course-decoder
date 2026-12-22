@@ -22,11 +22,13 @@
 - Course data and the academic calendar now update by themselves: the extension checks GitHub when the browser starts and every 12 hours, downloads a file only when it changed, and checks it before use. Your own courses and edits stay on top.
 - Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses** or a date in the academic calendar, and for announcements. The toolbar icon shows a dot until you have seen it.
 - **Settings → Course data** shows the last check and the last update, with **Check now**, **See what changed**, and **Undo**.
+- The catalog is now kept as one file per department and one per program, with [readable pages](catalog/README.md) that show each program’s courses by trimester and category and what is offered.
+- Added INT 4399, the internship or project course of the BBA program.
 
 ### Under the hood
 
 - Rebuilt the extension code as small ES modules for the popup, the page scripts, and the background, with shared logic and tests in one place. Settings, saved courses, class details, and catalog edits carry over when you update from v2.2.0.
-- Removed the Markdown export of the exam routine.
+- Removed the Markdown export of the exam routine and the exam slot times in Settings. An exam clash is now two exams on the same day in the same slot. Your real dates, times, and rooms are on UIU’s exam site.
 - Two new permissions without an install warning: `alarms` for the update check and `contextMenus` for the right-click entry.
 
 ## [v2.2.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.2.0)

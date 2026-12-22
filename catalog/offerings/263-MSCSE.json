@@ -1,0 +1,12 @@
+{
+  "programs": ["MSCSE"],
+  "term": "263",
+  "complete": true,
+  "published": "2026-09",
+  "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/Course-Offerings-for-MSCSE-Program-Fall-2026-1.pdf",
+  "courses": [
+    "CSE 5001", "CSE 5031", "CSE 5023", "CSE 6009", "CSE 6023", "CSE 6025", "CSE 6027", "CSE 6259",
+    "CSE 6093", "CSE 6121", "CSE 6127", "CSE 6113", "CSE 6145", "CSE 6147", "CSE 6231", "CSE 6301",
+    "CSE 6307", "CSE 6169"
+  ]
+}

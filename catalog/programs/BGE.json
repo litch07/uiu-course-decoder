@@ -1,0 +1,44 @@
+{
+  "curriculum": "No version published (page of October 2024)",
+  "source": "https://bge.uiu.ac.bd/ug-program/course-plan/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "UIU publishes no credit total. The listed courses add up to 140 credits on its page.",
+    "The plan is for two semesters a year. The department now runs trimesters but has published no trimester plan.",
+    "The Spring 2026 offering uses ENG 1011, BDS 1202 and PHY 1203 for ENG 1105, BDS 1201 and PHY 1201.",
+    "PHY 1201 is also a Civil Engineering course with another title, and the catalog keeps that one. BDS 1201 has 3 credits here and 2 in every other program.",
+    "Prerequisites are published for seven courses only.",
+    "The Spring 2026 offering is for batches 243 to 261, so most courses after semester 4 were not due yet."
+  ],
+  "categories": [
+    {
+      "name": "Required courses",
+      "courses": [
+        "ENG 1105", "MATH 1105", "CHEM 1103", "BGE 1001", "BGE 1002", "BGE 1008", "BDS 1201", "PHY 1201",
+        "BGE 1003", "BGE 1004", "BGE 1010", "CHEM 2103", "PHY 2101", "BGE 2001", "BGE 2002", "BGE 2003",
+        "BGE 2008", "CSE 2001", "BGE 2004", "BGE 2005", "BGE 2006", "BGE 2007", "BGE 2010", "MATH 3101",
+        "BGE 3001", "BGE 3002", "BGE 3003", "BGE 3004", "BGE 3005", "BGE 3010", "CSE 3001", "BGE 3006",
+        "BGE 3007", "BGE 3008", "BGE 3009", "BGE 3012", "BGE 4001", "BGE 4002", "BGE 4003", "BGE 4004",
+        "BGE 4005", "BGE 4006", "BGE 4000", "BGE 4008", "BGE 4009", "BGE 4010", "BGE 4011", "BGE 4012",
+        "BGE 4013", "BGE 4014"
+      ]
+    },
+    {
+      "name": "Codes from the Spring 2026 offering",
+      "optional": true,
+      "note": "The department uses these for ENG 1105, BDS 1201 and PHY 1201.",
+      "courses": ["ENG 1011", "BDS 1202", "PHY 1203"]
+    }
+  ],
+  "termName": "semester",
+  "plan": [
+    ["ENG 1105", "MATH 1105", "CHEM 1103", "BGE 1001", "BGE 1002", "BGE 1008"],
+    ["BDS 1201", "PHY 1201", "BGE 1003", "BGE 1004", "BGE 1010"],
+    ["CHEM 2103", "PHY 2101", "BGE 2001", "BGE 2002", "BGE 2003", "BGE 2008"],
+    ["CSE 2001", "BGE 2004", "BGE 2005", "BGE 2006", "BGE 2007", "BGE 2010"],
+    ["MATH 3101", "BGE 3001", "BGE 3002", "BGE 3003", "BGE 3004", "BGE 3005", "BGE 3010"],
+    ["CSE 3001", "BGE 3006", "BGE 3007", "BGE 3008", "BGE 3009", "BGE 3012"],
+    ["BGE 4001", "BGE 4002", "BGE 4003", "BGE 4004", "BGE 4005", "BGE 4006", "BGE 4000"],
+    ["BGE 4008", "BGE 4009", "BGE 4010", "BGE 4011", "BGE 4012", "BGE 4013", "BGE 4014"]
+  ]
+}

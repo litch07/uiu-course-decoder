@@ -247,191 +247,191 @@
   },
   "ACT 2111": {
     "name": "Financial and Managerial Accounting",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ACT 3101": {
     "name": "Financial and Managerial Accounting",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "AIS 1201": {
     "name": "Principles of Accounting",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "AIS 1302": {
     "name": "Intermediate Accounting",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T2",
     "prerequisites": [
       "AIS 1201"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 2204": {
     "name": "Advanced Accounting I",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "AIS 1302"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 2305": {
     "name": "Theory & Practice of Taxation",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "AIS 2204"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 2306": {
     "name": "Principles of Auditing",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2204"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 3107": {
     "name": "Advanced Accounting II",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "AIS 2204"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 3208": {
     "name": "Cost Accounting",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2204"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 3209": {
     "name": "Tax Accounting and Tax Planning",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2305"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 3310": {
     "name": "Accounting Information Systems",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
     "prerequisites": [
       "AIS 3107",
       "MIS 2218"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4103": {
     "name": "Management Accounting I",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "AIS 2204",
       "AIS 3208"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4208": {
     "name": "Advanced Accounting III",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "AIS 3107"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4301": {
     "name": "Management Accounting-II",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T3",
     "prerequisites": [
       "AIS 3107",
       "AIS 4103"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4302": {
     "name": "Management Audit and Auditing Standards",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2306",
       "AIS 4103"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4303": {
     "name": "Corporate Financial Reporting",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 3107"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4346": {
     "name": "Corporate Governance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "LAW 2106"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4350": {
     "name": "Sustainability Accounting: Theory and Practice",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [
       "AIS 3208",
       "AIS 4103"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4352": {
     "name": "Human Resource Accounting",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2306"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4353": {
     "name": "Management Audit & Audit Analytics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "AIS 2306",
       "AIS 4103",
       "CST 2321"
-    ],
-    "credits": 3
+    ]
   },
   "AIS 4441": {
     "name": "Internship/Project",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "credits": 3,
     "prerequisiteNote": "No course prerequisite. Internship needs at least 119 completed credits; project needs at least 116."
   },
   "AM 610": {
@@ -506,10 +506,10 @@
   },
   "BAN 2501": {
     "name": "Bangla",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BDS 1001": {
     "name": "Bangladesh Studies",
@@ -520,10 +520,10 @@
   },
   "BDS 1201": {
     "name": "History of the Emergence of Bangladesh",
+    "credits": 2,
     "examDay": "Day 6",
     "examSlot": "T1",
     "prerequisites": [],
-    "credits": 2,
     "prerequisiteVariants": {
       "BSECO-263": {
         "prerequisites": [
@@ -542,10 +542,10 @@
   },
   "BDS 2201": {
     "name": "Bangladesh Studies",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BGE 1001": {
     "name": "General Biology",
@@ -845,10 +845,10 @@
   },
   "BHV 2101": {
     "name": "Introduction to Behavioral Science",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BIE 4101": {
     "name": "Small and Medium Business Entrepreneurship",
@@ -997,17 +997,17 @@
   },
   "BIO 3105": {
     "name": "Biology for Engineers",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BIO 3107": {
     "name": "Biology",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BM 651": {
     "name": "Banking Law and Practice",
@@ -1097,10 +1097,10 @@
   },
   "BNG 1102": {
     "name": "Bangla Language and Literature",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BSA 4101": {
     "name": "Business Database System Development",
@@ -1403,20 +1403,20 @@
   },
   "BUS 1102": {
     "name": "Introduction to Business",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "BUS 2112": {
     "name": "Business Communication",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "ENG 1013",
       "MGT 1307"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -1450,12 +1450,12 @@
   },
   "BUS 3339": {
     "name": "Business Research Methodology",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "BST 2216"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -1467,13 +1467,13 @@
   },
   "BUS 4201": {
     "name": "Employability and Entrepreneurial Success",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "MGT 3122",
       "MKT 2320"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -2008,17 +2008,17 @@
   },
   "CHE 2101": {
     "name": "Chemistry",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CHE 2102": {
     "name": "Chemistry Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "CHEM 1103": {
     "name": "Biophysical Chemistry",
@@ -2103,60 +2103,60 @@
   },
   "CSE 1110": {
     "name": "Introduction to Computer Systems",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "CSE 1111": {
     "name": "Structured Programming Language",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 1110"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 1112": {
     "name": "Structured Programming Language Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 1110"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 1115": {
     "name": "Object Oriented Programming",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 2215"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 1116": {
     "name": "Object Oriented Programming Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2216"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 1325": {
     "name": "Digital Logic Design",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 1326": {
     "name": "Digital Logic Design Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "CSE 2001": {
     "name": "Basics of Computing and Information Technology",
@@ -2174,28 +2174,29 @@
   },
   "CSE 2118": {
     "name": "Advanced Object Oriented Programming Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 1116"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 2213": {
     "name": "Discrete Mathematics",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 2215": {
     "name": "Data Structure and Algorithms I",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 1111"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Course contents print \"CSI 1111\" (typo); the course sequence says CSE 1111.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2204,17 +2205,17 @@
         ],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Course contents print \"CSI 1111\" (typo); the course sequence says CSE 1111."
+    }
   },
   "CSE 2216": {
     "name": "Data Structure and Algorithms I Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 1112"
     ],
-    "credits": 1,
+    "prerequisiteNote": "Default: current BSCSE course plan (CSE 1112). BSDS 233 uses DS 1115 and DS 1116. Earlier curricula differ; verify the curriculum that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2223,17 +2224,17 @@
         ],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 1112). BSDS 233 uses DS 1115 and DS 1116. Earlier curricula differ; verify the curriculum that applies to you."
+    }
   },
   "CSE 2217": {
     "name": "Data Structure and Algorithms II",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 2215"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2215). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2242,17 +2243,17 @@
         ],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2215). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you."
+    }
   },
   "CSE 2218": {
     "name": "Data Structure and Algorithms II Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2216"
     ],
-    "credits": 1,
+    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2216). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2261,15 +2262,14 @@
         ],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2216). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you."
+    }
   },
   "CSE 2233": {
     "name": "Theory of Computation",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 3001": {
     "name": "Software fundamentals in Computation",
@@ -2280,66 +2280,66 @@
   },
   "CSE 3313": {
     "name": "Computer Architecture",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 1325"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 3411": {
     "name": "System Analysis and Design",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 3521"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 3412": {
     "name": "System Analysis and Design Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 3522"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 3421": {
     "name": "Software Engineering",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3411"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 3422": {
     "name": "Software Engineering Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 3412"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 3521": {
     "name": "Database Management Systems",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 2215"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 3522": {
     "name": "Database Management Systems Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2216"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 3542": {
     "name": "Industry Internship",
@@ -2351,80 +2351,80 @@
   },
   "CSE 3711": {
     "name": "Computer Networks",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 2217"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 3712": {
     "name": "Computer Networks Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "CSE 3715": {
     "name": "Data Communication",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 3811": {
     "name": "Artificial Intelligence",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 2217",
       "MATH 2205"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: BSCSE curriculum (CSE 2217 and MATH 2205). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 2217 and MATH 2205). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department."
+    }
   },
   "CSE 3812": {
     "name": "Artificial Intelligence Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2218",
       "MATH 2205"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 4000A": {
     "name": "Final Year Design Project - I",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM 85 credits",
-    "credits": 2
+    "prerequisiteNote": "MINIMUM 85 credits"
   },
   "CSE 4000B": {
     "name": "Final Year Design Project - II",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 4000A"
-    ],
-    "credits": 2
+    ]
   },
   "CSE 4000C": {
     "name": "Final Year Design Project - III",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 4000A",
       "CSE 4000B"
-    ],
-    "credits": 2
+    ]
   },
   "CSE 4121": {
     "name": "Security Monitoring",
@@ -2447,12 +2447,12 @@
   },
   "CSE 4125": {
     "name": "Ethical Hacking and Network Defense",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 4531"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4127": {
     "name": "Cloud Security",
@@ -2484,38 +2484,38 @@
   },
   "CSE 4133": {
     "name": "Business Intelligence",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3411"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4165": {
     "name": "Web Programming",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 1115",
       "CSE 1116"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4181": {
     "name": "Mobile Application Development",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 4165"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4197": {
     "name": "Introduction to Internet of Things (IoT)",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 4199": {
     "name": "Special Topics",
@@ -2533,28 +2533,28 @@
   },
   "CSE 4325": {
     "name": "Microprocessors and Microcontrollers",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 3313"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4326": {
     "name": "Microprocessors and Microcontrollers Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2124"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 4327": {
     "name": "VLSI Design",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [],
-    "credits": 3,
     "prerequisiteNote": "Prerequisite information requires verification; the previous catalog entry incorrectly listed this course itself."
   },
   "CSE 4329": {
@@ -2569,29 +2569,29 @@
   },
   "CSE 4337": {
     "name": "Robotics",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3811",
       "CSE 4325"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3811 and CSE 4325). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3811 and CSE 4325). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department."
+    }
   },
   "CSE 4379": {
     "name": "Real-time Embedded Systems",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 4325"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4397": {
     "name": "Interfacing",
@@ -2604,10 +2604,10 @@
   },
   "CSE 4399": {
     "name": "Special Topics on Embedded System and Robotics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 4413": {
     "name": "Virtual Reality/Augmented Reality System Design",
@@ -2620,18 +2620,18 @@
   },
   "CSE 4435": {
     "name": "Software Architecture",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 4451": {
     "name": "Human Computer Interaction",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70",
-    "credits": 3
+    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70"
   },
   "CSE 4485": {
     "name": "Game Design and Development",
@@ -2642,12 +2642,12 @@
   },
   "CSE 4495": {
     "name": "Software Testing and Quality Assurance",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3421"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4499": {
     "name": "Special Topics",
@@ -2658,31 +2658,31 @@
   },
   "CSE 4509": {
     "name": "Operating Systems",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 2217",
       "CSE 3313"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4510": {
     "name": "Operating Systems Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2218"
-    ],
-    "credits": 1
+    ]
   },
   "CSE 4511": {
     "name": "Operating Systems and Scripting",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 2217"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4519": {
     "name": "Distributed Systems",
@@ -2702,20 +2702,20 @@
   },
   "CSE 4531": {
     "name": "Computer Security",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3711",
       "CSE 4509"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3711 and CSE 4509). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3711 and CSE 4509). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department."
+    }
   },
   "CSE 4547": {
     "name": "Multimedia Systems Design",
@@ -2737,13 +2737,13 @@
   },
   "CSE 4587": {
     "name": "Cloud Computing",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3711",
       "CSE 4509"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2772,12 +2772,12 @@
   },
   "CSE 4611": {
     "name": "Compiler Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 2233"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4613": {
     "name": "Computational Geometry",
@@ -2791,13 +2791,13 @@
   },
   "CSE 4621": {
     "name": "Computer Graphics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "MATH 2183",
       "MATH 2201"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4633": {
     "name": "Basic Graph Theory",
@@ -2838,21 +2838,21 @@
   },
   "CSE 4777": {
     "name": "Network Security",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 4531"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4783": {
     "name": "Cryptography",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 4531"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4793": {
     "name": "Advanced Network Services and Management",
@@ -2865,21 +2865,21 @@
   },
   "CSE 4811": {
     "name": "Natural Language Processing",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4813": {
     "name": "Deep Learning",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4815": {
     "name": "Large Language Model and Generative AI",
@@ -2893,12 +2893,12 @@
   },
   "CSE 4817": {
     "name": "Big Data Analytics",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4819": {
     "name": "AI for Autonomous Systems",
@@ -2952,41 +2952,41 @@
   },
   "CSE 4883": {
     "name": "Digital Image Processing",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4889": {
     "name": "Machine Learning",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3811",
       "CSE 3812",
       "MATH 2183"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4891": {
     "name": "Data Mining",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4893": {
     "name": "Introduction to Bioinformatics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CSE 4889"
-    ],
-    "credits": 3
+    ]
   },
   "CSE 4941": {
     "name": "Enterprise Systems: Concepts and Practice",
@@ -3004,10 +3004,10 @@
   },
   "CSE 4945": {
     "name": "UI: Concepts and Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CSE 4949": {
     "name": "IT Audit: Concepts and Practice",
@@ -3968,20 +3968,20 @@
   },
   "CST 1303": {
     "name": "Computer Application in Business",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "CST 2321": {
     "name": "Business Analytics",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T1",
     "prerequisites": [
       "BST 2216",
       "MIS 2218"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -3994,401 +3994,401 @@
   },
   "DS 1101": {
     "name": "Fundamentals of Data Science",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T2",
     "prerequisites": [
       "DS 1115",
       "DS 1116"
-    ],
-    "credits": 3
+    ]
   },
   "DS 1115": {
     "name": "Object Oriented Programming for Data Science",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "DS 1501",
       "DS 1502"
-    ],
-    "credits": 3
+    ]
   },
   "DS 1116": {
     "name": "Object Oriented Programming Laboratory for Data Science",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "DS 1501",
       "DS 1502"
-    ],
-    "credits": 1
+    ]
   },
   "DS 1501": {
     "name": "Programming for Data Science",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 1502": {
     "name": "Programming for Data Science Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "DS 2251": {
     "name": "Bayesian Statistics",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
     "prerequisites": [
       "DS 1101",
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "DS 3101": {
     "name": "Advanced Probability and Statistics",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 2107",
       "MATH 2205"
-    ],
-    "credits": 3
+    ]
   },
   "DS 3120": {
     "name": "Technical Report Writing and Presentation",
+    "credits": 2,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 55",
-    "credits": 2
+    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 55"
   },
   "DS 3521": {
     "name": "Data Visualization",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T1",
     "prerequisites": [
       "DS 3885"
-    ],
-    "credits": 3
+    ]
   },
   "DS 3522": {
     "name": "Data Visualization Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "DS 3885"
-    ],
-    "credits": 1
+    ]
   },
   "DS 3881": {
     "name": "Regression and Multivariate Analysis",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [
       "DS 1101",
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "DS 3885": {
     "name": "Data Wrangling",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "DS 1101"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4000A": {
     "name": "Capstone Project - I",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 85",
-    "credits": 2
+    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 85"
   },
   "DS 4000B": {
     "name": "Capstone Project - II",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "DS 4000A"
-    ],
-    "credits": 2
+    ]
   },
   "DS 4000C": {
     "name": "Capstone Project - III",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "DS 4000B"
-    ],
-    "credits": 2
+    ]
   },
   "DS 4111": {
     "name": "Genomic Data Analysis",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4113": {
     "name": "Spatial Analytics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4115": {
     "name": "Marketing Analytics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "DS 4891"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4117": {
     "name": "Computational Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4119": {
     "name": "Health Informatics",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
     "prerequisites": [
       "DS 4891"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4121": {
     "name": "Introduction to Actuarial Science",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4123": {
     "name": "Human Computer Interaction",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70",
-    "credits": 3
+    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70"
   },
   "DS 4125": {
     "name": "Medical Image and Signal Processing",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4127": {
     "name": "Computational Epidemiology",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4129": {
     "name": "Remote Sensing of Environment",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4131": {
     "name": "Precision Agriculture",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4211": {
     "name": "Deep Learning",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "DS 4889"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4213": {
     "name": "Natural Language Processing",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "DS 4889"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4215": {
     "name": "Social Media Analytics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4217": {
     "name": "Data Privacy and Ethics",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "DS 3885"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4219": {
     "name": "Game Theory",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4221": {
     "name": "Complex Systems",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4223": {
     "name": "Recommender Systems",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4225": {
     "name": "Probabilistic Graphical Models",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4227": {
     "name": "Mathematical Optimization",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4229": {
     "name": "Data Warehousing",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 3521"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4491": {
     "name": "Machine Learning Systems Design",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "DS 4889"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4523": {
     "name": "Simulation and Modeling",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 2107",
       "MATH 2205"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4817": {
     "name": "Big Data",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "CSE 3521"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4821": {
     "name": "Generative Machine Learning",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4823": {
     "name": "Reinforcement Learning",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4825": {
     "name": "Deep Learning for Computer Vision",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "DS 4211"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4889": {
     "name": "Machine Learning",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 1151",
       "MATH 2107",
       "MATH 2205"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4891": {
     "name": "Data Analytics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "DS 3885"
-    ],
-    "credits": 3
+    ]
   },
   "DS 4892": {
     "name": "Data Analytics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "DS 3885"
-    ],
-    "credits": 1
+    ]
   },
   "DS 4921": {
     "name": "Special Topic - I",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "DS 4923": {
     "name": "Special Topic - II",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ECN 2111": {
     "name": "Micro Economics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T2",
     "prerequisites": [
       "BMT 1103"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -4400,12 +4400,12 @@
   },
   "ECN 2214": {
     "name": "Macro Economics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "ECN 2111"
-    ],
-    "credits": 3
+    ]
   },
   "ECN 3230": {
     "name": "Economic Geography",
@@ -4525,10 +4525,10 @@
   },
   "ECO 2101": {
     "name": "Economics",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ECO 2301": {
     "name": "Intermediate Microeconomic Theory I",
@@ -5019,10 +5019,10 @@
   },
   "ECO 4101": {
     "name": "Economics",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ECO 4123": {
     "name": "Dynamic Optimization and Economic Applications",
@@ -5966,28 +5966,28 @@
   },
   "EEE 1001": {
     "name": "Electrical Circuits I",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "EEE 1003": {
     "name": "Electrical Circuits II",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "EEE 1001"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 1004": {
     "name": "Electrical Circuits Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 1001"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 1201": {
     "name": "Basic Electrical Engineering",
@@ -5998,379 +5998,379 @@
   },
   "EEE 2000": {
     "name": "Simulation Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 1003"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 2101": {
     "name": "Electronics I",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 1003"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2103": {
     "name": "Electronics II",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 2101"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2104": {
     "name": "Electronics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2101"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 2105": {
     "name": "Digital Electronics",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 2101"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2106": {
     "name": "Digital Electronics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2101"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 2113": {
     "name": "Electrical Circuits",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "EEE 2123": {
     "name": "Electronics",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 2113"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2124": {
     "name": "Electronics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "EEE 2200": {
     "name": "Electrical Wiring and Drafting",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 1003"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 2201": {
     "name": "Energy Conversion I",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 1003"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2203": {
     "name": "Energy Conversion II",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [
       "EEE 2201"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2204": {
     "name": "Energy Conversion Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2201"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 2301": {
     "name": "Signals and Linear Systems",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "EEE 1003",
       "MAT 2107"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 2401": {
     "name": "Structured Programming Language",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "EEE 2402": {
     "name": "Structured Programming Language Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "EEE 3107": {
     "name": "Electrical Properties of Materials",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "MAT 2107",
       "PHY 1103"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3205": {
     "name": "Power System",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 2203"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3206": {
     "name": "Power System Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2203"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 3207": {
     "name": "Power Electronics",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 2103",
       "EEE 2203"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3208": {
     "name": "Power Electronics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103",
       "EEE 2203"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 3303": {
     "name": "Probability, Statistics and Random Variables",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 2301"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3305": {
     "name": "Engineering Electromagnetics",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "MAT 2109",
       "PHY 1103"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3307": {
     "name": "Communication Theory",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T1",
     "prerequisites": [
       "EEE 2301",
       "EEE 3303"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3308": {
     "name": "Communication Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2301",
       "EEE 3303"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 3309": {
     "name": "Digital Signal Processing",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "EEE 2301"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3310": {
     "name": "Digital Signal Processing Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2301"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 3400": {
     "name": "Numerical Techniques Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2000",
       "MAT 2105"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 3403": {
     "name": "Microprocessor and Interfacing",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 2105",
       "EEE 2401"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 3404": {
     "name": "Microprocessor and Interfacing Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2105",
       "EEE 2401"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4109": {
     "name": "Control System",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 2103",
       "EEE 2301"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4110": {
     "name": "Control System Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103",
       "EEE 2301"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4111": {
     "name": "Solid State Devices",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 3107"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4113": {
     "name": "Semiconductor Processing and Fabrication Technology",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CHE 2101",
       "EEE 2103"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4115": {
     "name": "Optoelectronics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3107"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4117": {
     "name": "Analog Integrated Circuits",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 2103"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4119": {
     "name": "Compound Semiconductor Devices",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3107"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4121": {
     "name": "VLSI Design",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 2105",
       "EEE 2401"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4122": {
     "name": "VLSI Design Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2105",
       "EEE 2401"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4123": {
     "name": "Biomedical Electronics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4124": {
     "name": "Biomedical Electronics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4127": {
     "name": "Special Topics on Electronics",
@@ -6382,104 +6382,104 @@
   },
   "EEE 4211": {
     "name": "Transmission and Distribution Systems",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4213": {
     "name": "Power Plant Engineering",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4215": {
     "name": "Operation and Control of Power System",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4216": {
     "name": "Operation and Control of Power System Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4217": {
     "name": "Power System Protection",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4218": {
     "name": "Power System Protection Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4219": {
     "name": "High Voltage Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4221": {
     "name": "Advanced Electrical Machines",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2203"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4223": {
     "name": "Renewable Energy",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3205"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4225": {
     "name": "Electrical Measurements",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103",
       "EEE 2203"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4226": {
     "name": "Electrical Measurements Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2103",
       "EEE 2203"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4227": {
     "name": "Special Topics on Power System and Engineering",
@@ -6492,176 +6492,176 @@
   },
   "EEE 4261": {
     "name": "Green Computing",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "EEE 4311": {
     "name": "Microwave Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3305"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4312": {
     "name": "Microwave Engineering Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3305"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4313": {
     "name": "Optical Fiber Communication",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3305",
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4315": {
     "name": "Digital Communication",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4316": {
     "name": "Digital Communication Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4317": {
     "name": "Mobile Cellular Communication",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4319": {
     "name": "Telecommunication Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4321": {
     "name": "Antenna and Propagation",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3305"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4323": {
     "name": "Satellite Communication",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3305",
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4325": {
     "name": "Multimedia Communication",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307",
       "EEE 3309"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4327": {
     "name": "Advanced DSP and Filter Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3309"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4329": {
     "name": "Telecommunication Policy and Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4331": {
     "name": "Biomedical Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3309"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4333": {
     "name": "Special Topics on Telecommunication Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4335": {
     "name": "Information Theory and Coding",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3303",
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4337": {
     "name": "RF Engineering",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4338": {
     "name": "RF Engineering Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4339": {
     "name": "Introduction to Software Radios",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4341": {
     "name": "Special Topics on Communication, Signal Processing and Biomedical Engineering",
@@ -6674,69 +6674,69 @@
   },
   "EEE 4411": {
     "name": "Computer Architecture",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3403"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4413": {
     "name": "Computer Networks",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2401",
       "EEE 3307"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4414": {
     "name": "Computer Networks Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2401",
       "EEE 3307"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4415": {
     "name": "Advanced Logic Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 2105"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4417": {
     "name": "Microprocessor Based System Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3403"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4418": {
     "name": "Microprocessor Based System Design Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3403"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4419": {
     "name": "Multimedia Systems Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3307",
       "EEE 3403"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4421": {
     "name": "Special Topics on Computer Technology",
@@ -6766,48 +6766,48 @@
   },
   "EEE 4511": {
     "name": "Embedded System Design and Architecture",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3403"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4512": {
     "name": "Embedded System Design and Architecture Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 3403"
-    ],
-    "credits": 1
+    ]
   },
   "EEE 4513": {
     "name": "Real Time Embedded System Design",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 4511"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4515": {
     "name": "Industrial Automation and Robotics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 4511"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4517": {
     "name": "Real Time Embedded Digital Signal Processing",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 4511"
-    ],
-    "credits": 3
+    ]
   },
   "EEE 4519": {
     "name": "Special Topics on Embedded System and Robotics",
@@ -6844,46 +6844,46 @@
   },
   "EEE 4901": {
     "name": "Capstone Project I",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "credits": 1,
     "prerequisiteNote": "Major declaration required; at least 84 completed credits (EEE notice, Nov 2026)."
   },
   "EEE 4902": {
     "name": "Capstone Project II",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 4901"
     ],
-    "credits": 2,
     "prerequisiteNote": "Major declaration required. Capstone I, II and III are taken in consecutive trimesters."
   },
   "EEE 4903": {
     "name": "Capstone Project III",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "EEE 4902"
     ],
-    "credits": 3,
     "prerequisiteNote": "Major declaration required. Capstone I, II and III are taken in consecutive trimesters."
   },
   "EEE 4904": {
     "name": "Internship",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "credits": 2,
     "prerequisiteNote": "Completion of all credits except EEE 4905."
   },
   "EEE 4905": {
     "name": "Industrial Training",
+    "credits": 2,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "credits": 2,
     "prerequisiteNote": "Completion of all credits except EEE 4904."
   },
   "EMP 600": {
@@ -6909,19 +6909,19 @@
   },
   "ENG 1011": {
     "name": "English I",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ENG 1013": {
     "name": "English II",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T2",
     "prerequisites": [
       "ENG 1011"
     ],
-    "credits": 3,
     "prerequisiteNote": "Curriculum course sequence prints \"ENG 1101\"; the course contents and the web course description say ENG 1011."
   },
   "ENG 1101": {
@@ -7360,6 +7360,7 @@
   },
   "FIN 2319": {
     "name": "Principles of Finance",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
@@ -7367,7 +7368,6 @@
       "BMT 1103",
       "BST 1308"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -7394,6 +7394,7 @@
   },
   "FIN 3123": {
     "name": "Managerial Finance",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
@@ -7401,7 +7402,6 @@
       "ECN 2111",
       "FIN 2319"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -7422,12 +7422,12 @@
   },
   "FIN 3337": {
     "name": "Principles of Banking and Insurance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 2319"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -7445,21 +7445,21 @@
   },
   "FIN 4116": {
     "name": "Management of Financial Institutions",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4117": {
     "name": "Corporate Finance",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T1",
     "prerequisites": [
       "FIN 3123"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSECO-231": {
         "prerequisites": [
@@ -7473,139 +7473,139 @@
   },
   "FIN 4218": {
     "name": "Financial Statements Analysis",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4219": {
     "name": "Securities Analysis and Portfolio Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4320": {
     "name": "Capital Investment Decisions",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4321": {
     "name": "Financial Markets and Institutions",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4322": {
     "name": "International Financial Management",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "FIN 3123",
       "IBS 3121"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4323": {
     "name": "Working Capital Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4324": {
     "name": "Real Estate Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4325": {
     "name": "Investment Banking and Lease Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4326": {
     "name": "Development Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4327": {
     "name": "Monetary Economics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4328": {
     "name": "Public Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4329": {
     "name": "Financial Derivatives",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4330": {
     "name": "Cases in Finance",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4331": {
     "name": "Financial Modeling",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4332": {
     "name": "Financial Technology (FinTech)",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSECO-263": {
         "prerequisites": [
@@ -7618,48 +7618,48 @@
   },
   "FIN 4333": {
     "name": "Financial Analytics",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CST 2321"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4334": {
     "name": "Bank Fund Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4335": {
     "name": "Financial Risk Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4336": {
     "name": "Entrepreneurial Finance and Venture Capital",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 4337": {
     "name": "Financial Trading Strategies",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "FIN 3123"
-    ],
-    "credits": 3
+    ]
   },
   "FIN 602": {
     "name": "Managerial Finance",
@@ -7820,17 +7820,17 @@
   },
   "FLN 1101": {
     "name": "Introduction to a Foreign Language",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "GED 1005": {
     "name": "AI Literacy and Prompt Engineering",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [],
-    "credits": 3,
     "prerequisiteNote": "New optional GED course listed on the CSE website; not in the March 2026 curriculum PDF."
   },
   "GED 1101": {
@@ -8258,12 +8258,12 @@
   },
   "IBS 3121": {
     "name": "International Business",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
     "prerequisites": [
       "ECN 2214"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSECO-231": {
         "prerequisites": [
@@ -8426,6 +8426,14 @@
     "examSlot": "",
     "prerequisites": []
   },
+  "INT 4399": {
+    "name": "Internship/Project",
+    "credits": 3,
+    "examDay": "",
+    "examSlot": "",
+    "prerequisites": [],
+    "prerequisiteNote": "No course prerequisite. Internship needs at least 119 completed credits; project needs at least 116."
+  },
   "IOC 1001": {
     "name": "Computer Operation Skills",
     "credits": 3,
@@ -8435,17 +8443,17 @@
   },
   "IPE 3401": {
     "name": "Industrial and Operational Management",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "IPE 4101": {
     "name": "Industrial Production Engineering",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "ITR 2311": {
     "name": "International Relations",
@@ -8458,21 +8466,21 @@
   },
   "LAW 2106": {
     "name": "Commercial & Industrial Laws",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T3",
     "prerequisites": [
       "ENG 1011"
-    ],
-    "credits": 3
+    ]
   },
   "LAW 3328": {
     "name": "Corporate Law & Secretarial Practice",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "LAW 2106"
-    ],
-    "credits": 3
+    ]
   },
   "LAW 4151": {
     "name": "Business Law",
@@ -8503,19 +8511,19 @@
   },
   "MAT 1101": {
     "name": "Calculus I",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "MAT 1103": {
     "name": "Calculus II",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
     "prerequisites": [
       "MAT 1101"
-    ],
-    "credits": 3
+    ]
   },
   "MAT 1300": {
     "name": "Basic Mathematics",
@@ -8526,30 +8534,30 @@
   },
   "MAT 2105": {
     "name": "Linear Algebra and Differential Equations",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T2",
     "prerequisites": [
       "MAT 1103"
-    ],
-    "credits": 3
+    ]
   },
   "MAT 2107": {
     "name": "Complex Variables, Fourier and Laplace Transforms",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "MAT 1103"
-    ],
-    "credits": 3
+    ]
   },
   "MAT 2109": {
     "name": "Coordinate Geometry and Vector Analysis",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "MAT 1103"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 1101": {
     "name": "Differential and Integral Calculus",
@@ -8567,19 +8575,19 @@
   },
   "MATH 1151": {
     "name": "Fundamental Calculus",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "MATH 1153": {
     "name": "Advanced Calculus",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 1201": {
     "name": "Linear Algebra, Ordinary and Partial Differential Equations",
@@ -8606,39 +8614,39 @@
   },
   "MATH 2107": {
     "name": "Linear Algebra",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 2183": {
     "name": "Calculus and Linear Algebra",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 2201": {
     "name": "Coordinate Geometry and Vector Analysis",
+    "credits": 3,
     "examDay": "Day 5",
     "examSlot": "T1",
     "prerequisites": [
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 2205": {
     "name": "Probability and Statistics",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T3",
     "prerequisites": [
       "MATH 1151"
-    ],
-    "credits": 3
+    ]
   },
   "MATH 3101": {
     "name": "Biostatistics",
@@ -8839,13 +8847,13 @@
   },
   "MGT 1307": {
     "name": "Principles of Management",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T2",
     "prerequisites": [
       "BUS 1102",
       "ENG 1011"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSECO-263": {
         "prerequisites": [
@@ -8863,12 +8871,12 @@
   },
   "MGT 2208": {
     "name": "Human Resource Mgt. & Org. Behavior",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
     "prerequisites": [
       "MGT 1307"
-    ],
-    "credits": 3
+    ]
   },
   "MGT 2318": {
     "name": "Organizational Behavior",
@@ -8916,13 +8924,13 @@
   },
   "MGT 3225": {
     "name": "E-Business",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "MIS 2218",
       "MKT 2320"
-    ],
-    "credits": 3
+    ]
   },
   "MGT 3229": {
     "name": "Entrepreneurship and Business Plan Dev.",
@@ -8973,16 +8981,17 @@
   },
   "MGT 4132": {
     "name": "Operations Management",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "QNT 1202",
       "QNT 2105"
-    ],
-    "credits": 3
+    ]
   },
   "MGT 4356": {
     "name": "Strategic Management",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
     "prerequisites": [
@@ -8990,7 +8999,6 @@
       "MGT 3122",
       "MKT 3336"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -9227,12 +9235,12 @@
   },
   "MIS 2218": {
     "name": "Advanced Computer Applications in Business",
+    "credits": 3,
     "examDay": "Day 4",
     "examSlot": "T3",
     "prerequisites": [
       "CST 1206"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "AIS-231": {
         "prerequisites": [
@@ -9244,30 +9252,30 @@
   },
   "MIS 2220": {
     "name": "Fundamentals of Management Information Systems",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "MIS 2218"
-    ],
-    "credits": 3
+    ]
   },
   "MIS 3124": {
     "name": "Database Management",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "CST 2321"
-    ],
-    "credits": 3
+    ]
   },
   "MIS 3231": {
     "name": "Programming Language Foundations",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "MIS 2220"
-    ],
-    "credits": 3
+    ]
   },
   "MIS 4181": {
     "name": "System Analysis & Design",
@@ -9510,13 +9518,13 @@
   },
   "MKT 2320": {
     "name": "Introduction to Marketing",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
     "prerequisites": [
       "ECN 2111",
       "SOC 1105"
     ],
-    "credits": 3,
     "prerequisiteVariants": {
       "BSECO-263": {
         "prerequisites": [
@@ -9644,20 +9652,20 @@
   },
   "MKT 4313": {
     "name": "Digital Marketing",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "MGT 3225",
       "MKT 3336"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: BBA course summary (MKT 3336, MGT 3225). BSDS 233 course plan lists no prerequisite for its humanities option; verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: BBA course summary (MKT 3336, MGT 3225). BSDS 233 course plan lists no prerequisite for its humanities option; verify with the department."
+    }
   },
   "MKT 4314": {
     "name": "Marketing Analytics",
@@ -10793,28 +10801,28 @@
   },
   "PHY 1101": {
     "name": "Physics I",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "PHY 1103": {
     "name": "Physics II",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
     "prerequisites": [
       "PHY 1101"
-    ],
-    "credits": 3
+    ]
   },
   "PHY 1104": {
     "name": "Physics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
     "prerequisites": [
       "PHY 1101"
-    ],
-    "credits": 1
+    ]
   },
   "PHY 1201": {
     "name": "Physics",
@@ -10847,74 +10855,74 @@
   },
   "PHY 2105": {
     "name": "Physics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "PHY 2106": {
     "name": "Physics Laboratory",
+    "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 1
+    "prerequisites": []
   },
   "PMG 4101": {
     "name": "Project Management",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
     "prerequisites": [
       "CSE 3411"
     ],
-    "credits": 3,
+    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3411). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
         "source": "https://datascience.uiu.ac.bd/ug-program/course-plan/"
       }
-    },
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3411). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department."
+    }
   },
   "PSY 2101": {
     "name": "Psychology",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "QNT 1104": {
     "name": "Basic Mathematics",
+    "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "QNT 1202": {
     "name": "Basic Statistics",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T2",
     "prerequisites": [
       "QNT 1104"
-    ],
-    "credits": 3
+    ]
   },
   "QNT 2105": {
     "name": "Mathematics for Business Decision",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [
       "QNT 1104"
-    ],
-    "credits": 3
+    ]
   },
   "QNT 3307": {
     "name": "Applied Business Statistics",
+    "credits": 3,
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [
       "QNT 1202"
-    ],
-    "credits": 3
+    ]
   },
   "SCM 4101": {
     "name": "Introduction to Supply Chain Management",
@@ -11115,26 +11123,26 @@
   },
   "SOC 1105": {
     "name": "Sociology and Psychology",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
     "prerequisites": [
       "ENG 1013"
-    ],
-    "credits": 3
+    ]
   },
   "SOC 2101": {
     "name": "Society, Environment and Engineering Ethics",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "SOC 2102": {
     "name": "Society, Environment and Computing Ethics",
+    "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T3",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "SOC 2105": {
     "name": "Environmental Sociology",
@@ -11154,10 +11162,10 @@
   },
   "SOC 3101": {
     "name": "Society, Environment and Engineering Ethics",
+    "credits": 3,
     "examDay": "Day 2",
     "examSlot": "T1",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "SOC 3228": {
     "name": "Anthropology",
@@ -11170,17 +11178,17 @@
   },
   "SOC 4101": {
     "name": "Introduction to Sociology",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "SOC 4301": {
     "name": "Introduction to Anthropology",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "SSAP 1001": {
     "name": "Soft Skills and Art of Presentation",
@@ -11198,17 +11206,17 @@
   },
   "SWL 4101": {
     "name": "Software and Law",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "TEC 2499": {
     "name": "Technology Entrepreneurship",
+    "credits": 3,
     "examDay": "Day 3",
     "examSlot": "T2",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   },
   "TEM 4101": {
     "name": "Principles of Technology Management",
@@ -11390,9 +11398,9 @@
   },
   "URC 1101": {
     "name": "Life Skills for Success",
+    "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "credits": 3
+    "prerequisites": []
   }
 }

@@ -1,0 +1,14 @@
+{
+  "programs": ["AIS-231"],
+  "term": "271",
+  "complete": true,
+  "published": "2026-12",
+  "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/12/BBA-in-AIS_Course-Offer-_Spring-2027_01.12.2027_final.xls",
+  "courses": [
+    "BUS 1102", "AIS 1201", "AIS 1302", "MGT 1307", "QNT 2105", "LAW 2106", "BUS 2112", "AIS 2204",
+    "MGT 2208", "AIS 2305", "FIN 2319", "MKT 2320", "AIS 3107", "FIN 3123", "QNT 3307", "AIS 4103",
+    "AIS 4208", "AIS 4301", "MGT 4356", "ENG 1011", "ENG 1013", "BDS 1201", "QNT 1104", "SOC 1105",
+    "QNT 1202", "CST 1303", "ECN 2111", "ECN 2214", "MIS 2218", "CST 2321", "BUS 3339", "AIS 3310",
+    "IBS 3121", "MGT 3225", "FIN 4117", "FIN 4218", "BUS 4201", "AIS 4350", "MGT 4132", "FIN 4331"
+  ]
+}

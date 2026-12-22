@@ -1,0 +1,22 @@
+{
+  "title": "Development Studies (graduate)",
+  "prefixes": ["MDS"],
+  "courses": {
+    "MDS 501": { "name": "Economics for Development", "credits": 3 },
+    "MDS 503": { "name": "Sociology & Social Anthropology of Development", "credits": 3 },
+    "MDS 505": { "name": "The Political Economy of Underdevelopment", "credits": 3 },
+    "MDS 510": { "name": "Sustainable Development: Policies & Tools", "credits": 3 },
+    "MDS 511": { "name": "Philosophy and Forms of Development and Governance", "credits": 3 },
+    "MDS 521": { "name": "Development Organization and Management", "credits": 3 },
+    "MDS 530": { "name": "Program and Project Analysis and Design", "credits": 3 },
+    "MDS 550": { "name": "Micro finance: Theory, Principles and Performance", "credits": 3 },
+    "MDS 605": { "name": "Public Policy Analysis, Approaches and Techniques", "credits": 3 },
+    "MDS 622": { "name": "Governance and Development Management", "credits": 3 },
+    "MDS 633": { "name": "Poverty Analysis and Programs", "credits": 3 },
+    "MDS 640": { "name": "Environmental Impact Assessment", "credits": 3 },
+    "MDS 682": { "name": "Gender and Development", "credits": 3 },
+    "MDS 686": { "name": "Disaster Management", "credits": 3 },
+    "MDS 690": { "name": "Research Methodology and Tools for Development", "credits": 3 },
+    "MDS 698": { "name": "Thesis", "credits": 6, "prerequisiteNote": "Optional thesis (6 credits); replaces two electives." }
+  }
+}

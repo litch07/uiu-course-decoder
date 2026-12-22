@@ -1,7 +1,7 @@
 // Course details: overview, editor, My courses and plan, roadmap link and reports.
 import { courseCode, normalizeCourse, ORIGIN_LABELS, prerequisiteGraph, sameCourse } from "../../shared/catalog.js";
 import { meetingLines } from "../../shared/course-records.js";
-import { examNotice, slotLabel } from "../../shared/plan.js";
+import { examLabel, examNotice } from "../../shared/plan.js";
 import { guessProgram } from "../../shared/programs.js";
 import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
@@ -77,7 +77,7 @@ function updateSaveState() {
 
 function renderOverview(data) {
   const exam = data.examDay === "In-Class" ? "In-class evaluation"
-    : [data.examDay, data.examSlot && slotLabel(data.examSlot, state.slotTimes)].filter(Boolean).join(" · ");
+    : examLabel(data.examDay, data.examSlot);
   $("#detailExam").textContent = exam || "Schedule pending";
   $("#detailCredits").textContent = data.credits ?? "Not listed";
   $("#detailPrereqs").textContent = data.prerequisites[0] === "None" ? "None" : data.prerequisites.join(", ") || "Not listed";
@@ -105,7 +105,7 @@ function renderLists() {
   const draft = renderList("draft", added => added ? "In your plan" : "Checks exam clashes before you register");
 
   const notices = [mine && state.mine, draft && state.draft].filter(Boolean)
-    .map(codes => examNotice(code, codes, state.catalog, state.slotTimes)).filter(Boolean);
+    .map(codes => examNotice(code, codes, state.catalog)).filter(Boolean);
   const notice = notices.find(item => item.kind === "danger") ?? notices[0];
   $("#examNotice").hidden = !notice;
   $("#examNotice").classList.toggle("is-warning", notice?.kind === "warning");

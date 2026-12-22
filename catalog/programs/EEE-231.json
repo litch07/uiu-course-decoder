@@ -1,0 +1,129 @@
+{
+  "curriculum": "Spring 2023 onward (231)",
+  "source": "https://eee.uiu.ac.bd/wp-content/uploads/sites/6/2025/03/Curriculum_BSc_EEE_231_Onwards.pdf",
+  "checked": "2026-12-16",
+  "gaps": [
+    "The website's course plan calls GED 4001 \"GED 4000 Entrepreneurship and Career\". The PDF and the Spring 2027 exam routine use GED 4001.",
+    "EEE 4513, 4515 and 4517 need EEE 4511 on the website and EEE 3403 in the PDF. The website is used here.",
+    "No prerequisite is published for EEE 4127, EEE 4421, EEE 4521, EEE 4523 and EEE 4524.",
+    "EEE has published an exam routine and an elective notice for Spring 2027, but no full course offering."
+  ],
+  "credits": 140,
+  "categories": [
+    {
+      "name": "General education",
+      "credits": 17,
+      "courses": ["ENG 1011", "ENG 1013", "SOC 3101", "GED 4001", "ACT 3101", "BDS 1201"]
+    },
+    {
+      "name": "General education, optional",
+      "credits": 3,
+      "choose": 1,
+      "courses": ["BAN 2501", "ECO 2101", "URC 1101"]
+    },
+    {
+      "name": "Basic science",
+      "credits": 26,
+      "courses": [
+        "PHY 1101", "PHY 1103", "PHY 1104", "CHE 2101", "CHE 2102", "MAT 1101", "MAT 1103", "MAT 2105",
+        "MAT 2107", "MAT 2109"
+      ]
+    },
+    { "name": "Other engineering", "credits": 7, "courses": ["EEE 2401", "EEE 2402", "IPE 4101"] },
+    { "name": "Core: fundamental", "credits": 8, "courses": ["EEE 1001", "EEE 1003", "EEE 1004", "EEE 2000"] },
+    {
+      "name": "Core: electronics",
+      "credits": 18,
+      "courses": ["EEE 2101", "EEE 2103", "EEE 2104", "EEE 2105", "EEE 2106", "EEE 3107", "EEE 4109", "EEE 4110"]
+    },
+    {
+      "name": "Core: power",
+      "credits": 16,
+      "courses": ["EEE 2200", "EEE 2201", "EEE 2203", "EEE 2204", "EEE 3205", "EEE 3206", "EEE 3207", "EEE 3208"]
+    },
+    {
+      "name": "Core: communication",
+      "credits": 17,
+      "courses": ["EEE 2301", "EEE 3303", "EEE 3305", "EEE 3307", "EEE 3308", "EEE 3309", "EEE 3310"]
+    },
+    { "name": "Core: computer", "credits": 5, "courses": ["EEE 3400", "EEE 3403", "EEE 3404"] },
+    {
+      "name": "Elective I",
+      "credits": 9,
+      "choose": 3,
+      "note": "Two from the major group and one from another group.",
+      "groups": [
+        {
+          "name": "Electronics",
+          "courses": ["EEE 4111", "EEE 4113", "EEE 4115", "EEE 4117", "EEE 4119", "EEE 4127"]
+        },
+        {
+          "name": "Power",
+          "courses": ["EEE 4211", "EEE 4213", "EEE 4219", "EEE 4221", "EEE 4223", "EEE 4227"]
+        },
+        {
+          "name": "Communication",
+          "courses": [
+            "EEE 4313", "EEE 4317", "EEE 4319", "EEE 4321", "EEE 4323", "EEE 4325", "EEE 4327", "EEE 4329",
+            "EEE 4331", "EEE 4333", "EEE 4335", "EEE 4339", "EEE 4341"
+          ]
+        },
+        { "name": "Computer", "courses": ["EEE 4411", "EEE 4415", "EEE 4419", "EEE 4421"] },
+        {
+          "name": "Embedded System and Robotics",
+          "courses": ["EEE 4513", "EEE 4515", "EEE 4517", "EEE 4519"]
+        },
+        { "name": "Added by the 2027 elective notice", "courses": ["EEE 4521"] }
+      ]
+    },
+    {
+      "name": "Elective II with lab",
+      "credits": 8,
+      "choose": 2,
+      "note": "One from the major group and one from another group, each a course with its lab.",
+      "groups": [
+        {
+          "name": "Electronics",
+          "courses": ["EEE 4121", "EEE 4122", "EEE 4123", "EEE 4124", "EEE 4225", "EEE 4226"]
+        },
+        {
+          "name": "Power",
+          "courses": ["EEE 4225", "EEE 4226", "EEE 4215", "EEE 4216", "EEE 4217", "EEE 4218"]
+        },
+        {
+          "name": "Communication",
+          "courses": ["EEE 4311", "EEE 4312", "EEE 4315", "EEE 4316", "EEE 4337", "EEE 4338"]
+        },
+        {
+          "name": "Computer",
+          "courses": ["EEE 4413", "EEE 4414", "EEE 4417", "EEE 4418", "EEE 4423", "EEE 4424"]
+        },
+        { "name": "Embedded System and Robotics", "courses": ["EEE 4511", "EEE 4512"] },
+        { "name": "Added by the 2027 elective notice", "courses": ["EEE 4523", "EEE 4524"] }
+      ]
+    },
+    { "name": "Capstone Project", "credits": 6, "courses": ["EEE 4901", "EEE 4902", "EEE 4903"] },
+    {
+      "name": "Internship or industrial training",
+      "credits": 2,
+      "choose": 1,
+      "optional": true,
+      "courses": ["EEE 4904", "EEE 4905"]
+    }
+  ],
+  "planCredits": [11, 13, 11, 11, 13, 14, 11, 11, 12, 11, 12, 10],
+  "plan": [
+    ["ENG 1011", "MAT 1101", "EEE 1001", "BDS 1201"],
+    ["ENG 1013", "MAT 1103", "EEE 1003", "EEE 1004", "PHY 1101"],
+    ["EEE 2000", "EEE 2101", "PHY 1103", "PHY 1104", "MAT 2105"],
+    ["EEE 2103", "EEE 2104", "CHE 2101", "CHE 2102", "MAT 2107"],
+    ["MAT 2109", "EEE 2401", "EEE 2402", "@General education, optional", "EEE 2301"],
+    ["EEE 2200", "EEE 2201", "EEE 2105", "EEE 2106", "EEE 3303", "EEE 3107"],
+    ["ACT 3101", "EEE 2203", "EEE 2204", "EEE 3309", "EEE 3310"],
+    ["SOC 3101", "EEE 3305", "EEE 3307", "EEE 3308", "EEE 3400"],
+    ["EEE 3205", "EEE 3206", "EEE 3403", "EEE 3404", "EEE 3207", "EEE 3208"],
+    ["IPE 4101", "EEE 4109", "EEE 4110", "@Elective I", "EEE 4901"],
+    ["@Elective I", "@Elective II with lab", "@Elective I", "EEE 4902"],
+    ["@Elective II with lab", "GED 4001", "EEE 4903"]
+  ]
+}

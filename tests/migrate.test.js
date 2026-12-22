@@ -16,7 +16,7 @@ test("moves v2.2.0 courses, class details and program, and keeps every other set
   const before = JSON.parse(fixture("storage-v2.2.0.json"));
   const { storage, state } = testStorage(before);
   assert.equal(await migrate(storage), true);
-  const { enrolledCourses, classrooms, myProgram, lastSyncedAt, lastSyncResult, ...kept } = before;
+  const { enrolledCourses, classrooms, myProgram, lastSyncedAt, lastSyncResult, examSlotTimes, ...kept } = before;
   assert.deepEqual(state, {
     ...kept,
     migratedFrom: "2.2.0",
@@ -42,6 +42,14 @@ test("runs once, and finishes a clean-up that was interrupted", async () => {
   assert.deepEqual(state.courseRecords.order, ["CSE 3411"], "newer courses are not overwritten");
   assert.equal(state.enrolledCourses, undefined);
   assert.equal(await migrate(storage), false);
+});
+
+test("removes saved exam slot times without touching My courses", async () => {
+  const courseRecords = { order: ["CSE 1111"], courses: {} };
+  const { storage, state, writes } = testStorage({ courseRecords, examSlotTimes: { T1: { start: "08:30", end: "10:30" } } });
+  assert.equal(await migrate(storage), false);
+  assert.deepEqual(state, { courseRecords });
+  assert.deepEqual(writes, []);
 });
 
 test("clears the old update status even when the courses were already moved", async () => {

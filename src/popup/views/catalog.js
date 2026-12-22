@@ -136,7 +136,7 @@ function render() {
       : emptyState(...EMPTY_FILTER[view.filter], false));
     return;
   }
-  const clashing = new Set(examClashes(state.mine, state.catalog, state.slotTimes).flatMap(clash => clash.courses));
+  const clashing = new Set(examClashes(state.mine, state.catalog).flatMap(clash => clash.courses));
   list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query, clashing.has(code))));
 }
 

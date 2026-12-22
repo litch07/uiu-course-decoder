@@ -4,8 +4,8 @@
   "term": "263",
   "files": {
     "courses.json": {
-      "sha256": "0e2435451bb8f38c32a23e4e849dfc196022eac123ec3faf81c8c28971e2ead7",
-      "bytes": 239370
+      "sha256": "47f8e23d379063eddd3802e10157ac0e6a2304e08506c8417e9f3c6266d75584",
+      "bytes": 239635
     },
     "data/aliases.json": {
       "sha256": "dd2099698ff98744f9a87a037f40ba7cb513c4093af746201164372fe62e1eff",
@@ -18,6 +18,14 @@
     "data/calendar/263-ug.json": {
       "sha256": "a6de258a110101c392c2b172b770d042083b2bbb1ad0c6338f5ff11368aa7fca",
       "bytes": 4571
+    },
+    "data/offerings.json": {
+      "sha256": "d8009d97b7cd3317bd08a9c668ef81ce7dbfdd6d754bb3a22e979c6ee0f5daa8",
+      "bytes": 8545
+    },
+    "data/programs.json": {
+      "sha256": "7e9a1476b2a9c50d4c3a8c37bf0678f5d4ca882050947010324a2ab6d0289449",
+      "bytes": 54028
     }
   },
   "announcement": null

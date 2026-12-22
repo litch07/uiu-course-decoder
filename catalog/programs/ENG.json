@@ -1,0 +1,68 @@
+{
+  "curriculum": "No version published (page of June 2025)",
+  "source": "https://english.uiu.ac.bd/ug-program/course-curriculum/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "UIU publishes no credit total. The plan adds up to 123 credits.",
+    "The first nine terms are called semesters on the page, and the last three trimesters.",
+    "The department's course plan page shows the Pharmacy program by mistake.",
+    "No exam routine is published, and many prerequisite cells are blank.",
+    "ENG 2105 and ENG 3103 are marked \"This will not be offered\".",
+    "ENG 4106 needs ENG 3204 in the ELT list and nothing in the Literature list."
+  ],
+  "categories": [
+    {
+      "name": "Core and general education",
+      "credits": 78,
+      "courses": [
+        "ENG 1011", "ENG 1102", "BDS 1202", "ENG 1013", "ENG 1103", "CSE 1105", "ENG 1202", "ENG 1203",
+        "ENG 1205", "ENG 2101", "ENG 2201", "GED 2103", "ENG 2102", "ENG 2103", "ENG 2205", "ENG 2202",
+        "ENG 2203", "ENG 3101", "GED 3101", "ENG 3201", "ENG 3203", "ENG 3102", "ENG 3202", "ENG 3104",
+        "GED 3202", "ENG 3204"
+      ]
+    },
+    { "name": "General education, term 3", "credits": 3, "choose": 1, "courses": ["GED 2005", "GED 4003"] },
+    { "name": "Elective, term 5", "credits": 3, "choose": 1, "courses": ["ENG 2104", "ENG 2105"] },
+    { "name": "Elective, term 6", "credits": 3, "choose": 1, "courses": ["ENG 2204", "ENG 2206"] },
+    { "name": "Elective, term 7", "credits": 3, "choose": 1, "courses": ["ENG 3103", "ENG 3105"] },
+    { "name": "Elective, term 8", "credits": 3, "choose": 1, "courses": ["ENG 3205", "ENG 3206"] },
+    {
+      "name": "Major, trimester 10",
+      "credits": 10.5,
+      "groups": [
+        { "name": "Literature", "courses": ["ENG 4201A", "ENG 4102", "ENG 4103", "ENG 4205"] },
+        { "name": "English Language Teaching", "courses": ["ENG 4201A", "ENG 4209", "ENG 4211", "ENG 4210"] }
+      ]
+    },
+    {
+      "name": "Major, trimester 11",
+      "credits": 10.5,
+      "groups": [
+        { "name": "Literature", "courses": ["ENG 4202", "ENG 4203", "ENG 4206", "ENG 4201B"] },
+        { "name": "English Language Teaching", "courses": ["ENG 4207", "ENG 4107", "ENG 4108", "ENG 4201B"] }
+      ]
+    },
+    {
+      "name": "Major, trimester 12",
+      "credits": 9,
+      "groups": [
+        { "name": "Literature", "courses": ["ENG 4101", "ENG 4105", "ENG 4106"] },
+        { "name": "English Language Teaching", "courses": ["ENG 4105", "ENG 4208", "ENG 4106"] }
+      ]
+    }
+  ],
+  "plan": [
+    ["ENG 1011", "ENG 1102", "BDS 1202"],
+    ["ENG 1013", "ENG 1103", "CSE 1105"],
+    ["ENG 1202", "ENG 1203", "ENG 1205", "@General education, term 3"],
+    ["ENG 2101", "ENG 2201", "GED 2103"],
+    ["ENG 2102", "ENG 2103", "@Elective, term 5"],
+    ["ENG 2205", "ENG 2202", "ENG 2203", "@Elective, term 6"],
+    ["ENG 3101", "GED 3101", "@Elective, term 7"],
+    ["ENG 3201", "ENG 3203", "ENG 3102", "@Elective, term 8"],
+    ["ENG 3202", "ENG 3104", "GED 3202", "ENG 3204"],
+    ["@Major, trimester 10"],
+    ["@Major, trimester 11"],
+    ["@Major, trimester 12"]
+  ]
+}

@@ -37,7 +37,7 @@ export function normalizeCourse(value) {
   return {
     name: typeof record.name === "string" ? record.name.trim() : "",
     examDay,
-    examSlot: /^T[123]$/.test(slot) && examDay !== "In-Class" ? slot : "",
+    examSlot: /^T[1-4]$/.test(slot) && examDay !== "In-Class" ? slot : "",
     prerequisites: Array.isArray(record.prerequisites)
       ? [...new Set(record.prerequisites.filter(p => typeof p === "string").map(normalizePrerequisite).filter(Boolean))].sort()
       : [],
@@ -65,7 +65,7 @@ export function validateCourse(key, value) {
   const day = (value.examDay || "").trim();
   if (day && !/^(?:day\s*|d)?[1-9]\d*$/i.test(day) && !/^in-class$/i.test(day)) return "Invalid exam day";
   const slot = (value.examSlot || "").trim();
-  if (slot && !/^T[123]$/i.test(slot)) return "Invalid exam slot";
+  if (slot && !/^T[1-4]$/i.test(slot)) return "Invalid exam slot";
   if (/^in-class$/i.test(day) && slot) return "In-class evaluation cannot have an exam slot";
   if (value.prerequisites != null) {
     const list = value.prerequisites;

@@ -1,6 +1,5 @@
-// Settings: theme, program, enabled websites, exam slot times, course data and About.
+// Settings: theme, program, enabled websites, course data and About.
 import { CATALOG_FILE } from "../../shared/data-feed.js";
-import { DEFAULT_EXAM_SLOT_TIMES, isValidSlotRange } from "../../shared/exam-slots.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { resetPlan } from "../../shared/review.js";
 import { normalizeSiteInput, originPattern } from "../../shared/sites.js";
@@ -12,7 +11,6 @@ import { confirm, review } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
 import { showUpdate, undoUpdate } from "../ui/update.js";
 
-const SLOTS = ["T1", "T2", "T3"];
 let siteQuery = "";
 const selectedSites = new Set();
 let resetResult = null;
@@ -103,47 +101,6 @@ async function removeSites(sites) {
   for (const site of sites) selectedSites.delete(site);
   await chrome.permissions.remove({ origins: sites.map(originPattern) }).catch(() => {});
   showToast(sites.length === 1 ? "Removed " + sites[0] : plural(sites.length, "website") + " removed", "success");
-}
-
-/* Exam slot times */
-
-function readSlots() {
-  return Object.fromEntries(SLOTS.map(slot => [slot, {
-    start: $(`[name="${slot}-start"]`).value, end: $(`[name="${slot}-end"]`).value
-  }]));
-}
-
-function fillSlots(times) {
-  for (const slot of SLOTS) {
-    $(`[name="${slot}-start"]`).value = times[slot].start;
-    $(`[name="${slot}-end"]`).value = times[slot].end;
-  }
-  updateSlotSave();
-}
-
-function updateSlotSave() {
-  $("#saveSlotsBtn").disabled = JSON.stringify(readSlots()) === JSON.stringify(state.slotTimes);
-}
-
-function slotMessage(type, text) {
-  const msg = $("#slotMsg");
-  msg.className = "form-msg " + type;
-  msg.textContent = text;
-  msg.hidden = !text;
-}
-
-async function saveSlots(event) {
-  event.preventDefault();
-  if ($("#saveSlotsBtn").disabled) return;
-  const next = readSlots();
-  const invalid = SLOTS.find(slot => !isValidSlotRange(next[slot]));
-  if (invalid) return slotMessage("error", invalid + " needs a start time before its end time.");
-  try {
-    await save({ [KEYS.examSlotTimes]: next });
-    slotMessage("success", "Exam slot times saved.");
-  } catch {
-    slotMessage("error", "Could not save the exam slot times. Try again.");
-  }
 }
 
 /* Course data */
@@ -247,7 +204,6 @@ function render() {
   renderTheme();
   $("#programSelect").value = state.profile.program;
   renderSites();
-  if (document.activeElement?.closest("#slotForm") == null) fillSlots(state.slotTimes);
   renderUpdates();
   renderReset();
 }
@@ -257,11 +213,10 @@ export const settings = {
     render();
     $("#version").textContent = "v" + chrome.runtime.getManifest().version;
   },
-  refresh(keys) {
+  refresh() {
     renderTheme();
     $("#programSelect").value = state.profile.program;
     renderSites();
-    if (keys.has(KEYS.examSlotTimes)) fillSlots(state.slotTimes);
     renderUpdates();
     renderReset();
   }
@@ -294,13 +249,6 @@ export function setupSettings() {
     renderSites();
   });
   $("#removeSitesBtn").addEventListener("click", () => selectedSites.size && removeSites([...selectedSites]));
-
-  $("#slotForm").addEventListener("input", () => { updateSlotSave(); slotMessage("", ""); });
-  $("#slotForm").addEventListener("submit", saveSlots);
-  $("#defaultSlotsBtn").addEventListener("click", () => {
-    fillSlots(DEFAULT_EXAM_SLOT_TIMES);
-    slotMessage("", $("#saveSlotsBtn").disabled ? "Default times are already saved." : "Default times loaded. Select Save times to apply.");
-  });
 
   $("#updateBtn").addEventListener("click", checkForUpdates);
   $("#showUpdateBtn").addEventListener("click", showUpdate);

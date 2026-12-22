@@ -1,7 +1,7 @@
 // My courses: this trimester's classes, their exam slots, and a plan for the next trimester.
 import { normalizeCourse, searchCatalog } from "../../shared/catalog.js";
 import { meetingLines } from "../../shared/course-records.js";
-import { creditSummary, examClashes, routineGroups, sameDayExams, slotTime } from "../../shared/plan.js";
+import { creditSummary, examClashes, routineGroups, sameDayExams, slotText } from "../../shared/plan.js";
 import { termName } from "../../shared/term.js";
 import { classClashes } from "../../shared/timetable.js";
 import { $, $$, announce, arrowKeys, creditText, h, highlight, icon, plural } from "../dom.js";
@@ -92,15 +92,14 @@ function examCard({ code, examDay, examSlot }, clashing) {
         onclick: () => requestRemove(code, "draft") }, icon("x"), "Remove") : null),
     nameLine(code),
     examDay !== "In-Class" && (examDay || examSlot) ? h("div", { class: "routine-time-row" },
-      examSlot ? h("span", { class: "chip", text: examSlot }) : null,
-      h("span", { text: slotTime(examSlot, state.slotTimes) || "Exam time pending" }),
-      clashing.has(code) ? h("span", { class: "routine-overlap", text: "Time overlap" }) : null) : null);
+      h("span", { text: slotText(examSlot) }),
+      clashing.has(code) ? h("span", { class: "routine-overlap", text: "Same slot" }) : null) : null);
 }
 
 /** The usual exam slots grouped by day, with same-day exams and clashes marked. */
 function examGroups(codes) {
   const days = new Map(sameDayExams(codes, state.catalog).map(day => [day.day, day.count]));
-  const clashes = examClashes(codes, state.catalog, state.slotTimes);
+  const clashes = examClashes(codes, state.catalog);
   const clashDays = new Set(clashes.map(clash => clash.day));
   const clashing = new Set(clashes.flatMap(clash => clash.courses));
   return routineGroups(codes, state.catalog).map(group => {

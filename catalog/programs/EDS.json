@@ -1,0 +1,54 @@
+{
+  "curriculum": "No version published (page of December 2023)",
+  "source": "https://sohss.uiu.ac.bd/programs/eds/about-bss-in-eds/bss-course-details/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites, course offering or current exam routine are published.",
+    "The plan is for two semesters a year. UIU has published no trimester plan. It lists all electives of a semester, so the credits of those semesters are higher than what a student takes.",
+    "The semester plan uses EDS 3510, EDS 4710 and EDS 4809. The course list has the same courses as EDS 3501, EDS 4701 and EDS 4709.",
+    "Another page of the department splits the degree into 17 core courses and 11 electives instead of 23 and 5.",
+    "ENG 1013 has 2 credits in the course list and 3 in the plan."
+  ],
+  "credits": 123,
+  "categories": [
+    {
+      "name": "General",
+      "credits": 18,
+      "courses": ["ENG 1011", "ENG 1013", "SOC 2105", "CSE 1105", "GEN 1201", "ANTH 1201"]
+    },
+    { "name": "Foundation", "credits": 12, "courses": ["EDS 1101", "EDS 1201", "EDS 2301"] },
+    {
+      "name": "Core",
+      "credits": 72,
+      "courses": [
+        "EDS 1203", "EDS 3606", "EDS 1102", "EDS 2302", "EDS 2401", "EDS 2402", "EDS 2403", "EDS 3501",
+        "EDS 3502", "EDS 3503", "EDS 3508", "EDS 3509", "STAT 2105", "ECO 3105", "EDS 3601", "EDS 3602",
+        "EDS 3603", "EDS 3604", "EDS 4701", "EDS 4708", "EDS 4709", "EDS 4801", "EDS 4805"
+      ]
+    },
+    {
+      "name": "Electives",
+      "credits": 15,
+      "choose": 5,
+      "courses": ["EDS 2303", "EDS 2305", "EDS 2306", "EDS 2404", "EDS 2405", "EDS 3605", "EDS 4705", "EDS 4706"]
+    },
+    {
+      "name": "Research, practicum or internship",
+      "credits": 6,
+      "choose": 1,
+      "after": "after the 8th semester",
+      "courses": ["EDS 4803", "EDS 4804"]
+    }
+  ],
+  "termName": "semester",
+  "plan": [
+    ["ENG 1011", "EDS 1101", "EDS 1102", "CSE 1105", "GEN 1201"],
+    ["ENG 1013", "EDS 1201", "EDS 3601", "SOC 2105", "ANTH 1201"],
+    ["EDS 2301", "EDS 2402", "EDS 2302", "EDS 2303", "EDS 2305", "EDS 2306"],
+    ["EDS 2401", "EDS 1203", "STAT 2105", "EDS 2403", "EDS 2404", "EDS 2405"],
+    ["EDS 3510", "EDS 3502", "EDS 3503", "EDS 3508", "EDS 3509"],
+    ["ECO 3105", "EDS 3602", "EDS 3604", "EDS 3606", "EDS 3603"],
+    ["EDS 4710", "EDS 4708", "EDS 4809", "EDS 3605", "EDS 4705", "EDS 4706"],
+    ["EDS 4801", "EDS 4805"]
+  ]
+}

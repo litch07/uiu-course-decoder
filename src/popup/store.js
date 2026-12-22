@@ -4,7 +4,6 @@ import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { catalogLayers, cleanAliases, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
 import { cleanCodes, cleanRecords } from "../shared/course-records.js";
 import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
-import { normalizeSlotTimes } from "../shared/exam-slots.js";
 import { cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES } from "../shared/sites.js";
 import { DISPLAY_MODES, KEYS } from "../shared/storage.js";
@@ -22,7 +21,6 @@ export const state = {
   draft: [],
   calendar: null, // the academic calendar of the trimester in My courses
   capture: null,
-  slotTimes: normalizeSlotTimes(),
   theme: "system",
   profile: cleanProfile(),
   sites: [...DEFAULT_SITES],
@@ -63,7 +61,6 @@ function apply(stored) {
   state.draft = cleanCodes(stored[KEYS.draftCourses]);
   state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term);
   state.capture = cleanCapture(stored[KEYS.pendingImport]);
-  state.slotTimes = normalizeSlotTimes(stored[KEYS.examSlotTimes]);
   state.theme = ["light", "dark"].includes(stored[KEYS.theme]) ? stored[KEYS.theme] : "system";
   state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.sites = Array.isArray(stored[KEYS.allowedSites]) ? stored[KEYS.allowedSites] : [...DEFAULT_SITES];

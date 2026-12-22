@@ -1,7 +1,7 @@
 // Adding and removing courses in the two lists: this trimester's courses and the plan for the next one.
 import { normalizeCourse } from "../../shared/catalog.js";
 import { recordLabel } from "../../shared/course-records.js";
-import { courseLabel, examOverlap, slotLabel } from "../../shared/plan.js";
+import { courseLabel, examLabel, examOverlap, slotText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { plural } from "../dom.js";
 import { courseName, save, send, state } from "../store.js";
@@ -44,20 +44,19 @@ async function update(change) {
 export async function requestAdd(code, list = "mine") {
   const { codes, add, title } = LISTS[list];
   if (pending || !state.catalog[code] || codes().includes(code)) return;
-  const overlap = examOverlap(code, codes(), state.catalog, state.slotTimes);
+  const overlap = examOverlap(code, codes(), state.catalog);
   if (overlap) {
     const { day, slot, others, conflicts } = overlap;
     const label = courseLabel(code, state.catalog);
     const ordered = [...conflicts, ...others.filter(other => !conflicts.includes(other))];
     const ok = await confirm({
       title: conflicts.length ? `Exam clash on ${day}` : `${others.length + 1} exams on ${day}`,
-      desc: slot ? `${label} has an exam in slot ${slotLabel(slot, state.slotTimes)}.` : `The catalog lists ${day} for ${label} without an exam time.`,
+      desc: slot ? `${label} has its exam on ${examLabel(day, slot)}.` : `The catalog lists ${day} for ${label} without a slot.`,
       confirmLabel: "Add anyway",
       exams: ordered.map(other => {
-        const otherSlot = normalizeCourse(state.catalog[other]).examSlot;
         const clash = conflicts.includes(other);
         return { name: courseLabel(other, state.catalog), clash,
-          detail: slotLabel(otherSlot, state.slotTimes) + (clash ? (slot === otherSlot ? " · Same time" : " · Times overlap") : "") };
+          detail: slotText(normalizeCourse(state.catalog[other]).examSlot) + (clash ? " · Same slot" : "") };
       })
     });
     if (!ok) return;

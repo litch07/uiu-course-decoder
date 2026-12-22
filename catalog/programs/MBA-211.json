@@ -1,0 +1,139 @@
+{
+  "curriculum": "Spring 2021 onward",
+  "source": "https://sobe.uiu.ac.bd/mba/course-summary/mba-course-summary-spring-2021-current-2/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No course offering or exam routine is published.",
+    "Prerequisites are given for six courses only.",
+    "Bank Management, Microfinance, Capital Market Investments and Apparel Management have course lists but are not among the concentrations named at the top of the page."
+  ],
+  "credits": 60,
+  "categories": [
+    {
+      "name": "Foundation",
+      "credits": 30,
+      "courses": [
+        "BUS 501", "ACC 502", "BUS 503", "BUS 508", "MGT 506", "BUS 507", "ECON 508", "ECON 509", "ACC 605",
+        "MIS 608"
+      ]
+    },
+    { "name": "Fixed core", "credits": 9, "courses": ["MKT 601", "FIN 602", "HRM 604"] },
+    {
+      "name": "Flexible core",
+      "credits": 6,
+      "choose": 2,
+      "courses": ["BSA 640", "BUS 606", "SCM 620", "OPM 603", "AM 610", "MIS 640", "IFB 501"]
+    },
+    {
+      "name": "Concentration",
+      "credits": 12,
+      "choose": 4,
+      "note": "All from one area.",
+      "groups": [
+        {
+          "name": "Finance and Fintech",
+          "courses": [
+            "FIN 621", "FIN 623", "FIN 615", "FIN 622", "FIN 624", "FIN 625", "FIN 626", "FIN 627",
+            "FIN 628", "FIN 629", "FIN 630", "FIN 638", "FIN 632", "FIN 633", "FIN 634", "FIN 635",
+            "FIN 636", "FIN 637", "CMI 615", "FIN 696", "FIN 697"
+          ]
+        },
+        {
+          "name": "Marketing",
+          "courses": [
+            "MKT 611", "MKT 619", "MKT 610", "MKT 612", "MKT 614", "MKT 615", "MKT 616", "MKT 617",
+            "MKT 618", "MKT 620", "MKT 621", "MKT 681", "MKT 682", "MKT 683"
+          ]
+        },
+        {
+          "name": "Human Resource Management",
+          "courses": [
+            "HRM 634", "HRM 636", "HRM 637", "HRM 648", "HRM 639", "HRM 640", "HRM 686", "HRM 641",
+            "HRM 642", "HRM 643", "HRM 644", "HRM 645", "HRM 646", "HRM 647"
+          ]
+        },
+        {
+          "name": "Supply Chain Management",
+          "courses": ["SCM 621", "SCM 622", "SCM 623", "SCM 624", "SCM 625", "SCM 626", "SCM 627", "SCM 628"]
+        },
+        {
+          "name": "Management Information System",
+          "courses": [
+            "MIS 643", "MIS 645", "MIS 641", "MIS 642", "MIS 644", "MIS 646", "MIS 647", "MIS 648",
+            "MIS 649", "MIS 650"
+          ]
+        },
+        {
+          "name": "Business Analytics",
+          "courses": [
+            "MKT 621", "FIN 638", "FIN 632", "HRM 647", "SCM 628", "BSA 641", "BSA 642", "BSA 643",
+            "BSA 644", "BSA 645", "BSA 646", "BSA 647", "BSA 648", "BSA 649", "BSA 650", "BSA 651",
+            "BSA 652", "BSA 653", "BSA 654", "BSA 655", "BSA 656"
+          ]
+        },
+        {
+          "name": "Islamic Finance and Banking",
+          "courses": ["IFB 502", "IFB 503", "IFB 504", "IFB 505", "IFB 506", "IFB 507", "IFB 508", "IFB 509", "IFB 510"]
+        },
+        {
+          "name": "Operations Management",
+          "courses": ["OPM 603", "OPM 652", "OPM 651", "OPM 653", "OPM 654", "OPM 655", "OPM 657", "OPM 658", "BUS 692"]
+        },
+        {
+          "name": "Technology Management",
+          "courses": [
+            "TEM 671", "TEM 672", "TEM 673", "TEM 674", "TEM 675", "TEM 676", "TEM 677", "SCM 628",
+            "BSA 648", "BSA 650", "BSA 651", "TEM 680", "TEM 681", "BSA 655"
+          ]
+        },
+        {
+          "name": "Professional Accounting",
+          "courses": [
+            "ACC 611", "ACC 612", "ACC 613", "ACC 661", "ACC 663", "ACC 664", "ACC 665", "ACC 666",
+            "ACC 667", "ACC 668", "FIN 629", "FIN 697"
+          ]
+        },
+        {
+          "name": "Bank Management",
+          "courses": [
+            "FIN 626", "BM 651", "FIN 627", "FIN 628", "FIN 633", "BM 652", "BM 653", "BM 654", "BM 655",
+            "BM 656", "BM 657", "BM 658", "BM 659", "BM 660"
+          ]
+        },
+        {
+          "name": "Microfinance",
+          "courses": [
+            "MF 611", "MF 612", "MF 671", "MF 672", "MF 673", "MF 674", "MF 675", "MF 676", "MF 677",
+            "MF 678", "MF 679", "BM 659"
+          ]
+        },
+        {
+          "name": "Capital Market Investments",
+          "courses": [
+            "FIN 621", "FIN 623", "FIN 611", "CMI 612", "CMI 613", "CMI 614", "FIN 628", "FIN 636",
+            "CMI 615", "FIN 634"
+          ]
+        },
+        {
+          "name": "Apparel Management",
+          "courses": ["APM 611", "APM 612", "APM 613", "APM 614", "APM 615", "APM 616", "APM 617"]
+        }
+      ]
+    },
+    { "name": "Integrative course", "credits": 3, "courses": ["MGT 607"] },
+    {
+      "name": "Open electives",
+      "optional": true,
+      "note": "One can replace a concentration course. CON 803 replaces one, and CON 802 (6 credits) replaces two.",
+      "courses": ["BUS 691", "ACC 669", "BUS 692", "BUS 694", "BUS 695", "EMP 600", "CON 803", "CON 802"]
+    }
+  ],
+  "plan": [
+    ["BUS 501", "ACC 502", "BUS 503"],
+    ["BUS 508", "MGT 506", "ACC 605"],
+    ["ECON 508", "HRM 604", "@Flexible core"],
+    ["ECON 509", "BUS 507", "MKT 601", "FIN 602"],
+    ["MIS 608", "@Concentration", "@Concentration", "@Flexible core"],
+    ["@Concentration", "@Concentration", "MGT 607"]
+  ]
+}

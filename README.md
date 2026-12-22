@@ -76,8 +76,8 @@ On UCAM’s attendance chart, hover over a course bar to see its course details 
 - Search by code or name from Home, or select a code on any page, right-click, and choose **Decode course code**. Old three-digit codes such as `CSE 315` lead to the current course.
 - Open a course for its credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
 - Choose your program under **Settings → My program**. When programs list different prerequisites for the same course, the roadmap and course cards use the rule for your program.
-- Use **Plan next** in **My courses** to try out courses for the next trimester. It adds up the credits, flags days with multiple exams, and identifies exams whose times overlap.
-- Under **Settings → Exam slot times**, match the start and end times to your UCAM routine. Overlap checks use these times.
+- Read each program’s courses by trimester and category, with what is offered, in the [program pages](catalog/README.md).
+- Use **Plan next** in **My courses** to try out courses for the next trimester. It adds up the credits, flags days with more than one exam, and marks two exams on the same day in the same slot as a clash.
 
 | Course catalog | Prerequisite roadmap | Plan next |
 | :---: | :---: | :---: |

@@ -1,0 +1,15 @@
+{
+  "programs": ["EEE-231"],
+  "term": "271",
+  "complete": false,
+  "published": "2026-12-12",
+  "source": "https://eee.uiu.ac.bd/wp-content/uploads/sites/6/2026/12/Exam_Routine_EEE_-Spring-2027.pdf",
+  "courses": [
+    "ENG 1011", "ENG 1013", "SOC 3101", "GED 4001", "ACT 3101", "BDS 1201", "ECO 2101", "PHY 1101",
+    "PHY 1103", "CHE 2101", "MAT 1101", "MAT 1103", "MAT 2105", "MAT 2107", "MAT 2109", "EEE 2401",
+    "IPE 4101", "EEE 1001", "EEE 1003", "EEE 2101", "EEE 2103", "EEE 2105", "EEE 3107", "EEE 4109",
+    "EEE 2201", "EEE 2203", "EEE 3205", "EEE 3207", "EEE 2301", "EEE 3303", "EEE 3305", "EEE 3307",
+    "EEE 3309", "EEE 3403", "EEE 4111", "EEE 4117", "EEE 4121", "EEE 4211", "EEE 4213", "EEE 4315",
+    "EEE 4521"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "programs": ["BBA-231"],
+  "term": "271",
+  "complete": true,
+  "published": "2026-12",
+  "source": "https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/12/BBA-_Course-Offer_Spring-2027_01.12.2027_final.xls",
+  "courses": [
+    "ENG 1011", "ENG 1013", "BDS 1201", "BUS 1102", "BMT 1103", "ACN 1205", "CST 1206", "MGT 1307",
+    "BST 1308", "ACN 1309", "SOC 1105", "ECN 2111", "BUS 2112", "BMT 2113", "ECN 2214", "ACN 2215",
+    "BST 2216", "MIS 2218", "MGT 2318", "FIN 2319", "MKT 2320", "IBS 3121", "MGT 3122", "FIN 3123",
+    "MGT 3224", "MGT 3225", "MKT 3336", "LAW 4151", "MGT 4356", "CST 2321", "BUS 4201", "ACN 4135",
+    "BUS 3339", "MGT 3342", "MKT 4203", "MKT 4102", "MKT 4311", "MKT 4308", "MKT 4314", "FIN 4117",
+    "FIN 4218", "FIN 4331", "FIN 4322", "HRM 4152", "HRM 4269", "HRM 4358", "HRM 4368", "ACN 4342",
+    "ACN 4136", "ACN 4238", "ACN 4344", "ACN 4350", "SCM 4101", "SCM 4103", "SCM 4102", "BSA 4101",
+    "BSA 4401", "BSA 4316"
+  ],
+  "notes": { "MKT 4308": "Taught together with SCM 4101", "SCM 4101": "Taught together with MKT 4308" }
+}

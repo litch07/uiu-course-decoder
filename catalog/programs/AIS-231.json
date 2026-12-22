@@ -1,0 +1,124 @@
+{
+  "curriculum": "Spring 2023 onward",
+  "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/",
+  "checked": "2026-12-22",
+  "gaps": [
+    "SOC 1105 needs ENG 1013 in the course list and ENG 1011 in the trimester plan on the same page. The course list is used here.",
+    "QNT 1104 and CST 1303 have blank prerequisite cells.",
+    "BUS 4201 is a general education course only for students admitted from Spring 2021 to Fall 2022."
+  ],
+  "credits": 125,
+  "categories": [
+    {
+      "name": "Core",
+      "credits": 69,
+      "courses": [
+        "BUS 1102", "AIS 1201", "AIS 1302", "MGT 1307", "QNT 2105", "LAW 2106", "BUS 2112", "AIS 2204",
+        "MGT 2208", "AIS 2305", "AIS 2306", "FIN 2319", "MKT 2320", "AIS 3107", "FIN 3123", "AIS 3208",
+        "AIS 3209", "QNT 3307", "LAW 3328", "AIS 4103", "AIS 4208", "AIS 4301", "MGT 4356"
+      ]
+    },
+    {
+      "name": "General education: university requirement",
+      "credits": 8,
+      "courses": ["ENG 1011", "ENG 1013", "BDS 1201"]
+    },
+    {
+      "name": "General education: program requirement",
+      "credits": 30,
+      "courses": [
+        "QNT 1104", "SOC 1105", "QNT 1202", "CST 1303", "ECN 2111", "ECN 2214", "MIS 2218", "CST 2321",
+        "BUS 3339", "AIS 3310"
+      ]
+    },
+    {
+      "name": "Open electives",
+      "credits": 15,
+      "choose": 5,
+      "courses": [
+        "IBS 3121", "MGT 3225", "AIS 4302", "AIS 4303", "FIN 4117", "FIN 4218", "AIS 4346", "MIS 3124",
+        "MIS 3231", "BNG 1102", "BUS 4201", "AIS 4350", "URC 1101", "MGT 4132", "FIN 4331", "AIS 4352",
+        "MIS 2220", "AIS 4353"
+      ]
+    },
+    {
+      "name": "Internship or project",
+      "credits": 3,
+      "after": "after the 12th trimester, with 119 credits (internship) or 116 credits (project) completed",
+      "courses": ["AIS 4441"]
+    },
+    {
+      "name": "Second major in Finance and Fintech",
+      "credits": 15,
+      "optional": true,
+      "note": "FIN 4117 and FIN 4218 count as two of the open electives, then five more from the list.",
+      "groups": [
+        { "name": "Compulsory", "courses": ["FIN 4117", "FIN 4218"] },
+        {
+          "name": "Electives (choose 5)",
+          "courses": [
+            "FIN 4116", "FIN 4321", "FIN 4322", "FIN 4323", "FIN 4324", "FIN 4325", "FIN 4328", "FIN 4330",
+            "FIN 3337", "FIN 4219", "FIN 4320", "FIN 4326", "FIN 4327", "FIN 4329", "FIN 4332", "FIN 4333",
+            "FIN 4334", "FIN 4335", "FIN 4336", "FIN 4337"
+          ]
+        }
+      ]
+    }
+  ],
+  "plan": [
+    ["ENG 1011", "BUS 1102", "QNT 1104"],
+    ["ENG 1013", "CST 1303", "SOC 1105"],
+    ["BDS 1201", "AIS 1201", "MGT 1307", "QNT 1202"],
+    ["AIS 1302", "QNT 2105", "ECN 2111", "BUS 2112"],
+    ["AIS 2204", "QNT 3307", "LAW 2106", "ECN 2214"],
+    ["AIS 2306", "AIS 2305", "MIS 2218", "MGT 2208"],
+    ["AIS 3107", "MKT 2320", "FIN 2319", "CST 2321"],
+    ["AIS 3208", "FIN 3123", "AIS 3310"],
+    ["AIS 3209", "LAW 3328", "@Open electives"],
+    ["AIS 4103", "@Open electives", "AIS 4208"],
+    ["BUS 3339", "@Open electives", "@Open electives"],
+    ["AIS 4301", "MGT 4356", "@Open electives"]
+  ],
+  "prerequisites": {
+    "BUS 2112": {
+      "prerequisites": ["ENG 1013"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "BUS 3339": {
+      "prerequisites": ["QNT 3307"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "BUS 4201": {
+      "prerequisites": ["MGT 2208", "MKT 2320"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "CST 2321": {
+      "prerequisites": ["MIS 2218", "QNT 3307"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "ECN 2111": {
+      "prerequisites": ["QNT 1104"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "FIN 2319": {
+      "prerequisites": ["AIS 1201", "QNT 1104"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "FIN 3123": {
+      "prerequisites": ["AIS 2204", "FIN 2319"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "FIN 3337": {
+      "prerequisites": ["ECN 2214"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "MGT 4356": {
+      "prerequisites": ["FIN 3123", "MGT 2208", "MKT 2320"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    },
+    "MIS 2218": {
+      "prerequisites": ["CST 1303"],
+      "source": "https://sobe.uiu.ac.bd/bba-in-ais/list-of-courses/batch-spring-2023-to-onwards/"
+    }
+  }
+}

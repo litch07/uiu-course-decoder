@@ -1,0 +1,37 @@
+{
+  "curriculum": "No version published (page of December 2023)",
+  "source": "https://sobe.uiu.ac.bd/economics/graduate-programs/",
+  "checked": "2026-12-16",
+  "gaps": [
+    "No prerequisites, course offering or exam routine are published.",
+    "The page says students enrolled after Summer 2018 have another course summary, but gives no link to it, so this list may be older."
+  ],
+  "credits": 30,
+  "categories": [
+    { "name": "Core", "credits": 12, "courses": ["ECO 501", "ECO 502", "ECO 572", "ECO 550"] },
+    {
+      "name": "Electives",
+      "credits": 12,
+      "choose": 4,
+      "note": "Five electives with the research paper.",
+      "courses": [
+        "ECO 512", "ECO 540", "ECO 610", "ECO 515", "ECO 516", "ECO 620", "ECO 625", "ECO 627", "ECO 650",
+        "ECO 651", "ECO 660", "ECO 670", "ECO 671", "ECO 672", "ECO 673", "ECO 677", "ECO 683", "ECO 684",
+        "ECO 688", "ECO 514", "ECO 685", "FIN 638"
+      ]
+    },
+    {
+      "name": "Thesis or research paper",
+      "credits": 6,
+      "choose": 1,
+      "note": "ECO 799 is the 6-credit thesis. The 3-credit research paper, ECO 795, needs a fifth elective.",
+      "courses": ["ECO 795", "ECO 799"]
+    }
+  ],
+  "plan": [
+    ["ECO 501", "@Electives", "@Electives"],
+    ["ECO 502", "@Electives", "@Electives"],
+    ["ECO 572", "ECO 550"],
+    ["@Thesis or research paper"]
+  ]
+}
