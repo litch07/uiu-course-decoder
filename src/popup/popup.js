@@ -1,17 +1,21 @@
 // Popup entry point: builds shared controls, registers the views and opens the first one.
+import { codeInText } from "../shared/catalog.js";
 import { PROGRAM_GROUPS } from "../shared/programs.js";
-import { KEYS } from "../shared/storage.js";
+import { KEYS, LOOKUP_KEY } from "../shared/storage.js";
 import { $$, h } from "./dom.js";
 import * as router from "./router.js";
 import { load, state, subscribe } from "./store.js";
 import { setupToast } from "./ui/toast.js";
 import { add, setupAdd } from "./views/add.js";
 import { catalog, setupCatalog } from "./views/catalog.js";
+import { courseEdit, setupCourseEdit } from "./views/course-edit.js";
+import { courses, setupCourses } from "./views/courses.js";
 import { details, setupDetails } from "./views/details.js";
 import { home, setupHome, welcome } from "./views/home.js";
-import { plan, setupPlan } from "./views/plan.js";
+import { importView, setupImport } from "./views/import.js";
 import { roadmap } from "./views/roadmap.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
+import { setupTimetable, timetable } from "./views/timetable.js";
 
 function buildSelects() {
   for (const select of $$("[data-program-select]")) {
@@ -40,6 +44,13 @@ function setupNavigation() {
   });
 }
 
+/** Text picked with "Decode course code" on a page. Read once. */
+async function takeLookup() {
+  const { [LOOKUP_KEY]: text } = await chrome.storage.session.get(LOOKUP_KEY);
+  if (text) await chrome.storage.session.remove(LOOKUP_KEY);
+  return text?.trim() ?? "";
+}
+
 async function start() {
   buildSelects();
   setupToast();
@@ -50,12 +61,18 @@ async function start() {
   router.register("details", details);
   router.register("roadmap", roadmap);
   router.register("add", add);
-  router.register("plan", plan);
+  router.register("courses", courses);
+  router.register("course-edit", courseEdit);
+  router.register("timetable", timetable);
+  router.register("import", importView);
   router.register("settings", settings);
   setupHome();
   setupCatalog();
   setupDetails();
-  setupPlan();
+  setupCourses();
+  setupCourseEdit();
+  setupTimetable();
+  setupImport();
   setupAdd();
   setupSettings();
 
@@ -65,7 +82,13 @@ async function start() {
     if (keys.has(KEYS.theme)) applyTheme(state.theme);
     router.refresh(keys);
   });
-  await router.go(state.welcomeDismissed ? "home" : "welcome", {}, { root: true });
+  const view = location.hash.slice(1);
+  const lookup = await takeLookup();
+  const code = codeInText(lookup, state.catalog, state.aliases);
+  await router.go(state.welcomeDismissed || view || lookup ? "home" : "welcome", { query: code ? "" : lookup }, { root: true });
+  if (code) await router.go("details", { code });
+  else if (router.has(view)) await router.go(view);
+  else if (state.capture) await router.go("import", { source: "ucam" });
 }
 
 start();

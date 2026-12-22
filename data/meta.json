@@ -6,6 +6,18 @@
     "courses.json": {
       "sha256": "0e2435451bb8f38c32a23e4e849dfc196022eac123ec3faf81c8c28971e2ead7",
       "bytes": 239370
+    },
+    "data/aliases.json": {
+      "sha256": "dd2099698ff98744f9a87a037f40ba7cb513c4093af746201164372fe62e1eff",
+      "bytes": 1616
+    },
+    "data/calendar/263-grad.json": {
+      "sha256": "57ca4d223471b696ad42844f589ee37697cb508f3991525b0fc4b6d4fb2d00d0",
+      "bytes": 3542
+    },
+    "data/calendar/263-ug.json": {
+      "sha256": "a6de258a110101c392c2b172b770d042083b2bbb1ad0c6338f5ff11368aa7fca",
+      "bytes": 4571
     }
   },
   "announcement": null

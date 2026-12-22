@@ -2,16 +2,32 @@
 
 ## v3.0.0 (unreleased)
 
+### Your classes
+
+- **Import my classes** loads this trimester’s courses, sections, and class times: from UCAM with one click, from the registration PDF (which adds the rooms), or by pasting the routine. You review the changes before they are saved, and can undo them.
+- The new **My courses** has three tabs. **This trimester** shows each course with its class times, room, faculty, and note. **Exams** shows the usual exam days and links to UIU’s exam site for your real dates and rooms. **Plan next** checks credits and exam clashes for the courses you want to take next.
+- **Timetable** shows any week, with holidays, exam weeks, and make-up days from UIU’s academic calendar. Open it in a tab to see the whole week. Overlapping classes are pointed out.
+- Home and **My courses** show your next class and its room.
+- On UCAM and eLMS, your own courses show their section, class times, room, and next class, in every display mode. Select a room in the card to copy it.
+
+### Quick lookup
+
+- Search from Home, with the results in place.
+- Select a code on any page, right-click, and choose **Decode course code**.
+- Old three-digit codes, such as CSE 315, show the course under its current code.
+- Press Alt+Shift+U to open the extension.
+
 ### Automatic course data updates
 
-- Course data now updates by itself: the extension checks GitHub when the browser starts and every 12 hours, downloads the catalog only when it changed, and checks it before use. Your own courses and edits stay on top.
-- Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses**, and for announcements. The toolbar icon shows a dot until you have seen it.
+- Course data and the academic calendar now update by themselves: the extension checks GitHub when the browser starts and every 12 hours, downloads a file only when it changed, and checks it before use. Your own courses and edits stay on top.
+- Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses** or a date in the academic calendar, and for announcements. The toolbar icon shows a dot until you have seen it.
 - **Settings → Course data** shows the last check and the last update, with **Check now**, **See what changed**, and **Undo**.
 
 ### Under the hood
 
 - Rebuilt the extension code as small ES modules for the popup, the page scripts, and the background, with shared logic and tests in one place. Settings, saved courses, class details, and catalog edits carry over when you update from v2.2.0.
 - Removed the Markdown export of the exam routine.
+- Two new permissions without an install warning: `alarms` for the update check and `contextMenus` for the right-click entry.
 
 ## [v2.2.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.2.0)
 

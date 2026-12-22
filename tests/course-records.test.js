@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanRecord, cleanRecords, normalizeSection, recordLabel } from "../src/shared/course-records.js";
+import { cleanRecord, cleanRecords, meetingLines, normalizeSection, recordLabel } from "../src/shared/course-records.js";
 import { testService } from "./helpers.js";
 
 const day = { day: "Sat", start: 510, end: 590, room: "328" };
@@ -15,7 +15,7 @@ test("cleans stored records and drops values that make no sense", () => {
     section: " b2 ", group: "263-101", credits: "3", faculty: " A \n B ", note: 5,
     meetings: [day, { day: "Someday", start: 600, end: 500 }, { day: "Sun", start: 600, end: 500, room: "x".repeat(80) }, null]
   }), {
-    section: "B2", group: "263-101", credits: null, faculty: "A B", note: "",
+    title: "", section: "B2", group: "263-101", credits: null, faculty: "A B", note: "",
     meetings: [day, { day: "Sun", start: null, end: null, room: "x".repeat(60) }]
   });
   assert.deepEqual(cleanRecords("broken"), { term: "", sources: [], importedAt: 0, order: [], courses: {} });
@@ -68,4 +68,13 @@ test("refuses invalid codes and sections, and courses that are not in the list",
   assert.equal((await send({ type: "SAVE_COURSE_RECORD", code: "CSE 1111", record: { section: "A-1" } })).ok, false);
   assert.equal((await send({ type: "SAVE_COURSE_RECORD", code: "CSE 1112", record })).ok, false);
   assert.deepEqual(writes, []);
+});
+
+test("class times read as one line for the days that share them", () => {
+  const record = cleanRecord({ meetings: [
+    { day: "Tue", start: 831, end: 910, room: "328" }, { day: "Sat", start: 831, end: 910, room: "328" },
+    { day: "Wed", start: 660, end: 750, room: "Lab 2" }, { room: "604" }
+  ] });
+  assert.deepEqual(record.meetings.map(meeting => meeting.day), ["", "Sat", "Tue", "Wed"]);
+  assert.deepEqual(meetingLines(record), ["Room 604", "Sat, Tue · 1:51 – 3:10 PM · Room 328", "Wed · 11:00 AM – 12:30 PM · Lab 2"]);
 });

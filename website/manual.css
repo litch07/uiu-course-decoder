@@ -101,6 +101,10 @@
   align-items: start;
 }
 
+.manual-split + .manual-split {
+  margin-top: 28px;
+}
+
 .manual-chapter > p + .manual-split {
   margin-top: 1.15rem;
 }

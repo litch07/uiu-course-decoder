@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { readCalendarText } from "../scripts/calendar-text.js";
+import {
+  calendarChanges, checkCalendar, cleanCalendars, dayInfo, dayNote, eventDates, pickCalendar, upcomingEvents
+} from "../src/shared/academic-calendar.js";
+import { cleanRecord } from "../src/shared/course-records.js";
+import { pageClass } from "../src/shared/page-class.js";
+import { classClashes, classesOn, nextClass, nextClassLabel, weekOf, withLanes } from "../src/shared/timetable.js";
+import { testService } from "./helpers.js";
+
+const source = readFileSync(new URL("../data/sources/263-ug.txt", import.meta.url), "utf8");
+const committed = JSON.parse(readFileSync(new URL("../data/calendar/263-ug.json", import.meta.url), "utf8"));
+const fall = checkCalendar(committed);
+const note = date => dayNote(dayInfo(fall, date));
+const courses = {
+  "CSE 3711": cleanRecord({ section: "E", meetings: [{ day: "Sat", start: 831, end: 910, room: "328" }, { day: "Tue", start: 831, end: 910, room: "330" }] }),
+  "CSE 3421": cleanRecord({ section: "B", meetings: [{ day: "Sun", start: 510, end: 590, room: "501" }, { day: "Wed", start: 510, end: 590, room: "501" }] })
+};
+const codes = date => classesOn(courses, date, fall).map(item => item.code);
+const read = text => readCalendarText(text, { term: "263", audience: "ug", source: "x" });
+
+test("importer: the committed Fall 2026 calendar is what its source text gives", () => {
+  const { calendar, warnings } = readCalendarText(source, { term: "263", audience: "ug", source: committed.source });
+  assert.deepEqual(calendar, fall);
+  assert.deepEqual(warnings, ['Unknown kind of event, shown as it is: "Open Day Orientation" (2026-10-26)', "Dec 25, 2027 is not a Fri. Read as 2026."]);
+  const event = title => calendar.events.find(item => item.title.includes(title));
+  assert.equal(event("Christmas").from, "2026-12-25");
+  assert.deepEqual([event("Mid-Term").from, event("Mid-Term").to], ["2026-12-05", "2026-12-12"]);
+  assert.deepEqual([event("Final Exam").from, event("Final Exam").to], ["2027-01-25", "2027-02-01"]);
+  assert.match(event("1st Installment").note, /40%.*this date\. For 252 and onwards/);
+  assert.equal(event("Spring 2027").from, "2027-02-09");
+  assert.equal(calendar.events.filter(item => item.from === "2026-11-09").length, 3);
+});
+
+test("importer: date styles, moon footnote and lines it cannot use", () => {
+  const rows = extra => `Aug 8, 2026\tSat\t\nClasses Begin\n\nDec 19, 2026 - Jan 5, 2027\tSat - Tue\t\nFinal Exam & Oral Assessment\n\n${extra}`;
+  const { calendar, warnings } = read(rows("Aug 26, 2026\tWed\t\nHoliday: Eid-e-Miladunnabi**\n\n** Subject to the appearance of the moon.\nSomething new"));
+  assert.deepEqual(calendar.events.map(({ from, to }) => [from, to]), [["2026-08-08", undefined], ["2026-08-26", undefined], ["2026-12-19", "2027-01-05"]]);
+  assert.equal(calendar.events[1].tentative, true);
+  assert.deepEqual(warnings, ['Not used: "Something new"']);
+  assert.match(read(rows("Aug 27, 2026\tMon\t\nHoliday: Test")).warnings[0], /is not a Mon\. Check it/);
+  assert.throws(() => read("Aug 8, 2026\tSat\t\nClasses Begin"), /no "final" event/);
+});
+
+test("calendar: Fall 2026 has no classes on Victory Day and Saturday's classes online on 31 December", () => {
+  assert.deepEqual(codes("2026-12-16"), []);
+  assert.equal(note("2026-12-16"), "No classes: Victory Day");
+  assert.deepEqual(classesOn(courses, "2026-12-31", fall), [{ code: "CSE 3711", section: "E", start: 831, end: 910, room: "", online: true }]);
+  assert.equal(note("2026-12-31"), "Saturday's classes, online");
+  assert.deepEqual(codes("2026-12-17"), ["CSE 3421"]);
+});
+
+test("calendar: exam weeks, suspended days and days outside the trimester have no classes", () => {
+  assert.deepEqual([codes("2026-10-25"), note("2026-10-25")], [[], "Classes begin on Tue, 27 Oct"]);
+  assert.deepEqual([codes("2026-10-27"), note("2026-10-27")], [["CSE 3711"], ""]);
+  assert.deepEqual([codes("2026-12-08"), note("2026-12-08")], [[], "No classes: Mid-Term Exam"]);
+  assert.equal(note("2027-01-23"), "No classes: suspended by UIU");
+  assert.equal(note("2027-01-24"), "No classes: Shab-e-Barat");
+  assert.equal(note("2027-01-30"), "No classes: Final Exam");
+  assert.deepEqual([codes("2027-02-02"), note("2027-02-02")], [[], "Fall 2026 is over"]);
+  assert.deepEqual(classesOn(courses, "2026-12-16").map(item => item.code), ["CSE 3421"], "without a calendar it is a normal Wednesday");
+});
+
+test("timetable: the next class skips holidays and exams, and says when it is online", () => {
+  const label = (month, day, hour) => nextClassLabel(nextClass(courses, new Date(2026, month - 1, day, hour), fall));
+  assert.equal(label(12, 15, 20), "Thu, 8:30 AM · Online");
+  assert.equal(label(12, 30, 20), "Tomorrow, 1:51 PM · Online");
+  assert.equal(label(12, 4, 9), "Sun, 8:30 AM · Room 501", "the first class after the mid-terms");
+  assert.equal(nextClass(courses, new Date(2027, 1, 3), fall), null);
+  const page = pageClass(courses["CSE 3711"], "", new Date(2026, 11, 30, 20), fall);
+  assert.equal(page.chip, "E · Online");
+});
+
+test("timetable: weeks, overlapping classes and their columns", () => {
+  assert.deepEqual(weekOf("2026-12-22"), ["2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]);
+  assert.deepEqual(weekOf("2026-12-19")[0], "2026-12-19");
+  const meeting = (day, start, end) => ({ day, start, end });
+  const list = {
+    "A 1": cleanRecord({ meetings: [meeting("Sat", 500, 600), meeting("Tue", 500, 600)] }),
+    "B 1": cleanRecord({ meetings: [meeting("Sat", 590, 700), meeting("Tue", 550, 650)] }),
+    "C 1": cleanRecord({ meetings: [meeting("Sat", 700, 800), { room: "5" }] })
+  };
+  assert.deepEqual(classClashes(list), [{ codes: ["A 1", "B 1"], days: ["Sat", "Tue"] }]);
+  const lanes = withLanes(classesOn(list, "2026-12-19"));
+  assert.deepEqual(lanes.map(({ code, lane, lanes }) => [code, lane, lanes]), [["A 1", 0, 2], ["B 1", 1, 2], ["C 1", 0, 1]]);
+});
+
+test("calendar: picks the student's trimester, lists what is ahead and finds changes", () => {
+  const spring = { ...fall, term: "271", events: [{ from: "2027-02-09", kind: "classes-begin", title: "Classes Begin" },
+    { from: "2027-05-01", to: "2027-05-08", kind: "final", title: "Final Exam" }] };
+  const both = { 263: fall, 271: spring };
+  assert.equal(pickCalendar(both, "271").term, "271");
+  assert.equal(pickCalendar(both, "262"), null);
+  assert.equal(pickCalendar(both, "", "2026-12-22").term, "263");
+  assert.equal(pickCalendar(both, "", "2027-02-02").term, "271");
+  assert.equal(pickCalendar(both, "", "2028-01-01").term, "271");
+  assert.equal(pickCalendar({}, ""), null);
+  assert.deepEqual(upcomingEvents(fall, "2027-01-31").map(event => event.kind), ["final", "grades", "next-term"]);
+  assert.equal(eventDates(fall.events.find(event => event.kind === "midterm")), "Sat, 5 Dec – Sat, 12 Dec");
+
+  const moved = { ...fall, events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };
+  assert.deepEqual(calendarChanges(fall, moved, "2026-12-22"), ["Final Exam"]);
+  assert.deepEqual(calendarChanges(fall, moved, "2027-03-01"), [], "past events are not news");
+  assert.deepEqual(calendarChanges(fall, fall, "2026-12-22"), []);
+});
+
+test("calendar: broken stored calendars are left out", () => {
+  assert.deepEqual(cleanCalendars(null), {});
+  assert.deepEqual(cleanCalendars({ 263: fall, 271: fall, 281: { term: "281" }, x: null }), { 263: fall });
+  assert.throws(() => checkCalendar({ ...fall, events: [{ from: "2026-13-01", kind: "holiday", title: "x" }] }), /not valid/);
+});
+
+test("updates: downloads the calendars of the student's audience and tells them about changes", async () => {
+  const catalog = { "CSE 9100": { name: "First course", credits: 3 } };
+  const { updates, send, remote, state } = testService({}, { bundled: catalog });
+  const publish = events => remote.publish(catalog, { calendars: {
+    "data/calendar/263-ug.json": { ...fall, events }, "data/calendar/263-grad.json": { ...fall, audience: "grad" }
+  } });
+  await publish(fall.events);
+  assert.deepEqual(await updates.check(), { ok: true, changed: 0 });
+  assert.equal(state.academicCalendars["263"].audience, "ug");
+  assert.equal(state.updateNotice.update, null, "the first download is not a change");
+  assert.ok(!remote.requests.includes("data/calendar/263-grad.json"));
+
+  remote.requests.length = 0;
+  await updates.check();
+  assert.deepEqual(remote.requests, ["data/meta.json"], "unchanged files are not downloaded again");
+
+  await publish(fall.events.map(event => event.kind === "next-term" ? { ...event, from: "2999-02-10" } : event));
+  await updates.check();
+  assert.deepEqual(state.updateNotice.update, { changed: 0, mine: [], calendar: ["Spring 2027 classes begin"], seen: false });
+  await send({ type: "UNDO_UPDATE" });
+  assert.deepEqual(state.updateNotice.update.calendar, ["Spring 2027 classes begin"]);
+
+  state.studentProfile = { program: "MBA-211" };
+  await updates.check();
+  assert.equal(state.academicCalendars["263"].audience, "grad");
+  assert.deepEqual(Object.keys(state.dataFeed.files).filter(path => path.includes("calendar")), ["data/calendar/263-grad.json"]);
+  state.studentProfile = { program: "BPHARM" };
+  await updates.check();
+  assert.deepEqual(state.academicCalendars, {});
+});

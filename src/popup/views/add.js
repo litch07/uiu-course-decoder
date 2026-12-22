@@ -3,7 +3,7 @@ import { courseCode, isCourseCode, normalizeCourse, parseJson } from "../../shar
 import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
 import { importDiff } from "../../shared/review.js";
 import { MESSAGES } from "../../shared/storage.js";
-import { $, $$, arrowKeys, creditText, h, icon, plural } from "../dom.js";
+import { $, $$, arrowKeys, creditText, h, icon, pickFile, plural } from "../dom.js";
 import { back, entries, go } from "../router.js";
 import { origin, send, state } from "../store.js";
 import { review } from "../ui/dialogs.js";
@@ -306,7 +306,7 @@ export function setupAdd() {
   });
 
   const zone = $("#dropZone");
-  $("#chooseFileBtn").addEventListener("click", () => $("#fileInput").click());
+  $("#chooseFileBtn").addEventListener("click", () => pickFile($("#fileInput"), "add"));
   $("#fileInput").addEventListener("change", event => loadFile(event.target.files[0]));
   zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("is-over"); });
   zone.addEventListener("dragleave", () => zone.classList.remove("is-over"));

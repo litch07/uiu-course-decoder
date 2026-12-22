@@ -3,7 +3,7 @@ import test from "node:test";
 import { migrate } from "../src/background/migrate.js";
 import { fixture, testStorage } from "./helpers.js";
 
-const empty = { section: "", group: "", credits: null, faculty: "", note: "", meetings: [] };
+const empty = { title: "", section: "", group: "", credits: null, faculty: "", note: "", meetings: [] };
 
 test("leaves a fresh install alone", async () => {
   const { storage, state, writes } = testStorage();

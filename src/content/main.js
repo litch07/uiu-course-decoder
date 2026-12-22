@@ -1,13 +1,16 @@
 // Page script entry: reads settings, decorates the page and keeps it up to date.
+import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { cleanProfile } from "../shared/programs.js";
 import { isHostEnabled } from "../shared/sites.js";
 import { KEYS } from "../shared/storage.js";
+import { isUcamHome } from "../shared/ucam-page.js";
 import {
   isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
 } from "./decorate.js";
-import { hasCourses, setCourses, settings } from "./state.js";
+import { hasCourses, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
+import { addCaptureButton, removeCaptureButton } from "./ucam-capture.js";
 
 const frameDocuments = new Map();
 const queued = new Set();
@@ -170,6 +173,14 @@ function stopObserver() {
   queued.clear();
 }
 
+/** "Today" and "Next class" go out of date on a page that stays open. */
+let shownAt = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !observer || settings.mode !== "inline" || Date.now() - shownAt < 10 * 60_000) return;
+  shownAt = Date.now();
+  refreshAll();
+});
+
 /* ---------- Settings ---------- */
 
 function applySettings(data) {
@@ -179,7 +190,14 @@ function applySettings(data) {
   settings.showPrerequisites = !!data[KEYS.showPrerequisites];
   settings.showSectionClassroom = data[KEYS.showSectionClassroom] !== false;
   settings.program = cleanProfile(data[KEYS.studentProfile]).program;
-  settings.records = cleanRecords(data[KEYS.courseRecords]).courses;
+  applyClasses(data);
+}
+
+/** My courses and the academic calendar of their trimester. */
+function applyClasses(data) {
+  const records = cleanRecords(data[KEYS.courseRecords]);
+  settings.records = records.courses;
+  settings.calendar = pickCalendar(cleanCalendars(data[KEYS.academicCalendars]), records.term);
 }
 
 function decorateAll() {
@@ -191,10 +209,16 @@ function decorateAll() {
   startObserver();
 }
 
-const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
-  KEYS.courseRecords, KEYS.showSectionClassroom, KEYS.studentProfile];
+function refreshAll() {
+  stopObserver();
+  for (const doc of documents()) refreshDecorations(doc);
+  startObserver();
+}
 
-function onStorageChange(changes, area) {
+const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
+  KEYS.courseRecords, KEYS.academicCalendars, KEYS.showSectionClassroom, KEYS.studentProfile];
+
+async function onStorageChange(changes, area) {
   if (area !== "local" || !chrome.runtime?.id) return;
   for (const doc of documents()) doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
   const value = key => changes[key]?.newValue;
@@ -208,6 +232,7 @@ function onStorageChange(changes, area) {
       settings.enabled = enabled;
       if (enabled) redecorate = true;
       else { stopObserver(); for (const doc of documents()) undecorate(doc); }
+      showCaptureButton();
     }
   }
   if (changes[KEYS.mode]) { settings.mode = value(KEYS.mode) || "highlight"; redecorate = true; }
@@ -215,16 +240,20 @@ function onStorageChange(changes, area) {
   if (changes[KEYS.showExamInfo]) { settings.showExamInfo = !!value(KEYS.showExamInfo); refresh = true; }
   if (changes[KEYS.showPrerequisites]) { settings.showPrerequisites = !!value(KEYS.showPrerequisites); refresh = true; }
   if (changes[KEYS.showSectionClassroom]) { settings.showSectionClassroom = value(KEYS.showSectionClassroom) !== false; refresh = true; }
-  if (changes[KEYS.courseRecords]) { settings.records = cleanRecords(value(KEYS.courseRecords)).courses; refresh = true; }
+  if (changes[KEYS.courseRecords] || changes[KEYS.academicCalendars]) {
+    try { applyClasses(await chrome.storage.local.get([KEYS.courseRecords, KEYS.academicCalendars])); } catch { return; } // extension reloaded
+    refresh = true;
+  }
   if (changes[KEYS.studentProfile]) { settings.program = cleanProfile(value(KEYS.studentProfile)).program; refresh = true; }
 
   if (!settings.enabled) return;
   if (redecorate) decorateAll();
-  else if (refresh) {
-    stopObserver();
-    for (const doc of documents()) refreshDecorations(doc);
-    startObserver();
-  }
+  else if (refresh) refreshAll();
+}
+
+function showCaptureButton() {
+  if (settings.enabled && window === window.top && isUcamHome(location.href)) addCaptureButton();
+  else removeCaptureButton();
 }
 
 export async function start() {
@@ -232,8 +261,10 @@ export async function start() {
   try { data = await chrome.storage.local.get(WATCHED); } catch { return; } // extension reloaded
   if (!chrome.runtime?.id) return;
   applySettings(data);
+  setAliases(await fetch(chrome.runtime.getURL("data/aliases.json")).then(response => response.json()).catch(() => null));
   setCourses(data[KEYS.courses] || {});
   settings.enabled = pageEnabled(data[KEYS.allowedSites] || []);
   chrome.storage.onChanged.addListener(onStorageChange);
   if (settings.enabled && hasCourses()) decorateAll();
+  showCaptureButton();
 }

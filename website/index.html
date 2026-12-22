@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Decode UIU course codes on UCAM and eLMS, find prerequisites, and plan your exams, sections, and classrooms.">
+  <meta name="description" content="Decode UIU course codes on UCAM and eLMS, keep your class times and rooms at hand, find prerequisites, and plan your exams.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="UIU Course Code Decoder">
@@ -46,7 +46,7 @@
       <div class="container hero">
         <div class="hero-copy">
           <h1 id="hero-title">Read your routine.<br><span>Plan your courses.</span></h1>
-          <p>See course names on UCAM and eLMS, check prerequisites for your program, and keep track of exams, sections, and classrooms in your browser.</p>
+          <p>See course names on UCAM and eLMS, load your class times and rooms, and check prerequisites and exam clashes in your browser.</p>
           <div class="hero-actions">
             <a id="install-link" href="#install" class="button button-primary">Install extension</a>
             <a href="manual.html" class="button button-outline">Open the user guide</a>
@@ -105,32 +105,32 @@
     <section class="section plan-section" id="features" aria-labelledby="plan-title">
       <div class="container plan-layout">
         <div class="plan-copy" data-reveal>
-          <h2 id="plan-title">Plan classes and exams together</h2>
-          <p>Open <strong>My courses &amp; exams</strong> to organize the courses you’re considering and see their total credits.</p>
+          <h2 id="plan-title">Your classes and exams together</h2>
+          <p>Open <strong>My courses</strong> to see this trimester’s classes and plan the next one.</p>
           <dl class="feature-list">
             <div>
-              <dt>Save your section and room</dt>
-              <dd>Keep the class details with each course in your plan.</dd>
+              <dt>Load your routine</dt>
+              <dd>Take your sections and class times from UCAM with one click, or from your registration PDF.</dd>
             </div>
             <div>
-              <dt>Spot exam overlaps</dt>
-              <dd>Check which exams share a day or overlap. Adjust slot times to match your UCAM routine.</dd>
+              <dt>Know your next class</dt>
+              <dd>See today’s classes and rooms, with holidays and make-up days from UIU’s academic calendar.</dd>
             </div>
             <div>
-              <dt>Export your exam routine</dt>
-              <dd>Save a Markdown copy of your plan. Use UCAM for official registration and to confirm exam times.</dd>
+              <dt>Spot exam clashes</dt>
+              <dd>Check which exams share a day or overlap before you register. Use UCAM for the registration itself.</dd>
             </div>
           </dl>
-          <a class="text-link" href="manual.html#planning">See how to plan your courses <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="manual.html#classes">See how to load your classes <span aria-hidden="true">→</span></a>
         </div>
         <figure class="plan-figure" data-reveal>
           <div class="plan-screens">
+            <img src="assets/img/extension/light/timetable.png" data-dark-src="assets/img/extension/dark/timetable.png"
+              width="720" height="1000" alt="Timetable with today’s classes and rooms" loading="lazy">
             <img src="assets/img/extension/light/exam-clash.png" data-dark-src="assets/img/extension/dark/exam-clash.png"
-              width="720" height="1000" alt="My courses and exams showing overlapping exams" loading="lazy">
-            <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
-              width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
+              width="720" height="1000" alt="Plan next showing an exam clash" loading="lazy">
           </div>
-          <figcaption>A sample exam overlap and the section and room editor</figcaption>
+          <figcaption>A sample timetable and an exam clash</figcaption>
         </figure>
       </div>
     </section>
@@ -150,8 +150,8 @@
             <a class="text-link" href="manual.html#decoding">Read the attendance guide <span aria-hidden="true">→</span></a>
           </article>
           <article class="tool-card" data-reveal>
-            <h3>Update your catalog</h3>
-            <p>Edit courses in your browser, review catalog changes before applying them, and export records when you need them.</p>
+            <h3>Keep your catalog current</h3>
+            <p>Course data updates by itself. Edit courses in your browser, and export records when you need them.</p>
             <a class="text-link" href="manual.html#catalog">Manage the course catalog <span aria-hidden="true">→</span></a>
           </article>
         </div>
@@ -245,7 +245,7 @@
         </div>
         <aside class="privacy-note" aria-labelledby="privacy-title" data-reveal>
           <h2 id="privacy-title">Privacy and storage</h2>
-          <p>Your course plan, classroom details, and settings are saved in your browser. Updating the catalog downloads the public course list. Opening a contribution draft sends the report details to GitHub for you to review.</p>
+          <p>Your classes, plan, and settings are saved in your browser and are never sent anywhere. Updates download the public course data. Opening a contribution draft sends the report details to GitHub for you to review.</p>
           <a class="text-link" href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md">Read the privacy policy</a>
         </aside>
       </div>

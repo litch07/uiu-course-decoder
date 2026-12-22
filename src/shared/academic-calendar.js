@@ -1,0 +1,96 @@
+// The academic calendar of a trimester: when classes run, holidays, exam weeks and deadlines. Pure functions.
+//
+// data/calendar/<term>-<audience>.json: { schema, term, audience, source, events: [event] }
+// event: { from, to?, kind, title, note?, runs?, online?, tentative? }  dates are "2026-12-21"; `to` is for more than one day
+import { isTerm, termName } from "./term.js";
+import { addDays, dateStamp, formatDate, WEEKDAYS, weekdayOf } from "./time.js";
+
+export const CALENDAR_SCHEMA = 1;
+export const CALENDAR_FILE = /^data\/calendar\/(\d{2}[123])-(ug|grad)\.json$/;
+export const EVENT_KINDS = ["registration", "classes-begin", "makeup", "holiday", "suspended", "midterm", "final", "deadline", "grades",
+  "next-term", "other"];
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_NAMES = { Sat: "Saturday", Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
+const isDate = value => typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
+
+function checkEvent({ from, to, kind, title, note, runs, online, tentative } = {}) {
+  if (!isDate(from) || (to !== undefined && (!isDate(to) || to <= from)) || !EVENT_KINDS.includes(kind) ||
+    typeof title !== "string" || !title.trim() || (kind === "makeup" && !WEEKDAYS.includes(runs))) {
+    throw new Error("The academic calendar has an event that is not valid: " + (title || from));
+  }
+  return { from, ...(to && { to }), kind, title, ...(typeof note === "string" && note && { note }),
+    ...(kind === "makeup" && { runs, online: online === true }), ...(tentative === true && { tentative }) };
+}
+
+/** A downloaded calendar with only the known fields. Throws a readable error when it cannot be used. */
+export function checkCalendar(value) {
+  if (value?.schema !== CALENDAR_SCHEMA || !isTerm(value.term) || !Array.isArray(value.events)) {
+    throw new Error("The academic calendar is not in the expected format.");
+  }
+  const events = value.events.map(checkEvent).sort((a, b) => a.from.localeCompare(b.from));
+  for (const kind of ["classes-begin", "final"]) {
+    if (!events.some(event => event.kind === kind)) throw new Error(`The academic calendar has no "${kind}" event.`);
+  }
+  return { schema: CALENDAR_SCHEMA, term: value.term, audience: String(value.audience ?? ""), source: String(value.source ?? ""), events };
+}
+
+/** The stored calendars by term. Broken ones are left out. */
+export function cleanCalendars(value) {
+  const calendars = {};
+  for (const [term, calendar] of Object.entries(value && typeof value === "object" ? value : {})) {
+    try { if (calendar.term === term) calendars[term] = checkCalendar(calendar); } catch { /* downloaded again at the next check */ }
+  }
+  return calendars;
+}
+
+const eventOf = (calendar, kind) => calendar.events.find(event => event.kind === kind);
+const lastDay = event => event.to ?? event.from;
+const covers = (event, date) => event.from <= date && date <= lastDay(event);
+
+/** The calendar of the student's trimester, or null. Without a trimester, the one that is running now. */
+export function pickCalendar(calendars, term, today = dateStamp()) {
+  if (term) return calendars[term] ?? null;
+  const known = Object.values(calendars).sort((a, b) => a.term.localeCompare(b.term));
+  return known.find(calendar => today <= lastDay(eventOf(calendar, "final"))) ?? known.at(-1) ?? null;
+}
+
+/**
+ * What a date is on the calendar: { runs, online, kind, title, tentative }.
+ * runs is the weekday whose classes take place, or "" when there are none. Without a calendar every week is a normal week.
+ */
+export function dayInfo(calendar, date) {
+  const normal = { runs: weekdayOf(date), online: false, kind: "", title: "", tentative: false };
+  if (!calendar) return normal;
+  const begin = eventOf(calendar, "classes-begin").from;
+  if (date < begin) return { ...normal, runs: "", kind: "before", title: "Classes begin on " + formatDate(begin) };
+  const event = ["midterm", "final", "holiday", "suspended", "makeup"]
+    .map(kind => calendar.events.find(item => item.kind === kind && covers(item, date))).find(Boolean);
+  if (event) {
+    return { runs: event.runs ?? "", online: event.online === true, kind: event.kind,
+      title: event.title.replace(/^Holiday:\s*/i, ""), tentative: event.tentative === true };
+  }
+  if (date > lastDay(eventOf(calendar, "final"))) return { ...normal, runs: "", kind: "after", title: termName(calendar.term) + " is over" };
+  return normal;
+}
+
+/** One line about a day that is not a normal class day, or "". */
+export function dayNote({ kind, title, runs, online, tentative }) {
+  if (!kind) return "";
+  if (kind === "makeup") return `${DAY_NAMES[runs]}'s classes${online ? ", online" : ""}`;
+  if (kind === "before" || kind === "after") return title;
+  return "No classes: " + (kind === "suspended" ? "suspended by UIU" : title) + (tentative ? " (date may change)" : "");
+}
+
+/** Events that are running or still to come, soonest first. */
+export const upcomingEvents = (calendar, today = dateStamp()) => (calendar?.events ?? []).filter(event => lastDay(event) >= today);
+
+/** "Wed, 16 Dec" or "Sat, 5 Dec – Sat, 12 Dec" */
+export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + formatDate(to) : formatDate(from);
+
+/** Titles of events that were added, removed or moved between two versions of a calendar, leaving out past ones. */
+export function calendarChanges(before, after, today = dateStamp()) {
+  const list = calendar => new Map(upcomingEvents(calendar, addDays(today, -1)).map(event => [JSON.stringify(event), event.title]));
+  const [old, next] = [list(before), list(after)];
+  return [...new Set([...[...next].filter(([key]) => !old.has(key)), ...[...old].filter(([key]) => !next.has(key))].map(([, title]) => title))];
+}

@@ -72,14 +72,15 @@ export const cleanFeed = value => ({
 
 /**
  * Stored messages for the Home banner:
- * update { changed, mine: [{ code, fields }], seen } and announcement { id, text, until, seen, dismissed }.
+ * update { changed, mine: [{ code, fields }], calendar: [event title], seen } and announcement { id, text, until, seen, dismissed }.
  */
 export function cleanNotice(value) {
   const { update, announcement } = isObject(value) ? value : {};
   const mine = (Array.isArray(update?.mine) ? update.mine : []).filter(item => text(item?.code) && Array.isArray(item.fields))
     .map(item => ({ code: item.code, fields: item.fields.filter(field => typeof field === "string") }));
   return {
-    update: isObject(update) ? { changed: Number(update.changed) || 0, mine, seen: update.seen === true } : null,
+    update: isObject(update) ? { changed: Number(update.changed) || 0, mine, seen: update.seen === true,
+      calendar: (Array.isArray(update.calendar) ? update.calendar : []).filter(title => typeof title === "string") } : null,
     announcement: text(announcement?.id) && text(announcement.text) && DATE.test(announcement.until)
       ? { id: announcement.id, text: announcement.text, until: announcement.until,
           seen: announcement.seen === true, dismissed: announcement.dismissed === true }
@@ -115,11 +116,15 @@ export function changesForYou(codes, before, after, program = "") {
   return changes;
 }
 
-/** Adds an applied update to the notice. Unread changes to the student's courses stay in the list. */
-export function addUpdate(notice, { changed, mine }) {
+/** Adds an applied update to the notice. Unread changes to the student's courses and calendar stay in the list. */
+export function addUpdate(notice, { changed = 0, mine = [], calendar = [] }) {
+  const old = notice.update;
   const merged = new Map((notice.update?.mine || []).map(item => [item.code, item.fields]));
   for (const { code, fields } of mine) merged.set(code, [...new Set([...(merged.get(code) || []), ...fields])]);
-  return { ...notice, update: { changed, mine: [...merged].map(([code, fields]) => ({ code, fields })), seen: false } };
+  return { ...notice, update: {
+    changed: changed || old?.changed || 0, mine: [...merged].map(([code, fields]) => ({ code, fields })),
+    calendar: [...new Set([...(old?.calendar || []), ...calendar])], seen: false
+  } };
 }
 
 /** Takes over the announcement in the data list. One the student already closed stays closed. */
@@ -141,13 +146,20 @@ function mineText(mine) {
   return `${mine.length} of your courses changed: ${joinWords(rest ? [...shown, rest + " more"] : shown)}.`;
 }
 
+const calendarText = titles => "The academic calendar changed: " + titles.slice(0, 2).join(", ") +
+  (titles.length > 2 ? ` and ${titles.length - 2} more` : "") + ".";
+
 /**
- * What the Home banner shows, or null: changes to the student's courses, then an announcement, then other updates.
- * kind is "mine", "announcement" or "general"; `unseen` lights the dot on the toolbar icon.
+ * What the Home banner shows, or null: changes to the student's courses and calendar, then an announcement, then other updates.
+ * kind is "mine", "calendar", "announcement" or "general"; `unseen` lights the dot on the toolbar icon.
  */
 export function banner(notice, today = dateStamp()) {
   const { update, announcement } = notice;
-  if (update?.mine.length) return { kind: "mine", text: mineText(update.mine), unseen: !update.seen };
+  if (update?.mine.length) {
+    return { kind: "mine", unseen: !update.seen,
+      text: [mineText(update.mine), update.calendar.length && calendarText(update.calendar)].filter(Boolean).join(" ") };
+  }
+  if (update?.calendar.length) return { kind: "calendar", text: calendarText(update.calendar), unseen: !update.seen };
   if (announcement && !announcement.dismissed && today <= announcement.until) {
     return { kind: "announcement", text: announcement.text, unseen: !announcement.seen };
   }

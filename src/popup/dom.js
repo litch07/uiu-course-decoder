@@ -92,6 +92,13 @@ export function downloadFile(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Opens a file dialog. Firefox closes the popup when that happens, so there the view opens in a tab first. */
+export function pickFile(input, view) {
+  const popup = !document.documentElement.classList.contains("in-tab");
+  if (popup && location.protocol === "moz-extension:") chrome.tabs.create({ url: location.pathname + "#" + view });
+  else input.click();
+}
+
 /** Moves focus between sibling options with the arrow keys (radio groups, tabs, filters). */
 export function arrowKeys(container, selector, onPick) {
   container.addEventListener("keydown", event => {

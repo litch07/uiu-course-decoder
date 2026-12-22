@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PROGRAM_LABELS, programUnit } from "../src/shared/programs.js";
-import { parseTerm, termName } from "../src/shared/term.js";
+import { guessTerm, shiftTerm, parseTerm, termName } from "../src/shared/term.js";
 import { formatTime, parseTime, parseTimeRange, parseWeekday } from "../src/shared/time.js";
 
 test("reads the time formats UIU uses", () => {
@@ -35,4 +35,13 @@ test("knows the school of every program", () => {
   for (const program of Object.keys(PROGRAM_LABELS)) assert.match(programUnit(program).school, /^School of /, program);
   assert.equal(programUnit("BSDS-233").department, "Computer Science and Engineering");
   assert.equal(programUnit("GONE-1"), null);
+});
+
+test("a date suggests a term, and terms can be stepped", () => {
+  assert.equal(guessTerm(new Date(2026, 11, 22)), "263");
+  assert.equal(guessTerm(new Date(2027, 0, 20)), "263");
+  assert.equal(guessTerm(new Date(2027, 1, 9)), "271");
+  assert.equal(guessTerm(new Date(2027, 6, 1)), "272");
+  assert.equal(shiftTerm("263", 1), "271");
+  assert.equal(shiftTerm("271", -1), "263");
 });

@@ -2,7 +2,7 @@
 import { describeChanges, normalizeCourse } from "../../shared/catalog.js";
 import { changeCount } from "../../shared/review.js";
 import { $, h, setIcon } from "../dom.js";
-import { isPlanned, state } from "../store.js";
+import { isMine, state } from "../store.js";
 
 /** Opens a dialog and resolves with its return value ("confirm" or "cancel") when it closes. */
 export function openDialog(dialog, focus) {
@@ -87,7 +87,7 @@ function renderReview(diff, kind) {
         h("div", {}, h("small", { text: labels[1] }), h("span", { text: change.newVal })))))));
     return impacts(card, item);
   };
-  const mine = kind === "update" ? toUpdate.filter(item => isPlanned(item.code)) : [];
+  const mine = kind === "update" ? toUpdate.filter(item => isMine(item.code)) : [];
   section("In My courses", "in My courses", "update", mine, updateCard);
   section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update", "update",
     toUpdate.filter(item => !mine.includes(item)), updateCard);

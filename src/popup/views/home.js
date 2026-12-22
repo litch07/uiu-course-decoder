@@ -1,12 +1,14 @@
 // Home and the first-run welcome page.
+import { searchCatalog } from "../../shared/catalog.js";
 import { banner } from "../../shared/data-feed.js";
 import { creditSummary, examClashes, homeExamSummary, sameDayExams } from "../../shared/plan.js";
 import { isHostEnabled, originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
-import { $, $$, plural } from "../dom.js";
+import { $, $$, announce, h, plural } from "../dom.js";
 import { go } from "../router.js";
-import { save, send, state } from "../store.js";
+import { comingClass, save, send, state } from "../store.js";
 import { showUpdate } from "../ui/update.js";
+import { courseRow } from "./catalog.js";
 
 const MODE_HINTS = {
   highlight: "Marks course codes with a colored background.",
@@ -70,25 +72,32 @@ function renderBanner() {
   const box = $("#homeBanner");
   box.hidden = !shown;
   if (!shown) return;
-  box.classList.toggle("is-mine", shown.kind === "mine");
+  box.classList.toggle("is-mine", shown.kind === "mine" || shown.kind === "calendar");
   $("#bannerText").textContent = shown.text;
-  $("#bannerDetails").hidden = shown.kind === "announcement" || !state.backup;
+  $("#bannerDetails").hidden = shown.kind === "announcement" || (shown.kind !== "calendar" && !state.backup);
   if (shown.unseen) answerBanner("seen");
 }
 
 async function openBannerDetails() {
+  if (banner(state.notice)?.kind === "calendar") {
+    await answerBanner("dismiss");
+    return go("timetable");
+  }
   await showUpdate();
   // Undo in the dialog already cleared the message.
   if (state.notice.update) await answerBanner("dismiss");
 }
 
 function renderPlanCard() {
-  const count = state.plan.length;
-  const credits = creditSummary(state.plan, state.catalog);
+  const count = state.mine.length;
+  const credits = creditSummary(state.mine, state.catalog, state.records.courses);
   $("#homePlanCount").textContent = String(count);
-  $("#homePlanCredits").textContent = count ? credits.label : "Add courses to plan your exams";
-  $("#homePlanHint").textContent = count ? plural(count, "course") + " selected" : "Plan your exams";
-  const summary = homeExamSummary(examClashes(state.plan, state.catalog, state.slotTimes), sameDayExams(state.plan, state.catalog));
+  $("#homePlanCredits").textContent = count ? credits.label : "Add your classes and exams";
+  $("#homePlanHint").textContent = count ? plural(count, "course") + " selected" : "This trimester";
+  const next = comingClass();
+  $("#homeNextClass").hidden = !next;
+  $("#homeNextClass").textContent = next ? `Next: ${next.code}, ${next.label}` : "";
+  const summary = homeExamSummary(examClashes(state.mine, state.catalog, state.slotTimes), sameDayExams(state.mine, state.catalog));
   for (const [id, part] of [["#homeClashBadge", summary.conflicts], ["#homeSameDayBadge", summary.sameDay]]) {
     const badge = $(id);
     badge.hidden = !part;
@@ -104,7 +113,35 @@ function renderDisplay() {
   for (const input of $$("[data-setting]")) input.checked = state[input.dataset.setting];
 }
 
+/* ---------- Search ---------- */
+
+const RESULTS = 6;
+
+/** Results take the place of the cards while there is something in the search box. */
+function renderSearch() {
+  const query = $("#homeSearch").value.trim();
+  $("#homeSearchClear").hidden = !query;
+  $("#homeMain").hidden = !!query;
+  $("#homeResults").hidden = !query;
+  if (!query) { $("#homeResults").replaceChildren(); return; }
+  const matches = searchCatalog(state.catalog, query, [], state.aliases);
+  const summary = matches.length ? plural(matches.length, "matching course") : "No matching courses";
+  $("#homeResults").replaceChildren(
+    h("p", { class: "suggestions-summary", text: matches.length ? summary : `No course matches "${query}". Check the code, or search by name.` }),
+    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query)),
+    ...(matches.length > RESULTS
+      ? [h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Show all in the catalog", onclick: () => go("catalog", { query }) })] : []));
+  clearTimeout(renderSearch.timer);
+  renderSearch.timer = setTimeout(() => announce(summary), 400);
+}
+
+function setSearch(query) {
+  $("#homeSearch").value = query;
+  renderSearch();
+}
+
 function render() {
+  if ($("#homeSearch").value) renderSearch();
   $("#courseCount").textContent = Object.keys(state.catalog).length.toLocaleString();
   renderBanner();
   renderPlanCard();
@@ -112,14 +149,23 @@ function render() {
 }
 
 export const home = {
-  async enter() {
+  async enter(params, saved) {
+    setSearch(saved?.query ?? params.query ?? "");
     render();
+    // Ready to type, for example after opening the popup with the keyboard shortcut.
+    $("#homeSearch").focus({ preventScroll: true });
     await readTab();
     await renderSite();
   },
+  save: () => ({ query: $("#homeSearch").value }),
   refresh(keys) {
     render();
     if (keys.has(KEYS.allowedSites)) renderSite();
+  },
+  escape() {
+    if (!$("#homeSearch").value) return false;
+    setSearch("");
+    return true;
   }
 };
 
@@ -139,8 +185,14 @@ async function leaveWelcome(thenCatalog) {
 }
 
 export function setupHome() {
+  $("#homeSearch").addEventListener("input", renderSearch);
+  $("#homeSearch").addEventListener("keydown", event => {
+    const first = $("#homeResults .course-row");
+    if (event.key === "Enter" && first) { event.preventDefault(); first.click(); }
+  });
+  $("#homeSearchClear").addEventListener("click", () => { setSearch(""); $("#homeSearch").focus(); });
   $("#openCatalogBtn").addEventListener("click", () => go("catalog"));
-  $("#homePlanCard").addEventListener("click", () => go("plan"));
+  $("#homePlanCard").addEventListener("click", () => go("courses"));
   $("#bannerDetails").addEventListener("click", openBannerDetails);
   $("#bannerClose").addEventListener("click", () => answerBanner("dismiss"));
   $("#siteToggle").addEventListener("change", toggleSite);

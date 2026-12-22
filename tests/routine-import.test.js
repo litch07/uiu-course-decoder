@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { cleanRecords, splitSection } from "../src/shared/course-records.js";
+import { pdfLines } from "../src/shared/pdf-text.js";
+import { parseRegistration } from "../src/shared/registration-pdf.js";
+import { cleanRoutine, mergeRoutine, parseRoutine } from "../src/shared/routine-import.js";
+import { cleanCapture, isUcam, isUcamHome } from "../src/shared/ucam-page.js";
+import { fixture, registrationPdf, testService } from "./helpers.js";
+
+const readPdf = async options => parseRegistration(await pdfLines(registrationPdf(options)));
+const at = (day, start, end, room = "") => ({ day, start, end, room });
+
+test("a section can be a letter, a number or a project group", () => {
+  assert.deepEqual(splitSection("262-070-J"), { section: "J", group: "262-070" });
+  assert.deepEqual(splitSection(" b2 "), { section: "B2", group: "" });
+  assert.deepEqual(splitSection("??"), { section: "", group: "" });
+});
+
+test("UCAM's class schedule text gives sections, groups and class times", () => {
+  const { term, courses } = parseRoutine(fixture("ucam-paste.txt"));
+  assert.equal(term, "");
+  assert.deepEqual(courses.map(course => [course.code, course.section, course.group, course.meetings.length]),
+    [["CSE 4000A", "B", "263-101", 0], ["CSE 1111", "A", "", 3], ["MATH 1151", "C", "", 2], ["CSE 1112", "A", "", 1]]);
+  assert.deepEqual(courses[1].meetings.map(meeting => meeting.day), ["Sat", "Tue", "Wed"]);
+  assert.deepEqual(courses[3].meetings, [at("Sun", 840, 990)]);
+});
+
+test("a paste with other line breaks reads the same", () => {
+  const lines = fixture("ucam-paste.txt");
+  assert.deepEqual(parseRoutine(lines.replace(/[\t\r\n]+/g, "\n")), parseRoutine(lines));
+  assert.deepEqual(parseRoutine(lines.replace(/[\t\r\n]+/g, "  ")), parseRoutine(lines));
+});
+
+test("the page's term and titles are used", () => {
+  const routine = parseRoutine(fixture("ucam-paste.txt"), { term: "263 - Fall 2026 (Trimester)", titles: { "CSE 1111": "Structured Programming Language" } });
+  assert.equal(routine.term, "263");
+  assert.equal(routine.courses[1].title, "Structured Programming Language");
+});
+
+test("text without a routine gives nothing", () => {
+  assert.equal(parseRoutine(""), null);
+  assert.equal(parseRoutine("Hello, my courses are fun"), null);
+});
+
+test("the registration PDF gives courses, class times and rooms, and no money", async () => {
+  const { term, courses } = await readPdf();
+  assert.equal(term, "263");
+  assert.deepEqual(courses, [
+    { code: "CSE 1111", title: "Structured Programming Language", section: "A", group: "", credits: 3,
+      meetings: [at("Sat", 510, 590, "305"), at("Tue", 510, 590, "305"), at("Wed", 510, 590, "0410 (Lab)")] },
+    { code: "MATH 1151", title: "Fundamental Calculus", section: "C", group: "", credits: 3,
+      meetings: [at("Sat", 671, 750, "602"), at("Tue", 671, 750, "602")] },
+    { code: "CSE 4000A", title: "Final Year Design Project I", section: "X", group: "", credits: 2, meetings: [] }
+  ]);
+});
+
+test("the registration PDF still reads after its columns move", async () => {
+  const moved = await readPdf({ columns: { room: 290, section: 250, credits: 226, day: 330, time: 420, code: 17, head: 70, title: 120 } });
+  const { courses } = await readPdf();
+  assert.deepEqual(moved.courses, courses);
+});
+
+test("files without the table are refused", async () => {
+  assert.deepEqual(await pdfLines(new TextEncoder().encode("not a pdf")), []);
+  assert.equal(parseRegistration([]), null);
+  assert.equal(await readPdf({ rows: [] }), null);
+  const broken = registrationPdf();
+  broken.fill(7, 700, 760);
+  assert.equal(parseRegistration(await pdfLines(broken)), null);
+});
+
+test("text copied from the PDF reads the same as the PDF", async () => {
+  const text = `Registration of Fall 2026
+Head CourseID Course Title Cr. Sec. Day Time Room Amount Discount
+Tuition Fee CSE 1111 Structured Programming Language 3.00 A Sat 08:30:AM - 09:50:AM 305 10,500
+Tue 08:30:AM - 09:50:AM 305
+Wed 08:30:AM - 09:50:AM 0410 (Lab)
+Tuition Fee MATH 1151 Fundamental Calculus 3.00 C Sat 11:11:AM - 12:30:PM 602 10,500 -5,250
+Tue 11:11:AM - 12:30:PM 602
+Tuition Fee CSE 4000A Final Year Design Project I 2.00 X 7,000
+Trimester Fee/
+Semester Fee 6,500`;
+  assert.deepEqual(parseRoutine(text), await readPdf());
+  assert.deepEqual(parseRoutine(text.replace(/[ \n]+(?=Tue|Wed|Tuition|Sat|\d{3} |\d\.|0410)/g, "\n")).courses.map(course => course.meetings.length), [3, 2, 0]);
+});
+
+const ucam = () => parseRoutine(fixture("ucam-paste.txt"), { term: "263" });
+const merge = (stored, routine, options) => mergeRoutine(stored, routine, { source: "paste", now: 5, ...options });
+
+test("the PDF adds rooms to what UCAM gave and keeps the project group", async () => {
+  const first = merge({}, ucam(), { source: "ucam" });
+  assert.deepEqual(first.courses.map(course => course.status), ["new", "new", "new", "new"]);
+  const { records, courses, missing, replaces } = merge(first.records, await readPdf(), { source: "pdf" });
+  assert.equal(replaces, "");
+  assert.deepEqual(missing, ["CSE 1112"]);
+  assert.deepEqual(records.order, first.records.order);
+  assert.deepEqual(records.sources, ["ucam", "pdf"]);
+  assert.deepEqual([records.courses["CSE 4000A"].section, records.courses["CSE 4000A"].group], ["B", "263-101"]);
+  assert.deepEqual(records.courses["CSE 1111"].meetings.map(meeting => meeting.room), ["305", "305", "0410 (Lab)"]);
+  assert.deepEqual(courses.find(course => course.code === "CSE 1111").changes, ["rooms"]);
+  assert.equal(records.courses["CSE 1111"].credits, 3);
+  // Loading UCAM again keeps the rooms and changes nothing.
+  assert.deepEqual(merge(records, ucam()).courses.map(course => course.status), ["same", "same", "same", "same"]);
+});
+
+test("typed details stay for the same section and go with another one", () => {
+  const stored = cleanRecords(merge({}, ucam()).records);
+  stored.courses["CSE 1111"] = { ...stored.courses["CSE 1111"], faculty: "ABC", note: "Bring laptop",
+    meetings: stored.courses["CSE 1111"].meetings.map(meeting => ({ ...meeting, room: "701" })) };
+  const again = merge(stored, ucam()).records.courses["CSE 1111"];
+  assert.deepEqual([again.faculty, again.note, again.meetings[2].room], ["ABC", "Bring laptop", "701"]);
+
+  const routine = ucam();
+  routine.courses[1].section = "D";
+  const moved = merge(stored, routine);
+  assert.deepEqual(moved.courses[1].changes, ["Section A to D", "rooms"]);
+  assert.deepEqual([moved.records.courses["CSE 1111"].faculty, moved.records.courses["CSE 1111"].meetings[0].room], ["", ""]);
+});
+
+test("a room saved without a day, as in version 2, goes to every class", () => {
+  const stored = { order: ["CSE 1111"], courses: { "CSE 1111": { section: "A", meetings: [{ room: "305" }] } } };
+  assert.deepEqual(merge(stored, ucam()).records.courses["CSE 1111"].meetings.map(meeting => meeting.room), ["305", "305", "305"]);
+});
+
+test("missing courses stay or go as the student chooses, and another term replaces the list", () => {
+  const stored = { term: "263", order: ["ENG 1011", "CSE 1111"], courses: {} };
+  assert.deepEqual(merge(stored, ucam()).records.order, ["ENG 1011", "CSE 1111", "CSE 4000A", "MATH 1151", "CSE 1112"]);
+  assert.equal(merge(stored, ucam(), { removeMissing: true }).records.order.includes("ENG 1011"), false);
+  const next = merge(stored, { ...ucam(), term: "271" });
+  assert.equal(next.replaces, "263");
+  assert.deepEqual(next.records.sources, ["paste"]);
+  assert.equal(next.records.order.includes("ENG 1011"), false);
+});
+
+test("a routine from a message is cleaned", () => {
+  assert.deepEqual(cleanRoutine({ term: "9999", courses: [{ code: "bad" }, { code: "cse1111", section: "a", meetings: [{ day: "Sat", start: 510, end: 590 }], fee: 5 }] }),
+    { term: "", courses: [{ code: "CSE 1111", title: "", section: "A", group: "", credits: null, meetings: [at("Sat", 510, 590)] }] });
+  assert.deepEqual(cleanRoutine(null), { term: "", courses: [] });
+});
+
+test("the background worker imports a routine and can put the old list back", async () => {
+  const { send, state } = testService({ courseRecords: { term: "263", order: ["ENG 1011"], courses: { "ENG 1011": { section: "B" } } } });
+  const routine = { ...ucam(), term: "271" };
+  assert.equal((await send({ type: "IMPORT_ROUTINE", routine, source: "elsewhere" })).ok, false);
+  assert.equal((await send({ type: "IMPORT_ROUTINE", routine: { courses: [] }, source: "pdf" })).ok, false);
+  const { ok, previous } = await send({ type: "IMPORT_ROUTINE", routine, source: "ucam" });
+  assert.equal(ok, true);
+  assert.deepEqual([state.courseRecords.term, state.courseRecords.importedAt, state.courseRecords.order.length], ["271", 1000, 4]);
+  await send({ type: "RESTORE_COURSE_RECORDS", records: previous });
+  assert.deepEqual([state.courseRecords.term, state.courseRecords.order], ["263", ["ENG 1011"]]);
+});
+
+test("a schedule captured on UCAM waits for the review", async () => {
+  const { send, state } = testService();
+  const capture = { status: "ok", term: "263", text: fixture("ucam-paste.txt"), titles: { "CSE 1111": "Structured Programming Language", "CSE 1112": 5 } };
+  assert.equal((await send({ type: "SAVE_CAPTURE", capture: { text: "nothing here" } })).ok, false);
+  assert.equal((await send({ type: "SAVE_CAPTURE", capture })).ok, true);
+  assert.deepEqual(state.pendingImport, { term: "263", text: capture.text, titles: { "CSE 1111": "Structured Programming Language" } });
+  assert.equal(cleanCapture({ text: "x".repeat(30_000) }), null);
+});
+
+test("UCAM's home page is recognized by its address", () => {
+  assert.equal(isUcamHome("https://ucam.uiu.ac.bd/Student/StudentHome.aspx?mmi=1"), true);
+  assert.equal(isUcamHome("https://ucam.uiu.ac.bd/Student/StudentCourseHistory.aspx"), false);
+  assert.equal(isUcam("https://ucam.uiu.ac.bd.example.com/"), false);
+  assert.equal(isUcam(undefined), false);
+});

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { courseCode, describeChanges, prerequisiteGraph, searchCatalog, parseJson } from "../src/shared/catalog.js";
+import {
+  cleanAliases, codeInText, courseCode, describeChanges, findCode, parseJson, prerequisiteGraph, searchCatalog
+} from "../src/shared/catalog.js";
 import { formatSlotRange, isValidSlotRange, normalizeSlotTimes, slotRangesOverlap } from "../src/shared/exam-slots.js";
 import { creditSummary, examClashes, homeExamSummary, sameDayExams } from "../src/shared/plan.js";
 import { isHostEnabled, normalizeSiteInput, originPattern, sitePatterns } from "../src/shared/sites.js";
@@ -107,4 +109,20 @@ test("keeps report text on one Markdown line", () => {
   assert.equal(report.title, "[Course correction] CSE 1111 — A ## B|C");
   assert.match(report.body, /- \*\*Course name:\*\* A ## B\\\|C/);
   assert.equal(report.labels, "data-correction");
+});
+
+test("old three-digit codes lead to the course under its current code", () => {
+  const catalog = { "CSE 3715": { name: "Data Communication" }, "CSE 2215": { name: "Data Structure" }, "CSE 489": { name: "Own course" } };
+  const aliases = cleanAliases({ codes: { "CSE 315": "CSE 3715", "CSE 489": "CSE 3715", "CSI 217": "CSE 2215", "CSE 999": "CSE 9999", bad: "x" } });
+  assert.deepEqual(Object.keys(aliases), ["CSE 315", "CSE 489", "CSI 217", "CSE 999"]);
+  assert.equal(findCode("cse315", catalog, aliases), "CSE 3715");
+  assert.equal(findCode("CSE 489", catalog, aliases), "CSE 489", "a code in the catalog comes first");
+  assert.equal(findCode("CSE 999", catalog, aliases), "");
+  assert.equal(codeInText("Fall 2026: csi-217, CSI 217 (A)", catalog, aliases), "CSE 2215");
+  assert.equal(codeInText("nothing here", catalog, aliases), "");
+  const found = query => searchCatalog(catalog, query, [], aliases).map(([code]) => code);
+  assert.deepEqual(found("CSE 315"), ["CSE 3715"]);
+  assert.deepEqual(found("csi2"), ["CSE 2215"]);
+  assert.deepEqual(found("CSE 489"), ["CSE 489"]);
+  assert.deepEqual(found("csi"), []);
 });

@@ -6,7 +6,9 @@ import {
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
 import { changeCount, updateDiff } from "../shared/review.js";
+import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, parseRoutine } from "../shared/routine-import.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
+import { cleanCapture } from "../shared/ucam-page.js";
 import { serializer } from "./serialize.js";
 
 /**
@@ -156,10 +158,33 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
   async function saveMyCourse({ code: raw, record }) {
     const code = courseCode(raw);
     const records = await readRecords();
-    if (!Object.hasOwn(records.courses, code)) return { ok: false, validationError: code + " is no longer in My Courses." };
+    if (!Object.hasOwn(records.courses, code)) return { ok: false, validationError: code + " is no longer in My courses." };
     if (normalizeSection(record?.section) === null) return { ok: false, validationError: "Enter a valid section." };
     records.courses[code] = cleanRecord(record);
     await storage.set({ [KEYS.courseRecords]: records });
+    return { ok: true };
+  }
+
+  /** Joins a class routine with My courses. `previous` can be passed to restoreRecords to undo it. */
+  async function importRoutine({ routine, source, removeMissing }) {
+    const clean = cleanRoutine(routine);
+    if (!clean.courses.length || !IMPORT_SOURCES.includes(source)) return { ok: false };
+    const previous = await readRecords();
+    const { records } = mergeRoutine(previous, clean, { source, removeMissing: removeMissing === true, now: now() });
+    await storage.set({ [KEYS.courseRecords]: records });
+    return { ok: true, previous };
+  }
+
+  /** Keeps a schedule captured on UCAM until the student reviews it in the popup. */
+  async function saveCapture({ capture }) {
+    const clean = cleanCapture(capture);
+    if (!clean || !parseRoutine(clean.text)) return { ok: false };
+    await storage.set({ [KEYS.pendingImport]: clean });
+    return { ok: true };
+  }
+
+  async function restoreRecords({ records }) {
+    await storage.set({ [KEYS.courseRecords]: cleanRecords(records) });
     return { ok: true };
   }
 
@@ -221,7 +246,10 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     [MESSAGES.resetCatalog]: resetCatalog,
     [MESSAGES.addRecords]: addToMyCourses,
     [MESSAGES.removeRecords]: removeFromMyCourses,
-    [MESSAGES.saveRecord]: saveMyCourse
+    [MESSAGES.saveRecord]: saveMyCourse,
+    [MESSAGES.importRoutine]: importRoutine,
+    [MESSAGES.restoreRecords]: restoreRecords,
+    [MESSAGES.saveCapture]: saveCapture
   };
 
   return {

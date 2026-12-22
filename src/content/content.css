@@ -105,6 +105,15 @@ svg .cce-highlight { background: none; }
 }
 .cce-detail-label { font-weight: 500; color: var(--cce-tip-accent); }
 .cce-detail-text { min-width: 0; font-weight: 400; color: var(--cce-tip-muted); overflow-wrap: anywhere; }
+.cce-room {
+  all: unset;
+  color: var(--cce-tip-text);
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: copy;
+}
+.cce-room:hover { color: var(--cce-tip-accent); }
 @media (prefers-reduced-motion: reduce) {
   .cce-global-tooltip.cce-visible { animation: none; }
 }
@@ -158,7 +167,7 @@ svg .cce-highlight { background: none; }
   line-height: 1.45;
 }
 .cce-inline-label { font-weight: 500; }
-.cce-inline-value { min-width: 0; font-weight: 400; }
+.cce-inline-value { min-width: 0; font-weight: 400; white-space: pre-line; }
 .cce-inline[data-cce-alias="1"] { display: inline; vertical-align: baseline; }
 .cce-inline[data-cce-alias="1"] .cce-inline-title { display: inline; margin: 0; }
 .cce-inline[data-cce-compact="1"] {
@@ -225,6 +234,15 @@ svg .cce-highlight { background: none; }
   font-weight: 500;
   line-height: 1.3;
 }
+.cce-class-note {
+  display: block;
+  /* Takes the width of the cell, so columns stay as wide as they were. */
+  contain: inline-size;
+  overflow-wrap: anywhere;
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.35;
+}
 @media (hover: none) and (pointer: coarse) {
   .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) {
     display: inline;
@@ -243,6 +261,21 @@ svg .cce-highlight { background: none; }
     position: static;
   }
 }
+/* Button beside the class routine on UCAM's Student Home page. */
+.cce-capture { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 8px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.cce-capture button {
+  padding: 5px 11px;
+  border: 1px solid #a8492c;
+  border-radius: 6px;
+  background: #a8492c;
+  color: #fff8f2;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cce-capture button:hover { background: #973d26; }
+.cce-capture button:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
 /* Highcharts supplies native attendance data; only the HTML card adds course details. */
 [data-cce-course-chart] .highcharts-tooltip:has([data-cce-key]) { visibility: hidden !important; pointer-events: none; }
 [data-cce-course-chart] .highcharts-point { cursor: pointer; }

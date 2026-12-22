@@ -10,6 +10,8 @@ export function register(name, view) {
   views.set(name, view);
 }
 
+export const has = name => views.has(name);
+
 const section = name => $(`[data-view="${name}"]`);
 const body = name => section(name)?.querySelector(".body");
 

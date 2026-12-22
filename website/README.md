@@ -1,6 +1,6 @@
 # Extension website
 
-The [landing page](index.html) helps students choose an installation method, compare display modes, and report problems by email or GitHub. The [student manual](manual.html) covers setup, reading routines, planning courses and exams, managing the catalog, and troubleshooting.
+The [landing page](index.html) helps students choose an installation method, compare display modes, and report problems by email or GitHub. The [student manual](manual.html) covers setup, loading classes, reading routines, planning courses and exams, managing the catalog, and troubleshooting.
 
 ## Update the site
 

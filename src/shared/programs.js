@@ -66,6 +66,12 @@ export function programUnit(program) {
   return { school, department };
 }
 
+/** Which academic calendar a program follows: "ug", "grad", or "" for B.Pharm, which has semesters of its own. */
+export function calendarAudience(program) {
+  if (program === "BPHARM") return "";
+  return PROGRAM_GROUPS[1][1].some(([key]) => key === program) ? "grad" : "ug";
+}
+
 /** The stored student profile with unknown values dropped. */
 export function cleanProfile(value) {
   return {

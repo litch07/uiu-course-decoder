@@ -1,8 +1,9 @@
 // The course card shown on hover, focus or tap, including attendance charts and the
 // UCAM exam routine, whose Google Sheet frame hands the card to the UCAM page.
+import { roomLabel } from "../shared/course-records.js";
 import { inlineCardDetails, processNode, refreshInlineTitles } from "./decorate.js";
 import {
-  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasCourse, isPublishedSheet, isRoutineViewer, resolve, savedClass,
+  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, resolve,
   sectionDetails, sectionFromSuffix, settings
 } from "./state.js";
 
@@ -17,20 +18,48 @@ function element(doc, tag, className, text) {
   return node;
 }
 
+/** A room that is copied when clicked. The page keeps its focus, so the card stays open. */
+function roomButton(doc, room) {
+  const button = element(doc, "button", "cce-room", roomLabel(room));
+  button.type = "button";
+  button.tabIndex = -1;
+  button.title = "Copy room";
+  button.addEventListener("pointerdown", event => event.preventDefault());
+  button.addEventListener("mousedown", event => event.preventDefault());
+  button.addEventListener("click", async () => {
+    try { await doc.defaultView.navigator.clipboard.writeText(room); } catch { return; } // the page may not allow copying
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = roomLabel(room); }, 1200);
+  });
+  return button;
+}
+
+/** One line for each class time, with the room to copy. */
+function classLines(doc, classes) {
+  return classes.map(({ when, room }) => {
+    const line = element(doc, "div", "", when ? when + " · " : "");
+    line.append(room ? roomButton(doc, room) : "Room not set");
+    return line;
+  });
+}
+
 /** Fills the card with a course's name and detail rows. Returns the content element. */
 function buildCard(details, container) {
   const doc = container.ownerDocument;
   const content = element(doc, "div", "cce-tooltip-content");
   if (details.name) content.append(element(doc, "div", "cce-tooltip-name", details.name));
   const rows = [
-    ["Section", details.section], ["Saved section", details.savedSection], ["Classroom", details.classroom],
+    ["New code", details.newCode], ["Section", details.own?.section], ["Your section", details.own?.yourSection],
+    ["Class", details.own?.classes.length && classLines(doc, details.own.classes)], ["Next class", details.own?.next],
     ["Credits", details.credits && String(details.credits) + " Cr"], ["Exam", details.exam], ["Prerequisites", details.prereq]
   ].filter(([, value]) => value);
   if (rows.length) {
     const list = element(doc, "div", "cce-tooltip-details");
     for (const [label, value] of rows) {
       const row = element(doc, "div", "cce-detail-row");
-      row.append(element(doc, "span", "cce-detail-label", label + ":"), element(doc, "span", "cce-detail-text", value));
+      const text = element(doc, "span", "cce-detail-text");
+      text.append(...[value].flat());
+      row.append(element(doc, "span", "cce-detail-label", label + ":"), text);
       list.append(row);
     }
     content.append(list);
@@ -39,7 +68,7 @@ function buildCard(details, container) {
   return content;
 }
 
-const hasAnything = details => ["name", "section", "savedSection", "classroom", "credits", "exam", "prereq"].some(key => details[key]);
+const hasAnything = details => ["name", "own", "credits", "exam", "prereq"].some(key => details[key]);
 
 /** Highcharts tooltip text, one entry per line. */
 function chartLines(root) {
@@ -63,7 +92,7 @@ function buildChartCard(nativeTooltip, container) {
   if (!course) return null;
   const doc = container.ownerDocument;
   container.textContent = "";
-  const details = { ...courseDetails(course), ...sectionDetails(marker.dataset, doc) };
+  const details = { ...courseDetails(course), own: sectionDetails(marker.dataset, doc) };
   const content = buildCard(details, container);
   content.prepend(element(doc, "div", "cce-tooltip-code",
     (marker.dataset.cceBefore || "") + marker.dataset.cceMatch + (marker.dataset.cceAfter || "")));
@@ -209,7 +238,8 @@ export function attachTooltip(doc, win) {
     hide();
     const course = resolve(target.dataset.cceKey);
     if (!settings.enabled || !target.isConnected || !course) return;
-    const details = { ...courseDetails(course), ...sectionDetails(target.dataset, doc) };
+    const details = { ...courseDetails(course), newCode: target.dataset.cceOld && course.key,
+      own: sectionDetails(target.dataset, doc, target.closest("td, th")) };
     const fullDetails = target.dataset.cceCompact === "1" || target.dataset.cceAlias === "1";
     const cardDetails = target.classList.contains("cce-inline") ? inlineCardDetails(details, fullDetails) : details;
     if (!hasAnything(cardDetails)) return;
@@ -262,10 +292,10 @@ export function attachTooltip(doc, win) {
     const rect = (target.querySelector(".cce-inline-code") || target).getBoundingClientRect();
     const viewport = viewportBounds(win, frameBounds);
     const pageSection = sectionFromSuffix(target.dataset.cceSuffix) || sectionFromSuffix(target.dataset.cceAliasSuffix);
-    const roomInRoutine = routineHost && settings.showSectionClassroom && (savedClass(target.dataset.cceKey) || pageSection);
+    const roomInRoutine = routineHost && settings.showSectionClassroom && (hasClass(target.dataset.cceKey) || pageSection);
     const useRoutine = routineHost && fullDetails !== undefined && (roomInRoutine || focused !== target);
     const handoff = useRoutine ? () => handOff(target, cardDetails, frameBounds, rect, fullDetails, pageSection) : null;
-    // Saved classroom details stay in the UCAM page, even when the Sheet has room for its own card.
+    // Saved class details stay in the UCAM page, even when the Sheet has room for its own card.
     if (roomInRoutine && handoff) { handoff(); return; }
     if (!render(cardDetails, rect, viewport, handoff)) return;
     describedTarget = focused === target && focusOwner ? focusOwner : target;
@@ -331,7 +361,7 @@ export function attachTooltip(doc, win) {
       if (x + width <= viewport.left || x >= viewport.right || rect.bottom <= viewport.top || y >= viewport.bottom) return;
       const course = resolve(message.code);
       if (!course) return;
-      const details = { ...courseDetails(course), ...sectionDetails({ cceKey: course.key, cceSuffix: message.sectionSuffix }, doc) };
+      const details = { ...courseDetails(course), own: sectionDetails({ cceKey: course.key, cceSuffix: message.sectionSuffix }, doc) };
       hide();
       if (render(settings.mode === "inline" ? inlineCardDetails(details, message.fullDetails === true) : details, rect, viewport)) {
         sheetCard = { source: event.source, id: message.id, frame };

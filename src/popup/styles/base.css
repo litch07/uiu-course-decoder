@@ -9,6 +9,10 @@ html, body {
   background: var(--bg);
 }
 
+/* A view opened in a browser tab, see boot.js. */
+html.in-tab { width: auto; height: 100dvh; }
+.in-tab body { width: min(480px, 100vw); height: 100dvh; margin: 0 auto; border-inline: 1px solid var(--border); }
+
 /* Narrow side panels and short windows get the space they have. */
 @media (280px <= width < 360px) { html, body { width: 100vw; } }
 @media (320px <= height < 500px) { html, body { height: 100dvh; } }

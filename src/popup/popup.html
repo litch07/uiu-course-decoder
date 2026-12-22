@@ -84,7 +84,7 @@
         <div>
           <p class="eyebrow">Welcome to</p>
           <h1 id="welcomeTitle">UIU Course Code Decoder</h1>
-          <p class="welcome-tagline">Courses, prerequisites and exam plans.</p>
+          <p class="welcome-tagline">Your courses, classes and exams.</p>
         </div>
       </header>
       <section class="welcome-setup" aria-labelledby="welcomeSetupTitle">
@@ -103,13 +103,13 @@
           <li><span class="tile-icon"><svg class="icon"><use href="#i-search"/></svg></span>
             <div><h3>Find any course</h3><p>Search by code or name, then view its roadmap.</p></div></li>
           <li><span class="tile-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
-            <div><h3>Plan your exams</h3><p>Build your list and catch exam clashes.</p></div></li>
+            <div><h3>Keep your class times</h3><p>Load your routine from UCAM and catch clashes.</p></div></li>
           <li><span class="tile-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
             <div><h3>Decode codes on websites</h3><p>Enable a site from Home, then hover a code.</p></div></li>
         </ul>
       </section>
       <aside class="welcome-privacy" aria-labelledby="welcomePrivacyText">
-        <p id="welcomePrivacyText"><svg class="icon"><use href="#i-lock"/></svg>Your plan and settings stay in this browser.</p>
+        <p id="welcomePrivacyText"><svg class="icon"><use href="#i-lock"/></svg>Your classes and settings stay in this browser.</p>
         <nav class="welcome-links" aria-label="Resources">
           <a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a>
           <a href="https://litch07.github.io/uiu-course-decoder/manual.html" target="_blank" rel="noopener noreferrer">Manual</a>
@@ -134,57 +134,66 @@
       <button type="button" class="icon-btn" data-open="settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
     </header>
     <div class="body">
-      <div class="banner" id="homeBanner" role="status" hidden>
-        <div class="banner-copy">
-          <p id="bannerText"></p>
-          <button type="button" class="link-btn" id="bannerDetails">See what changed</button>
+      <div class="search-field boxed">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="homeSearch" placeholder="Search a course code or name…" aria-label="Search courses by code or name" autocomplete="off" spellcheck="false">
+        <button type="button" class="search-clear" id="homeSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="home-results" id="homeResults" hidden></div>
+      <div class="home-main" id="homeMain">
+        <div class="banner" id="homeBanner" role="status" hidden>
+          <div class="banner-copy">
+            <p id="bannerText"></p>
+            <button type="button" class="link-btn" id="bannerDetails">See what changed</button>
+          </div>
+          <button type="button" class="search-clear" id="bannerClose" title="Dismiss" aria-label="Dismiss this message"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
-        <button type="button" class="search-clear" id="bannerClose" title="Dismiss" aria-label="Dismiss this message"><svg class="icon"><use href="#i-x"/></svg></button>
-      </div>
-      <div class="card catalog-card">
-        <button type="button" class="catalog-link" id="openCatalogBtn" aria-label="Browse Course catalog">
-          <span class="tile-icon small"><svg class="icon"><use href="#i-collection"/></svg></span>
-          <span class="catalog-link-copy"><strong>Course catalog</strong><span>Search by code or name</span></span>
-          <span class="catalog-count" id="courseCount">—</span>
-          <svg class="icon chevron"><use href="#i-chevron"/></svg>
-        </button>
-      </div>
-      <button type="button" class="card plan-card" id="homePlanCard" aria-label="Open My Courses and Exam Routine">
-        <span class="plan-card-top">
-          <span class="tile-icon plan-icon"><svg class="icon"><use href="#i-school"/></svg></span>
-          <span class="plan-card-info">
-            <span class="plan-card-title">My courses &amp; exams <span class="count-chip" id="homePlanCount">0</span></span>
-            <span class="plan-card-sub"><span id="homePlanCredits">Add courses to plan your exams</span><span class="dot-sep" id="homePlanSep">&bull;</span><span id="homePlanHint">Plan exam routine</span></span>
+        <div class="card catalog-card">
+          <button type="button" class="catalog-link" id="openCatalogBtn" aria-label="Browse Course catalog">
+            <span class="tile-icon small"><svg class="icon"><use href="#i-collection"/></svg></span>
+            <span class="catalog-link-copy"><strong>Course catalog</strong><span>Browse, add and edit courses</span></span>
+            <span class="catalog-count" id="courseCount">—</span>
+            <svg class="icon chevron"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+        <button type="button" class="card plan-card" id="homePlanCard" aria-label="Open My courses">
+          <span class="plan-card-top">
+            <span class="tile-icon plan-icon"><svg class="icon"><use href="#i-school"/></svg></span>
+            <span class="plan-card-info">
+              <span class="plan-card-title">My courses <span class="count-chip" id="homePlanCount">0</span></span>
+              <span class="plan-card-sub"><span id="homePlanCredits">Add courses to plan your exams</span><span class="dot-sep" id="homePlanSep">&bull;</span><span id="homePlanHint">Plan exam routine</span></span>
+              <span class="plan-card-next" id="homeNextClass" hidden></span>
+            </span>
+            <svg class="icon chevron"><use href="#i-chevron"/></svg>
           </span>
-          <svg class="icon chevron"><use href="#i-chevron"/></svg>
-        </span>
-        <span class="plan-badges" id="homeExamSummary" role="status" aria-live="polite" hidden>
-          <span class="badge badge-danger" id="homeClashBadge" hidden></span>
-          <span class="badge badge-warning" id="homeSameDayBadge" hidden></span>
-        </span>
-      </button>
-      <div class="card site-card">
-        <div class="site-info">
-          <span class="site-domain"><svg class="icon"><use href="#i-public"/></svg><span id="currentSite">—</span></span>
-          <span class="site-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking this website…</span></span>
+          <span class="plan-badges" id="homeExamSummary" role="status" aria-live="polite" hidden>
+            <span class="badge badge-danger" id="homeClashBadge" hidden></span>
+            <span class="badge badge-warning" id="homeSameDayBadge" hidden></span>
+          </span>
+        </button>
+        <div class="card site-card">
+          <div class="site-info">
+            <span class="site-domain"><svg class="icon"><use href="#i-public"/></svg><span id="currentSite">—</span></span>
+            <span class="site-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking this website…</span></span>
+          </div>
+          <label class="switch" title="Toggle extension on this domain">
+            <input type="checkbox" id="siteToggle" aria-label="Enable course decoding on this website" aria-describedby="statusText" disabled>
+            <span class="switch-track"></span>
+          </label>
         </div>
-        <label class="switch" title="Toggle extension on this domain">
-          <input type="checkbox" id="siteToggle" aria-label="Enable course decoding on this website" aria-describedby="statusText" disabled>
-          <span class="switch-track"></span>
-        </label>
-      </div>
-      <div class="card display-card">
-        <h2 class="card-title">Website display</h2>
-        <div class="mode-group" role="radiogroup" aria-label="Decoder display mode" aria-describedby="displayModeHint">
-          <label class="mode-option"><input type="radio" name="mode" value="highlight"><span class="mode-btn"><svg class="icon"><use href="#i-highlight"/></svg><span>Highlight</span></span></label>
-          <label class="mode-option"><input type="radio" name="mode" value="tooltip"><span class="mode-btn"><svg class="icon"><use href="#i-tooltip"/></svg><span>Tooltip</span></span></label>
-          <label class="mode-option"><input type="radio" name="mode" value="inline"><span class="mode-btn"><svg class="icon"><use href="#i-inline"/></svg><span>Inline</span></span></label>
+        <div class="card display-card">
+          <h2 class="card-title">Website display</h2>
+          <div class="mode-group" role="radiogroup" aria-label="Decoder display mode" aria-describedby="displayModeHint">
+            <label class="mode-option"><input type="radio" name="mode" value="highlight"><span class="mode-btn"><svg class="icon"><use href="#i-highlight"/></svg><span>Highlight</span></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="tooltip"><span class="mode-btn"><svg class="icon"><use href="#i-tooltip"/></svg><span>Tooltip</span></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="inline"><span class="mode-btn"><svg class="icon"><use href="#i-inline"/></svg><span>Inline</span></span></label>
+          </div>
+          <p class="hint" id="displayModeHint"></p>
+          <hr class="divider">
+          <label class="toggle-row"><span>Exam day &amp; slot</span><span class="switch"><input type="checkbox" data-setting="showExamInfo"><span class="switch-track"></span></span></label>
+          <label class="toggle-row"><span>Prerequisites</span><span class="switch"><input type="checkbox" data-setting="showPrerequisites"><span class="switch-track"></span></span></label>
+          <label class="toggle-row"><span>My section &amp; rooms</span><span class="switch"><input type="checkbox" data-setting="showSectionClassroom"><span class="switch-track"></span></span></label>
         </div>
-        <p class="hint" id="displayModeHint"></p>
-        <hr class="divider">
-        <label class="toggle-row"><span>Exam day &amp; slot</span><span class="switch"><input type="checkbox" data-setting="showExamInfo"><span class="switch-track"></span></span></label>
-        <label class="toggle-row"><span>Prerequisites</span><span class="switch"><input type="checkbox" data-setting="showPrerequisites"><span class="switch-track"></span></span></label>
-        <label class="toggle-row"><span>Section &amp; classroom</span><span class="switch"><input type="checkbox" data-setting="showSectionClassroom"><span class="switch-track"></span></span></label>
       </div>
     </div>
     <footer class="footer home-footer">
@@ -292,28 +301,17 @@
         </div>
       </form>
 
-      <div class="card enroll-card" id="enrollCard">
-        <div class="enroll-status">
-          <span class="enroll-row"><span class="enroll-dot" id="enrollDot"></span><strong id="enrollStatus">Not in My Courses</strong></span>
-          <span class="hint" id="enrollHint">Add to track credits and detect exam schedule clashes</span>
+      <section class="card lists-card" aria-label="My courses">
+        <div class="list-row" id="mineRow">
+          <div class="list-copy"><strong>This trimester</strong><span id="mineStatus"></span></div>
+          <button type="button" class="link-btn" id="mineEditBtn">Edit</button>
+          <button type="button" class="btn-enroll" id="mineBtn"><svg class="icon"><use href="#i-enroll-add"/></svg><span>Add</span></button>
         </div>
-        <button type="button" class="btn-enroll" id="enrollBtn"><svg class="icon"><use href="#i-enroll-add"/></svg><span>Add</span></button>
-        <div class="classroom" id="classroom" hidden>
-          <div class="classroom-row">
-            <span class="hint" id="classroomSummary" hidden></span>
-            <button type="button" class="link-btn" id="classroomEditBtn" aria-controls="classroomForm" aria-expanded="false">Add section or room</button>
-          </div>
-          <form id="classroomForm" aria-label="Section and room" novalidate hidden>
-            <div class="classroom-fields">
-              <div class="field"><label class="label" for="classroomSection">Section</label><input class="input" id="classroomSection" maxlength="5" placeholder="e.g. B"></div>
-              <div class="field"><label class="label" for="classroomRoom">Room</label><input class="input" id="classroomRoom" maxlength="60" placeholder="e.g. Room 402"></div>
-            </div>
-            <p class="hint" id="classroomHint" hidden>Clear both fields and save to remove these details.</p>
-            <p class="form-msg" id="classroomMsg" role="alert" hidden></p>
-            <button type="submit" class="btn btn-secondary btn-small">Save</button>
-          </form>
+        <div class="list-row" id="draftRow">
+          <div class="list-copy"><strong>Plan next</strong><span id="draftStatus"></span></div>
+          <button type="button" class="btn-enroll" id="draftBtn"><svg class="icon"><use href="#i-enroll-add"/></svg><span>Add</span></button>
         </div>
-      </div>
+      </section>
 
       <div class="exam-notice" id="examNotice" role="status" aria-live="polite" hidden>
         <svg class="icon"><use href="#i-alert"/></svg><span id="examNoticeText"></span>
@@ -495,40 +493,173 @@
   </section>
 
   <!-- My courses -->
-  <section class="view plan-view" data-view="plan" aria-label="My courses and exams" hidden>
+  <section class="view courses-view" data-view="courses" aria-label="My courses" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
-      <div class="header-text">
-        <h1>My courses &amp; exams</h1>
-        <p id="planSubtitle">0 courses · 0 credits</p>
-      </div>
+      <div class="header-text"><h1>My courses</h1><p id="coursesSubtitle"></p></div>
     </header>
     <div class="body">
-      <aside class="note-card" aria-labelledby="planNoteTitle">
-        <strong id="planNoteTitle">Course planning and registration</strong>
-        <p>My Courses saves your personal plan on this device. Use UCAM to manage your official registration and check the latest exam dates and times.</p>
-      </aside>
-      <section class="card add-search-card" aria-labelledby="planAddTitle">
-        <h2 id="planAddTitle">Add courses</h2>
-        <div class="search-field boxed">
-          <svg class="icon"><use href="#i-search"/></svg>
-          <input type="search" id="planSearch" placeholder="Search by course code or name…" aria-label="Find a course to add by code or name" autocomplete="off" spellcheck="false">
-          <button type="button" class="search-clear" id="planSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="suggestions" id="planSuggestions" hidden></div>
-      </section>
-      <div class="card routine-head" id="routineHead">
-        <h2>Exam routine</h2>
-        <button type="button" class="btn-chip danger" id="removeAllBtn" title="Remove all courses from My Courses"><svg class="icon"><use href="#i-trash-fill"/></svg>Remove all</button>
+      <div class="segmented tabs" role="tablist" aria-label="My courses" id="coursesTabs">
+        <button type="button" role="tab" id="coursesTab-mine" data-tab="mine" aria-controls="coursesPanel">This trimester</button>
+        <button type="button" role="tab" id="coursesTab-exams" data-tab="exams" aria-controls="coursesPanel">Exams</button>
+        <button type="button" role="tab" id="coursesTab-draft" data-tab="draft" aria-controls="coursesPanel">Plan next</button>
       </div>
-      <div class="routine" id="routineList"></div>
-      <div class="empty-state plan-empty" id="planEmpty" hidden>
-        <span class="empty-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
-        <strong>No courses added yet</strong>
-        <p>Quickly add your courses using the search box above to calculate credits, build your exam routine, and detect schedule clashes.</p>
-        <button type="button" class="btn btn-secondary" id="planBrowseBtn"><svg class="icon"><use href="#i-browse"/></svg>Browse catalog</button>
+      <div class="courses-panel" id="coursesPanel" role="tabpanel">
+        <div id="todaySlot"></div>
+        <button type="button" class="card action-card" id="coursesImport" data-open="import">
+          <svg class="icon lead"><use href="#i-import"/></svg>
+          <span class="action-copy"><strong>Import my classes</strong><span id="coursesImportText"></span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
+        <button type="button" class="card action-card" id="examconCard" hidden>
+          <svg class="icon lead"><use href="#i-calendar"/></svg>
+          <span class="action-copy"><strong>Open my exam routine</strong><span>UIU's exam site has your real dates and rooms. Below are the usual exam days and slots.</span></span>
+          <svg class="icon trail"><use href="#i-external"/></svg>
+        </button>
+        <section class="card add-search-card" id="coursesSearchCard" aria-labelledby="coursesSearchTitle">
+          <h2 id="coursesSearchTitle"></h2>
+          <div class="search-field boxed">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" id="coursesSearch" placeholder="Search by course code or name…" aria-label="Find a course to add by code or name" autocomplete="off" spellcheck="false">
+            <button type="button" class="search-clear" id="coursesSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="suggestions" id="coursesSuggestions" hidden></div>
+        </section>
+        <div id="coursesList"></div>
+        <div class="empty-state" id="coursesEmpty" hidden>
+          <span class="empty-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+          <strong id="coursesEmptyTitle"></strong>
+          <p id="coursesEmptyText"></p>
+        </div>
+        <button type="button" class="btn-chip danger remove-all" id="coursesRemoveAll"><svg class="icon"><use href="#i-trash-fill"/></svg>Remove all</button>
       </div>
     </div>
+  </section>
+
+  <!-- Timetable -->
+  <section class="view timetable-view" data-view="timetable" aria-label="Timetable" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Timetable</h1><p id="timetableSubtitle"></p></div>
+      <button type="button" class="icon-btn" id="openWeekBtn" title="Open the full week in a tab" aria-label="Open the full week in a tab"><svg class="icon"><use href="#i-external"/></svg></button>
+    </header>
+    <div class="body">
+      <div class="import-notes" id="timetableNotes"></div>
+      <div id="timetableWeek" class="timetable-week">
+        <div class="week-nav">
+          <button type="button" class="icon-btn small flip" id="weekBack" title="Earlier week" aria-label="Earlier week"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
+          <strong id="weekTitle" aria-live="polite"></strong>
+          <button type="button" class="icon-btn small" id="weekNext" title="Later week" aria-label="Later week"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="btn-chip" id="weekToday">Today</button>
+        </div>
+        <div class="week-strip" id="weekStrip" role="group" aria-label="Days of this week"></div>
+        <section class="card day-card" aria-labelledby="dayTitle">
+          <h2 id="dayTitle"></h2>
+          <p class="day-note" id="dayNote" hidden></p>
+          <div id="dayClasses"></div>
+        </section>
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+      <div class="empty-state" id="timetableEmpty" hidden>
+        <span class="empty-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <strong>No class times yet</strong>
+        <p>Import your classes, or add the times by hand under My courses.</p>
+        <button type="button" class="btn btn-secondary" data-open="import">Import my classes</button>
+      </div>
+      <section class="card dates-card" id="datesCard" aria-labelledby="datesTitle">
+        <h2 id="datesTitle">Academic calendar</h2>
+        <ul id="datesList" role="list"></ul>
+        <p class="hint">From UIU's academic calendar. UIU can change dates; its website has the latest.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Class details of one course -->
+  <section class="view course-edit-view" data-view="course-edit" aria-labelledby="classCode" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1 id="classCode"></h1><p id="className"></p></div>
+    </header>
+    <div class="body">
+      <form class="card form-card" id="classForm" novalidate>
+        <div class="class-fields">
+          <div class="field"><label class="label" for="classSection">Section</label><input class="input" id="classSection" maxlength="5" placeholder="e.g. B" autocomplete="off"></div>
+          <div class="field"><label class="label" for="classFaculty">Faculty</label><input class="input" id="classFaculty" maxlength="60" placeholder="Name or initials" autocomplete="off"></div>
+        </div>
+        <p class="hint" id="classGroup" hidden></p>
+        <div class="section-toolbar">
+          <h2>Class times</h2>
+          <button type="button" class="btn-chip accent" id="addMeetingBtn"><svg class="icon"><use href="#i-plus"/></svg>Add class</button>
+        </div>
+        <p class="hint" id="meetingEmpty">No class times yet.</p>
+        <div class="meeting-rows" id="meetingRows"></div>
+        <div class="field"><label class="label" for="classNote">Note</label><input class="input" id="classNote" maxlength="60" placeholder="e.g. Bring a laptop" autocomplete="off"></div>
+        <p class="form-msg error" id="classMsg" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"/></svg>Save</button>
+          <button type="button" class="btn btn-secondary" data-back>Cancel</button>
+        </div>
+      </form>
+      <button type="button" class="btn btn-danger-soft btn-trash" id="classRemoveBtn"><svg class="icon"><use href="#i-trash-fill"/></svg>Remove from My courses</button>
+    </div>
+  </section>
+
+  <!-- Import a class routine -->
+  <section class="view import-view" data-view="import" aria-label="Import my classes" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Import my classes</h1><p id="importSubtitle">Everything is read on this device</p></div>
+    </header>
+    <div class="body" id="importStart">
+      <div class="segmented tabs" role="tablist" aria-label="Where to import from" id="routineTabs">
+        <button type="button" role="tab" id="routineTabUcam" data-source="ucam" aria-controls="routineUcam">UCAM</button>
+        <button type="button" role="tab" id="routineTabPdf" data-source="pdf" aria-controls="routinePdf">PDF</button>
+        <button type="button" role="tab" id="routineTabPaste" data-source="paste" aria-controls="routinePaste">Paste</button>
+      </div>
+      <section class="card form-card" id="routineUcam" role="tabpanel" aria-labelledby="routineTabUcam">
+        <p class="hint">Reads the Class Routine table on your UCAM home page: courses, sections and class times. Nothing else on the page is used.</p>
+        <ol class="steps">
+          <li>Open UCAM and sign in there yourself.</li>
+          <li>Come back here and press Load.</li>
+        </ol>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="openUcamBtn">Open UCAM<svg class="icon"><use href="#i-external"/></svg></button>
+          <button type="button" class="btn btn-primary" id="loadUcamBtn"><svg class="icon"><use href="#i-import"/></svg>Load from UCAM</button>
+        </div>
+      </section>
+      <section class="card form-card" id="routinePdf" role="tabpanel" aria-labelledby="routineTabPdf">
+        <p class="hint">The registration PDF from UCAM has your rooms as well as your class times. The fees in it are not read.</p>
+        <div class="drop-zone" id="routineDrop">
+          <input type="file" id="routineFile" accept=".pdf,application/pdf" hidden>
+          <div class="drop-idle">
+            <span class="drop-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+            <div>
+              <div class="drop-line"><span>Drop the PDF here or</span><button type="button" class="pill-btn" id="routineFileBtn">Choose PDF</button></div>
+              <div class="hint" id="routineFileHint">The file stays on this device.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card form-card" id="routinePaste" role="tabpanel" aria-labelledby="routineTabPaste">
+        <label class="hint" for="routineText">Copy the Class Routine table on your UCAM home page, or all the text in your registration PDF, and paste it here.</label>
+        <textarea class="input routine-text" id="routineText" spellcheck="false" placeholder="Saturday&#10;CSE 1111 (A)  08:30 AM-09:50 AM"></textarea>
+        <button type="button" class="btn btn-primary" id="routineReadBtn">Read my classes</button>
+      </section>
+      <p class="form-msg error" id="routineMsg" role="alert" hidden></p>
+    </div>
+    <div class="body" id="importReview" hidden>
+      <div class="import-term">
+        <label class="field-label" for="importTerm">Trimester</label>
+        <select class="input" id="importTerm"></select>
+      </div>
+      <div class="import-notes" id="importNotes"></div>
+      <div class="import-list" id="importList"></div>
+      <label class="check-row" id="importRemoveRow" hidden><input type="checkbox" id="importRemove"><span id="importRemoveText"></span></label>
+    </div>
+    <footer class="footer import-actions" id="importActionsBar" hidden>
+      <button type="button" class="btn btn-secondary" id="importBackBtn">Start over</button>
+      <button type="button" class="btn btn-primary" id="importSaveBtn"><svg class="icon"><use href="#i-check"/></svg><span>Save my classes</span></button>
+    </footer>
   </section>
 
   <!-- Settings -->
@@ -579,7 +710,7 @@
 
       <section class="card settings-card" aria-labelledby="slotsTitle">
         <h2 id="slotsTitle"><svg class="icon"><use href="#i-clock"/></svg>Exam slot times</h2>
-        <p class="hint">Match these times to your UCAM routine. They apply to exam times, clash warnings, and exports on this device.</p>
+        <p class="hint">Match these times to your UCAM routine. They apply to exam times and clash warnings on this device.</p>
         <form id="slotForm" novalidate>
           <fieldset class="slot-fields">
             <legend class="sr-only">Start and end times by slot</legend>
@@ -646,7 +777,7 @@
       <p class="modal-desc" id="confirmDesc" hidden></p>
     </div>
     <section class="exam-list" id="confirmExams" aria-labelledby="confirmExamsTitle" tabindex="0" hidden>
-      <h3 id="confirmExamsTitle">Exams already in My Courses</h3>
+      <h3 id="confirmExamsTitle">Exams already in your list</h3>
       <ul id="confirmExamList"></ul>
     </section>
     <div class="modal-actions">

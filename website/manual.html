@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn to set up UIU Course Code Decoder, read UCAM routines, plan exams, and maintain your course catalog.">
+  <meta name="description" content="Learn to set up UIU Course Code Decoder, load your classes, read UCAM routines, plan exams, and maintain your course catalog.">
   <meta name="color-scheme" content="light dark">
   <title>User manual | UIU Course Code Decoder</title>
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -42,7 +42,7 @@
       <div class="container manual-intro">
         <div>
           <h1>User manual</h1>
-          <p>Set up the decoder, read your UCAM routine, and plan courses and exams in your browser.</p>
+          <p>Set up the decoder, load your classes, read your UCAM routine, and plan courses and exams in your browser.</p>
         </div>
         <a class="button button-outline" href="index.html#install">Installation options</a>
       </div>
@@ -58,6 +58,7 @@
           </summary>
           <nav aria-label="Manual topics" data-scroll-nav>
             <a href="#setup">Set up</a>
+            <a href="#classes">Load your classes</a>
             <a href="#decoding">Read routines</a>
             <a href="#course-lookup">Find a course</a>
             <a href="#planning">Plan courses and exams</a>
@@ -79,7 +80,7 @@
                 <li><strong>Enable decoding.</strong> Open UCAM or eLMS, turn on the site’s switch in the popup, and grant access if your browser asks.</li>
                 <li><strong>Choose a display mode.</strong> Use <strong>Website display</strong> to set the mode and select which course details to show.</li>
               </ol>
-              <p class="manual-note">Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong>, choose your program under <strong>My program</strong>, or manage site access under <strong>Enabled websites</strong>.</p>
+              <p class="manual-note">Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> to open the popup from the keyboard. Use the gear icon to open <strong>Settings</strong>. Change the theme under <strong>Appearance</strong>, choose your program under <strong>My program</strong>, or manage site access under <strong>Enabled websites</strong>.</p>
             </div>
             <figure class="manual-shot">
               <a data-image-link href="assets/img/extension/light/welcome.png" aria-label="Open the welcome screenshot at full size">
@@ -89,6 +90,50 @@
               </a>
               <figcaption>The first time you open the extension</figcaption>
             </figure>
+          </div>
+        </section>
+
+        <section class="manual-chapter" id="classes" aria-labelledby="classes-title">
+          <div class="manual-split">
+            <div>
+              <h2 id="classes-title">Load your classes</h2>
+              <p>Open <strong>My courses → Import my classes</strong> and choose where to load this trimester’s sections and class times from. Everything is read on your device.</p>
+              <ul class="manual-task">
+                <li><strong>UCAM.</strong> Sign in to UCAM yourself and open its home page. Select <strong>Load into UIU Course Decoder</strong> above the Class Routine table, or <strong>Load from UCAM</strong> in the extension.</li>
+                <li><strong>PDF.</strong> Choose the registration PDF from UCAM. It has your rooms too. The fees in it are not read.</li>
+                <li><strong>Paste.</strong> Copy the Class Routine table, or all the text in the registration PDF, and paste it.</li>
+              </ul>
+              <p>Check the review, then select <strong>Save my classes</strong>. Use <strong>Edit</strong> on a course to change its section, faculty, class times, rooms, or note.</p>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/my-courses.png" aria-label="Open the my courses screenshot at full size">
+                <img src="assets/img/extension/light/my-courses.png" data-dark-src="assets/img/extension/dark/my-courses.png"
+                  width="720" height="1000" alt="My courses with today’s classes and a card for each course" loading="lazy">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
+              </a>
+              <figcaption>My courses</figcaption>
+            </figure>
+          </div>
+          <div class="manual-split">
+            <div>
+              <h3>See your timetable</h3>
+              <p>Home shows your next class and its room. In <strong>My courses</strong>, select <strong>Timetable</strong> to see any week. Holidays, exam weeks, and make-up days follow UIU’s academic calendar, and the dates that are coming up are listed below. UIU can change them, so check its website before an important date.</p>
+              <p>Select the button in the corner to open the full week in a browser tab.</p>
+            </div>
+            <figure class="manual-shot">
+              <a data-image-link href="assets/img/extension/light/timetable.png" aria-label="Open the timetable screenshot at full size">
+                <img src="assets/img/extension/light/timetable.png" data-dark-src="assets/img/extension/dark/timetable.png"
+                  width="720" height="1000" alt="Timetable with a week strip, today’s classes, and academic calendar dates" loading="lazy">
+                <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
+              </a>
+              <figcaption>Timetable</figcaption>
+            </figure>
+          </div>
+          <div class="manual-answers help-copy">
+            <details>
+              <summary>Remove a course</summary>
+              <p>Open <strong>Edit → Remove from My courses</strong>. Its section and class details are removed with it. The course stays in the catalog, and <strong>Undo</strong> in the notification restores it.</p>
+            </details>
           </div>
         </section>
 
@@ -147,6 +192,15 @@
           </div>
           <div class="manual-answers help-copy">
             <details>
+              <summary>See your section and room on UCAM and eLMS</summary>
+              <p>The courses in <strong>My courses</strong> also show your section, class times, room, and next class. Select a room in the card to copy it. Turn off <strong>My section &amp; rooms</strong> on Home to hide these details, for example before you share your screen.</p>
+              <p><a href="assets/img/extension/ucam/my-classes-card.png">View a course card with class details</a></p>
+            </details>
+            <details>
+              <summary>Look up a code on any page, or an old code</summary>
+              <p>Select the code, right-click, and choose <strong>Decode course code</strong>. Old three-digit codes, such as CSE 315, show the course under its current code when UIU’s exam schedules pair the two.</p>
+            </details>
+            <details>
               <summary>Use a touchscreen or keyboard</summary>
               <p>Tap a marked code to open its card, then tap outside to close it. A second tap on a linked code follows the link. With a keyboard, use <kbd>Tab</kbd> to focus a code and <kbd>Esc</kbd> to close its card.</p>
             </details>
@@ -163,8 +217,8 @@
             <div>
               <h2 id="lookup-title">Find a course and its prerequisites</h2>
               <ol class="manual-task">
-                <li>Open <strong>Course catalog</strong> and search by course code or title.</li>
-                <li>Select a course to check its credits, exam information, and prerequisites.</li>
+                <li>Type a code or name in the search box on Home and press <kbd>Enter</kbd>, or open <strong>Course catalog</strong> to browse all courses.</li>
+                <li>Check the course’s credits, exam information, and prerequisites.</li>
                 <li>Open <strong>Course roadmap</strong> to see what to take first and which courses it unlocks. The roadmap names the program it follows; change it in <strong>Settings → My program</strong>. Check the prerequisite notes and the curriculum that applies to you.</li>
               </ol>
               <p>Use <strong>Edit details</strong> to correct the record in your browser. To suggest a shared correction, see <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">the contribution guide</a>.</p>
@@ -183,28 +237,28 @@
         <section class="manual-chapter" id="planning" aria-labelledby="planning-title">
           <div class="manual-split">
             <div>
-              <h2 id="planning-title">Plan courses and exams</h2>
-              <p>Open <strong>My courses &amp; exams</strong> to add courses you’re considering. You can also add a course from its details page.</p>
+              <h2 id="planning-title">Check exams and plan ahead</h2>
+              <p><strong>My courses</strong> has two more tabs, next to <strong>This trimester</strong>.</p>
               <ul class="manual-task">
-                <li><strong>Check exam notices.</strong> A same-day notice shows which courses have exams on the same day. A <strong>Time overlap</strong> label means their saved time ranges intersect. Review the list before choosing <strong>Add anyway</strong>.</li>
-                <li><strong>Save a section or room.</strong> Select <strong>Add section or room</strong> on a planned course and enter the class details.</li>
-                <li><strong>Export your plan.</strong> Use <strong>Export</strong> in My courses &amp; exams to save the exam routine as a Markdown file.</li>
+                <li><strong>Exams</strong> lists the usual exam day and slot of your courses. For your real dates and rooms, select <strong>Open my exam routine</strong>, which opens UIU’s exam site.</li>
+                <li><strong>Plan next</strong> is for the courses you want to take next. Add them to see the total credits and any exam clashes before you register.</li>
+                <li><strong>Check exam notices.</strong> When a course adds another exam to a day, the confirmation lists the others. A <strong>Time overlap</strong> label means their times intersect. Review the list before choosing <strong>Add anyway</strong>.</li>
               </ul>
-              <p class="manual-note">Your plan is saved in this browser. Use UCAM for official registration and to confirm exam dates and times.</p>
+              <p class="manual-note">Your plan is saved in this browser. Use UCAM for official registration.</p>
             </div>
             <figure class="manual-shot">
-              <a data-image-link href="assets/img/extension/light/classroom-editor.png" aria-label="Open the section and room screenshot at full size">
-                <img src="assets/img/extension/light/classroom-editor.png" data-dark-src="assets/img/extension/dark/classroom-editor.png"
-                  width="720" height="1000" alt="Course details with fields for section and room" loading="lazy">
+              <a data-image-link href="assets/img/extension/light/exam-clash.png" aria-label="Open the an exam clash in plan next screenshot at full size">
+                <img src="assets/img/extension/light/exam-clash.png" data-dark-src="assets/img/extension/dark/exam-clash.png"
+                  width="720" height="1000" alt="Plan next showing an exam clash on one day" loading="lazy">
                 <span class="manual-shot-action" aria-hidden="true">View full size ↗</span>
               </a>
-              <figcaption>Saving a section and room</figcaption>
+              <figcaption>An exam clash in Plan next</figcaption>
             </figure>
           </div>
           <div class="manual-answers help-copy">
             <details>
               <summary>Set exam slot times</summary>
-              <p>Open <strong>Settings → Exam slot times</strong>, match each slot to the UCAM routine, and select <strong>Save times</strong>. These times control overlap checks and exports. To restore the starting times, choose <strong>Load defaults</strong> and save.</p>
+              <p>Open <strong>Settings → Exam slot times</strong>, match each slot to the UCAM routine, and select <strong>Save times</strong>. These times control overlap checks. To restore the starting times, choose <strong>Load defaults</strong> and save.</p>
               <table class="manual-table">
                 <caption>Default slot times</caption>
                 <thead><tr><th scope="col">Slot</th><th scope="col">Start</th><th scope="col">End</th></tr></thead>
@@ -215,21 +269,17 @@
                 </tbody>
               </table>
             </details>
-            <details>
-              <summary>Remove a course from your plan</summary>
-              <p>Use the remove button in <strong>My courses &amp; exams</strong> or the plan button in the course details. The confirmation lists any section and room that will be removed with it. The course remains in the catalog. Use <strong>Undo</strong> in the notification to restore the planned course and its class details.</p>
-            </details>
           </div>
         </section>
 
         <section class="manual-chapter" id="catalog" aria-labelledby="catalog-title">
           <h2 id="catalog-title">Manage your catalog</h2>
-          <p>Add or correct course details in your browser, back up your records, and review changes before applying an update on this device.</p>
+          <p>Add or correct course details in your browser, back up your records, and see what an update changed.</p>
           <div class="manual-split">
             <div class="manual-answers help-copy">
               <details>
                 <summary>Add a course</summary>
-                <p>Go to <strong>Course catalog → Add courses → Add a course</strong>. Enter the code and title, then add credits, exam information, and prerequisites if known. Choose <strong>In-class</strong> for in-class evaluation, or leave the exam fields blank if the schedule is pending. Select <strong>Add course</strong>.</p>
+                <p>Go to <strong>Course catalog → Add courses → Add a course</strong>. Enter the code and title, then add credits, exam information, and prerequisites if known. Choose <strong>In-Class / Lab Viva</strong> for in-class evaluation, or leave the exam fields blank if the schedule is pending. Select <strong>Add Course to Catalog</strong>.</p>
               </details>
               <details>
                 <summary>Import a JSON catalog</summary>
@@ -249,8 +299,8 @@
                 <p><strong>Delete permanently</strong> removes the trashed record and its local edits. A catalog reset can restore a shared course. To recover a deleted custom course, add it again or import an earlier export.</p>
               </details>
               <details>
-                <summary>Update or reset the catalog</summary>
-                <p>Open <strong>Settings → Catalog maintenance → Check for updates</strong>. Review the changes before applying an update. Updates keep your local additions and edits.</p>
+                <summary>Course data updates and reset</summary>
+                <p>Course data and the academic calendar update by themselves. Home tells you when one of your courses or an upcoming date changed. Open <strong>Settings → Course data</strong> to check now, see what changed, or undo the last catalog update. Updates keep your local additions and edits.</p>
                 <p>Under <strong>Reset catalog changes</strong>, select <strong>Review reset</strong> to see which shared courses will be restored and which edits will be cleared. Custom courses are kept.</p>
               </details>
             </div>
@@ -273,6 +323,14 @@
               <p>Open the extension on that page, turn on its site switch, and grant any browser permissions requested. Reload the page.</p>
             </details>
             <details>
+              <summary>Load from UCAM finds no routine</summary>
+              <p>Sign in to UCAM, open its home page, and wait until the Class Routine table shows. If the table is empty there, use the registration PDF.</p>
+            </details>
+            <details>
+              <summary>My timetable shows no rooms or holidays</summary>
+              <p>UCAM’s Class Routine has no rooms. Load the registration PDF or type them under <strong>Edit</strong>. Holidays appear once the calendar of your trimester has been published and added.</p>
+            </details>
+            <details>
               <summary>The UCAM exam routine still shows codes only</summary>
               <p>Choose <strong>Inline</strong> and reload. If UCAM embeds a Google Sheets routine, check that the decoder also has access to Google Sheets.</p>
             </details>
@@ -282,7 +340,7 @@
             </details>
             <details>
               <summary>A course is missing or its details are incorrect</summary>
-              <p>Search for the code in <strong>Course catalog</strong>. Check for catalog updates, edit your local copy, or report the correction with an official UIU source if you have one.</p>
+              <p>Search for the code in <strong>Course catalog</strong>. Choose <strong>Settings → Course data → Check now</strong>, edit your local copy, or report the correction with an official UIU source if you have one.</p>
             </details>
             <details>
               <summary>A course card won’t open on my phone</summary>
@@ -290,7 +348,7 @@
             </details>
             <details>
               <summary>Exam times differ from UCAM</summary>
-              <p>Open <strong>Settings → Exam slot times</strong> and match the start and end times to your UCAM routine. Check the default times in <a href="#planning">Plan courses and exams</a>.</p>
+              <p>Open <strong>Settings → Exam slot times</strong> and match the start and end times to your UCAM routine. Check the default times in <a href="#planning">Check exams and plan ahead</a>.</p>
             </details>
           </div>
           <div class="manual-report">

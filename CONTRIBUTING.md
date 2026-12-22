@@ -92,6 +92,19 @@ Use uppercase course codes with a space between the prefix and number. This reco
 
 The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
 
+## Add an academic calendar
+
+1. Copy the calendar table from [UIU’s academic calendar page](https://www.uiu.ac.bd/academics/calendar/) into `data/sources/`, named by term code and audience. Term codes are the two-digit year plus 1 for Spring, 2 for Summer, or 3 for Fall, so `271-ug.txt` is undergraduate Spring 2027 and `271-grad.txt` is graduate.
+2. Run the importer and read its warnings. They point out dates that do not match their weekday and lines it could not use. Fix the text file and run it again if something was misread.
+3. Update the data list, and commit the text file, the calendar, and `data/meta.json`.
+
+```sh
+node scripts/import-calendar.js data/sources/271-ug.txt
+node scripts/build-meta.js
+```
+
+Never add student data to this repository, not even in tests. That includes UCAM pages, registration PDFs, names, IDs, grades, and fees.
+
 ## Find your way around the code
 
 The extension runs as ES modules straight from the repository root, with no build step. The tests and the validator run on Node.js 24, the version CI uses.
@@ -100,13 +113,16 @@ The extension runs as ES modules straight from the repository root, with no buil
 | --- | --- |
 | `manifest.json` | The extension manifest. Its version names the release packages. |
 | `courses.json` | The shared course catalog. Installed copies download it from `main` when its checksum changes. |
+| `data/calendar/` | UIU’s academic calendars by trimester and audience, such as `263-ug.json`. Made by `scripts/import-calendar.js`. |
+| `data/sources/` | The calendar text copied from UIU’s website that those files are made from. |
+| `data/aliases.json` | Old three-digit course codes and their current codes, from UIU’s Fall 2026 mid-term exam schedules. |
 | `data/meta.json` | The checksum of every data file and an optional announcement. Written by `scripts/build-meta.js`. |
 | `src/background/` | The service worker that loads the catalog, checks for new data, and registers the page scripts for enabled sites. |
 | `src/content/` | The scripts that mark course codes on UCAM, eLMS, and other enabled sites. |
 | `src/popup/` | The popup page, with one module per screen in `views/` and its styles in `styles/`. |
-| `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, plan, and exam slots. |
+| `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, class import, timetable, and exam slots. |
 | `tests/` | Tests for `node --test`. |
-| `scripts/` | The catalog and data validators, the data list builder, the release build, and the website build. |
+| `scripts/` | The catalog and data validators, the calendar importer, the data list builder, the release build, and the website build. |
 
 ## Test an extension change
 

@@ -89,10 +89,13 @@ export function examNotice(code, plan, catalog, times) {
   };
 }
 
-/** {total, missing, label} where label reads "13.0 credits" or "10.0 known credits · 1 missing". */
-export function creditSummary(plan, catalog) {
+/**
+ * {total, missing, label} where label reads "13.0 credits" or "10.0 known credits · 1 missing".
+ * Courses that are not in the catalog use the credits from the student's `records`.
+ */
+export function creditSummary(plan, catalog, records = {}) {
   const codes = [...new Set(plan)];
-  const credits = codes.map(code => normalizeCourse(catalog[code]).credits);
+  const credits = codes.map(code => normalizeCourse(catalog[code]).credits ?? records[code]?.credits ?? null);
   const total = credits.reduce((sum, value) => sum + (value ?? 0), 0);
   const missing = credits.filter(value => value === null).length;
   return { total, missing, label: total.toFixed(1) + (missing ? " known credits · " + missing + " missing" : " credits") };

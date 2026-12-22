@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGED = ["courses.json", "LICENSE", "icons", "src"]
+PACKAGED = ["courses.json", "data/aliases.json", "LICENSE", "icons", "src"]
 
 
 def package_files():

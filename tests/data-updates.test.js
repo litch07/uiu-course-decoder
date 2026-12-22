@@ -16,7 +16,7 @@ test("installs a new catalog, tells the student about their courses, and skips t
   await remote.publish(linked);
   assert.deepEqual(await updates.check(), { ok: true, changed: 1 });
   assert.deepEqual(state.courses[second].prerequisites, [first]);
-  assert.deepEqual(state.updateNotice.update, { changed: 1, mine: [{ code: second, fields: ["prerequisites"] }], seen: false });
+  assert.deepEqual(state.updateNotice.update, { changed: 1, mine: [{ code: second, fields: ["prerequisites"] }], calendar: [], seen: false });
   assert.equal(state.dataFeed.checkedAt, 1000);
   assert.equal(state.catalogBackup.updated, 1);
   assert.deepEqual(await updates.check(), { ok: true, changed: 0 });
@@ -129,7 +129,7 @@ test("says nothing about general changes right after installing, and does later"
   assert.equal(state.updateNotice.update, null);
   await remote.publish({ ...linked, "CSE 9300": { name: "Third course" } });
   await updates.check();
-  assert.deepEqual(state.updateNotice.update, { changed: 1, mine: [], seen: false });
+  assert.deepEqual(state.updateNotice.update, { changed: 1, mine: [], calendar: [], seen: false });
 });
 
 test("shows an announcement once, until the student closes it", async () => {
@@ -162,7 +162,7 @@ test("ignores data files it does not know", async () => {
   const { updates, remote } = testService({}, { bundled });
   await remote.publish(linked);
   const meta = JSON.parse(remote.files["data/meta.json"]);
-  meta.files["data/calendar/271-ug.json"] = { sha256: "0".repeat(64), bytes: 10 };
+  meta.files["data/programs.json"] = { sha256: "0".repeat(64), bytes: 10 };
   remote.files["data/meta.json"] = JSON.stringify(meta);
   assert.equal((await updates.check()).ok, true);
   assert.deepEqual(remote.requests, ["data/meta.json", "courses.json"]);

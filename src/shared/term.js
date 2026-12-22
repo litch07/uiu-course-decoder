@@ -15,3 +15,16 @@ export function parseTerm(text) {
 
 /** "263" -> "Fall 2026" */
 export const termName = term => isTerm(term) ? SEASONS[term[2] - 1] + " 20" + term.slice(0, 2) : "";
+
+/** The term a date usually falls in: Spring from February, Summer from June, Fall from October to January. */
+export function guessTerm(date = new Date()) {
+  const month = date.getMonth() + 1;
+  const year = date.getFullYear() - (month === 1 ? 1 : 0);
+  return String(year % 100).padStart(2, "0") + (month === 1 || month >= 10 ? 3 : month >= 6 ? 2 : 1);
+}
+
+/** The term `count` trimesters later (or earlier). */
+export function shiftTerm(term, count) {
+  const index = Number(term.slice(0, 2)) * 3 + Number(term[2]) - 1 + count;
+  return String(Math.floor(index / 3)).padStart(2, "0") + (index % 3 + 1);
+}

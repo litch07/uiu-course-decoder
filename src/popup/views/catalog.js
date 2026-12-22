@@ -1,5 +1,5 @@
 // Course catalog, Trash, export and the "Improve catalog" dialog.
-import { exportRecord, normalizeCourse, ORIGIN_LABELS, searchCatalog } from "../../shared/catalog.js";
+import { exportRecord, normalizeCourse, ORIGIN_LABELS, searchCatalog, searchRank } from "../../shared/catalog.js";
 import { examClashes } from "../../shared/plan.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
@@ -21,7 +21,7 @@ let view = { trash: false, query: "", filter: "all" };
 const section = () => $('[data-view="catalog"]');
 
 function visibleCourses() {
-  const matches = searchCatalog(state.catalog, view.query);
+  const matches = searchCatalog(state.catalog, view.query, [], state.aliases);
   return view.filter === "all" ? matches : matches.filter(([code]) => origin(code) === view.filter);
 }
 
@@ -41,16 +41,20 @@ function emptyState(title, text, withClear) {
     withClear ? h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Clear search", onclick: clearSearch }) : null);
 }
 
-function courseRow(code, course, clashing) {
+/** A course in a list of search results. An old code that led to it is shown beside it. */
+export function courseRow(code, course, query, clashing = false) {
+  const old = query && searchRank(code, course, query) === Infinity
+    ? Object.keys(state.aliases).find(item => state.aliases[item] === code && searchRank(item, "", query) < 2) : "";
   const name = normalizeCourse(course).name;
   const kind = origin(code);
   return h("button", { type: "button", class: "course-row", dataset: { code }, onclick: () => go("details", { code }) },
     h("span", {},
       h("span", { class: "course-row-meta" },
-        h("span", { class: "course-row-code" }, highlight(code, view.query, { compact: true })),
+        h("span", { class: "course-row-code" }, highlight(code, query, { compact: true })),
+        old ? h("span", { class: "origin-badge", text: "Was " + old }) : null,
         kind !== "catalog" ? h("span", { class: "origin-badge " + kind, text: ORIGIN_LABELS[kind] }) : null,
         clashing ? h("span", { class: "origin-badge clash", text: "Exam clash" }) : null),
-      name ? h("span", { class: "course-row-name" }, highlight(name, view.query)) : null),
+      name ? h("span", { class: "course-row-name" }, highlight(name, query)) : null),
     icon("chevron-line", "chevron"));
 }
 
@@ -132,8 +136,8 @@ function render() {
       : emptyState(...EMPTY_FILTER[view.filter], false));
     return;
   }
-  const clashing = new Set(examClashes(state.plan, state.catalog, state.slotTimes).flatMap(clash => clash.courses));
-  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, clashing.has(code))));
+  const clashing = new Set(examClashes(state.mine, state.catalog, state.slotTimes).flatMap(clash => clash.courses));
+  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query, clashing.has(code))));
 }
 
 function setQuery(query) {

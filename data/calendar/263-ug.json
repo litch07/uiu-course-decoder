@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "term": "263",
+  "audience": "ug",
+  "source": "https://www.uiu.ac.bd/academics/calendar/",
+  "events": [
+    {
+      "from": "2026-10-24",
+      "to": "2026-10-26",
+      "kind": "registration",
+      "title": "Course Advising and Registration"
+    },
+    {
+      "from": "2026-10-26",
+      "kind": "deadline",
+      "title": "Last day of Course Advising and Registration without Fine"
+    },
+    {
+      "from": "2026-10-26",
+      "kind": "other",
+      "title": "Open Day Orientation"
+    },
+    {
+      "from": "2026-10-27",
+      "kind": "classes-begin",
+      "title": "Classes Begin"
+    },
+    {
+      "from": "2026-10-31",
+      "kind": "deadline",
+      "title": "Last day to drop course(s) with 100% adjustable refund"
+    },
+    {
+      "from": "2026-11-04",
+      "kind": "deadline",
+      "title": "Last day to apply for Grade Change of a course (if any) of Summer 2026 Trimester.",
+      "note": "No application will be considered after the deadline."
+    },
+    {
+      "from": "2026-11-05",
+      "kind": "makeup",
+      "title": "Regular Saturday Class (online)",
+      "runs": "Sat",
+      "online": true
+    },
+    {
+      "from": "2026-11-07",
+      "kind": "holiday",
+      "title": "Holiday: National Revolution and Solidarity Day"
+    },
+    {
+      "from": "2026-11-08",
+      "kind": "grades",
+      "title": "Last day of Grade Submission for Project/ Thesis (Final Year Design Project)/ Internship"
+    },
+    {
+      "from": "2026-11-09",
+      "kind": "deadline",
+      "title": "Last day to drop course(s) with 50% adjustable refund only"
+    },
+    {
+      "from": "2026-11-09",
+      "kind": "deadline",
+      "title": "Last day of Course Advising and Registration with a Fine of Tk. 500/-"
+    },
+    {
+      "from": "2026-11-09",
+      "kind": "grades",
+      "title": "Last day of Grade Submission of Incomplete Grades of Summer 2026 Trimester by concerned Department/Program Office"
+    },
+    {
+      "from": "2026-11-12",
+      "kind": "makeup",
+      "title": "Regular Saturday Class (online)",
+      "runs": "Sat",
+      "online": true
+    },
+    {
+      "from": "2026-11-22",
+      "kind": "deadline",
+      "title": "Last date of 1st Installment",
+      "note": "A fine of Tk. 500/- will be imposed if 40% Tuition Fee and Trimester Fee is not paid within this date. For 252 and onwards students: Students are required to pay Tk. 20,000/- at the time of registration, and 40% of the remaining tuition and trimester fees must be paid by this date. Otherwise, a fine of Tk. 500/- will be imposed."
+    },
+    {
+      "from": "2026-11-26",
+      "kind": "makeup",
+      "title": "Regular Sunday Class (online)",
+      "runs": "Sun",
+      "online": true
+    },
+    {
+      "from": "2026-12-05",
+      "to": "2026-12-12",
+      "kind": "midterm",
+      "title": "Mid-Term Exam"
+    },
+    {
+      "from": "2026-12-15",
+      "kind": "deadline",
+      "title": "Last date of 2nd Installment",
+      "note": "A fine of Tk. 500/- will be imposed if 70% Tuition Fee and Trimester Fee is not paid within this date."
+    },
+    {
+      "from": "2026-12-16",
+      "kind": "holiday",
+      "title": "Holiday: Victory Day"
+    },
+    {
+      "from": "2026-12-17",
+      "kind": "makeup",
+      "title": "Regular Wednesday Class (online)",
+      "runs": "Wed",
+      "online": true
+    },
+    {
+      "from": "2026-12-23",
+      "kind": "deadline",
+      "title": "Last Day of Course Withdrawal"
+    },
+    {
+      "from": "2026-12-25",
+      "kind": "holiday",
+      "title": "Holiday: Christmas Day"
+    },
+    {
+      "from": "2026-12-31",
+      "kind": "makeup",
+      "title": "Regular Saturday Class (online)",
+      "runs": "Sat",
+      "online": true
+    },
+    {
+      "from": "2027-01-13",
+      "kind": "deadline",
+      "title": "Last date of 3rd Installment",
+      "note": "A fine of Tk. 500/- will be imposed if 100% Tuition Fee and Trimester Fee is not paid within this date."
+    },
+    {
+      "from": "2027-01-21",
+      "to": "2027-01-24",
+      "kind": "suspended",
+      "title": "Classes will remain suspended"
+    },
+    {
+      "from": "2027-01-24",
+      "kind": "holiday",
+      "title": "Holiday: Shab-e-Barat"
+    },
+    {
+      "from": "2027-01-25",
+      "to": "2027-02-01",
+      "kind": "final",
+      "title": "Final Exam"
+    },
+    {
+      "from": "2027-02-04",
+      "kind": "grades",
+      "title": "Last day of Grade Submission (including Self-Study courses)"
+    },
+    {
+      "from": "2027-02-09",
+      "kind": "next-term",
+      "title": "Spring 2027 classes begin"
+    }
+  ]
+}

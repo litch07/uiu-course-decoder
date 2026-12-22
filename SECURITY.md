@@ -13,6 +13,8 @@ The maintainer aims to acknowledge reports within 48 hours and coordinates fixes
 ## How the extension handles untrusted data
 
 - The decoder runs as a browser content script on enabled sites. It inserts course data as text. The extension ships its scripts with the package.
+- Course data downloaded from GitHub is used only if it matches the SHA-256 checksum in `data/meta.json` and passes the same checks as an import.
+- Registration PDFs, pasted routines, and the UCAM class schedule are read on the device as plain text. Nothing in them is run.
 - The import and catalog update paths check JSON structure, duplicate keys, and catalog fields before applying changes. Local imports and downloaded catalog text are checked against a 2 MiB limit.
 - The shared catalog validator checks for invalid records, missing prerequisite references, and cycles. [GitHub Actions](.github/workflows/validate-catalog.yml) runs it on pull requests and pushes to `main`.
 

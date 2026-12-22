@@ -4,7 +4,7 @@
 
 <h1 align="center">UIU Course Code Decoder</h1>
 
-UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, helps you look up prerequisites, and flags exam overlaps in your personal course plan. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
+UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, keeps your class times and rooms at hand, helps you look up prerequisites, and flags exam overlaps when you plan the next trimester. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
 
 ## Install
 
@@ -42,9 +42,20 @@ To update an unpacked installation, replace the files in its existing folder, th
 
 1. Open a UCAM routine, then select **UIU Course Code Decoder** from your browser’s extensions menu. You can pin it to your toolbar for quick access.
 2. On first launch, choose your program so roadmaps follow your curriculum, then select **Go to Home**. Turn on the switch beside the website if it’s disabled, and grant site access if your browser asks.
-3. Under **Website display**, choose **Highlight**, **Tooltip**, or **Inline**. If codes still look unchanged, reload the page and check that the course is in the catalog.
+3. Open **My courses → Import my classes** to load your sections and class times from UCAM.
+4. Under **Website display**, choose **Highlight**, **Tooltip**, or **Inline**. If codes still look unchanged, reload the page and check that the course is in the catalog.
 
 ## What you can do
+
+### Keep your classes at hand
+
+- Load this trimester’s courses from UCAM with one click, from your registration PDF, or by pasting the routine. Everything is read on your device, and you check it before it is saved.
+- See today’s classes, your next class with its room, and any week in the **Timetable**. Holidays, exam weeks, and make-up days follow UIU’s academic calendar.
+- On UCAM and eLMS, course cards show your section, class times, room, and next class.
+
+| My courses | Timetable | Course card on UCAM |
+| :---: | :---: | :---: |
+| <img src="assets/img/extension/light/my-courses.png" width="230" alt="My courses with today’s classes and a card for each course" /> | <img src="assets/img/extension/light/timetable.png" width="230" alt="Timetable with a week strip, classes, and academic calendar dates" /> | <img src="assets/img/extension/ucam/my-classes-card.png" width="330" alt="Course card with section, class times, room, and next class" /> |
 
 ### Read routines and attendance
 
@@ -62,27 +73,29 @@ On UCAM’s attendance chart, hover over a course bar to see its course details 
 
 ### Look up prerequisites and plan exams
 
-- Search the **Course catalog** by code or name for credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
+- Search by code or name from Home, or select a code on any page, right-click, and choose **Decode course code**. Old three-digit codes such as `CSE 315` lead to the current course.
+- Open a course for its credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
 - Choose your program under **Settings → My program**. When programs list different prerequisites for the same course, the roadmap and course cards use the rule for your program.
-- Add courses to **My courses & exams** to track credits and save sections and rooms. The planner flags days with multiple exams and identifies exams whose times overlap.
-- Under **Settings → Exam slot times**, match the start and end times to your UCAM routine. The planner uses these times for overlap checks and Markdown exports.
+- Use **Plan next** in **My courses** to try out courses for the next trimester. It adds up the credits, flags days with multiple exams, and identifies exams whose times overlap.
+- Under **Settings → Exam slot times**, match the start and end times to your UCAM routine. Overlap checks use these times.
 
-| Course catalog | Prerequisite roadmap | My courses & exams |
+| Course catalog | Prerequisite roadmap | Plan next |
 | :---: | :---: | :---: |
-| <img src="assets/img/extension/light/catalog.png" width="240" alt="Course catalog search with course names, codes, and credits" /> | <img src="assets/img/extension/light/prerequisite-roadmap.png" width="240" alt="Prerequisite roadmap showing which courses to complete first" /> | <img src="assets/img/extension/light/exam-clash.png" width="240" alt="My courses and exams showing an exam time overlap" /> |
+| <img src="assets/img/extension/light/catalog.png" width="240" alt="Course catalog search with course names, codes, and credits" /> | <img src="assets/img/extension/light/prerequisite-roadmap.png" width="240" alt="Prerequisite roadmap showing which courses to complete first" /> | <img src="assets/img/extension/light/exam-clash.png" width="240" alt="Plan next showing an exam clash on one day" /> |
 
 Use UCAM for official registration and to verify exam dates and times.
 
 ### Manage the catalog and settings
 
 - Add or edit courses locally, review changes before importing a JSON catalog, and export course records. Courses moved to **Trash** can be restored from there.
-- Check for shared catalog updates in **Settings**. From the course screens, you can open a GitHub draft to report a course error or suggest a catalog change.
+- Course data and the academic calendar update by themselves. Home tells you when one of your courses changed, and you can undo an update in **Settings**.
+- From the course screens, you can open a GitHub draft to report a course error or suggest a catalog change.
 - Choose **Light**, **Dark**, or **System** appearance and manage which sites can use the decoder.
 
 ## Guides and support
 
 - [Project website](https://litch07.github.io/uiu-course-decoder/) for installation options and display previews.
-- [User manual](MANUAL.md) for decoding, planning, and managing the catalog.
+- [User manual](MANUAL.md) for loading your classes, decoding, planning, and managing the catalog.
 - [Contribution guide](CONTRIBUTING.md) for suggesting catalog changes or opening a pull request.
 - [Release notes](CHANGELOG.md) for changes in each version.
 - [GitHub issues](https://github.com/litch07/uiu-course-decoder/issues) for bugs and requests. Include your browser and the extension version from **Settings → About**.
@@ -92,7 +105,7 @@ For website changes, see the [website source and publishing guide](website/READM
 
 ## Privacy
 
-Decoding happens in your browser. Your settings, personal course plan, and local catalog edits are saved in your browser profile. Catalog update checks download the public catalog from GitHub. Opening a contribution draft passes the report details to GitHub for you to review and submit.
+Everything happens in your browser. Your classes, settings, and local catalog edits are saved in your browser profile and are never sent anywhere. Update checks download public course data from GitHub. The extension never reads your UCAM password. Opening a contribution draft passes the report details to GitHub for you to review and submit.
 
 [Read the privacy policy.](PRIVACY.md)
 

@@ -1,30 +1,49 @@
 # Privacy policy
 
-UIU Course Code Decoder processes course codes, prerequisite roadmaps, and your exam plan in your browser. The extension has no analytics or advertising trackers and keeps your settings and course plan in local extension storage.
+UIU Course Code Decoder works in your browser. It has no analytics or advertising trackers, no account, and no server of its own. Your courses, class times, and settings stay in local extension storage and are never sent anywhere.
 
 ## What the extension reads
 
-On an enabled website, the decoder matches page text against course codes in your catalog. It skips form fields and editable text. On UCAM’s attendance chart, it reads chart labels and counts to display them alongside course details. These tasks run in the browser.
+On an enabled website, the decoder matches page text against course codes in your catalog. It skips form fields and editable text. On UCAM’s attendance chart, it reads chart labels and counts to display them alongside course details.
 
-If you enable **Section & classroom**, the extension can display the section and room you saved for a course. Disable this option before sharing your screen if you want those details hidden.
+The extension never reads or fills in your UCAM ID or password, and never signs in for you. It opens no UIU page in the background.
+
+### When you load your classes
+
+Nothing is read until you choose one of these:
+
+| You choose | What is read |
+| --- | --- |
+| **Load from UCAM**, or **Load into UIU Course Decoder** on the UCAM home page | The Class Routine table and the name of the current trimester. Your name, ID, contact details, bills, and results on that page are not used or kept. |
+| A registration **PDF** | The file is opened on your device. Course codes, titles, sections, credits, class times, rooms, and the trimester are used. Your name, ID, and the fees are not kept, and the file is not saved. |
+| **Paste** | The same details, from the text you paste. The text is not saved. |
+
+A schedule loaded on the UCAM page is kept on your device until you save or discard it in the review.
+
+### When you decode selected text
+
+**Decode course code** in the right-click menu reads only the text you selected and forgets it once the popup has opened.
 
 ## What is saved in your browser
 
 | Data | How it is used |
 | --- | --- |
-| Display mode, appearance, enabled websites, and your program | Restores your display and site preferences and picks the prerequisite rules for your program. |
-| Course plan, saved sections and rooms, and exam slot times | Shows your selections and calculates exam overlaps. |
+| Display mode, appearance, enabled websites, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
+| My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
+| Courses planned for the next trimester, and exam slot times | Shows credits and exam overlaps. |
 | Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
-| Downloaded catalog updates and update status | Keeps the latest shared catalog you applied and records when it was applied. |
+| Downloaded course data, academic calendars, update status, and the catalog before the last update | Keeps course data current and lets you undo an update. |
 
-The extension uses your browser profile’s local storage for this data.
+Turn off **My section & rooms** before sharing your screen if you want those details hidden on UCAM and eLMS.
 
 ## GitHub requests
 
 | Action | Information involved |
 | --- | --- |
-| **Check for updates** | Downloads the public `courses.json` file from `raw.githubusercontent.com`. The request carries no course plan, local edits, or attendance records. |
+| Automatic update check, when the browser starts and every 12 hours, or **Check now** | Downloads a public list of files from `raw.githubusercontent.com`, and then the course catalog or an academic calendar if it changed. The request carries none of your data. As with any download, GitHub sees your IP address. The calendar file it asks for is the undergraduate or the graduate one, depending on your program. |
 | Open a **GitHub issue draft** | Opens GitHub with the course code, title, and relevant catalog details or proposed changes in the URL. GitHub receives those draft details when the page opens. You decide whether to submit the issue. |
+
+**Open my exam routine** opens UIU’s exam site in a new tab. The extension passes nothing to it.
 
 Before sharing an issue, export, or screenshot, remove any student information you do not want to disclose.
 
@@ -32,17 +51,19 @@ Before sharing an issue, export, or screenshot, remove any student information y
 
 | Permission | Why the extension uses it |
 | --- | --- |
-| `storage` | Saves the course catalog, planner, and preferences in the browser profile. |
-| `tabs` and `activeTab` | Identifies the current site and provides access when you choose to decode the active tab. |
+| `storage` | Saves the course catalog, your courses, and preferences in the browser profile. |
+| `alarms` | Checks for new course data every 12 hours. |
+| `contextMenus` | Adds **Decode course code** to the right-click menu for selected text. |
+| `tabs` and `activeTab` | Identifies the current site, finds an open UCAM home page when you choose **Load from UCAM**, and provides access when you choose to decode the active tab. |
 | `scripting` | Runs the decoder on sites you enable. |
 | UIU domains and `docs.google.com` | Supports UCAM, eLMS, and routines displayed in Google Sheets or embedded in UCAM. |
-| `raw.githubusercontent.com` | Downloads shared catalog updates when requested. |
+| `raw.githubusercontent.com` | Downloads shared course data. |
 | Optional website access | Lets you grant access to additional sites through **Settings → Enabled websites**. Review or revoke that access in your browser’s extension settings. |
 
 ## Remove saved data
 
-- Removing a course from **My courses & exams** also removes any section and room saved for that course.
-- **Reset catalog changes** reverts local edits to shared courses and restores removed shared courses. It uses the bundled catalog and any shared updates you’ve applied. Courses you added stay in your catalog.
+- Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all** on the This trimester or Plan next tab clears that list.
+- **Reset catalog changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.
 
 ## Project website

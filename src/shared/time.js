@@ -28,6 +28,13 @@ export function formatTime(minutes) {
   return (hours % 12 || 12) + ":" + String(minutes % 60).padStart(2, "0") + (hours < 12 ? " AM" : " PM");
 }
 
+/** 831, 910 -> "1:51 – 3:10 PM"; both halves of the day are named when they differ. */
+export function formatTimeRange(start, end) {
+  const from = formatTime(start);
+  const to = formatTime(end);
+  return (from.slice(-2) === to.slice(-2) ? from.slice(0, -3) : from) + " – " + to;
+}
+
 /** "Saturday", "SAT", "Tues" or "Thurs" -> "Sat", "Tue", "Thu". Returns "" when it is not a day name. */
 export function parseWeekday(text) {
   const name = String(text ?? "").trim().toLowerCase().replace(/\.$/, "");
@@ -37,3 +44,20 @@ export function parseWeekday(text) {
 /** The date on this device as "2026-12-21". */
 export const dateStamp = (date = new Date()) =>
   date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+
+const utcDate = stamp => new Date(stamp + "T00:00:00Z");
+
+/** "2026-12-19" -> "Sat" */
+export const weekdayOf = stamp => WEEKDAYS[(utcDate(stamp).getUTCDay() + 1) % 7];
+
+/** "2026-12-31", 1 -> "2027-01-01" */
+export function addDays(stamp, count) {
+  const date = utcDate(stamp);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-16" -> "Wed, 16 Dec" */
+export const formatDate = stamp => `${weekdayOf(stamp)}, ${Number(stamp.slice(8))} ${MONTHS[Number(stamp.slice(5, 7)) - 1]}`;

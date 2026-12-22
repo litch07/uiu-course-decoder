@@ -1,16 +1,16 @@
-// Course details: overview, editor, My courses status, class details, roadmap link and reports.
+// Course details: overview, editor, My courses and plan, roadmap link and reports.
 import { courseCode, normalizeCourse, ORIGIN_LABELS, prerequisiteGraph, sameCourse } from "../../shared/catalog.js";
-import { normalizeSection, recordLabel, recordRooms } from "../../shared/course-records.js";
+import { meetingLines } from "../../shared/course-records.js";
 import { examNotice, slotLabel } from "../../shared/plan.js";
 import { guessProgram } from "../../shared/programs.js";
 import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, plural, setIcon } from "../dom.js";
 import { back, go } from "../router.js";
-import { isPlanned, origin, send, state } from "../store.js";
+import { origin, send, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
+import { LISTS, requestAdd, requestRemove } from "../ui/my-courses.js";
 import { showToast } from "../ui/toast.js";
-import { requestAdd, requestRemove } from "./plan.js";
 
 let code = "";
 let guessFrom = "";
@@ -85,42 +85,31 @@ function renderOverview(data) {
   $("#detailNoteText").textContent = data.prerequisiteNote;
 }
 
-function renderPlanStatus() {
-  const planned = isPlanned(code);
-  const card = $("#enrollCard");
-  card.classList.toggle("is-enrolled", planned);
-  $("#enrollStatus").textContent = planned ? "In My Courses" : "Not in My Courses";
-  const button = $("#enrollBtn");
-  button.querySelector("span").textContent = planned ? "Remove" : "Add";
-  setIcon(button.querySelector("svg"), planned ? "enroll-remove" : "enroll-add");
-  button.title = (planned ? "Remove " + code + " from" : "Add " + code + " to") + " My Courses";
-  $("#classroom").hidden = !planned;
-  const label = recordLabel(state.records.courses[code]);
-  $("#classroomSummary").textContent = label;
-  $("#classroomSummary").hidden = !label;
-  const editing = !$("#classroomForm").hidden;
-  $("#classroomEditBtn").textContent = editing ? "Cancel" : label ? "Edit" : "Add section or room";
-  if (!planned) setClassroomEditor(false);
+/** One row of the lists card: whether the course is in the list, with an Add or Remove button. */
+function renderList(list, describe) {
+  const added = LISTS[list].codes().includes(code);
+  $(`#${list}Row`).classList.toggle("is-added", added);
+  $(`#${list}Status`).textContent = describe(added);
+  const button = $(`#${list}Btn`);
+  button.querySelector("span").textContent = added ? "Remove" : "Add";
+  setIcon(button.querySelector("svg"), added ? "enroll-remove" : "enroll-add");
+  button.title = (added ? `Remove ${code} from ` : `Add ${code} to `) + LISTS[list].title;
+  return added;
+}
 
-  const notice = planned ? examNotice(code, state.plan, state.catalog, state.slotTimes) : null;
+function renderLists() {
+  const record = state.records.courses[code];
+  const mine = renderList("mine", added => !added ? "Not in your courses"
+    : [record.section && "Section " + record.section, ...meetingLines(record)].filter(Boolean).join("\n") || "No class details yet");
+  $("#mineEditBtn").hidden = !mine;
+  const draft = renderList("draft", added => added ? "In your plan" : "Checks exam clashes before you register");
+
+  const notices = [mine && state.mine, draft && state.draft].filter(Boolean)
+    .map(codes => examNotice(code, codes, state.catalog, state.slotTimes)).filter(Boolean);
+  const notice = notices.find(item => item.kind === "danger") ?? notices[0];
   $("#examNotice").hidden = !notice;
   $("#examNotice").classList.toggle("is-warning", notice?.kind === "warning");
   $("#examNoticeText").textContent = notice?.text || "";
-}
-
-function setClassroomEditor(open) {
-  const formElement = $("#classroomForm");
-  formElement.hidden = !open;
-  $("#classroomEditBtn").setAttribute("aria-expanded", String(open));
-  const record = state.records.courses[code];
-  $("#classroomEditBtn").textContent = open ? "Cancel" : recordLabel(record) ? "Edit" : "Add section or room";
-  if (open) {
-    $("#classroomSection").value = record?.section || "";
-    $("#classroomRoom").value = recordRooms(record)[0] || "";
-    $("#classroomHint").hidden = !recordLabel(record);
-    $("#classroomMsg").hidden = true;
-    $("#classroomSection").focus();
-  }
 }
 
 function renderRoadmapLink() {
@@ -162,7 +151,7 @@ function render() {
   badge.setAttribute("aria-label", "Course type: " + ORIGIN_LABELS[kind]);
   $("#detailsName").textContent = data.name || "Course Details & Routine";
   renderOverview(data);
-  renderPlanStatus();
+  renderLists();
   renderRoadmapLink();
   renderReport();
 }
@@ -233,12 +222,10 @@ export const details = {
     code = courseCode(params.code);
     guessFrom = params.guessFrom || code;
     saved = structuredClone(state.catalog[code] ?? null);
-    $("#classroomForm").hidden = true;
     setEditor(false);
     $("#detailNote").open = restored?.noteOpen ?? false;
     if (!state.catalog[code]) { back(); return; }
     render();
-    if (params.classroom && !restored && isPlanned(code)) setClassroomEditor(true);
   },
   save: () => ({ noteOpen: $("#detailNote").open }),
   canLeave: guard,
@@ -248,7 +235,6 @@ export const details = {
     render();
   },
   escape() {
-    if (!$("#classroomForm").hidden) { setClassroomEditor(false); $("#classroomEditBtn").focus(); return true; }
     if (!form().hidden && !hasChanges()) { setEditor(false, true); return true; }
     return false;
   }
@@ -266,30 +252,10 @@ export function setupDetails() {
   $("#editNoPrereqs").addEventListener("change", event => { $("#editPrereqs").disabled = event.target.checked; });
   $("#editInClass").addEventListener("change", event => { $("#editDay").disabled = $("#editSlot").disabled = event.target.checked; });
 
-  $("#enrollBtn").addEventListener("click", () => (isPlanned(code) ? requestRemove(code) : requestAdd(code)));
-  $("#classroomEditBtn").addEventListener("click", () => setClassroomEditor($("#classroomForm").hidden));
-  $("#classroomForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    const section = $("#classroomSection").value.trim();
-    const room = $("#classroomRoom").value.trim();
-    const message = $("#classroomMsg");
-    if (normalizeSection(section) === null) {
-      message.textContent = "Use a section like A, B2 or 12345.";
-      message.className = "form-msg error";
-      message.hidden = false;
-      return;
-    }
-    const record = state.records.courses[code];
-    const meetings = record?.meetings.length ? record.meetings : [{}];
-    try {
-      await send({ type: MESSAGES.saveRecord, code, record: { ...record, section, meetings: meetings.map(meeting => ({ ...meeting, room })) } });
-      setClassroomEditor(false);
-      $("#classroomEditBtn").focus();
-      showToast(section || room ? "Class details saved" : "Class details cleared", "success");
-    } catch {
-      showToast("Could not save the section and room. Try again.", "error");
-    }
-  });
+  for (const list of ["mine", "draft"]) {
+    $(`#${list}Btn`).addEventListener("click", () => (LISTS[list].codes().includes(code) ? requestRemove(code, list) : requestAdd(code, list)));
+  }
+  $("#mineEditBtn").addEventListener("click", () => go("course-edit", { code }));
 
   $("#openRoadmapBtn").addEventListener("click", () => go("roadmap", { code, guessFrom }));
   $("#reportBtn").addEventListener("click", () => {

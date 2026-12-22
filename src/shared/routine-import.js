@@ -1,0 +1,155 @@
+// A class routine from UCAM or the registration PDF, and how it joins My courses. Pure functions.
+//
+// routine: { term, courses: [{ code, title, section, group, credits, meetings }] }
+import { courseCode, isCourseCode } from "./catalog.js";
+import { cleanRecord, cleanRecords, recordRooms, splitSection } from "./course-records.js";
+import { isTerm, parseTerm } from "./term.js";
+import { parseTime, parseWeekday } from "./time.js";
+
+export const IMPORT_SOURCES = ["ucam", "pdf", "paste"];
+
+const TIME = String.raw`\d{1,2}:\d{2}[:\s]*[AP]\.?M\.?`;
+const RANGE = String.raw`(${TIME})\s*[-–—]\s*(${TIME})`;
+const DAY = String.raw`\b(?:Sat(?:urday)?|Sun(?:day)?|Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs(?:day)?)?|Fri(?:day)?)\b`;
+const CODE = String.raw`\b(?!(?:Fall|AM|PM|Room|Lab)\b)([A-Z]{2,5}\s?\d{3,4}[A-Z]?)`;
+const SECTION = String.raw`\d{2,3}-\d{1,4}-[A-Z]{1,2}|[A-Z]{1,2}\d{0,3}`;
+/** What can follow a room in the PDF's text: money, the next class or a fee row. */
+const AFTER_ROOM = String.raw`-?\d{1,3}(?:,\d{3})+|${DAY}|(?:Tuition|Trimester|Semester|Late|Grand|Total)\b`;
+
+/** Collects courses by code, so a code that appears again adds its class times. */
+function collector() {
+  const courses = new Map();
+  return {
+    add(rawCode, section, details = {}) {
+      const code = courseCode(rawCode);
+      if (!courses.has(code)) courses.set(code, { code, title: "", credits: null, meetings: [], ...splitSection(section), ...details });
+      return courses.get(code);
+    },
+    list: () => [...courses.values()]
+  };
+}
+
+function addMeeting(course, day, start, end, room = "") {
+  const times = { start: parseTime(start), end: parseTime(end) };
+  if (!day || times.start === null || times.end === null || times.start >= times.end) return;
+  if (!course.meetings.some(meeting => meeting.day === day && meeting.start === times.start)) course.meetings.push({ day, ...times, room });
+}
+
+/** UCAM's class schedule: a day, then "CSE 1111 (A)" and its time on every row. Line breaks and tabs do not matter. */
+function parseSchedule(text) {
+  const { add, list } = collector();
+  let day = "";
+  let course = null;
+  const tokens = new RegExp(`${CODE}\\s*\\(\\s*(${SECTION})\\s*\\)|${RANGE}|(${DAY})`, "gi");
+  for (const [, code, section, start, end, weekday] of text.matchAll(tokens)) {
+    if (weekday) { day = parseWeekday(weekday); course = null; }
+    else if (code) course = add(code, section);
+    else if (course) addMeeting(course, day, start, end);
+  }
+  return list();
+}
+
+/** Text copied out of the registration PDF: code, title, credits, section, then day, time and room for each class. */
+function parsePdfText(text) {
+  const { add, list } = collector();
+  const rows = [...text.matchAll(new RegExp(`${CODE}\\s+(\\S.*?)\\s+(\\d{1,2}\\.\\d{1,2})\\s+(${SECTION})(?=\\s|$)`, "gis"))];
+  rows.forEach((row, index) => {
+    const [match, code, title, credits, section] = row;
+    const course = add(code, section, { title: title.replace(/\s+/g, " "), credits: Number(credits) || null });
+    const classes = text.slice(row.index + match.length, rows[index + 1]?.index);
+    const pattern = new RegExp(`(${DAY})\\s+${RANGE}(?:\\s+(?=\\S)(?!${AFTER_ROOM})([^\\r\\n]+?)(?=\\s+(?:${AFTER_ROOM})|[ \\t]*(?:[\\r\\n]|$)))?`, "gi");
+    for (const [, weekday, start, end, room] of classes.matchAll(pattern)) addMeeting(course, parseWeekday(weekday), start, end, room);
+  });
+  return list();
+}
+
+/** The routine in pasted or captured text, or null when no course was found. `titles` maps codes to course titles. */
+export function parseRoutine(text, { term = "", titles = {} } = {}) {
+  const value = String(text ?? "").slice(0, 100_000);
+  let courses = parseSchedule(value);
+  if (!courses.length) courses = parsePdfText(value);
+  if (!courses.length) return null;
+  for (const course of courses) course.title ||= titles[course.code] ?? "";
+  return { term: parseTerm(term) || parseTerm(value), courses };
+}
+
+/** A routine from a message, with only usable values. */
+export function cleanRoutine(value) {
+  const courses = (Array.isArray(value?.courses) ? value.courses : []).filter(course => isCourseCode(course?.code))
+    .map(course => {
+      const { title, section, group, credits, meetings } = cleanRecord(course);
+      return { code: courseCode(course.code), title, section, group, credits, meetings };
+    });
+  return { term: isTerm(value?.term) ? value.term : "", courses };
+}
+
+/** The room typed for a class before: same day and time, else same day, else the course's only room. */
+function knownRoom(record, meeting) {
+  const sameDay = record.meetings.filter(item => item.day === meeting.day);
+  const rooms = recordRooms(record);
+  return (sameDay.find(item => item.start === meeting.start) ?? sameDay[0])?.room || (rooms.length === 1 ? rooms[0] : "");
+}
+
+/** Joins one imported course with the saved record. What the student typed stays unless the section changed. */
+function mergeCourse(saved, course) {
+  if (!saved) return cleanRecord(course);
+  // The registration PDF prints "X" for project courses; UCAM's page has their real group and section.
+  const placeholder = saved.group && !course.group && !course.meetings.length;
+  const section = placeholder ? saved.section : course.section || saved.section;
+  const moved = saved.section && section !== saved.section && !(course.group && !saved.group && !saved.meetings.length);
+  const kept = moved ? cleanRecord() : saved;
+  return cleanRecord({
+    title: course.title || saved.title,
+    section,
+    group: course.group || kept.group,
+    credits: course.credits ?? saved.credits,
+    faculty: kept.faculty,
+    note: kept.note,
+    meetings: course.meetings.length ? course.meetings.map(item => ({ ...item, room: item.room || knownRoom(kept, item) })) : kept.meetings
+  });
+}
+
+const times = record => record.meetings.map(({ day, start, end }) => [day, start, end].join()).join();
+const rooms = record => record.meetings.map(meeting => meeting.room).join("|");
+
+/** What differs between two records, in the words of the review: ["Section A to B", "class times", "rooms"]. */
+function differences(before, after) {
+  const list = [];
+  if (before.section !== after.section) list.push(before.section ? `Section ${before.section} to ${after.section}` : `Section ${after.section}`);
+  if (before.group !== after.group) list.push("group");
+  if (times(before) !== times(after)) list.push("class times");
+  else if (rooms(before) !== rooms(after)) list.push("rooms");
+  if (before.credits !== null && before.credits !== after.credits) list.push("credits");
+  return list;
+}
+
+/**
+ * Joins a routine with My courses. The same term is updated course by course; another term replaces the list.
+ * Returns the new records and what happened to each course:
+ * courses [{ code, record, status: "new" | "changed" | "same", changes }], missing codes and `replaces` (the old term).
+ */
+export function mergeRoutine(stored, routine, { source, removeMissing = false, now = 0 }) {
+  const records = cleanRecords(stored);
+  const replaces = records.term && routine.term && records.term !== routine.term ? records.term : "";
+  const base = replaces ? cleanRecords() : records;
+  const courses = routine.courses.map(course => {
+    const saved = base.courses[course.code];
+    const record = mergeCourse(saved, course);
+    const changes = saved ? differences(saved, record) : [];
+    return { code: course.code, record, status: !saved ? "new" : changes.length ? "changed" : "same", changes };
+  });
+  const incoming = new Map(courses.map(course => [course.code, course.record]));
+  const missing = records.order.filter(code => !incoming.has(code));
+  const kept = base.order.filter(code => incoming.has(code) || !removeMissing);
+  const order = [...kept, ...[...incoming.keys()].filter(code => !kept.includes(code))];
+  return {
+    records: {
+      term: routine.term || base.term,
+      sources: [...new Set([...base.sources, source])],
+      importedAt: now,
+      order,
+      courses: Object.fromEntries(order.map(code => [code, incoming.get(code) ?? base.courses[code]]))
+    },
+    courses, missing, replaces
+  };
+}

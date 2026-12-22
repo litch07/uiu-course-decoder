@@ -400,6 +400,26 @@ export function courseOrigin(code, { bundled = {}, remote = {}, user = {} }) {
 
 export const ORIGIN_LABELS = { custom: "Custom", edited: "Edited", catalog: "Catalog" };
 
+/** Reads data/aliases.json: old three-digit codes and the codes that replaced them. */
+export const cleanAliases = value => Object.fromEntries(Object.entries(value?.codes ?? {})
+  .filter(pair => pair.every(code => isCourseCode(code) && courseCode(code) === code)));
+
+/** The catalog code for text such as "cse1111" or the old code "CSE 315", or "" when there is none. */
+export function findCode(value, catalog, aliases = {}) {
+  const code = courseCode(value);
+  if (Object.hasOwn(catalog, code)) return code;
+  return Object.hasOwn(aliases, code) && Object.hasOwn(catalog, aliases[code]) ? aliases[code] : "";
+}
+
+/** The first course code of the catalog in selected text, or "". */
+export function codeInText(text, catalog, aliases = {}) {
+  for (const [match] of String(text).matchAll(/(?<![\w-])[A-Za-z]+\s*[0-9]+[A-Za-z]*(?![\w-])/g)) {
+    const code = findCode(match, catalog, aliases);
+    if (code) return code;
+  }
+  return "";
+}
+
 /** Search rank: 0 exact code, 1 code prefix, 2 code contains, 3 name contains, Infinity no match. */
 export function searchRank(code, course, query) {
   const q = String(query || "").trim().toLowerCase();
@@ -412,10 +432,18 @@ export function searchRank(code, course, query) {
   return normalizeCourse(course).name.toLowerCase().includes(q) ? 3 : Infinity;
 }
 
-export function searchCatalog(catalog, query, exclude = []) {
+/** aliases: old code -> new code (see cleanAliases). A search for an old code finds the course under its new code. */
+export function searchCatalog(catalog, query, exclude = [], aliases = {}) {
   const skip = new Set(exclude);
+  const old = new Map();
+  if (/\d/.test(query)) {
+    for (const [before, code] of Object.entries(aliases)) {
+      const rank = searchRank(before, "", query);
+      if (rank < 2 && !Object.hasOwn(catalog, before)) old.set(code, Math.min(rank, old.get(code) ?? Infinity));
+    }
+  }
   return Object.entries(catalog)
-    .map(([code, course]) => [code, course, skip.has(code) ? Infinity : searchRank(code, course, query)])
+    .map(([code, course]) => [code, course, skip.has(code) ? Infinity : Math.min(searchRank(code, course, query), old.get(code) ?? Infinity)])
     .filter(([, , rank]) => Number.isFinite(rank))
     .sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0]))
     .map(([code, course]) => [code, course]);

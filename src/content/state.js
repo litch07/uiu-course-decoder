@@ -1,5 +1,7 @@
 // Settings from storage and the lookups every part of the page script shares.
-import { recordRooms } from "../shared/course-records.js";
+import { cleanAliases } from "../shared/catalog.js";
+import { normalizeSection } from "../shared/course-records.js";
+import { pageClass } from "../shared/page-class.js";
 
 export const PROCESSED_ATTR = "data-cce-done";
 export const ROUTINE_ORIGIN = "https://ucam.uiu.ac.bd";
@@ -17,23 +19,40 @@ export const settings = {
   showSectionClassroom: true,
   program: "",
   records: {},
+  calendar: null,
   theme: "system"
 };
 
 let courses = {};
+let aliases = {};
 let compactIndex = new Map();
+const compact = code => code.replace(/\s+/g, "");
+
+/** Old three-digit codes lead to the course under its current code. A code in the catalog always comes first. */
+function buildIndex() {
+  compactIndex = new Map([
+    ...Object.entries(aliases).filter(([, code]) => Object.hasOwn(courses, code)).map(([old, code]) => [compact(old), code]),
+    ...Object.keys(courses).map(code => [compact(code), code])
+  ]);
+}
 
 export function setCourses(value) {
   courses = value && typeof value === "object" ? value : {};
-  compactIndex = new Map(Object.keys(courses).map(key => [key.replace(/\s+/g, ""), key]));
+  buildIndex();
 }
 
-export const hasCourses = () => compactIndex.size > 0;
+export function setAliases(value) {
+  aliases = cleanAliases(value);
+  buildIndex();
+}
+
+export const hasCourses = () => Object.keys(courses).length > 0;
 export const hasCourse = key => Object.hasOwn(courses, key);
 
 /** Course details for text such as "cse1111", or null when it is not in the catalog. */
 export function resolve(text) {
-  const key = compactIndex.get(String(text).toUpperCase().replace(/\s+/g, ""));
+  const code = compact(String(text).toUpperCase());
+  const key = compactIndex.get(code);
   if (!key) return null;
   const data = courses[key];
   const record = data && typeof data === "object" ? data : { name: data };
@@ -41,6 +60,7 @@ export function resolve(text) {
   const variant = settings.program ? record.prerequisiteVariants?.[settings.program] : null;
   return {
     key,
+    old: compact(key) !== code,
     name: record.name,
     credits: record.credits || null,
     examDay: record.examDay || "",
@@ -80,31 +100,35 @@ export function sectionFromSuffix(suffix) {
     ? suffix.trim().match(/^\(([A-Z]{1,2}\d{0,3}|\d{1,5})\)$/i)?.[1].toUpperCase() : undefined;
 }
 
-/** The student's saved section and room for a course, or null when neither is saved. */
-export function savedClass(key) {
+const SECTION_HEADING = /^sec(?:tion)?\.?$/i;
+
+/** The section in the "Section" column of a table row, or undefined. */
+export function sectionInRow(cell) {
+  const row = cell?.closest("tr");
+  const table = row?.closest("table");
+  for (const heading of [...(table?.rows || [])].slice(0, 3)) {
+    if (heading === row || heading.cells.length !== row.cells.length) continue;
+    const index = [...heading.cells].findIndex(item => SECTION_HEADING.test(item.textContent.trim()));
+    if (index >= 0) return normalizeSection(row.cells[index].textContent) || undefined;
+  }
+  return undefined;
+}
+
+/** The student has this course in My courses with a section or class times. */
+export function hasClass(key) {
   const record = settings.records[key];
-  const room = recordRooms(record).join(", ");
-  return record?.section || room ? { section: record.section, room } : null;
+  return !!(record?.section || record?.meetings.length);
 }
 
 /**
- * Section and classroom rows for UCAM and eLMS. A section printed on the page wins;
- * the saved room is hidden when the page shows a different section.
+ * The student's section, class times and rooms for UCAM and eLMS (see pageClass), or null elsewhere.
+ * data: the marker's data; cell: the table cell it is in, if any
  */
-export function sectionDetails(marker, doc, inline = false) {
+export function sectionDetails(data, doc, cell) {
   const host = doc.location?.hostname;
-  if (!settings.showSectionClassroom || (host !== "ucam.uiu.ac.bd" && host !== "elms.uiu.ac.bd")) return {};
-  const headingSection = sectionFromSuffix(marker.cceSuffix);
-  const pageSection = headingSection || sectionFromSuffix(marker.cceAliasSuffix);
-  const saved = savedClass(marker.cceKey) || savedClass(marker.cceAliasKey);
-  const mismatch = pageSection && saved?.section && pageSection !== saved.section;
-  let classroom = mismatch ? undefined : saved?.room;
-  if (classroom && inline && !pageSection && saved?.section) classroom += " (" + saved.section + ")";
-  return {
-    section: inline && headingSection ? undefined : pageSection,
-    savedSection: !pageSection && (!inline || !classroom) ? saved?.section : undefined,
-    classroom
-  };
+  if (!settings.showSectionClassroom || (host !== "ucam.uiu.ac.bd" && host !== "elms.uiu.ac.bd")) return null;
+  const section = sectionFromSuffix(data.cceSuffix) || sectionFromSuffix(data.cceAliasSuffix) || sectionInRow(cell);
+  return pageClass(settings.records[hasClass(data.cceKey) ? data.cceKey : data.cceAliasKey], section, new Date(), settings.calendar);
 }
 
 // Page types with special handling.

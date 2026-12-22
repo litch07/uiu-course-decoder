@@ -1,18 +1,22 @@
 // Finds course codes in page text and wraps them for Highlight, Tooltip or Inline mode.
+import { roomLabel } from "../shared/course-records.js";
+import { roomOn } from "../shared/page-class.js";
+import { parseTimeRange, parseWeekday } from "../shared/time.js";
 import {
   INTERACTIVE, PROCESSED_ATTR, codeMatcher, courseDetails, hasCourses, isExamTableCell, isSheetContext,
-  isSheetsEditor, isSheetsHome, resolve, sectionDetails, settings
+  isSheetsEditor, isSheetsHome, resolve, sectionDetails, sectionFromSuffix, settings
 } from "./state.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION", "CODE", "PRE",
   "KBD", "SAMP", "MATH", "CANVAS", "IFRAME", "OBJECT", "EMBED", "HEAD", "META", "LINK", "TITLE"]);
-const DAYS = /^(Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)$/i;
+/** Labels this script adds beside codes. They are never decorated themselves. */
+const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note";
 const SUFFIX = /^\s*\([A-Z0-9]{1,5}\)/i;
 
 export function shouldSkipElement(element) {
   if (!element || element.nodeType !== Node.ELEMENT_NODE) return false;
-  if (element.classList?.contains("cce-global-tooltip") || element.classList?.contains("cce-exam-names")) return true;
+  if (element.matches(LABELS)) return true;
   return SKIP_TAGS.has(element.tagName.toUpperCase()) || element.isContentEditable ||
     element.getAttribute?.("contenteditable") === "true";
 }
@@ -29,11 +33,12 @@ const wrapClass = mode => mode === "inline" ? "cce-inline" : mode === "tooltip" 
 
 /* ---------- Inline mode layout ---------- */
 
-/** Course name, section and details shown in the card when Inline mode cannot show them in place. */
+/** Course name, class and details shown in the card when Inline mode cannot show them in place. */
 export function inlineCardDetails(details, fullDetails) {
   if (fullDetails) return details;
   return {
-    section: details.section, savedSection: details.savedSection, classroom: details.classroom,
+    own: details.own,
+    newCode: null,
     credits: details.credits || null,
     prereq: details.inlinePrereq && details.prereq !== details.inlinePrereq ? details.prereq : null
   };
@@ -41,7 +46,7 @@ export function inlineCardDetails(details, fullDetails) {
 
 function updateInlineCardAccess(wrap, parent, details, fullDetails) {
   const extra = inlineCardDetails(details, fullDetails);
-  if (fullDetails || extra.section || extra.savedSection || extra.classroom || extra.credits || extra.prereq) {
+  if (fullDetails || extra.own || extra.credits || extra.prereq) {
     wrap.dataset.cceInlineDetails = "1";
     if (!parent.closest(INTERACTIVE)) wrap.setAttribute("tabindex", "0");
   } else {
@@ -57,14 +62,14 @@ function prepareInlineLayout(wrap, parent, details) {
   const examTable = isExamTableCell(cell);
   const classRoutine = !!cell && !examTable && parent.ownerDocument.location.hostname === "ucam.uiu.ac.bd" &&
     (parent.closest(".panel")?.querySelector(".panel-heading")?.textContent.trim() === "Class Routine" ||
-      Array.from(cell.closest("table")?.rows || []).some(row => row.cells.length === 1 && DAYS.test(row.cells[0].textContent.trim())));
+      Array.from(cell.closest("table")?.rows || []).some(row => row.cells.length === 1 && parseWeekday(row.cells[0].textContent)));
   const compact = !classRoutine && !!(cell || gridCell);
   wrap.toggleAttribute("data-cce-class-routine", classRoutine);
   wrap.toggleAttribute("data-cce-exam-table", examTable);
   if (compact) wrap.dataset.cceCompact = "1"; else delete wrap.dataset.cceCompact;
   if (cell && compact) wrap.dataset.cceTableInline = "1"; else delete wrap.dataset.cceTableInline;
   const fullDetails = compact || wrap.dataset.cceAlias === "1";
-  updateInlineCardAccess(wrap, parent, { ...details, ...sectionDetails(wrap.dataset, parent.ownerDocument) }, fullDetails);
+  updateInlineCardAccess(wrap, parent, { ...details, own: sectionDetails(wrap.dataset, parent.ownerDocument, cell) }, fullDetails);
 }
 
 function span(doc, className, text) {
@@ -92,9 +97,11 @@ function buildInlineContent(matchText, details, wrap) {
   if (table && showName && !wrap.hasAttribute("data-cce-exam-table")) wrap.append(name);
   if (wrap.dataset.cceCompact === "1" || wrap.dataset.cceAlias === "1") return;
 
-  const { section, savedSection, classroom } = sectionDetails(wrap.dataset, doc, true);
-  for (const [label, value] of [["Section", section], ["Saved section", savedSection], ["Classroom", classroom],
-    ["Exam", details.exam], ["Prerequisites", details.inlinePrereq || details.prereq]]) {
+  // UCAM's class schedule already lists the times, and the rooms go beside them (refreshClassNotes).
+  const own = wrap.hasAttribute("data-cce-class-routine") ? null : sectionDetails(wrap.dataset, doc);
+  const classes = own?.classes.map(({ when, room }) => [when, room && roomLabel(room)].filter(Boolean).join(" · ")).join("\n");
+  for (const [label, value] of [["New code", wrap.dataset.cceOld && wrap.dataset.cceKey], ["Section", !sectionFromSuffix(wrap.dataset.cceSuffix) && own?.section], ["Your section", own?.yourSection],
+    ["Class", classes], ["Next", own?.soon && own.next], ["Exam", details.exam], ["Prerequisites", details.inlinePrereq || details.prereq]]) {
     if (!value) continue;
     const row = span(doc, "cce-inline-row");
     row.append(span(doc, "cce-inline-label", label + ":"), span(doc, "cce-inline-value",
@@ -133,10 +140,50 @@ function refreshExamNames(area) {
   }
 }
 
+/** The day heading above a row of UCAM's class schedule: "Sat" to "Fri", or "". */
+function scheduleDay(row) {
+  for (let above = row.previousElementSibling; above; above = above.previousElementSibling) {
+    if (above.cells?.length === 1) return parseWeekday(above.cells[0].textContent);
+  }
+  return "";
+}
+
+/**
+ * Short notes for the student's own courses in tables: the room beside each time on UCAM's class schedule,
+ * and section and room ("E · 328") at the end of the cell in other tables.
+ */
+function refreshClassNotes(area) {
+  if (settings.mode !== "inline") return;
+  const notes = new Map();
+  for (const marker of area.querySelectorAll("[data-cce-class-routine], [data-cce-table-inline]:not([data-cce-exam-table])")) {
+    const cell = marker.closest("td, th");
+    const own = cell && sectionDetails(marker.dataset, cell.ownerDocument, cell);
+    if (!own || own.yourSection) continue;
+    if (marker.hasAttribute("data-cce-class-routine")) {
+      const time = cell.nextElementSibling;
+      const start = time && parseTimeRange([...time.childNodes].filter(node => !node.classList?.contains("cce-class-note"))
+        .map(node => node.textContent).join("").trim())?.start;
+      const room = roomOn(settings.records[marker.dataset.cceKey], scheduleDay(cell.parentElement), start);
+      if (room && start !== undefined && start !== null) notes.set(time, [roomLabel(room)]);
+    } else if (own.chip) {
+      if (!notes.has(cell)) notes.set(cell, []);
+      notes.get(cell).push(own.chip);
+    }
+  }
+  for (const note of area.querySelectorAll(".cce-class-note")) if (!notes.has(note.parentElement)) note.remove();
+  for (const [cell, texts] of notes) {
+    const text = [...new Set(texts)].join(", ");
+    const note = cell.querySelector(":scope > .cce-class-note") || span(cell.ownerDocument, "cce-class-note");
+    if (note.textContent !== text) note.textContent = text;
+    if (cell.lastChild !== note) cell.append(note);
+  }
+}
+
 /** In table cells, a course name may use spare room to the right without widening the column. */
 export function refreshInlineTitles(root) {
   const area = root.closest?.("table") || root;
   refreshExamNames(area);
+  refreshClassNotes(area);
   const sizes = [];
   for (const wrap of area.querySelectorAll("[data-cce-table-inline]")) {
     const name = wrap.querySelector(".cce-inline-name");
@@ -146,7 +193,8 @@ export function refreshInlineTitles(root) {
     if (cell) {
       const range = cell.ownerDocument.createRange();
       range.setStartAfter(wrap);
-      range.setEnd(cell, cell.childNodes.length);
+      const note = cell.querySelector(":scope > .cce-class-note");
+      if (note) range.setEndBefore(note); else range.setEnd(cell, cell.childNodes.length);
       const rects = wrap.getClientRects();
       if (rects.length === 1 && !range.toString().trim() && !Array.from(range.getClientRects()).some(rect => rect.width > 1)) {
         const style = cell.ownerDocument.defaultView.getComputedStyle(cell);
@@ -365,6 +413,8 @@ export function processTextNode(textNode) {
       wrap.dataset.cceMatch = match[0];
       if (suffix) wrap.dataset.cceSuffix = suffix;
       const presentation = presentations.get(match.index);
+      // An old code beside its new one ("CSE 315/CSE 3715") needs no explanation.
+      if (course.old && !presentation?.alias) wrap.dataset.cceOld = "1";
       if (presentation?.aliasKey) wrap.dataset.cceAliasKey = presentation.aliasKey;
       if (presentation?.aliasSuffix) wrap.dataset.cceAliasSuffix = presentation.aliasSuffix;
       wrap.className = wrapClass(mode);
@@ -465,7 +515,7 @@ export function refreshDecorations(doc) {
 /** Puts the page text back exactly as it was. */
 export function undecorate(doc) {
   doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
-  doc.querySelectorAll(".cce-exam-names, [data-cce-break]").forEach(element => element.remove());
+  doc.querySelectorAll(".cce-exam-names, .cce-class-note, [data-cce-break]").forEach(element => element.remove());
   for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
     if (!wrap.parentNode) continue;
     if (wrap.hasAttribute("data-cce-split-code")) { wrap.replaceWith(...wrap.childNodes); continue; }

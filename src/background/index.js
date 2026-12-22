@@ -4,10 +4,12 @@ import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-s
 import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { migrate } from "./migrate.js";
 import { banner, cleanNotice } from "../shared/data-feed.js";
+import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
-import { KEYS, MESSAGES } from "../shared/storage.js";
+import { KEYS, LOOKUP_KEY, MESSAGES } from "../shared/storage.js";
 
 const UPDATE_ALARM = "data-updates";
+const DECODE_MENU = "decode-selection";
 const UPDATE_MINUTES = 12 * 60;
 
 const storage = {
@@ -33,9 +35,10 @@ async function fetchBytes(path, version) {
 const catalog = createCatalogService({ storage, loadBundled });
 const updates = createDataUpdates({ storage, catalog, fetchBytes });
 
-/** A dot on the toolbar icon while the Home banner has something new. */
+/** A dot on the toolbar icon while a captured schedule waits for review or the Home banner has something new. */
 async function showBadge() {
-  const unseen = banner(cleanNotice((await storage.get(KEYS.updateNotice))[KEYS.updateNotice]))?.unseen;
+  const stored = await storage.get([KEYS.updateNotice, KEYS.pendingImport]);
+  const unseen = stored[KEYS.pendingImport] || banner(cleanNotice(stored[KEYS.updateNotice]))?.unseen;
   await chrome.action.setBadgeBackgroundColor({ color: "#a8492c" });
   await chrome.action.setBadgeTextColor({ color: "#ffffff" });
   await chrome.action.setBadgeText({ text: unseen ? "•" : "" });
@@ -50,6 +53,22 @@ async function prepare() {
   await migrate(storage).catch(error => console.error("[CourseDecoder] Could not move data from the older version:", error));
   await catalog.rebuild();
 }
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: DECODE_MENU, title: "Decode course code “%s”", contexts: ["selection"] });
+  });
+});
+
+chrome.contextMenus.onClicked.addListener(({ menuItemId, selectionText = "" }) => {
+  if (menuItemId !== DECODE_MENU) return;
+  // The popup must be opened during the click itself, so nothing is awaited before it.
+  const saved = chrome.storage.session.set({ [LOOKUP_KEY]: selectionText.slice(0, 200) });
+  (chrome.action.openPopup?.() ?? Promise.reject()).catch(async () => {
+    await saved;
+    await chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#lookup") });
+  });
+});
 
 chrome.runtime.onInstalled.addListener(async () => {
   await prepare();
@@ -84,14 +103,22 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   const service = [catalog, updates].find(item => item.handles(message?.type));
   if (!service) return false;
-  service.handle(message).then(sendResponse);
+  service.handle(message).then(response => {
+    sendResponse(response);
+    // Shows the review right away where the browser allows it. The badge covers the rest.
+    if (message.type === MESSAGES.saveCapture && response.ok) chrome.action.openPopup?.().catch(() => {});
+  });
   return true;
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes[KEYS.allowedSites]) syncRegistration();
-  if (changes[KEYS.updateNotice]) showBadge();
+  if (changes[KEYS.updateNotice] || changes[KEYS.pendingImport]) showBadge();
+  // Graduate programs follow another academic calendar.
+  const audience = value => calendarAudience(cleanProfile(value).program);
+  const profile = changes[KEYS.studentProfile];
+  if (profile && audience(profile.oldValue) !== audience(profile.newValue)) checkForUpdates();
 });
 
 chrome.permissions.onRemoved?.addListener(() => syncRegistration());
