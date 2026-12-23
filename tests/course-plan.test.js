@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addToPlan, cleanPlan, cleanTaken, mergeTaken, removeFromPlan } from "../src/shared/course-plan.js";
-import { cleanCapture, isPreAdvising, isUcamHome, takenColumns } from "../src/shared/ucam-page.js";
+import { advisingColumns, cleanCapture, isOpenRequest, isPreAdvising, isUcamHome } from "../src/shared/ucam-page.js";
 import { testService } from "./helpers.js";
 
 const taken = { term: "271", courses: [
@@ -52,14 +52,20 @@ test("a plan for another trimester is replaced", () => {
   assert.deepEqual(courses.map(course => course.status), ["new", "new", "new"]);
 });
 
-test("finds the Taken Courses header by its words, wherever the columns are", () => {
-  assert.deepEqual(takenColumns(["SL", "Code", "Title", "Credits", "Grade", "Group", "Offered trimester"]), { code: 1, title: 2, credits: 3 });
-  assert.deepEqual(takenColumns(["Course Title", "Grade", "Course Code"]), { code: 2, title: 0, credits: -1 });
-  assert.equal(takenColumns(["SL", "Code", "Title", "Credits", "Group", "Offered trimester", "Mandatory", "Action", "Section"]), null, "the offered courses");
-  assert.equal(takenColumns(["Day", "Time"]), null);
+test("tells the two lists of Pre Advising apart by the words in their headers, wherever the columns are", () => {
+  assert.deepEqual(advisingColumns(["SL", "Code", "Title", "Credits", "Grade", "Group", "Offered trimester"]), { list: "taken", code: 1, title: 2, credits: 3 });
+  assert.deepEqual(advisingColumns(["Course Title", "Grade", "Course Code"]), { list: "taken", code: 2, title: 0, credits: -1 });
+  assert.deepEqual(advisingColumns(["SL", "Code", "Title", "Credits", "Group", "Offered trimester", "Mandatory", "Action", "Section"]),
+    { list: "offered", code: 1, title: 2, credits: 3 });
+  assert.deepEqual(advisingColumns(["Sl. No", "Course Code", "Course Title", "Credit", "Status", "Remarks", "Action"]),
+    { list: "offered", code: 1, title: 2, credits: 3 }, "Course Open Request");
+  assert.equal(advisingColumns(["Code", "Title", "Credits"]), null);
+  assert.equal(advisingColumns(["Day", "Time"]), null);
   assert.equal(isPreAdvising("https://ucam.uiu.ac.bd/Student/PreAdvising.aspx?mmi=1"), true);
   assert.equal(isPreAdvising("https://ucam.uiu.ac.bd/Student/PreAdvisingRetake.aspx"), false);
   assert.equal(isUcamHome("https://ucam.uiu.ac.bd/Student/PreAdvising.aspx"), false);
+  assert.equal(isOpenRequest("https://ucam.uiu.ac.bd/Registration/CourseOpenRequestStudent.aspx?mmi=1"), true);
+  assert.equal(isOpenRequest("https://ucam.uiu.ac.bd/Student/PreAdvising.aspx"), false);
 });
 
 test("taken courses captured on UCAM wait for the review", async () => {

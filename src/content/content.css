@@ -285,6 +285,44 @@ svg .cce-highlight { background: none; }
 }
 .cce-capture button:hover { background: #973d26; }
 .cce-capture button:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
+/* The panel above the routine on UIU's exam site. Its first button is the main one. */
+.cce-panel {
+  gap: 8px 10px;
+  margin: 10px 0 12px;
+  padding: 11px 13px;
+  border: 1px solid #e3dfd4;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #24221e;
+  text-align: left;
+}
+.cce-panel img { flex: none; width: 34px; height: 34px; }
+.cce-panel div { flex: 1 1 260px; color: #68645a; }
+.cce-panel strong { display: block; color: #24221e; font-size: 14px; font-weight: 700; }
+.cce-panel button { min-height: 34px; padding: 6px 14px; border-radius: 8px; font-size: 13px; }
+.cce-panel button + button { background: #fffefa; color: #97452f; border-color: #dcc3b8; }
+.cce-panel button + button:hover { background: #f7e7df; }
+.cce-panel button:disabled { opacity: .6; cursor: default; }
+.cce-panel [role="status"] { flex: 1 1 100%; padding-top: 8px; border-top: 1px solid #ece8dd; color: #24221e; font-weight: 600; }
+.cce-panel [role="status"]:empty { display: none; }
+/* Course alerts on UCAM. */
+.cce-alerts button { border-color: #a8492c; background: #fffefa; color: #97452f; }
+.cce-alerts button:hover { background: #f7e7df; }
+/* UCAM keeps the text of Course Open Request on one line. */
+.cce-alerts span { flex: 1 1 260px; white-space: normal; }
+.cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px; }
+.cce-alert {
+  padding: 2px 7px;
+  border: 1px solid #d6d0c2;
+  border-radius: 5px;
+  background: #f4f2ec;
+  color: #4d493f;
+  font: 600 11.5px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-align: left;
+  white-space: normal;
+}
+.cce-alert:is([data-kind="clash"], [data-kind="locked"]) { border-color: #e6c3bf; background: #fcf0ef; color: #b52b28; }
+.cce-alert[data-kind="after"] { border-color: #ebd2a4; background: #fbf2e2; color: #7d4710; }
 /* Highcharts supplies native attendance data; only the HTML card adds course details. */
 [data-cce-course-chart] .highcharts-tooltip:has([data-cce-key]) { visibility: hidden !important; pointer-events: none; }
 [data-cce-course-chart] .highcharts-point { cursor: pointer; }

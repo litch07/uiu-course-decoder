@@ -64,16 +64,17 @@ function findNotice(doc) {
   return parseNotice(matches.at(-1)?.textContent);
 }
 
-/** { term, kind, exams } from the page. mine and catalog help to name exams that several courses share. */
+/** { records, skipped } from the page: the exams, and how many rows could not be read. mine and catalog help to name shared exams. */
 export function readExams(doc, options = {}) {
   const table = findExams(doc);
-  if (!table) return cleanExams();
+  if (!table) return { records: cleanExams(), skipped: 0 };
   const { kind, id, term } = findNotice(doc) ?? {};
   const header = headerRow(table);
   const columns = examColumns([...table.rows[header].cells].map(cellText));
-  const exams = [...table.rows].slice(header + 1).filter(row => row.cells.length > Math.max(...Object.values(columns))).map(row => {
+  const rows = [...table.rows].slice(header + 1).filter(row => row.cells.length > Math.max(...Object.values(columns)));
+  const records = cleanExams({ term, kind, exams: rows.map(row => {
     const texts = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, cellText(row.cells[column])]));
     return parseExam({ ...texts, room: cellLines(row.cells[columns.room]) }, { ...options, id });
-  });
-  return cleanExams({ term, kind, exams });
+  }) });
+  return { records, skipped: rows.length - records.exams.length };
 }

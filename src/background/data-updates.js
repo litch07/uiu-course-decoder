@@ -1,5 +1,5 @@
 // Downloads the public data files from GitHub when data/meta.json lists a new version, and undoes the last update.
-import { CALENDAR_FILE, calendarChanges, checkCalendar, cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
+import { CALENDAR_FILE, calendarNews, checkCalendar, cleanCalendars } from "../shared/academic-calendar.js";
 import {
   addUpdate, answerBanner, CATALOG_FILE, changesForYou, checkFile, cleanFeed, cleanNotice, META_FILE, parseMeta, replacedRules, setAnnouncement
 } from "../shared/data-feed.js";
@@ -27,13 +27,11 @@ export function createDataUpdates({ storage, catalog, loadPackagedList, fetchByt
   async function read() {
     const stored = await storage.get([KEYS.dataFeed, KEYS.updateNotice, KEYS.courseRecords, KEYS.draftCourses, KEYS.studentProfile,
       KEYS.academicCalendars]);
-    const records = cleanRecords(stored[KEYS.courseRecords]);
     return {
       feed: cleanFeed(stored[KEYS.dataFeed]),
       notice: cleanNotice(stored[KEYS.updateNotice]),
-      codes: [...new Set([...records.order, ...cleanPlan(stored[KEYS.draftCourses]).order])],
+      codes: [...new Set([...cleanRecords(stored[KEYS.courseRecords]).order, ...cleanPlan(stored[KEYS.draftCourses]).order])],
       program: cleanProfile(stored[KEYS.studentProfile]).program,
-      term: records.term,
       calendars: cleanCalendars(stored[KEYS.academicCalendars])
     };
   }
@@ -77,7 +75,7 @@ export function createDataUpdates({ storage, catalog, loadPackagedList, fetchByt
     return applied.changed;
   }
 
-  /** Keeps the calendars of the student's audience, downloading only the ones that are new or changed. */
+  /** Keeps the calendars of the student's audience, downloading only the ones that are new or changed. Returns whether there is news. */
   async function updateCalendars(files) {
     const { feed, calendars, program } = await read();
     const audience = calendarAudience(program);
@@ -95,19 +93,18 @@ export function createDataUpdates({ storage, catalog, loadPackagedList, fetchByt
     }
     const saved = Object.entries(feed.files).filter(([path]) => CALENDAR_FILE.test(path));
     if (JSON.stringify(next) === JSON.stringify(calendars) && saved.length === Object.keys(hashes).length &&
-      saved.every(([path, hash]) => hashes[path] === hash)) return;
+      saved.every(([path, hash]) => hashes[path] === hash)) return false;
+    const news = calendarNews(calendars, next);
     await serialized(async () => {
       const current = await read();
       const others = Object.entries(current.feed.files).filter(([path]) => !CALENDAR_FILE.test(path));
-      const [before, after] = [calendars, next].map(list => pickCalendar(list, current.term, current.program));
-      // A new trimester, another audience or the first download is not a change to tell the student about.
-      const changes = before?.term === after?.term && before?.audience === after?.audience ? calendarChanges(before, after) : [];
       await storage.set({
         [KEYS.academicCalendars]: next,
         [KEYS.dataFeed]: { ...current.feed, files: { ...Object.fromEntries(others), ...hashes } },
-        ...(changes.length ? { [KEYS.updateNotice]: addUpdate(current.notice, { calendar: changes }) } : {})
+        ...(news.length ? { [KEYS.updateNotice]: addUpdate(current.notice, { calendar: news }) } : {})
       });
     });
+    return news.length > 0;
   }
 
   /** Downloads the programs or the offering lists when they changed. The popup uses the packaged ones until then. */
@@ -145,10 +142,11 @@ export function createDataUpdates({ storage, catalog, loadPackagedList, fetchByt
     const attempt = task => task().catch(error => { errors.push(error); });
     const { files, updated, announcement } = parseMeta(decode(await fetchBytes(META_FILE)));
     let changed = 0;
+    let calendar = false;
     // A list older than the data in use is an old copy, for example from GitHub's cache.
     if (updated >= (await read()).feed.updated) {
       await attempt(async () => { changed = await updateCatalog(files, manual); });
-      await attempt(() => updateCalendars(files));
+      await attempt(async () => { calendar = await updateCalendars(files); });
       await attempt(() => updateProgramData(files, PROGRAMS_FILE, "programs", cleanPrograms));
       await attempt(() => updateProgramData(files, OFFERINGS_FILE, "offerings", cleanOfferings));
       await serialized(async () => {
@@ -161,7 +159,7 @@ export function createDataUpdates({ storage, catalog, loadPackagedList, fetchByt
     }
     if (errors.length) throw errors[0];
     await serialized(async () => storage.set({ [KEYS.dataFeed]: { ...(await read()).feed, checkedAt: now(), error: "" } }));
-    return { ok: true, changed };
+    return { ok: true, changed, ...(calendar && { calendar }) };
   }
 
   let running = null;

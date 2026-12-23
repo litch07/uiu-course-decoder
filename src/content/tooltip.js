@@ -93,7 +93,7 @@ function buildChartCard(nativeTooltip, container) {
   if (!course) return null;
   const doc = container.ownerDocument;
   container.textContent = "";
-  const details = { ...courseDetails(course), own: sectionDetails(marker.dataset, doc), status: recordStatus(course, doc) };
+  const details = { ...courseDetails(course, marker.dataset), own: sectionDetails(marker.dataset, doc), status: recordStatus(course, doc) };
   const content = buildCard(details, container);
   content.prepend(element(doc, "div", "cce-tooltip-code",
     (marker.dataset.cceBefore || "") + marker.dataset.cceMatch + (marker.dataset.cceAfter || "")));
@@ -239,8 +239,9 @@ export function attachTooltip(doc, win) {
     hide();
     const course = resolve(target.dataset.cceKey);
     if (!settings.enabled || !target.isConnected || !course) return;
-    const details = { ...courseDetails(course), newCode: target.dataset.cceOld && course.key,
-      own: sectionDetails(target.dataset, doc, target.closest("td, th")), status: recordStatus(course, doc) };
+    const cell = target.closest("td, th");
+    const details = { ...courseDetails(course, target.dataset, cell), newCode: target.dataset.cceOld && course.key,
+      own: sectionDetails(target.dataset, doc, cell), status: recordStatus(course, doc) };
     const fullDetails = target.dataset.cceCompact === "1" || target.dataset.cceAlias === "1";
     const cardDetails = target.classList.contains("cce-inline") ? inlineCardDetails(details, fullDetails) : details;
     if (!hasAnything(cardDetails)) return;
@@ -363,7 +364,8 @@ export function attachTooltip(doc, win) {
       if (x + width <= viewport.left || x >= viewport.right || rect.bottom <= viewport.top || y >= viewport.bottom) return;
       const course = resolve(message.code);
       if (!course) return;
-      const details = { ...courseDetails(course), own: sectionDetails({ cceKey: course.key, cceSuffix: message.sectionSuffix }, doc),
+      const data = { cceKey: course.key, cceSuffix: message.sectionSuffix };
+      const details = { ...courseDetails(course, data), own: sectionDetails(data, doc),
         status: recordStatus(course, doc) };
       hide();
       if (render(settings.mode === "inline" ? inlineCardDetails(details, message.fullDetails === true) : details, rect, viewport)) {

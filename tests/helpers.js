@@ -3,8 +3,12 @@ import { deflateSync } from "node:zlib";
 import { createCatalogService } from "../src/background/catalog-service.js";
 import { createDataUpdates } from "../src/background/data-updates.js";
 import { sha256 } from "../src/shared/data-feed.js";
+import { readCalendarText } from "../scripts/calendar-text.js";
 
 export const fixture = name => readFileSync(new URL("fixtures/" + name, import.meta.url), "utf8");
+
+/** UIU's Fall 2026 undergraduate calendar. Kept here because the calendars in data/ are deleted when they are over. */
+export const fallCalendar = () => readCalendarText(fixture("calendar-263-ug.txt"), { term: "263", audience: "ug", source: "x" }).calendar;
 
 /** In-memory chrome.storage.local. Returns the storage, its state and every write. */
 export function testStorage(initial = {}) {

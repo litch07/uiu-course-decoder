@@ -55,13 +55,13 @@ UCAM’s Class Routine has no rooms. Load the registration PDF as well, or type 
 | :---: | :---: |
 | <img src="assets/img/extension/light/my-courses.png" width="260" alt="My courses with today’s classes and a card for each course" /> | <img src="assets/img/extension/light/class-edit.png" width="260" alt="Class details with the section, faculty, and a day, time, and room for each class" /> |
 
-To remove a course, open **Edit → Remove from My courses**. Its section and class details are removed with it. The course stays in your catalog, and **Undo** restores it.
+To remove a course, open **Edit → Remove from My courses**. Its section, class details, and saved exam are removed with it. The course stays in your catalog, and **Undo** restores it.
 
 ## See your timetable
 
 Home shows what is left of today, and a **Tomorrow** card with your first class and room, exams, holidays, and make-up days. Exam weeks and deadlines appear there up to 3 days ahead. **My courses** starts with today’s classes. Select **Timetable** there to see any week. Pick a day at the top, or use the arrows to change the week.
 
-The timetable follows UIU’s academic calendar. Holidays, exam weeks, and suspended classes are marked, and a make-up day shows the classes of the day it replaces, such as Saturday’s classes held online on a Thursday. The dates that are coming up are listed below. UIU can change them, so check its website before an important date. Until the calendar of a new trimester is published, the timetable has no holidays or exam weeks, and starts on the first day of classes that UIU has announced.
+The timetable follows UIU’s academic calendar. Holidays, exam weeks, and suspended classes are marked, and a make-up day shows the classes of the day it replaces, such as Saturday’s classes on a Thursday. When UIU holds that day online, the timetable says that there are no classes on campus, and each class shows **Online** in place of its room. The dates that are coming up are listed below, with the calendar in use: its trimester, and either UIU’s main version or the date of the latest revision. UIU can change dates, so check its website before an important date. Until the calendar of a new trimester is published, the timetable has no holidays or exam weeks, and starts on the first day of classes that UIU has announced.
 
 Select the button in the corner to open the full week in a browser tab.
 
@@ -103,7 +103,7 @@ To look up a code on a website you have not enabled, select it, right-click, and
 
 Courses in **My courses** are marked in teal, so you can find them in a long routine. An outline means the row also names your section. Rows for other sections of the same course keep the normal style. Turn off **Mark my courses** on Home to use one style for all codes.
 
-Once you save your exams from UIU’s exam site, exam routines, UCAM, and eLMS also show your exam date, time, and room. An **exam room** is always named as one, so you don’t mistake it for a class room.
+Once you [save your exams](#save-your-exams-from-uius-exam-site), your courses show the real exam date, time, and room in place of the usual day and slot, wherever codes are decoded. Turn on **Exam day & slot** on Home for this. After the exam the usual day and slot come back, with the date the exam was on, and a page that shows another section of your course keeps the usual ones. An **exam room** is always named as one, so you don’t mistake it for a class room.
 
 ### Your section and rooms
 
@@ -148,7 +148,7 @@ The lists come from UIU’s websites and can change, so check UCAM before you re
 
 **My courses** has two more tabs:
 
-- **Exams** keeps your real exam dates, times, and rooms once you save them from UIU’s exam site. Until then it lists the usual exam day and slot of this trimester’s courses.
+- **Exams** keeps your real exam dates, times, and rooms once you save them from UIU’s exam site, and says whether they are the mid-terms or the finals and when they are over. Until then it lists the usual exam day and slot of this trimester’s courses.
 - **Plan next** is for the courses you want to take next. Search for a course to add it, use **Plan next** on its details page, or load the courses you took in UCAM’s pre-advising. You see the total credits and any exam clashes before you register. A course that is not in your department’s list for that trimester is pointed out. Use UCAM for the registration itself.
 
 When a course adds another exam to a day already in your list, the confirmation lists the other exams and their slots. Two exams on the same day in the same slot are an exam clash, marked in red. Exams on the same day in different slots are marked in amber, with the number of exams on that day. The extension shows slots such as T3 and not clock times, because UIU sets the times for each routine. **In-class assessments** are listed separately from scheduled slots.
@@ -160,14 +160,16 @@ When a course adds another exam to a day already in your list, the confirmation 
 ### Save your exams from UIU’s exam site
 
 1. Open **My courses → Exams** and select **Open my exam routine**. Sign in on UIU’s exam site with your UCAM ID and password. The extension never sees your password.
-2. When your exam routine appears, select **Save to UIU Course Decoder** above the table.
-3. Open the **Exams** tab again. Each exam shows its date, time, room, and the days left.
+2. When your exam routine appears, select **Save my exams** above the table.
+3. The extension opens on the **Exams** tab. Each exam shows its date, time, room, and the days left.
 
-The room is picked with the student ID shown on that page. If your ID is in none of the ranges, every room is listed with its range. Your name and ID are not saved. On an exam day, Today and the timetable show your exams and their rooms instead of classes. Save again if UIU changes the routine. **Clear** removes your saved exams, saving final exams replaces the mid-terms, and the list is deleted by itself the day after your last exam.
+The room is picked with the student ID shown on that page. If your ID is in none of the ranges, every room is listed with its range. Your name and ID are not saved. On an exam day, Today and the timetable show your exams and their rooms instead of classes. Save again if UIU changes the routine.
+
+Exams that are over stay in the list, marked **Over**, until you save the next routine. Saving your final exams replaces the mid-terms. Select **Remove** on one exam, for example after dropping a course, or **Remove all**. When you remove a course from **This trimester**, the confirmation names its saved exam, which is removed with it. **Undo** brings both back.
 
 ### Load your plan from UCAM
 
-1. Sign in to UCAM yourself and open **Pre Advising**.
+1. Sign in to UCAM yourself. In the menu, open **Registration → Registration → Pre Advising (New course)**.
 2. Select **Load into UIU Course Decoder** above the Taken Courses table. You can also open **My courses → Plan next → Load from UCAM** in the extension.
 3. Check the review, then select **Save my plan**. **Undo** brings your earlier plan back.
 
@@ -175,13 +177,28 @@ Courses you added yourself stay in the plan. To drop the ones you did not take i
 
 <img src="assets/img/extension/light/plan-review.png" width="260" alt="Review of four courses loaded from UCAM for Spring 2027" />
 
+### Course alerts on UCAM
+
+On UCAM’s **Pre Advising** and **Course Open Request** pages, the extension writes a short alert under the title of a course when there is something to know:
+
+- **Exam clash with CSE 3313 (Day 1, Slot T3)**: another course has its exam on the same day in the same slot. Pre Advising compares with your Taken Courses. Course Open Request has no such list, so your **Plan next** courses are used there.
+- **Needs CSE 3521**: a prerequisite is missing.
+- **You can take it after you pass CSE 2215**: you are taking the prerequisite now.
+- **Done**, **Running**, **Failed before**, **Withdrawn before**, or **Dropped before**: what your results say about the course.
+
+Exam clashes on Pre Advising work right away. For missing prerequisites, [load your results](#load-your-results-from-ucam) once. The alerts use the usual exam days, so check the exam routine when it is out. A course without an alert can still have a rule that is not in the catalog. The extension never takes, removes, or requests a course for you.
+
+Select **Hide alerts** above the list to turn them off, and **Show course alerts** to bring them back.
+
+<img src="assets/img/extension/ucam/pre-advising.png" width="520" alt="Pre Advising page with course alerts for an exam clash and missing prerequisites" />
+
 ## See what you have done and what is missing
 
-**My record** shows the courses you have done, are taking, failed, or dropped, with your completed credits. Open it from **My courses → Plan next** or from **Settings**.
+**My record** shows the courses you have done, are taking, failed, withdrew from, or dropped, with your completed credits. Open it from **My courses → Plan next** or from **Settings**.
 
 ### Load your results from UCAM
 
-1. Sign in to UCAM yourself and open **Course History**.
+1. Sign in to UCAM yourself. In the menu, open **Registration → My View → Result History**.
 2. Select **Load results into UIU Course Decoder** above the results table. You can also open **My record → Load my results → Load from UCAM** in the extension, or paste the table there.
 3. Check the review, then select **Save my record**. If you have not chosen a program yet, the review offers the one UCAM shows.
 
@@ -195,7 +212,7 @@ No results to load? Open **Course catalog → By program** and turn on **Tick th
 
 ### Find missing courses
 
-Select **Missing courses by trimester** in My record. The top of the list names the courses up to your current trimester that you have not done, and whether your department offers them next. Below it, each course of your program has a mark such as **Done**, **Running**, or **Failed**. Failed and dropped courses, and grades such as I or W, count as not done.
+Select **Missing courses by trimester** in My record. The top of the list names the courses up to your current trimester that you have not done, and whether your department offers them next. Below it, each course of your program has a mark such as **Done**, **Running**, or **Failed**. Failed, withdrawn, and dropped courses, and grades such as I, count as not done.
 
 UIU’s plan for your batch can differ from the one in the extension. If the credits UCAM lists for your degree are different, the list says so. Check with your department then.
 
@@ -210,6 +227,18 @@ Search for the course, or open its details. With your record saved, you see one 
 **Plan next** suggests courses you can take, in the order of your program’s plan, and points out a planned course with a missing prerequisite. On UCAM and eLMS, course cards have the same line under **For you**. Turn off **Prerequisites** on Home to hide it there.
 
 Many courses have no prerequisites in the catalog, and no answer is shown for those. Your department decides, so check there and in UCAM before you register.
+
+### Print an advising sheet
+
+The advising sheet is a table of the courses in your plan with their codes, names, exam slots, and credits, and the total credits below.
+
+1. Plan your courses in **My courses → Plan next**.
+2. Open **Advising sheet** there and select **Print or save as PDF**.
+3. Write your name and ID on the paper. The extension does not know them.
+
+The exam slots are the usual ones. The sheet is not a UIU document.
+
+<img src="assets/img/extension/light/advising-sheet.png" width="420" alt="Advising sheet with four planned courses, their exam slots, and the total credits" />
 
 ## Put classes and exams in your calendar
 
@@ -259,7 +288,7 @@ To take a course out of the catalog on this device, open its details, choose **M
 
 Course data and the academic calendar update by themselves. The extension checks GitHub when your browser starts and every 12 hours, and downloads a file only when it has changed. Your own courses and edits stay on top of an update. The one exception is a prerequisite of yours that would lead back to the course itself after the update: the shared prerequisites are used then, and Home names the course.
 
-Home shows a message when an update changes one of your courses or an upcoming date, and the toolbar icon shows a dot until you have seen it. Under **Settings → Course data** you can see the last check, choose **Check now**, read **See what changed**, or **Undo** the last catalog update.
+Home shows a message when an update changes one of your courses or an upcoming date, when UIU revises the academic calendar, or when the calendar of the next trimester arrives. The toolbar icon shows a dot until you have seen it. Under **Settings → Course data** you can see the academic calendar in use and the last check, choose **Check now**, read **See what changed**, or **Undo** the last catalog update.
 
 | Message on Home | Course data in Settings |
 | :---: | :---: |
@@ -284,15 +313,18 @@ In the popup, use `Tab` and `Shift + Tab` to move between controls. Press `Esc` 
 | --- | --- |
 | No codes are marked | Open the popup on that page, check the site switch and browser permissions, then reload the page. |
 | Load from UCAM finds no routine | Sign in to UCAM, open its home page, and wait until the Class Routine table shows. If the table is empty there, use the registration PDF. |
-| Load from UCAM finds no taken courses | Open **Pre Advising** in UCAM and check that the Taken Courses table lists your courses. The page may be closed outside the pre-advising period. |
-| Load my results finds nothing | Open **Course History** in UCAM and wait until the table with your grades shows. |
+| A button on a UIU page says it could not save | The extension was changed while the browser was open. Open your browser’s extensions page, reload UIU Course Decoder, then reload the UIU page. |
+| Load from UCAM finds no taken courses | In UCAM, open **Registration → Registration → Pre Advising (New course)** and check that the Taken Courses table lists your courses. The page may be closed outside the pre-advising period. |
+| Load my results finds nothing | In UCAM, open **Registration → My View → Result History** and wait until the table with your grades shows. |
 | My record says a course is not done, but it is | Load your results again. If the course has a new code, open the current one and select **I have done it** on its details page. |
+| There are no course alerts on Pre Advising or Course Open Request | Select **Show course alerts** above the courses. Missing prerequisites also need your results from Result History, and exam clashes on Course Open Request need courses in **Plan next**. Courses with nothing to point out have no alert. |
 | The timetable shows no rooms | UCAM’s Class Routine has none. Load the registration PDF or type them under **Edit**. |
 | Holidays are not marked | The calendar of your trimester may not be published yet. It appears by itself after an update. |
 | The UCAM exam routine still shows only codes | Choose **Inline** and reload the routine. If it uses an embedded Google Sheets schedule, check that decoding is enabled for that site too. |
 | Prerequisites don’t match your curriculum | Open **Settings → My program** and choose your program. If it is already correct, check the course’s prerequisite note, then [report the course](CONTRIBUTING.md#report-a-course-error) with the curriculum version. |
 | One course is missing or incorrect | Search for the code in **Course catalog**. Choose **Settings → Course data → Check now**, edit your local record, or [report the course](CONTRIBUTING.md#report-a-course-error). |
 | No exam times are shown | The catalog holds the usual exam day and slot, not clock times. Select **Open my exam routine** on the **Exams** tab and save your real dates, times, and rooms. |
+| The saved exams say **Over** | Their dates have passed. UIU’s exam site keeps showing the mid-term routine until the final one is out. Save again then. |
 | The buttons are missing on UIU’s exam site | They appear above your exam routine after you sign in. Reload the page if you installed or updated the extension while it was open. |
 | The evening reminder does not come | Keep the browser running at that time, and allow notifications for it in your system settings. Nothing is shown when there is nothing to tell. |
 | Classes cannot be added to a calendar file | Import your classes first. The calendar of your trimester must also have been published. |

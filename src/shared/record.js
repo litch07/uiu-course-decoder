@@ -1,8 +1,8 @@
-// My record: the results from UCAM's Course History page and the courses a student marked as done. Pure functions.
+// My record: the results from UCAM's Result History page and the courses a student marked as done. Pure functions.
 //
 // record:  { loadedAt, source, program, batch, degreeCredits, attempts, marked: [code] }
 // attempt: { term, code, title, credits, grade, status }  one for each time a course was taken, codes as UCAM prints them
-// status is "running", "dropped", "waived" or "". No points are kept: the extension does not work with CGPA.
+// status is "running", "dropped", "withdrawn", "waived" or "". No points are kept: the extension does not work with CGPA.
 import { courseCode, findCode, isCourseCode } from "./catalog.js";
 import { cleanCodes, cleanRecord } from "./course-records.js";
 import { sumCredits } from "./curriculum.js";
@@ -11,16 +11,17 @@ import { isTerm, termName } from "./term.js";
 export const RECORD_SOURCES = ["ucam", "paste"];
 const MAX_ATTEMPTS = 200;
 const PASSED = /^(?:[ABC][+-]?|D\+?)$/;
-const STATUSES = ["running", "dropped", "waived"];
+const STATUSES = ["running", "dropped", "withdrawn", "waived"];
 
 const text = (value, max) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 const positive = value => Number.isFinite(value) && value > 0 ? value : null;
 
 function cleanAttempt(value) {
   const { title, credits } = cleanRecord(value);
+  const grade = text(value.grade, 20);
   return {
-    term: isTerm(value.term) ? value.term : "", code: courseCode(value.code), title, credits,
-    grade: text(value.grade, 20), status: STATUSES.includes(value.status) ? value.status : ""
+    term: isTerm(value.term) ? value.term : "", code: courseCode(value.code), title, credits, grade,
+    status: STATUSES.includes(value.status) ? value.status : grade === "W" ? "withdrawn" : ""
   };
 }
 
@@ -40,7 +41,7 @@ export const hasRecord = record => record.attempts.length > 0 || record.marked.l
 
 /* ---------- Reading UCAM's table ---------- */
 
-/** Where the columns of Course History stand in a header row, or null when it is not that header. */
+/** Where the columns of Result History stand in a header row, or null when it is not that header. */
 export function resultColumns(cells) {
   const find = pattern => cells.findIndex(cell => pattern.test(cell));
   const columns = {
@@ -54,6 +55,7 @@ const DEFAULT_COLUMNS = { term: 0, code: 1, title: 2, credits: 3, grade: 4, stat
 
 function readStatus(value) {
   if (/running/i.test(value)) return "running";
+  if (/withdr/i.test(value)) return "withdrawn";
   return /^dp\b|drop/i.test(value) ? "dropped" : "";
 }
 
@@ -72,9 +74,9 @@ export function readAttempts(rows, { waived = false } = {}) {
   });
 }
 
-const PLAIN_ROW = /^(\d{3})\s+([A-Z]{2,5}\s*\d{3,4}[A-Z]?)\s+(.+?)\s+(\d+(?:\.\d+)?)(?:\s+([A-F][+-]?))?(?:\s+(\d\.\d+))?(?:\s+(Dp|Running Course))?$/i;
+const PLAIN_ROW = /^(\d{3})\s+([A-Z]{2,5}\s*\d{3,4}[A-Z]?)\s+(.+?)\s+(\d+(?:\.\d+)?)(?:\s+([A-FIW][+-]?))?(?:\s+(\d(?:\.\d+)?))?(?:\s+(Dp|Withdraw\w*|Running Course))?$/i;
 
-/** The copied Course History table, or null when the text holds no results. */
+/** The copied Result History table, or null when the text holds no results. */
 export function parseResults(value) {
   const rows = String(value).split(/\r?\n/).map(line => line.includes("\t") ? line.split("\t").map(cell => cell.trim())
     : (line.trim().match(PLAIN_ROW) ?? []).slice(1).map(cell => cell ?? "")).filter(cells => cells.length > 1);
@@ -90,18 +92,18 @@ export function cleanResults(value) {
 
 /* ---------- What the attempts mean ---------- */
 
-/** Failed, dropped and unknown grades do not count. A pass counts, even while the course is taken again. */
+/** Failed, withdrawn, dropped and unknown grades do not count. A pass counts, even while the course is taken again. */
 function stateOf(attempts) {
   const has = check => attempts.some(check);
   if (has(({ status, grade }) => status === "waived" || (!status && PASSED.test(grade)))) return "done";
   if (has(({ status }) => status === "running")) return "running";
   if (has(({ grade }) => grade === "F")) return "failed";
-  return has(({ status }) => status === "dropped") ? "dropped" : "other";
+  return attempts.findLast(({ status }) => status === "withdrawn" || status === "dropped")?.status ?? "other";
 }
 
 /**
  * Every course of the record under its current code:
- * { code: { state: "done" | "running" | "failed" | "dropped" | "other", retaking, marked, title, credits, attempts } }
+ * { code: { state: "done" | "running" | "failed" | "withdrawn" | "dropped" | "other", retaking, marked, title, credits, attempts } }
  * marked: the student said so, because the results do not have the course.
  */
 export function courseStates(record, catalog = {}, aliases = {}) {
@@ -127,9 +129,9 @@ export const completedCredits = states => sumCredits(Object.values(states).filte
 
 /** "Fall 2024: F, Spring 2025: B+" */
 export const attemptText = ({ term, grade, status }) => [termName(term),
-  { running: "running", dropped: "dropped", waived: "waived" }[status] ?? (grade || "no grade yet")].filter(Boolean).join(": ");
+  { running: "running", dropped: "dropped", withdrawn: "withdrawn", waived: "waived" }[status] ?? (grade || "no grade yet")].filter(Boolean).join(": ");
 
-export const STATE_LABELS = { done: "Done", running: "Running", failed: "Failed", dropped: "Dropped", other: "Other" };
+export const STATE_LABELS = { done: "Done", running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other" };
 export const stateLabel = ({ state, retaking }) => retaking ? "Done, retaking" : STATE_LABELS[state];
 
 /** Codes whose state is new or different from the record saved before: { code: "new" | "changed" }. */

@@ -67,11 +67,11 @@ test("keeps unread changes to the student's courses when another update arrives"
 });
 
 test("shows calendar changes with the student's courses, or on their own", () => {
-  let notice = addUpdate(cleanNotice(), { calendar: ["Final Exam", "Victory Day", "Classes Begin"] });
-  assert.deepEqual(banner(notice), { kind: "calendar", text: "The academic calendar changed: Final Exam, Victory Day and 1 more.", unseen: true });
+  let notice = addUpdate(cleanNotice(), { calendar: [{ term: "263", isNew: false, revised: "", titles: ["Final Exam", "Victory Day", "Classes Begin"] }] });
+  assert.deepEqual(banner(notice), { kind: "calendar", text: "The Fall 2026 academic calendar changed: Final Exam, Victory Day and 1 more.", unseen: true });
   notice = addUpdate(answerBanner(notice, "seen"), { changed: 4, mine: [{ code: "CSE 1", fields: ["credits"] }] });
   assert.equal(banner(notice).kind, "mine");
-  assert.match(banner(notice).text, /^CSE 1: credits changed\. The academic calendar changed: Final Exam/);
+  assert.match(banner(notice).text, /^CSE 1: credits changed\. The Fall 2026 academic calendar changed: Final Exam/);
   assert.equal(banner(answerBanner(notice, "dismiss")), null);
 });
 
@@ -80,6 +80,6 @@ test("cleans broken stored status", () => {
     assert.deepEqual(cleanFeed(broken), { updated: "", checkedAt: 0, error: "", files: {}, previous: {}, undone: {} });
     assert.deepEqual(cleanNotice(broken), { update: null, announcement: null });
   }
-  assert.deepEqual(cleanNotice({ update: { changed: 1, mine: [null, { code: "CSE 1", fields: ["credits", 4] }] } }).update,
+  assert.deepEqual(cleanNotice({ update: { changed: 1, mine: [null, { code: "CSE 1", fields: ["credits", 4] }], calendar: ["x", null, { term: "9" }] } }).update,
     { changed: 1, mine: [{ code: "CSE 1", fields: ["credits"] }], calendar: [], seen: false });
 });

@@ -8,8 +8,9 @@ import { go } from "../router.js";
 import { courseName, planProgress, state } from "../store.js";
 import { relativeTime } from "./settings.js";
 
-const ORDER = ["running", "failed", "dropped", "other", "done"];
+const ORDER = ["running", "failed", "withdrawn", "dropped", "other", "done"];
 const NOTES = {
+  withdrawn: "A withdrawn course counts as not taken yet.",
   dropped: "A dropped course counts as not taken yet.",
   other: "These grades are shown as UCAM prints them. They do not count as done here."
 };
@@ -53,7 +54,7 @@ function render() {
   $("#recordCredits").textContent = String(state.completed);
   $("#recordCreditsText").textContent = total ? `of ${total} credits done, ${sumCredits([Math.max(0, total - state.completed)])} left` : "credits done";
   $("#recordProgram").textContent = [PROGRAM_LABELS[state.profile.program] ?? record.program, record.batch && "batch " + termName(record.batch)].filter(Boolean).join(" · ");
-  $("#recordLoadText").textContent = record.attempts.length ? "Load again when new results are out" : "Your results from UCAM's Course History page";
+  $("#recordLoadText").textContent = record.attempts.length ? "Load again when new results are out" : "Your results from UCAM's Result History page";
 
   const progress = planProgress(state.profile.program);
   $("#recordMissingText").textContent = progress ? progressText(progress)

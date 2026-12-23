@@ -1,6 +1,7 @@
 // Course details: overview, editor, My courses and plan, roadmap link and reports.
 import { courseCode, normalizeCourse, ORIGIN_LABELS, prerequisiteGraph, sameCourse } from "../../shared/catalog.js";
 import { meetingLines } from "../../shared/course-records.js";
+import { examOf, examText } from "../../shared/exam-records.js";
 import { examLabel, examNotice } from "../../shared/plan.js";
 import { listedElsewhere, offeringStatus, usedIn } from "../../shared/curriculum.js";
 import { guessProgram, PROGRAM_LABELS } from "../../shared/programs.js";
@@ -81,7 +82,7 @@ function updateSaveState() {
 function renderOverview(data) {
   const exam = data.examDay === "In-Class" ? "In-class evaluation"
     : examLabel(data.examDay, data.examSlot);
-  $("#detailExam").textContent = exam || "Schedule pending";
+  $("#detailExam").textContent = examText(exam, examOf(state.exams, code)) || "Schedule pending";
   $("#detailCredits").textContent = data.credits ?? "Not listed";
   $("#detailPrereqs").textContent = data.prerequisites[0] === "None" ? "None" : data.prerequisites.join(", ") || "Not listed";
   $("#detailNote").hidden = !data.prerequisiteNote;

@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { checkCalendar } from "../src/shared/academic-calendar.js";
 import { calendarFileName, classEvents, dateEvents, examEvents } from "../src/shared/calendar-events.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { buildIcs } from "../src/shared/ics.js";
+import { fallCalendar } from "./helpers.js";
 
-const fall = checkCalendar(JSON.parse(readFileSync(new URL("../data/calendar/263-ug.json", import.meta.url), "utf8")));
+const fall = fallCalendar();
 const courses = {
   "CSE 3421": cleanRecord({ section: "B", meetings: [{ day: "Sun", start: 510, end: 590, room: "501" }, { day: "Wed", start: 510, end: 590, room: "501" }] })
 };

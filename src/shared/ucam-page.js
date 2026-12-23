@@ -1,5 +1,5 @@
 // Reads the class schedule from UCAM's Student Home page, the taken courses from its Pre Advising page or the results from
-// its Course History page, after the student asks for it. These pages also show personal details, so only the table and the
+// its Result History page, after the student asks for it. These pages also show personal details, so only the table and the
 // few labels a feature needs are read, by id.
 import { cleanTaken } from "./course-plan.js";
 import { cellText } from "./page-text.js";
@@ -13,6 +13,8 @@ export const UCAM_HOME = "https://ucam.uiu.ac.bd/";
 const TABLE_ID = "ctl00_MainContainer_Class_Schedule";
 const TERM_ID = "ctl00_lblCurrent";
 const TAKEN_ID = "ctl00_MainContainer_gvTakenCourse";
+const OFFERED_ID = "ctl00_MainContainer_gvCoursePreRegistration";
+const OPEN_REQUEST_ID = "ctl00_MainContainer_gvCourseOpen";
 const TAKEN_TERM_ID = "ctl00_lblRegistration";
 const RESULTS_ID = "ctl00_MainContainer_gvRegisteredCourse";
 const WAIVED_ID = "ctl00_MainContainer_gvWaiVeredCourse";
@@ -23,7 +25,7 @@ const MAX_CAPTURE = 20_000;
 export const isUcam = url => /^https?:\/\/ucam\.uiu\.ac\.bd\//i.test(url ?? "");
 export const isUcamHome = url => isUcam(url) && /\/StudentHome\.aspx$/i.test(new URL(url).pathname);
 export const isPreAdvising = url => isUcam(url) && /\/PreAdvising\.aspx$/i.test(new URL(url).pathname);
-
+export const isOpenRequest = url => isUcam(url) && /\/CourseOpenRequestStudent\.aspx$/i.test(new URL(url).pathname);
 export const isCourseHistory = url => isUcam(url) && /\/StudentCourseHistory\.aspx$/i.test(new URL(url).pathname);
 
 const readRows = table => [...table.rows].map(row => ({ title: row.title, cells: [...row.cells].map(cellText) }));
@@ -57,21 +59,42 @@ export function readSchedule(doc) {
   };
 }
 
-/** Where Code, Title and Credits stand in a header row, or null when it is not the header of Taken Courses. */
-export function takenColumns(cells) {
+/** Where Code, Title and Credits stand in a header row, and which list of courses it heads, or null when it is neither. */
+export function advisingColumns(cells) {
   const find = pattern => cells.findIndex(cell => pattern.test(cell));
   const columns = { code: find(/\bcode\b/i), title: find(/\b(title|name)\b/i), credits: find(/\bcredits?\b/i) };
-  // The list of offered courses has the same columns, with an Action button and no Grade.
-  return columns.code < 0 || columns.title < 0 || find(/\bgrade\b/i) < 0 || find(/\baction\b/i) >= 0 ? null : columns;
+  if (columns.code < 0 || columns.title < 0) return null;
+  // Every list has these columns. Courses to take or request have an Action column, Taken Courses has a Grade instead.
+  const list = find(/\baction\b/i) >= 0 ? "offered" : find(/\bgrade\b/i) >= 0 ? "taken" : "";
+  return list ? { list, ...columns } : null;
 }
 
-const headerRow = table => [...table.rows].findIndex(row => takenColumns([...row.cells].map(cellText)));
+const rowColumns = row => advisingColumns([...row.cells].map(cellText));
 
-/** The Taken Courses table: by its id, or the first table with its header if UCAM ever renames it. */
-export function findTaken(doc) {
-  const table = doc.getElementById(TAKEN_ID)
-    ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && headerRow(item) >= 0);
-  return table && headerRow(table) >= 0 ? table : null;
+/** A list of courses: by its id, or the first table with its header if UCAM ever renames it. */
+function findList(doc, ids, list) {
+  const fits = table => [...table.rows].some(row => rowColumns(row)?.list === list);
+  const table = ids.map(id => doc.getElementById(id)).find(Boolean) ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && fits(item));
+  return table && fits(table) ? table : null;
+}
+
+export const findTaken = doc => findList(doc, [TAKEN_ID], "taken");
+/** The courses to choose from on Pre Advising, or to ask for on Course Open Request. */
+export const findOffered = doc => findList(doc, [OFFERED_ID, OPEN_REQUEST_ID], "offered");
+
+/** The rows under the header of a list: { columns, rows }. */
+function listRows(table) {
+  const rows = [...table.rows];
+  const header = rows.findIndex(rowColumns);
+  return { columns: rowColumns(rows[header]), rows: rows.slice(header + 1) };
+}
+
+/** The courses of a list with the cell of their title: [{ code, cell }]. No table gives []. */
+export function listedCourses(table) {
+  if (!table) return [];
+  const { columns, rows } = listRows(table);
+  return rows.filter(row => row.cells[columns.code] && row.cells[columns.title])
+    .map(row => ({ code: cellText(row.cells[columns.code]), cell: row.cells[columns.title] })).filter(({ code }) => code);
 }
 
 /** { status: "ok", kind: "plan", term, courses }, or { status: "signed-out" | "other-page" | "empty" }. */
@@ -81,12 +104,11 @@ export function readTaken(doc) {
     if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
     return { status: isPreAdvising(doc.location?.href) ? "empty" : "other-page" };
   }
-  const header = headerRow(table);
-  const columns = takenColumns([...table.rows[header].cells].map(cellText));
+  const { columns, rows } = listRows(table);
   const cell = (row, column) => column >= 0 && row.cells[column] ? cellText(row.cells[column]) : "";
   const taken = cleanTaken({
     term: parseTerm(doc.getElementById(TAKEN_TERM_ID)?.textContent),
-    courses: [...table.rows].slice(header + 1).map(row =>
+    courses: rows.map(row =>
       ({ code: cell(row, columns.code), title: cell(row, columns.title), credits: parseFloat(cell(row, columns.credits)) }))
   });
   return taken ? { status: "ok", kind: "plan", ...taken } : { status: "empty" };

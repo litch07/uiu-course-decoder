@@ -2,6 +2,7 @@
 import { normalizeCourse } from "../../shared/catalog.js";
 import { addToPlan, removeFromPlan } from "../../shared/course-plan.js";
 import { recordLabel } from "../../shared/course-records.js";
+import { examLabel as savedExamLabel, examOf, withoutExams } from "../../shared/exam-records.js";
 import { courseLabel, examLabel, examOverlap, slotText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { plural } from "../dom.js";
@@ -66,25 +67,38 @@ export async function requestAdd(code, list = "mine") {
   }
 }
 
-/** Removes one course (or all, when code is empty), with Undo. Asks first when saved class details would go too. */
+/** What the student should know before a course leaves This trimester: its class details and saved exams go too. */
+function removalWarning(targets, details, exams) {
+  if (targets.length > 1) {
+    const parts = [details.length && "class details of " + plural(details.length, "course"), exams.length && plural(exams.length, "saved exam")];
+    const text = parts.filter(Boolean).join(" and ");
+    return text && text[0].toUpperCase() + text.slice(1) + " are removed too.";
+  }
+  return [details.length && `Its class details (${details[0]}) are removed too.`,
+    exams.length && `It has a saved exam, which is removed too: ${savedExamLabel(exams[0])}.`].filter(Boolean).join(" ");
+}
+
+/** Removes one course (or all, when code is empty), with Undo. Asks first when saved class details or an exam would go too. */
 export async function requestRemove(code = "", list = "mine") {
   const { codes, add, remove, title } = LISTS[list];
   if (pending || !codes().length || (code && !codes().includes(code))) return;
   const targets = code ? [code] : codes();
   const details = list === "mine" ? targets.map(item => recordLabel(state.records.courses[item])).filter(Boolean) : [];
-  if (!code || details.length) {
+  const exams = list === "mine" ? targets.map(item => examOf(state.exams, item)).filter(Boolean) : [];
+  if (!code || details.length || exams.length) {
     const ok = await confirm({
       title: code ? `Remove ${code} from ${title}?` : `Remove all courses from ${title}?`,
       desc: code ? `This removes ${courseName(code) || "this course"} from ${title}.` : `This removes ${plural(targets.length, "course")} from ${title}.`,
-      warning: !details.length ? "" : code ? `Its class details (${details[0]}) are removed too.`
-        : `Class details of ${plural(details.length, "course")} are removed too.`,
+      warning: removalWarning(targets, details, exams),
       confirmLabel: code ? "Remove course" : "Remove all", tone: "danger"
     });
     if (!ok) return;
   }
   let removed;
+  const examsBefore = state.exams;
   try {
     removed = await update(() => remove(targets));
+    if (exams.length) await save({ [KEYS.examRecords]: withoutExams(examsBefore, targets) });
   } catch {
     showToast(`Could not update ${title}. Try again.`, "error");
     return;
@@ -94,6 +108,7 @@ export async function requestRemove(code = "", list = "mine") {
     run: async () => {
       try {
         await update(() => add(removed));
+        if (exams.length) await save({ [KEYS.examRecords]: examsBefore });
         showToast(code ? `${code} is back in ${title}` : `Your courses are back in ${title}`, "success");
       } catch { showToast("Could not restore. Try again.", "error"); }
     }

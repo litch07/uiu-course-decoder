@@ -1,7 +1,7 @@
 // Settings from storage and the lookups every part of the page script shares.
 import { cleanAliases } from "../shared/catalog.js";
 import { normalizeSection } from "../shared/course-records.js";
-import { cleanExams, examOf } from "../shared/exam-records.js";
+import { cleanExams, examOf, examText } from "../shared/exam-records.js";
 import { eligibility } from "../shared/eligibility.js";
 import { namesSection, pageClass } from "../shared/page-class.js";
 import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
@@ -21,6 +21,8 @@ export const settings = {
   showPrerequisites: false,
   showSectionClassroom: true,
   markMyCourses: true,
+  courseAlerts: true,
+  planned: [], // codes in Plan next
   program: "",
   records: {},
   exams: cleanExams(),
@@ -59,14 +61,20 @@ export function setAcademicRecord(record) {
   studied = null;
 }
 
-/** "Done", "You can take it." or what is missing, for UCAM and eLMS while prerequisites are shown. "" without My record. */
-export function recordStatus(course, doc) {
-  if (!settings.showPrerequisites || !hasRecord(academicRecord) || !isClassPage(doc.location)) return "";
+/** What My record says: { states, credits }, or null when it is empty. */
+export function studiedCourses() {
+  if (!hasRecord(academicRecord)) return null;
   if (!studied) {
     const states = courseStates(academicRecord, courses, aliases);
     studied = { states, credits: completedCredits(states) };
   }
-  return eligibility(course.key, course, studied.states, studied.credits).text;
+  return studied;
+}
+
+/** "Done", "You can take it." or what is missing, for UCAM and eLMS while prerequisites are shown. "" without My record. */
+export function recordStatus(course, doc) {
+  const record = settings.showPrerequisites && isClassPage(doc.location) ? studiedCourses() : null;
+  return record ? eligibility(course.key, course, record.states, record.credits).text : "";
 }
 
 export const hasCourses = () => Object.keys(courses).length > 0;
@@ -93,14 +101,25 @@ export function resolve(text) {
   };
 }
 
-/** What the card and Inline mode show for a course, depending on the popup toggles. */
-export function courseDetails(course) {
+const savedExam = data => examOf(settings.exams, data.cceKey) ?? examOf(settings.exams, data.cceAliasKey);
+
+/** The usual exam day and slot from the catalog. */
+function usualExam({ examDay, examSlot }) {
+  if (examDay.trim().toLowerCase() === "in-class") return "In-Class Evaluation";
+  return [examDay, examSlot && "Slot " + examSlot].filter(Boolean).join(", ");
+}
+
+/**
+ * What the card and Inline mode show for a course, depending on the popup toggles. A saved exam takes the place of the usual day
+ * and slot, unless the page shows another section of the course.
+ * data: the marker's data; cell: the table cell it is in, if any
+ */
+export function courseDetails(course, data, cell) {
   const details = { name: course.name, credits: course.credits || null, exam: null, prereq: null };
   if (settings.showExamInfo) {
-    if (course.examDay.trim().toLowerCase() === "in-class") details.exam = "In-Class Evaluation";
-    else if (course.examDay || course.examSlot) {
-      details.exam = [course.examDay, course.examSlot && "Slot " + course.examSlot].filter(Boolean).join(", ");
-    } else details.exam = "Schedule Pending / TBA";
+    const exam = savedExam(data);
+    const own = exam && namesSection(shownSection(data, cell), exam.section) !== false;
+    details.exam = examText(usualExam(course), own ? exam : null) || "Schedule Pending / TBA";
   }
   if (settings.showPrerequisites) {
     const codes = course.prerequisites.filter(code => code.toLowerCase() !== "none");
@@ -140,6 +159,9 @@ function sectionColumn(cell) {
 /** The section in the "Section" column of a table row, or undefined when it holds none or several. */
 export const sectionInRow = cell => normalizeSection(sectionColumn(cell)) || undefined;
 
+/** The section, or the text of the section column, that the page shows for a course. */
+const shownSection = (data, cell) => sectionFromSuffix(data.cceSuffix) || sectionFromSuffix(data.cceAliasSuffix) || sectionColumn(cell);
+
 /** The student has this course in My courses with a section or class times. */
 export function hasClass(key) {
   const record = settings.records[key];
@@ -160,16 +182,13 @@ export function sectionDetails(data, doc, cell) {
   return own.exam || own.yourSection ? { ...own, section: "", classes: [], next: "", soon: false, chip: "" } : null;
 }
 
-const savedExam = data => examOf(settings.exams, data.cceKey) ?? examOf(settings.exams, data.cceAliasKey);
-
 /** "section" when the page shows the student's own section of a course, "course" when only the course is known, or "". */
 export function ownCourse(data, cell) {
   if (!settings.markMyCourses) return "";
   const record = settings.records[data.cceKey] ?? settings.records[data.cceAliasKey];
   const exam = savedExam(data);
   if (!record && !exam) return "";
-  const shown = sectionFromSuffix(data.cceSuffix) || sectionFromSuffix(data.cceAliasSuffix) || sectionColumn(cell);
-  const same = namesSection(shown, record?.section || exam?.section);
+  const same = namesSection(shownSection(data, cell), record?.section || exam?.section);
   return same === false ? "" : same ? "section" : "course";
 }
 

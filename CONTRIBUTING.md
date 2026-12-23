@@ -126,10 +126,30 @@ Name the file by term code and program, such as `271-BSCSE-current.json`. Term c
 
 The validator rejects self-dependencies, duplicate prerequisites, and circular prerequisite chains.
 
-## Add an academic calendar
+## Academic calendars
 
-1. Copy the calendar table from [UIU’s academic calendar page](https://www.uiu.ac.bd/academics/calendar/) into `data/sources/`, named by term code and audience. Term codes are the two-digit year plus 1 for Spring, 2 for Summer, or 3 for Fall, so `271-ug.txt` is undergraduate Spring 2027 and `271-grad.txt` is graduate.
-2. Run the importer and read its warnings. They point out dates that do not match their weekday and lines it could not use. Fix the text file and run it again if something was misread.
+[Update academic calendars](.github/workflows/update-calendars.yml) runs every morning on GitHub. It reads [UIU’s academic calendar page](https://www.uiu.ac.bd/academics/calendar/), and commits a calendar to `data/` when UIU publishes or changes one. Each date is compared with its weekday, and the calendar must look like a trimester: one mid-term and one final exam period in the right order, a usual length, and no big jump from the version in use. A calendar is deleted one month after its last day.
+
+When something is unclear, that calendar stays as it is and one issue, **The academic calendar needs a look**, says what and why. It is updated while the problem lasts and closes by itself. If the check read UIU’s page correctly, run the workflow by hand from **Actions** and tick **Publish even if something needs a look**.
+
+To see what it would do, or to run it on your computer:
+
+```sh
+node scripts/update-calendars.js --check
+node scripts/update-calendars.js
+```
+
+To correct a mistake of UIU, edit the file in `data/calendar/` and update the data list. The workflow leaves it alone until UIU changes its page again.
+
+GitHub pauses scheduled workflows in a public repository after 60 days without activity. Open the workflow under **Actions** and select **Enable workflow** to start it again.
+
+### Convert a calendar by hand
+
+Use this when UIU’s page looks different and the script cannot read it.
+
+1. Copy the calendar table from the page into `data/sources/`, named by term code and audience. Term codes are the two-digit year plus 1 for Spring, 2 for Summer, or 3 for Fall, so `271-ug.txt` is undergraduate Spring 2027 and `271-grad.txt` is graduate.
+   When UIU has revised the calendar, also copy the last line of its PDF to the end of the text file, such as `Revised 01-24.10.26`. The extension shows students that date.
+2. Run the importer and read its remarks. They point out dates that do not match their weekday and lines it could not use. Fix the text file and run it again if something was misread.
 3. Update the data list, and commit the text file, the calendar, and `data/meta.json`.
 
 ```sh
@@ -149,8 +169,8 @@ The extension runs as ES modules straight from the repository root, with no buil
 | `catalog/` | The files the course catalog is made from, and a readable page per program. |
 | `courses.json` | The course catalog, made by `scripts/build-catalog.js`. Installed copies download it from `main` when its checksum changes. |
 | `data/programs.json`, `data/offerings.json` | Each program’s courses and trimester plan, and its newest list of offered courses. Made by the same script. |
-| `data/calendar/` | UIU’s academic calendars by trimester and audience, such as `263-ug.json`. Made by `scripts/import-calendar.js`. |
-| `data/sources/` | The calendar text copied from UIU’s website that those files are made from. |
+| `data/calendar/` | UIU’s academic calendars by trimester and audience, such as `263-ug.json`. Kept up to date by `scripts/update-calendars.js`. |
+| `data/sources/` | The text of UIU’s page that those files are made from. |
 | `data/aliases.json` | Old three-digit course codes and their current codes, from UIU’s Fall 2026 mid-term exam schedules. |
 | `data/meta.json` | The checksum of every data file and an optional announcement. Written by `scripts/build-meta.js`. |
 | `src/background/` | The service worker that loads the catalog, checks for new data, and registers the page scripts for enabled sites. |
@@ -158,7 +178,7 @@ The extension runs as ES modules straight from the repository root, with no buil
 | `src/popup/` | The popup page, with one module per screen in `views/` and its styles in `styles/`. |
 | `src/shared/` | Logic shared by the popup, the page scripts, and the tests, such as the catalog, class import, and timetable. |
 | `tests/` | Tests for `node --test`. |
-| `scripts/` | The catalog builder, the catalog and data validators, the calendar importer, the data list builder, the release build, and the website build. |
+| `scripts/` | The catalog builder, the catalog and data validators, the calendar updater and importer, the data list builder, the release build, and the website build. |
 
 ## Test an extension change
 

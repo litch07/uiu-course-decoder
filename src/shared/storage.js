@@ -18,6 +18,7 @@ export const KEYS = Object.freeze({
   showPrerequisites: "showPrerequisites",
   showSectionClassroom: "showSectionClassroom",
   markMyCourses: "markMyCourses",
+  courseAlerts: "courseAlerts",         // alerts on UCAM's course selection pages, on unless false
   eveningReminder: "eveningReminder",     // { on, time, shownOn }, see tomorrow.js
   theme: "themePreference",               // "system" | "light" | "dark"
   courseRecords: "courseRecords",         // My courses, see course-records.js
@@ -32,6 +33,8 @@ export const KEYS = Object.freeze({
 
 /** Text picked with "Decode course code", kept in chrome.storage.session until the popup reads it. */
 export const LOOKUP_KEY = "lookup";
+/** The view the popup opens with, such as "courses/exams", kept the same way. */
+export const OPEN_KEY = "open";
 
 export const DISPLAY_MODES = ["highlight", "tooltip", "inline"];
 

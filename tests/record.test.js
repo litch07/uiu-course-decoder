@@ -28,6 +28,20 @@ test("results: every kind of row gets its state, old codes under the current one
   assert.equal(attemptText(all["BDS 1201"].attempts[0]), "Spring 2025: I");
 });
 
+test("results: a withdrawn course is told apart and does not count as done", () => {
+  const cells = ["243", "PHY 2106", "Physics Laboratory", "1.00", "W", "0", "Withdraw"];
+  for (const attempts of [readAttempts([cells]), parseResults(cells.join("\t")).attempts, parseResults(cells.join(" ")).attempts]) {
+    assert.deepEqual(attempts, [{ term: "243", code: "PHY 2106", title: "Physics Laboratory", credits: 1, grade: "W", status: "withdrawn" }]);
+    const [item] = Object.values(courseStates(cleanAcademicRecord({ attempts })));
+    assert.deepEqual([stateLabel(item), attemptText(item.attempts[0])], ["Withdrawn", "Fall 2024: withdrawn"]);
+    assert.equal(completedCredits({ item }), 0);
+  }
+  const state = (...rows) => Object.values(courseStates(cleanAcademicRecord({ attempts: rows.map(([term, grade, status = ""]) => ({ term, code: "PHY 2106", grade, status })) })))[0].state;
+  assert.equal(state(["243", "W"]), "withdrawn", "records saved before had only the grade");
+  assert.equal(state(["243", "W"], ["251", "B"]), "done");
+  assert.equal(state(["243", "W"], ["251", "", "dropped"]), "dropped", "the later one");
+});
+
 test("results: columns are found by their names, and a renamed or missing one does no harm", () => {
   const moved = [["Course Status", "Grade", "Course ID", "Trimester", "Credit", "Course Name"], ["", "B-", "CSE 1110", "243", "1.00", "Intro"], ["Dp", "", "CSE 1112", "243", "1.00", "Lab"]];
   assert.deepEqual(readAttempts(moved).map(({ term, code, credits, grade, status }) => [term, code, credits, grade, status]),

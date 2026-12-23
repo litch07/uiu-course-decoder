@@ -1,5 +1,6 @@
 // The public data files on GitHub: data/meta.json lists them with their checksums.
 // Also decides which changes matter to the student and what the Home banner says.
+import { cleanNews, mergeNews, newsText } from "./academic-calendar.js";
 import { normalizeCourse, prerequisiteCodes } from "./catalog.js";
 import { guessProgram } from "./programs.js";
 import { isTerm } from "./term.js";
@@ -73,7 +74,7 @@ export const cleanFeed = value => ({
 
 /**
  * Stored messages for the Home banner:
- * update { changed, mine: [{ code, fields }], calendar: [event title], seen } and announcement { id, text, until, seen, dismissed }.
+ * update { changed, mine: [{ code, fields }], calendar: [news, see calendarNews], seen } and announcement { id, text, until, seen, dismissed }.
  */
 export function cleanNotice(value) {
   const { update, announcement } = isObject(value) ? value : {};
@@ -81,7 +82,7 @@ export function cleanNotice(value) {
     .map(item => ({ code: item.code, fields: item.fields.filter(field => typeof field === "string") }));
   return {
     update: isObject(update) ? { changed: Number(update.changed) || 0, mine, seen: update.seen === true,
-      calendar: (Array.isArray(update.calendar) ? update.calendar : []).filter(title => typeof title === "string") } : null,
+      calendar: cleanNews(update.calendar) } : null,
     announcement: text(announcement?.id) && text(announcement.text) && DATE.test(announcement.until)
       ? { id: announcement.id, text: announcement.text, until: announcement.until,
           seen: announcement.seen === true, dismissed: announcement.dismissed === true }
@@ -128,7 +129,7 @@ export function addUpdate(notice, { changed = 0, mine = [], calendar = [] }) {
   for (const { code, fields } of mine) merged.set(code, [...new Set([...(merged.get(code) || []), ...fields])]);
   return { ...notice, update: {
     changed: changed || old?.changed || 0, mine: [...merged].map(([code, fields]) => ({ code, fields })),
-    calendar: [...new Set([...(old?.calendar || []), ...calendar])], seen: false
+    calendar: mergeNews(old?.calendar || [], calendar), seen: false
   } };
 }
 
@@ -152,9 +153,6 @@ function mineText(mine) {
   return `${mine.length} of your courses changed: ${joinWords(rest ? [...shown, rest + " more"] : shown)}.`;
 }
 
-const calendarText = titles => "The academic calendar changed: " + titles.slice(0, 2).join(", ") +
-  (titles.length > 2 ? ` and ${titles.length - 2} more` : "") + ".";
-
 /**
  * What the Home banner shows, or null: changes to the student's courses and calendar, then an announcement, then other updates.
  * kind is "mine", "calendar", "announcement" or "general"; `unseen` lights the dot on the toolbar icon.
@@ -163,9 +161,9 @@ export function banner(notice, today = dateStamp()) {
   const { update, announcement } = notice;
   if (update?.mine.length) {
     return { kind: "mine", unseen: !update.seen,
-      text: [mineText(update.mine), update.calendar.length && calendarText(update.calendar)].filter(Boolean).join(" ") };
+      text: [mineText(update.mine), update.calendar.length && newsText(update.calendar)].filter(Boolean).join(" ") };
   }
-  if (update?.calendar.length) return { kind: "calendar", text: calendarText(update.calendar), unseen: !update.seen };
+  if (update?.calendar.length) return { kind: "calendar", text: newsText(update.calendar), unseen: !update.seen };
   if (announcement && !announcement.dismissed && today <= announcement.until) {
     return { kind: "announcement", text: announcement.text, unseen: !announcement.seen };
   }

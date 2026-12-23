@@ -1,6 +1,7 @@
 // The academic calendar of a trimester: when classes run, holidays, exam weeks and deadlines. Pure functions.
 //
-// data/calendar/<term>-<audience>.json: { schema, term, audience, source, events: [event] }
+// data/calendar/<term>-<audience>.json: { schema, term, audience, source, revised?, events: [event] }
+// revised: the date of UIU's latest revision, "2026-10-24". Without it UIU's first version is in use.
 // event: { from, to?, kind, title, note?, runs?, online?, tentative? }  dates are "2026-12-21"; `to` is for more than one day
 import { calendarAudience } from "./programs.js";
 import { isTerm, shiftTerm, termName, usualDates } from "./term.js";
@@ -29,11 +30,13 @@ export function checkCalendar(value) {
   if (value?.schema !== CALENDAR_SCHEMA || !isTerm(value.term) || !Array.isArray(value.events)) {
     throw new Error("The academic calendar is not in the expected format.");
   }
+  if (value.revised !== undefined && !isDate(value.revised)) throw new Error("The academic calendar has a revision date that is not valid.");
   const events = value.events.map(checkEvent).sort((a, b) => a.from.localeCompare(b.from));
   for (const kind of ["classes-begin", "final"]) {
     if (!events.some(event => event.kind === kind)) throw new Error(`The academic calendar has no "${kind}" event.`);
   }
-  return { schema: CALENDAR_SCHEMA, term: value.term, audience: String(value.audience ?? ""), source: String(value.source ?? ""), events };
+  return { schema: CALENDAR_SCHEMA, term: value.term, audience: String(value.audience ?? ""), source: String(value.source ?? ""),
+    ...(value.revised && { revised: value.revised }), events };
 }
 
 /** The stored calendars by term. Broken ones are left out. */
@@ -106,7 +109,7 @@ export function dayInfo(calendar, date) {
 /** One line about a day that is not a normal class day, or "". */
 export function dayNote({ kind, title, runs, online, tentative }) {
   if (!kind) return "";
-  if (kind === "makeup") return `${DAY_NAMES[runs]}'s classes${online ? ", online" : ""}`;
+  if (kind === "makeup") return `${DAY_NAMES[runs]}'s classes${online ? ", all online. No classes on campus" : ""}`;
   if (kind === "before" || kind === "after") return title;
   return "No classes: " + (kind === "suspended" ? "suspended by UIU" : title) + (tentative ? " (date may change)" : "");
 }
@@ -117,9 +120,69 @@ export const upcomingEvents = (calendar, today = dateStamp()) => (calendar?.even
 /** "Wed, 16 Dec" or "Sat, 5 Dec – Sat, 12 Dec" */
 export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + formatDate(to) : formatDate(from);
 
+/** "24 Oct 2026" */
+const fullDate = stamp => `${formatDate(stamp).split(", ")[1]} ${stamp.slice(0, 4)}`;
+
+/** Which calendar is in use: "Fall 2026, undergraduate. Revised by UIU on 24 Oct 2026." */
+export function calendarVersion(calendar, program = "") {
+  if (!calendarAudience(program)) return "The B.Pharm calendar is not in the extension.";
+  if (!calendar) return "Nothing for this trimester yet.";
+  if (calendar.outline) return `UIU's calendar for ${termName(calendar.term)} is not here yet.`;
+  return `${termName(calendar.term)}, ${calendar.audience === "grad" ? "graduate" : "undergraduate"}. ` +
+    (calendar.revised ? `Revised by UIU on ${fullDate(calendar.revised)}.` : "UIU's main version, not revised.");
+}
+
 /** Titles of events that were added, removed or moved between two versions of a calendar, leaving out past ones. */
 export function calendarChanges(before, after, today = dateStamp()) {
   const list = calendar => new Map(upcomingEvents(calendar, addDays(today, -1)).map(event => [JSON.stringify(event), event.title]));
   const [old, next] = [list(before), list(after)];
   return [...new Set([...[...next].filter(([key]) => !old.has(key)), ...[...old].filter(([key]) => !next.has(key))].map(([, title]) => title))];
+}
+
+/**
+ * What to tell the student after a download: [{ term, isNew, revised, titles }].
+ * before, after: calendars by term. isNew: UIU's calendar of a later trimester arrived. revised: the date of a new revision, or "".
+ * titles: the coming events that changed. The first download and another audience are not news.
+ */
+export function calendarNews(before, after, today = dateStamp()) {
+  const news = [];
+  for (const calendar of Object.values(after)) {
+    const { term, audience } = calendar;
+    const known = Object.values(before).filter(old => old.audience === audience).map(old => old.term);
+    if (!known.includes(term)) {
+      if (known.length && known.every(old => old < term)) news.push({ term, isNew: true, revised: "", titles: [] });
+      continue;
+    }
+    const titles = calendarChanges(before[term], calendar, today);
+    const revised = calendar.revised !== before[term].revised && upcomingEvents(calendar, today).length ? calendar.revised ?? "" : "";
+    if (titles.length || revised) news.push({ term, isNew: false, revised, titles });
+  }
+  return news;
+}
+
+const listTitles = titles => titles.slice(0, 2).join(", ") + (titles.length > 2 ? ` and ${titles.length - 2} more` : "");
+
+/** One message about calendar news. */
+export const newsText = news => news.map(({ term, isNew, revised, titles }) => {
+  const name = termName(term);
+  if (isNew) return `UIU's academic calendar for ${name} is here, with holidays, exam weeks and deadlines.`;
+  const what = revised ? `UIU revised the ${name} academic calendar on ${fullDate(revised)}` : `The ${name} academic calendar changed`;
+  return what + (titles.length ? ": " + listTitles(titles) : ". The dates ahead stay the same") + ".";
+}).join(" ");
+
+/** Stored news, cleaned. */
+export const cleanNews = value => (Array.isArray(value) ? value : []).filter(item => isTerm(item?.term)).map(({ term, isNew, revised, titles }) => ({
+  term, isNew: isNew === true, revised: isDate(revised) ? revised : "",
+  titles: (Array.isArray(titles) ? titles : []).filter(title => typeof title === "string")
+}));
+
+/** Unread news with newer news added: one entry for each trimester. */
+export function mergeNews(old, news) {
+  const merged = new Map(old.map(item => [item.term, item]));
+  for (const item of news) {
+    const known = merged.get(item.term);
+    merged.set(item.term, known ? { ...item, isNew: known.isNew, revised: item.revised || known.revised,
+      titles: [...new Set([...known.titles, ...item.titles])] } : item);
+  }
+  return [...merged.values()];
 }

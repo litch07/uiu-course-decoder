@@ -2,39 +2,46 @@
 import { calendarFileName, examEvents } from "../shared/calendar-events.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { downloadFile } from "../shared/download.js";
-import { examKindName } from "../shared/exam-records.js";
+import { examProgress, examsTitle } from "../shared/exam-records.js";
 import { findExams, readExams } from "../shared/examcon.js";
 import { buildIcs } from "../shared/ics.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 import { termName } from "../shared/term.js";
-import { placeBar } from "./page-bar.js";
+import { NOT_SAVED, placeBar } from "./page-bar.js";
 
-const NONE = "No exams found here.";
+const NONE = "No exam with a date and time was found in this table.";
+const ABOUT = "Keep your exam dates, times and rooms in the extension, or add them to your calendar.";
 
 async function read() {
   const { [KEYS.courseRecords]: mine, [KEYS.courses]: catalog = {} } = await chrome.storage.local.get([KEYS.courseRecords, KEYS.courses]);
-  return { catalog, records: readExams(document, { mine: cleanRecords(mine).order, catalog }) };
+  return { catalog, ...readExams(document, { mine: cleanRecords(mine).order, catalog }) };
 }
 
+/** "5 mid-term exams, Fall 2026" */
+const count = records => [`${records.exams.length} ${examsTitle(records).toLowerCase().replace(/s$/, records.exams.length === 1 ? "" : "s")}`,
+  termName(records.term)].filter(Boolean).join(", ");
+
 async function save() {
-  const { records } = await read();
+  const { records, skipped } = await read();
   if (!records.exams.length) return NONE;
   const saved = await chrome.runtime.sendMessage({ type: MESSAGES.saveExams, records });
-  const count = records.exams.length;
-  return saved?.ok ? `Saved ${count} ${count === 1 ? "exam" : "exams"}. Find them in UIU Course Decoder, on the Exams tab of My courses.` : "Could not save your exams. Try again.";
+  if (!saved?.ok) return NOT_SAVED;
+  const { over, text } = examProgress(records);
+  return [`Saved ${count(records)}.`, over ? `${text}.` : "", skipped ? `${skipped} without a date or time ${skipped === 1 ? "was" : "were"} left out.` : "",
+    "They are on the Exams tab of My courses."].filter(Boolean).join(" ");
 }
 
 async function download() {
   const { records, catalog } = await read();
   if (!records.exams.length) return NONE;
-  const name = ["UIU", examKindName(records), "exams", termName(records.term)].filter(Boolean).join(" ");
+  const name = ["UIU", examsTitle(records), termName(records.term)].filter(Boolean).join(" ");
   downloadFile(calendarFileName(records.term, records.kind), buildIcs(name, examEvents(records, code => catalog[code]?.name ?? "")), "text/calendar;charset=utf-8");
   await chrome.runtime.sendMessage({ type: MESSAGES.openCalendarGuide });
-  return "Downloaded. The guide shows how to add the file to your calendar.";
+  return `Downloaded ${count(records)}. The guide shows how to add the file to your calendar.`;
 }
 
 const showButtons = () => placeBar("cce-exams", findExams(document),
-  [{ label: "Save to UIU Course Decoder", run: save }, { label: "Add to calendar (.ics)", run: download }]);
+  [{ label: "Save my exams", run: save }, { label: "Add to calendar (.ics)", run: download }], ABOUT);
 
 /** The table can arrive after the page, once the student has signed in. */
 export function start() {

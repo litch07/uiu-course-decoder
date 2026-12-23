@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanExams, currentExams, daysLeft, examDays, nextExam } from "../src/shared/exam-records.js";
+import { cleanExams, daysLeft, examDays, examLabel, examOf, examProgress, examsTitle, examText, nextExam, withoutExams } from "../src/shared/exam-records.js";
 import { examColumns, longId, parseExam, parseNotice, pickRoom } from "../src/shared/examcon.js";
 import { KEYS, MESSAGES } from "../src/shared/storage.js";
 import { fixture, testService } from "./helpers.js";
@@ -71,20 +71,50 @@ test("saved exams hold no name or student ID", async () => {
   assert.equal(JSON.stringify(state[KEYS.examRecords]), saved, "a page without exams changes nothing");
 });
 
-test("saved exams stay until the day of the last one", () => {
+test("saved exams stay after the last one and say so", () => {
   const records = readPage({ id: notice.id });
-  assert.equal(currentExams(records, "2026-12-09").exams.length, 3);
-  assert.equal(currentExams(records, "2026-12-10").exams.length, 0);
+  const at = (day, hour) => examProgress(records, new Date(2026, 11, day, hour));
+  assert.deepEqual(at(3, 9), { over: false, text: "Next in 2 days" });
+  assert.deepEqual(at(5, 10), { over: false, text: "Next today" });
+  assert.deepEqual(at(5, 11), { over: false, text: "Next in 4 days · 2 of 3 left" });
+  assert.deepEqual(at(9, 16), { over: false, text: "Next today · 1 of 3 left" });
+  assert.deepEqual(at(24, 9), { over: true, text: "Over since Wed, 9 Dec" });
+  assert.deepEqual(examProgress(cleanExams()), { over: true, text: "" });
   assert.deepEqual(examDays(records).map(({ date, exams }) => [date, exams.length]), [["2026-12-05", 1], ["2026-12-09", 2]]);
-  assert.deepEqual(["2026-12-04", "2026-12-05", "2026-12-08", "2026-12-12"].map(date => daysLeft(date, "2026-12-05")), ["Done", "Today", "in 3 days", "in 7 days"]);
+  assert.deepEqual(["2026-12-04", "2026-12-05", "2026-12-08", "2026-12-12"].map(date => daysLeft(date, "2026-12-05")), ["Over", "Today", "in 3 days", "in 7 days"]);
   assert.equal(nextExam(records, new Date(2026, 11, 5, 10, 59)).code, "CSE 1111");
   assert.deepEqual([nextExam(records, new Date(2026, 11, 5, 11)).code, nextExam(records, new Date(2026, 11, 5, 11)).days], ["PHY 1101", 4]);
   assert.equal(nextExam(records, new Date(2026, 11, 9, 17)), null);
 });
 
+test("a saved exam takes the place of the usual day and slot until its day is over", () => {
+  const records = readPage({ id: notice.id });
+  const exam = examOf(records, "MATH 151");
+  assert.equal(examLabel(exam), "Mid-term on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 302");
+  assert.equal(examLabel(examOf(records, "PHY 1101")), "Mid-term on Wed, 9 Dec, 11:30 AM – 1:30 PM · Exam room by student ID");
+  assert.equal(examLabel({ ...exam, kind: "" }), "Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 302");
+  assert.equal(examText("Day 4, Slot T2", exam, "2026-12-09"), examLabel(exam));
+  assert.equal(examText("Day 4, Slot T2", exam, "2026-12-10"), "Day 4, Slot T2 · Mid-term was on Wed, 9 Dec");
+  assert.equal(examText("", exam, "2026-12-10"), "Mid-term was on Wed, 9 Dec");
+  assert.equal(examText("Day 4, Slot T2", examOf(records, "CSE 9999")), "Day 4, Slot T2");
+});
+
+test("one saved exam can be removed, also by another code of the course", () => {
+  const records = readPage({ id: notice.id });
+  const left = withoutExams(records, ["MATH 151"]);
+  assert.deepEqual([left.kind, left.term, left.exams.map(exam => exam.code)], ["midterm", "263", ["CSE 1111", "PHY 1101"]]);
+  assert.equal(records.exams.length, 3);
+  assert.equal(withoutExams(records, [""]).exams.length, 3);
+});
+
+test("a routine without a notice line is not called a mid-term", () => {
+  const { kind } = cleanExams({});
+  assert.deepEqual([kind, examsTitle({ kind }), examsTitle({ kind: "final" })], ["", "Exams", "Final exams"]);
+});
+
 test("broken saved exams are left out", () => {
   const good = { code: "CSE 1111", date: "2026-12-05", start: 540, end: 660 };
   const { exams, kind } = cleanExams({ kind: "constructor", exams: [good, null, { ...good, date: "soon" }, { ...good, start: 700 }, { ...good, code: "<b>" }] });
-  assert.deepEqual([exams.length, kind], [1, "midterm"]);
+  assert.deepEqual([exams.length, kind], [1, ""]);
   assert.deepEqual(cleanExams("x").exams, []);
 });

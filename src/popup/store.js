@@ -6,7 +6,7 @@ import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { cleanOfferings, cleanPrograms, OFFERINGS_FILE, PROGRAMS_FILE, termWord } from "../shared/curriculum.js";
 import { courseMark, eligibility, forProgram, missingCourses, reachedTrimesters } from "../shared/eligibility.js";
-import { currentExams, examsOn, nextExam } from "../shared/exam-records.js";
+import { cleanExams, examsOn, nextExam } from "../shared/exam-records.js";
 import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
 import { cleanProfile, guessProgram } from "../shared/programs.js";
 import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
@@ -30,7 +30,7 @@ export const state = {
   plan: cleanPlan(), // Plan next, with `draft` as its codes
   draft: [],
   calendar: null, // the academic calendar of the trimester in My courses, see pickCalendar
-  exams: currentExams(), // saved from UIU's exam site
+  exams: cleanExams(), // saved from UIU's exam site
   record: cleanAcademicRecord(), // results and courses marked as done
   states: {},     // what the record says about each course, see courseStates
   completed: 0,   // credits done
@@ -83,7 +83,7 @@ function apply(stored) {
   state.draft = state.plan.order;
   state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term, state.profile.program);
-  state.exams = currentExams(stored[KEYS.examRecords]);
+  state.exams = cleanExams(stored[KEYS.examRecords]);
   state.record = cleanAcademicRecord(stored[KEYS.academicRecord]);
   state.states = courseStates(state.record, state.catalog, state.aliases);
   state.completed = completedCredits(state.states);

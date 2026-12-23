@@ -1,15 +1,17 @@
 // Page script entry: reads settings, decorates the page and keeps it up to date.
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
+import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
-import { currentExams } from "../shared/exam-records.js";
+import { cleanExams } from "../shared/exam-records.js";
 import { cleanProfile } from "../shared/programs.js";
 import { cleanAcademicRecord } from "../shared/record.js";
 import { isHostEnabled } from "../shared/sites.js";
 import { KEYS } from "../shared/storage.js";
-import { isCourseHistory, isPreAdvising, isUcamHome } from "../shared/ucam-page.js";
+import { isCourseHistory, isOpenRequest, isPreAdvising, isUcamHome } from "../shared/ucam-page.js";
 import {
   isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
 } from "./decorate.js";
+import { removeCourseAlerts, showCourseAlerts } from "./course-alerts.js";
 import { hasCourses, setAcademicRecord, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
 import { addCaptureButton, removeCaptureButton } from "./ucam-capture.js";
@@ -121,8 +123,8 @@ function processQueue() {
   }
   for (const table of tables) refreshInlineTitles(table);
   queued.clear();
-  // Taking a course on the Pre Advising page redraws its table without a reload.
-  if (isPreAdvising(location.href)) showCaptureButton();
+  // Taking or requesting a course redraws the lists of the page without a reload.
+  if (hasAlerts()) showPageTools();
 }
 
 function queue(node) {
@@ -194,6 +196,8 @@ function applySettings(data) {
   settings.showPrerequisites = !!data[KEYS.showPrerequisites];
   settings.showSectionClassroom = data[KEYS.showSectionClassroom] !== false;
   settings.markMyCourses = data[KEYS.markMyCourses] !== false;
+  settings.courseAlerts = data[KEYS.courseAlerts] !== false;
+  settings.planned = cleanPlan(data[KEYS.draftCourses]).order;
   settings.program = cleanProfile(data[KEYS.studentProfile]).program;
   setAcademicRecord(cleanAcademicRecord(data[KEYS.academicRecord]));
   applyClasses(data);
@@ -203,7 +207,7 @@ function applySettings(data) {
 function applyClasses(data) {
   const records = cleanRecords(data[KEYS.courseRecords]);
   settings.records = records.courses;
-  settings.exams = currentExams(data[KEYS.examRecords]);
+  settings.exams = cleanExams(data[KEYS.examRecords]);
   settings.calendar = pickCalendar(cleanCalendars(data[KEYS.academicCalendars]), records.term, cleanProfile(data[KEYS.studentProfile]).program);
 }
 
@@ -224,7 +228,10 @@ function refreshAll() {
 
 const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
   KEYS.courseRecords, KEYS.examRecords, KEYS.academicCalendars, KEYS.showSectionClassroom, KEYS.markMyCourses, KEYS.studentProfile,
-  KEYS.academicRecord];
+  KEYS.academicRecord, KEYS.courseAlerts, KEYS.draftCourses];
+
+/** The UCAM pages where a student picks or requests courses. */
+const hasAlerts = () => isPreAdvising(location.href) || isOpenRequest(location.href);
 
 async function onStorageChange(changes, area) {
   if (area !== "local" || !chrome.runtime?.id) return;
@@ -240,7 +247,7 @@ async function onStorageChange(changes, area) {
       settings.enabled = enabled;
       if (enabled) redecorate = true;
       else { stopObserver(); for (const doc of documents()) undecorate(doc); }
-      showCaptureButton();
+      showPageTools();
     }
   }
   if (changes[KEYS.mode]) { settings.mode = value(KEYS.mode) || "highlight"; redecorate = true; }
@@ -256,16 +263,23 @@ async function onStorageChange(changes, area) {
   }
   if (changes[KEYS.academicRecord]) { setAcademicRecord(cleanAcademicRecord(value(KEYS.academicRecord))); refresh = true; }
   if (changes[KEYS.studentProfile]) { settings.program = cleanProfile(value(KEYS.studentProfile)).program; refresh = true; }
+  if (changes[KEYS.courseAlerts]) settings.courseAlerts = value(KEYS.courseAlerts) !== false;
+  if (changes[KEYS.draftCourses]) settings.planned = cleanPlan(value(KEYS.draftCourses)).order;
 
   if (!settings.enabled) return;
+  if (hasAlerts()) showPageTools();
   if (redecorate) decorateAll();
   else if (refresh) refreshAll();
 }
 
-function showCaptureButton() {
+/** The Load button on the UCAM pages that have one, and the course alerts where courses are picked. */
+function showPageTools() {
   const page = isUcamHome(location.href) ? "classes" : isPreAdvising(location.href) ? "plan" : isCourseHistory(location.href) ? "results" : "";
-  if (settings.enabled && window === window.top && page) addCaptureButton(page);
+  const shown = settings.enabled && window === window.top;
+  if (shown && page) addCaptureButton(page);
   else removeCaptureButton();
+  if (shown && hasAlerts() && hasCourses()) showCourseAlerts();
+  else removeCourseAlerts();
 }
 
 export async function start() {
@@ -278,5 +292,5 @@ export async function start() {
   settings.enabled = pageEnabled(data[KEYS.allowedSites] || []);
   chrome.storage.onChanged.addListener(onStorageChange);
   if (settings.enabled && hasCourses()) decorateAll();
-  showCaptureButton();
+  showPageTools();
 }

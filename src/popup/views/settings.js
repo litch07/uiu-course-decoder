@@ -1,4 +1,5 @@
 // Settings: theme, program, enabled websites, course data and About.
+import { calendarVersion } from "../../shared/academic-calendar.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { hasRecord } from "../../shared/record.js";
@@ -188,6 +189,7 @@ function row({ label, codes, details }) {
 function renderUpdates() {
   const { checkedAt, error, undone } = state.feed;
   if (!checking) $("#updateTime").textContent = checkedAt ? (error ? "Last successful check: " : "Last checked: ") + relativeTime(checkedAt).toLowerCase() : "Not checked yet";
+  $("#calendarInfo").textContent = calendarVersion(state.calendar, state.profile.program);
   $("#updateError").textContent = error;
   $("#updateError").hidden = !error || checking;
   const last = state.backup;
@@ -226,8 +228,9 @@ async function checkForUpdates() {
   $("#updateTime").textContent = "Checking…";
   $("#updateError").hidden = true;
   try {
-    const { changed } = await send({ type: MESSAGES.checkForUpdates });
-    showToast(changed ? "Course data updated: " + plural(changed, "course") + " changed" : "Your course data is up to date", "success");
+    const { changed, calendar } = await send({ type: MESSAGES.checkForUpdates });
+    const news = [changed && "Course data updated: " + plural(changed, "course") + " changed", calendar && "Academic calendar updated"].filter(Boolean);
+    showToast(news.join(". ") || "Your course data and calendar are up to date", "success");
   } catch {
     // renderUpdates shows the stored reason.
   } finally {

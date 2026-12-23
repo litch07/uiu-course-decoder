@@ -39,6 +39,7 @@ const CLEAN = {
   [KEYS.showPrerequisites]: yesNo,
   [KEYS.showSectionClassroom]: yesNo,
   [KEYS.markMyCourses]: yesNo,
+  [KEYS.courseAlerts]: yesNo,
   [KEYS.allowedSites]: value => Array.isArray(value)
     ? [...new Set(value.filter(site => typeof site === "string").map(normalizeSiteInput).filter(Boolean))].slice(0, 100) : undefined,
   [KEYS.eveningReminder]: value => isObject(value) ? cleanReminder(value) : undefined

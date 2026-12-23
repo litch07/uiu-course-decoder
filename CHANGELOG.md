@@ -7,7 +7,7 @@
 - **Import my classes** loads this trimester’s courses, sections, and class times: from UCAM with one click, from the registration PDF (which adds the rooms), or by pasting the routine. You review the changes before they are saved, and can undo them.
 - The new **My courses** has three tabs. **This trimester** shows each course with its class times, room, faculty, and note. **Exams** keeps your real dates and rooms from UIU’s exam site, and shows the usual exam days until you save them. **Plan next** checks credits and exam clashes for the courses you want to take next.
 - **Load from UCAM** in **Plan next** takes the courses you picked on UCAM’s Pre Advising page. You review them first, courses you added yourself stay, and you can undo it.
-- **Timetable** shows any week, with holidays, exam weeks, and make-up days from UIU’s academic calendar. Open it in a tab to see the whole week. Overlapping classes are pointed out. No classes are shown before the trimester starts, even while its calendar is not published yet.
+- **Timetable** shows any week, with holidays, exam weeks, and make-up days from UIU’s academic calendar. It names the calendar in use and says whether UIU revised it, and days with online classes only say so. Open it in a tab to see the whole week. Overlapping classes are pointed out. No classes are shown before the trimester starts, even while its calendar is not published yet.
 - Home and **My courses** show your next class and its room.
 - The **Tomorrow** card on Home names your first class and room, exams, holidays, make-up days, and deadlines that are close. **Settings → Evening reminder** sends the same as one notification a day, at a time you choose.
 - **Save as image** on the timetable makes a picture of your week for your lock screen or to share, in light or dark.
@@ -16,9 +16,10 @@
 
 ### Exams and your calendar
 
-- On UIU’s exam site, **Save to UIU Course Decoder** keeps your exams in the extension with their dates, times, and your own room. The list is deleted the day after your last exam. Your name, ID, and password are never saved.
+- On UIU’s exam site, **Save my exams** keeps your exams in the extension with their dates, times, and your own room, and opens the **Exams** tab. It says whether they are the mid-terms or the finals and marks the ones that are over. You can remove one exam or all of them. Your name, ID, and password are never saved.
 - On an exam day, Today and the timetable show your exams and rooms instead of classes, and Home names the next one.
-- Your saved exam dates, times, and rooms also show on UCAM, eLMS, and exam routines in Google Sheets.
+- Your courses show the saved exam date, time, and room in place of the usual day and slot, in **My courses**, on course details, and wherever codes are decoded.
+- Removing a course from **This trimester** warns you about its saved exam, which is removed with it. **Undo** brings both back.
 - **Add to my calendar** makes a calendar file with your classes, exams, and academic dates, with reminders for exams and deadlines. A guide shows how to add it to Google, Apple, Outlook, and Samsung calendars.
 
 ### Your program by trimester
@@ -29,10 +30,12 @@
 
 ### Your record and what to take next
 
-- **My record** loads your results from UCAM’s Course History page and shows what is done, running, failed, or dropped, with your completed credits. Your results stay on your device, and you can delete them in Settings.
+- **My record** loads your results from UCAM’s Result History page and shows what is done, running, failed, withdrawn, or dropped, with your completed credits. Your results stay on your device, and you can delete them in Settings.
 - **Missing courses by trimester** lists the courses of your program up to your current trimester that you have not done yet. You can also tick courses as done by hand.
 - Search results, course details, the roadmap, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
 - **Plan next** suggests courses you can take and points out a planned course with a missing prerequisite.
+- **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. **Hide alerts** on the page turns them off.
+- **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
 
 ### Backup
 
@@ -48,7 +51,7 @@
 ### Automatic course data updates
 
 - Course data and the academic calendar now update by themselves: the extension checks GitHub when the browser starts and every 12 hours, downloads a file only when it changed, and checks it before use. Your own courses and edits stay on top. If a new prerequisite and one of your own would lead in a circle, the shared ones are used and Home tells you.
-- Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses** or a date in the academic calendar, and for announcements. The toolbar icon shows a dot until you have seen it.
+- Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses** or a date in the academic calendar, when UIU revises the calendar or the next trimester’s calendar arrives, and for announcements. The toolbar icon shows a dot until you have seen it.
 - **Settings → Course data** shows the last check and the last update, with **Check now**, **See what changed**, and **Undo**.
 - The catalog is now kept as one file per department and one per program, with [readable pages](catalog/README.md) that show each program’s courses by trimester and category and what is offered.
 - Added INT 4399, the internship or project course of the BBA program.

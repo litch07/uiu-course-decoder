@@ -50,7 +50,7 @@ function missingSection(key, rows) {
   const note = [
     degree && program.credits && degree !== program.credits
       && `UCAM lists ${degree} credits for your degree and this plan has ${program.credits}, so your batch may follow another plan. Check with your department.`,
-    progress.courses.some(code => state.states[code]) && "Failed and dropped courses, and grades such as I or W, count as not done."
+    progress.courses.some(code => state.states[code]) && "Failed, withdrawn and dropped courses, and grades such as I, count as not done."
   ].filter(Boolean).join(" ");
   return h("section", { class: "plan-section missing-section", "aria-label": "Missing courses" },
     h("h3", { class: "plan-head", text: progressText(progress) }), note ? h("p", { class: "plan-note", text: note }) : null,

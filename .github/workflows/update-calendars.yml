@@ -1,0 +1,74 @@
+# Reads UIU's academic calendar page every day. New and changed calendars are checked and committed, and calendars that ended more
+# than a month ago are deleted. What the checks cannot settle goes into one GitHub issue, and nothing is changed until it is solved.
+name: Update academic calendars
+
+on:
+  schedule:
+    - cron: '23 3 * * *' # 9:23 AM in Dhaka
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if something needs a look (see the open issue first)
+        type: boolean
+        default: false
+  # After a change to the scripts: only shows whether UIU's page can be read. Nothing is written.
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/update-calendars.yml'
+      - 'scripts/*calendar*'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: academic-calendars
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Try to read UIU's page
+        if: github.event_name == 'push'
+        run: node scripts/update-calendars.js --check
+
+      - name: Update the calendars
+        id: update
+        if: github.event_name != 'push'
+        env:
+          REPORT: ${{ runner.temp }}/problems.md
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: node scripts/update-calendars.js --report "$REPORT" $FORCE
+
+      - name: Check the data and run the tests
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          node scripts/validate-data.js
+          node --test
+
+      - name: Publish
+        if: steps.update.outputs.changed == 'true'
+        env:
+          MESSAGE: ${{ steps.update.outputs.message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "$MESSAGE"
+          git push
+
+      - name: Open, update or close the issue
+        if: always() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/problems.md
+          FAILED: ${{ job.status == 'failure' }}
+          OWNER: ${{ github.repository_owner }}
+        run: bash scripts/calendar-issue.sh

@@ -14,9 +14,9 @@ import { openUcam, readUcam } from "../ui/ucam.js";
 
 const PROBLEMS = {
   "no-access": "Allow access to UCAM to load your courses, or add them by search in Plan next.",
-  "not-open": "UCAM is not open. Press Open UCAM, sign in, open Pre Advising, then press Load.",
+  "not-open": "UCAM is not open. Press Open UCAM, sign in, open Registration, Registration, Pre Advising (New course), then press Load.",
   "signed-out": "Sign in to UCAM first, then press Load again.",
-  "other-page": "Open Pre Advising in UCAM, then press Load again.",
+  "other-page": "In UCAM, open Registration, Registration, Pre Advising (New course). Then press Load again.",
   empty: "UCAM shows no taken courses. The page may be closed outside pre-advising. Your plan here is unchanged.",
   failed: "Could not read the UCAM page. Reload it and try again."
 };

@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { checkCalendar } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { namesSection, pageClass } from "../src/shared/page-class.js";
@@ -9,8 +7,9 @@ import { IMAGE_SHAPES, imageLayout } from "../src/shared/timetable-image.js";
 import {
   changedReminder, cleanReminder, DEFAULT_REMINDER_TIME, nextReminder, reminderDue, tomorrowBrief
 } from "../src/shared/tomorrow.js";
+import { fallCalendar } from "./helpers.js";
 
-const calendar = checkCalendar(JSON.parse(readFileSync(new URL("../data/calendar/263-ug.json", import.meta.url), "utf8")));
+const calendar = fallCalendar();
 const courses = {
   "CSE 3711": cleanRecord({ section: "E", meetings: [{ day: "Sat", start: 831, end: 910, room: "328" }, { day: "Tue", start: 831, end: 910, room: "330" }] }),
   "CSE 3421": cleanRecord({ section: "B", meetings: [{ day: "Sat", start: 510, end: 590, room: "501" }, { day: "Tue", start: 510, end: 590, room: "501" }] })
@@ -34,7 +33,7 @@ test("tomorrow: one class", () => {
 
 test("tomorrow: 4 Nov, a make-up day runs Saturday's classes online", () => {
   assert.deepEqual(texts("2026-11-04"), [
-    "Saturday's classes, online", "2 classes, first at 8:30 AM: Software Engineering, Online",
+    "Saturday's classes, all online. No classes on campus", "2 classes, first at 8:30 AM: Software Engineering, Online",
     "Last day to apply for Grade Change of a course (if any) of Summer 2026 Trimester: today"
   ]);
 });
@@ -82,10 +81,10 @@ test("pages: a saved exam is shown as an exam room, only for the student's secti
   const exam = exams.exams[0];
   assert.equal(pageClass(undefined, "", now, calendar, exam), null); // its day is over
   const early = new Date(2026, 11, 1, 10, 0);
-  assert.equal(pageClass(undefined, "", early, calendar, exam).exam, "Sat, 5 Dec, 2:30 PM · Exam room 403");
+  assert.equal(pageClass(undefined, "", early, calendar, exam).exam, "Sat, 5 Dec, 2:30 – 4:30 PM · Exam room 403");
   assert.deepEqual(pageClass(undefined, "B", early, calendar, exam),
     { section: "B", yourSection: "A", classes: [], next: "", soon: false, chip: "", exam: "" });
-  assert.equal(pageClass(courses["CSE 3711"], "E", early, calendar, exams.exams[1]).exam, "Wed, 9 Dec, 9:00 AM · Exam room by student ID");
+  assert.equal(pageClass(courses["CSE 3711"], "E", early, calendar, exams.exams[1]).exam, "Wed, 9 Dec, 9:00 – 11:00 AM · Exam room by student ID");
 });
 
 test("pages: the section column of an exam routine", () => {

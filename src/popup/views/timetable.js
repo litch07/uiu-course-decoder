@@ -1,6 +1,6 @@
 // Timetable: a week of classes with holidays, exam weeks and make-up days, and the dates that are coming up.
 // The popup shows one day at a time. In a browser tab the whole week is shown as a grid.
-import { dayInfo, dayNote, eventDates, isFullCalendar, upcomingEvents } from "../../shared/academic-calendar.js";
+import { calendarVersion, dayInfo, dayNote, eventDates, isFullCalendar, upcomingEvents } from "../../shared/academic-calendar.js";
 import { calendarAudience } from "../../shared/programs.js";
 import { termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from "../../shared/time.js";
@@ -97,6 +97,7 @@ function renderGrid(dates) {
 function renderDates() {
   const events = upcomingEvents(state.calendar).filter(event => event.kind !== "grades");
   $("#datesCard").hidden = !events.length;
+  $("#datesVersion").textContent = calendarVersion(state.calendar, state.profile.program);
   $("#datesList").replaceChildren(...events.map(event => h("li", {},
     h("span", { class: "date-when", text: eventDates(event) }),
     h("span", { class: "date-what" }, h("strong", { text: event.title }), event.note ? h("span", { text: event.note }) : null))));

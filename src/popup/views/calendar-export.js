@@ -2,7 +2,7 @@
 import { isFullCalendar } from "../../shared/academic-calendar.js";
 import { calendarFileName, classEvents, dateEvents, examEvents } from "../../shared/calendar-events.js";
 import { downloadFile } from "../../shared/download.js";
-import { examKindName } from "../../shared/exam-records.js";
+import { examProgress, examsTitle } from "../../shared/exam-records.js";
 import { buildIcs } from "../../shared/ics.js";
 import { termName } from "../../shared/term.js";
 import { dateStamp } from "../../shared/time.js";
@@ -29,9 +29,10 @@ function classesPart() {
 
 function examsPart() {
   const events = examEvents(state.exams, courseName, dateStamp());
-  return { name: "exams", title: "Exams", events, about: events.length
-    ? `${plural(events.length, examKindName(state.exams).toLowerCase() + " exam")} with your room. Reminders 1 day and 2 hours before.`
-    : "Save your exams from UIU's exam site first." };
+  const title = examsTitle(state.exams);
+  return { name: "exams", title, events, about: events.length
+    ? `${plural(events.length, "exam")} with your room. Reminders 1 day and 2 hours before.`
+    : state.exams.exams.length ? examProgress(state.exams).text + "." : "Save your exams from UIU's exam site first." };
 }
 
 function datesPart() {

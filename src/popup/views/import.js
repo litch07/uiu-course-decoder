@@ -1,11 +1,13 @@
 // Import a class routine: choose a source, then review what changes before it is saved.
 import { normalizeCourse } from "../../shared/catalog.js";
 import { meetingLines, recordRooms } from "../../shared/course-records.js";
+import { examLabel, examOf } from "../../shared/exam-records.js";
 import { pdfLines } from "../../shared/pdf-text.js";
 import { parseRegistration } from "../../shared/registration-pdf.js";
 import { mergeRoutine, parseRoutine } from "../../shared/routine-import.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { guessTerm, shiftTerm, termName } from "../../shared/term.js";
+import { dateStamp } from "../../shared/time.js";
 import { classClashes } from "../../shared/timetable.js";
 import { isUcamHome } from "../../shared/ucam-page.js";
 import { $, $$, arrowKeys, h, pickFile, plural } from "../dom.js";
@@ -58,14 +60,17 @@ function merged() {
   return { routine, ...mergeRoutine(state.records, routine, { source: review.source, removeMissing: $("#importRemove").checked }) };
 }
 
-function notes({ courses, records, replaces, routine }) {
+function notes({ courses, records, missing, replaces, routine }) {
   const unknown = courses.filter(course => !state.catalog[course.code]).map(course => course.code);
   const noTime = courses.filter(({ record }) => !record.meetings.length && !record.group && record.section !== "X").map(course => course.code);
+  // Exams of an earlier trimester are no surprise, so only the ones still ahead are named.
+  const leaving = missing.filter(code => !records.courses[code]).map(code => examOf(state.exams, code)).filter(exam => exam && exam.date >= dateStamp());
   const noRoom = courses.some(({ record }) => record.meetings.length && !recordRooms(record).length);
   return [
     replaces && [`This replaces your ${termName(replaces)} courses with ${termName(routine.term)}.`, "warn"],
     unknown.length && [`Not in the course catalog: ${unknown.join(", ")}. ${unknown.length === 1 ? "It is" : "They are"} saved without exam or prerequisite details.`, "warn"],
     ...classClashes(records.courses).map(clash => [clashText(clash), "warn"]),
+    ...leaving.map(exam => [`${exam.code} leaves My courses, but its exam is saved: ${examLabel(exam)}. If you dropped it, remove the exam on the Exams tab too.`, "warn"]),
     noTime.length && [`No class time found for ${noTime.join(", ")}.`, "warn"],
     noRoom && ["UCAM's class routine has no rooms. Your registration PDF adds them, or you can type them later.", ""]
   ].filter(Boolean);

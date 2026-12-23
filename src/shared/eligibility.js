@@ -33,7 +33,7 @@ export function eligibility(code, course, states, credits) {
   const needs = open.filter(item => !running.includes(item));
   const minimum = creditMinimum(prerequisiteNote);
   const short = minimum !== null && credits < minimum;
-  const again = own ? { failed: "Failed before. ", dropped: "Dropped before. " }[own.state] ?? "" : "";
+  const again = own ? { failed: "Failed before. ", withdrawn: "Withdrawn before. ", dropped: "Dropped before. " }[own.state] ?? "" : "";
   // A note that is nothing but the credit rule was checked here.
   const checked = minimum !== null && /^(?:minimum|at least)\b[^.;]*\.?$/i.test(prerequisiteNote);
   const more = prerequisiteNote && !checked ? " Check its additional requirements too." : "";
@@ -57,7 +57,7 @@ export function forProgram(course, program) {
   return Array.isArray(variant?.prerequisites) ? { ...course, prerequisites: variant.prerequisites } : course;
 }
 
-/** What a course list shows beside a course: a failed or dropped course says so before anything else. */
+/** What a course list shows beside a course: a failed, withdrawn or dropped course says so before anything else. */
 export function courseMark(code, course, states, credits) {
   const own = states[code];
   if (own) return { kind: own.state, label: stateLabel(own) };

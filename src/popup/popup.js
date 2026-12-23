@@ -1,12 +1,13 @@
 // Popup entry point: builds shared controls, registers the views and opens the first one.
 import { codeInText } from "../shared/catalog.js";
 import { PROGRAM_GROUPS } from "../shared/programs.js";
-import { KEYS, LOOKUP_KEY } from "../shared/storage.js";
+import { KEYS, LOOKUP_KEY, OPEN_KEY } from "../shared/storage.js";
 import { $$, h } from "./dom.js";
 import * as router from "./router.js";
 import { load, state, subscribe } from "./store.js";
 import { setupToast } from "./ui/toast.js";
 import { add, setupAdd } from "./views/add.js";
+import { advisingSheet, setupAdvisingSheet } from "./views/advising-sheet.js";
 import { calendarExport, setupCalendarExport } from "./views/calendar-export.js";
 import { calendarGuide, setupCalendarGuide } from "./views/calendar-guide.js";
 import { catalog, setupCatalog } from "./views/catalog.js";
@@ -50,10 +51,10 @@ function setupNavigation() {
   });
 }
 
-/** Text picked with "Decode course code" on a page. Read once. */
-async function takeLookup() {
-  const { [LOOKUP_KEY]: text } = await chrome.storage.session.get(LOOKUP_KEY);
-  if (text) await chrome.storage.session.remove(LOOKUP_KEY);
+/** What the background worker left for the popup it opens. Read once. */
+async function take(key) {
+  const { [key]: text } = await chrome.storage.session.get(key);
+  if (text) await chrome.storage.session.remove(key);
   return text?.trim() ?? "";
 }
 
@@ -77,6 +78,7 @@ async function start() {
   router.register("plan-import", planImport);
   router.register("record", record);
   router.register("record-import", recordImport);
+  router.register("advising-sheet", advisingSheet);
   router.register("settings", settings);
   setupHome();
   setupCatalog();
@@ -91,6 +93,7 @@ async function start() {
   setupPlanImport();
   setupRecord();
   setupRecordImport();
+  setupAdvisingSheet();
   setupAdd();
   setupSettings();
 
@@ -100,8 +103,8 @@ async function start() {
     if (keys.has(KEYS.theme)) applyTheme(state.theme);
     router.refresh(keys);
   });
-  const [view, tab] = location.hash.slice(1).split("/"); // "#import/pdf"
-  const lookup = await takeLookup();
+  const [view, tab] = (location.hash.slice(1) || await take(OPEN_KEY)).split("/"); // "#import/pdf"
+  const lookup = await take(LOOKUP_KEY); // text picked with "Decode course code" on a page
   const code = codeInText(lookup, state.catalog, state.aliases);
   await router.go(state.welcomeDismissed || view || lookup ? "home" : "welcome", { query: code ? "" : lookup }, { root: true });
   if (code) await router.go("details", { code });

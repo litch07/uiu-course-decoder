@@ -544,6 +544,11 @@
           <span class="action-copy"><strong>My record</strong><span id="recordCardText"></span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
+        <button type="button" class="card action-card" id="sheetCard" data-open="advising-sheet" hidden>
+          <svg class="icon lead"><use href="#i-doc"/></svg>
+          <span class="action-copy"><strong>Advising sheet</strong><span>Your planned courses as a table to print</span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
         <div id="savedExams" class="routine"></div>
         <button type="button" class="card action-card" id="examsCalendar" data-open="calendar-export" hidden>
           <svg class="icon lead"><use href="#i-calendar"/></svg>
@@ -722,6 +727,7 @@
       </button>
       <section class="card dates-card" id="datesCard" aria-labelledby="datesTitle">
         <h2 id="datesTitle">Academic calendar</h2>
+        <p class="hint" id="datesVersion"></p>
         <ul id="datesList" role="list"></ul>
         <p class="hint">From UIU's academic calendar. UIU can change dates; its website has the latest.</p>
       </section>
@@ -827,7 +833,7 @@
         <p class="hint">Reads the Taken Courses table on UCAM's Pre Advising page: codes, titles and credits. Nothing else on the page is used, and nothing is changed in UCAM.</p>
         <ol class="steps">
           <li>Open UCAM and sign in there yourself.</li>
-          <li>Open Pre Advising from the UCAM menu.</li>
+          <li>In the menu, open <strong>Registration</strong>, then the <strong>Registration</strong> list, then <strong>Pre Advising (New course)</strong>.</li>
           <li>Come back here and press Load.</li>
         </ol>
         <div class="form-actions">
@@ -882,6 +888,17 @@
     </div>
   </section>
 
+  <section class="view sheet-view" data-view="advising-sheet" aria-label="Advising sheet" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Advising sheet</h1><p>Made on this device, never sent anywhere</p></div>
+    </header>
+    <div class="body">
+      <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print or save as PDF</button>
+      <article class="card sheet" id="sheet"></article>
+    </div>
+  </section>
+
   <section class="view import-view" data-view="record-import" aria-label="Load my results" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
@@ -889,10 +906,10 @@
     </header>
     <div class="body" id="resultsStart">
       <section class="card form-card" aria-label="Load from UCAM">
-        <p class="hint">Reads the results table on UCAM's Course History page, your program, batch and degree credits. Your name, ID, photo and CGPA are not read.</p>
+        <p class="hint">Reads the results table on UCAM's Result History page, your program, batch and degree credits. Your name, ID, photo and CGPA are not read.</p>
         <ol class="steps">
           <li>Open UCAM and sign in there yourself.</li>
-          <li>Open Course History from the UCAM menu.</li>
+          <li>In the menu, open <strong>Registration</strong>, then the <strong>My View</strong> list, then <strong>Result History</strong>.</li>
           <li>Come back here and press Load.</li>
         </ol>
         <div class="form-actions">
@@ -904,7 +921,7 @@
       <details class="fold">
         <summary><span>Paste the table instead</span><svg class="icon"><use href="#i-expand"/></svg></summary>
         <div class="fold-body">
-          <label class="hint" for="resultsText">Copy the results table on Course History and paste it here.</label>
+          <label class="hint" for="resultsText">Copy the results table on Result History and paste it here.</label>
           <textarea class="input routine-text" id="resultsText" spellcheck="false" placeholder="251&#9;CSE 1111&#9;Structured Programming Language&#9;3.00&#9;B+"></textarea>
           <button type="button" class="btn btn-secondary" id="resultsReadBtn">Read my results</button>
         </div>
@@ -985,7 +1002,8 @@
 
       <section class="card settings-card" aria-labelledby="dataTitle">
         <h2 id="dataTitle"><svg class="icon"><use href="#i-sync"/></svg>Course data</h2>
-        <p class="hint">New course data is checked and installed automatically. Your own courses and edits stay saved.</p>
+        <p class="hint">New course data and academic calendars are checked and installed automatically. Your own courses and edits stay saved.</p>
+        <p class="hint"><strong>Academic calendar:</strong> <span id="calendarInfo"></span></p>
         <div class="update-row">
           <span class="hint small" id="updateTime" role="status" aria-live="polite">Not checked yet</span>
           <button type="button" class="btn btn-accent-soft btn-small" id="updateBtn"><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>

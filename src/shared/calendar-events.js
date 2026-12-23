@@ -34,7 +34,7 @@ export function classEvents(courses, calendar, nameOf, from = dateStamp()) {
     for (const { code, section, start, end, room, online } of classesOn(courses, date, calendar)) {
       events.push({
         id: `class-${calendar.term}-${slug(code)}-${date}`, title: [code, nameOf(code)].filter(Boolean).join(" "),
-        date, start, end, place: online ? "Online" : room && roomLabel(room), note: section && "Section " + section
+        date, start, end, place: online ? "Online" : room && roomLabel(room), note: [section && "Section " + section, online && "Online class, not on campus"].filter(Boolean).join(". ")
       });
     }
   }

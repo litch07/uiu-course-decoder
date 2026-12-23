@@ -13,7 +13,7 @@ const TITLE_ATTR = "data-cce-title";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION", "CODE", "PRE",
   "KBD", "SAMP", "MATH", "CANVAS", "IFRAME", "OBJECT", "EMBED", "HEAD", "META", "LINK", "TITLE"]);
 /** Labels this script adds beside codes. They are never decorated themselves. */
-const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note";
+const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note, .cce-alerts, .cce-alert-list";
 const SUFFIX = /^\s*\([A-Z0-9]{1,5}\)/i;
 
 export function shouldSkipElement(element) {
@@ -328,7 +328,7 @@ function decorateSplitExamCode(first, last) {
   marker.dataset.cceKey = course.key;
   marker.dataset.cceMatch = matched;
   marker.className = wrapClass(settings.mode);
-  if (settings.mode === "inline") prepareInlineLayout(marker, parent, courseDetails(course));
+  if (settings.mode === "inline") prepareInlineLayout(marker, parent, courseDetails(course, marker.dataset, parent.closest("td, th")));
   else if (!parent.closest(INTERACTIVE)) marker.tabIndex = 0;
   const range = doc.createRange();
   range.setStartBefore(first);
@@ -436,7 +436,7 @@ export function processTextNode(textNode) {
         if (presentation?.alias) wrap.dataset.cceAlias = "1";
         if (presentation?.omitName) wrap.dataset.cceOmitName = "1";
         if (suffix) wrap.dataset.cceOriginal = match[0] + suffix;
-        const details = courseDetails(course);
+        const details = courseDetails(course, wrap.dataset, parent.closest("td, th"));
         prepareInlineLayout(wrap, parent, details);
         buildInlineContent(match[0], details, wrap);
         previousHadRows = !!wrap.querySelector(".cce-inline-row");
@@ -523,7 +523,7 @@ export function refreshDecorations(doc) {
   for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
     const course = wrap.dataset.cceKey && resolve(wrap.dataset.cceKey);
     if (!course || !wrap.classList.contains("cce-inline") || wrap.hasAttribute("data-cce-split-code")) continue;
-    const details = courseDetails(course);
+    const details = courseDetails(course, wrap.dataset, wrap.closest("td, th"));
     prepareInlineLayout(wrap, wrap.parentElement, details);
     buildInlineContent(wrap.dataset.cceMatch, details, wrap);
   }

@@ -17,7 +17,7 @@ import { nextClass, nextClassLabel } from "./timetable.js";
  *   next         "Today, 1:51 PM · Room 328", or ""
  *   soon         the next class is today or tomorrow
  *   chip         "E · 328" for table cells: the room of the next class, and the section when the page doesn't print it
- *   exam         "Wed, 9 Dec, 2:30 PM · Exam room 309" until the exam day is over, or ""
+ *   exam         "Mid-term on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 309" until the exam day is over, or ""
  */
 export function pageClass(record, pageSection = "", now = new Date(), calendar = null, exam = null) {
   const saved = record?.section || exam?.section || "";

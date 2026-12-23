@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { readCalendarText } from "../scripts/calendar-text.js";
+import { readCalendarText, revisionDate } from "../scripts/calendar-text.js";
 import {
-  calendarChanges, checkCalendar, cleanCalendars, dayInfo, dayNote, eventDates, isFullCalendar, pickCalendar, upcomingEvents
+  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, dayInfo, dayNote, eventDates, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
 } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { pageClass } from "../src/shared/page-class.js";
 import { classClashes, classesOn, nextClass, nextClassLabel, weekOf, withLanes } from "../src/shared/timetable.js";
-import { testService } from "./helpers.js";
+import { fallCalendar, fixture, testService } from "./helpers.js";
 
-const source = readFileSync(new URL("../data/sources/263-ug.txt", import.meta.url), "utf8");
-const committed = JSON.parse(readFileSync(new URL("../data/calendar/263-ug.json", import.meta.url), "utf8"));
-const fall = checkCalendar(committed);
+const fall = fallCalendar();
 const note = date => dayNote(dayInfo(fall, date));
 const courses = {
   "CSE 3711": cleanRecord({ section: "E", meetings: [{ day: "Sat", start: 831, end: 910, room: "328" }, { day: "Tue", start: 831, end: 910, room: "330" }] }),
@@ -21,10 +18,10 @@ const courses = {
 const codes = date => classesOn(courses, date, fall).map(item => item.code);
 const read = text => readCalendarText(text, { term: "263", audience: "ug", source: "x" });
 
-test("importer: the committed Fall 2026 calendar is what its source text gives", () => {
-  const { calendar, warnings } = readCalendarText(source, { term: "263", audience: "ug", source: committed.source });
-  assert.deepEqual(calendar, fall);
-  assert.deepEqual(warnings, ['Unknown kind of event, shown as it is: "Open Day Orientation" (2026-10-26)', "Dec 25, 2027 is not a Fri. Read as 2026."]);
+test("importer: reads UIU's Fall 2026 calendar", () => {
+  const { calendar, problems, notes } = read(fixture("calendar-263-ug.txt"));
+  assert.deepEqual(problems, []);
+  assert.deepEqual(notes, ['Unknown kind of event, shown as it is: "Open Day Orientation" (2026-10-26)', "Dec 25, 2027 is not a Fri. Read as 2026."]);
   const event = title => calendar.events.find(item => item.title.includes(title));
   assert.equal(event("Christmas").from, "2026-12-25");
   assert.deepEqual([event("Mid-Term").from, event("Mid-Term").to], ["2026-12-05", "2026-12-12"]);
@@ -36,19 +33,32 @@ test("importer: the committed Fall 2026 calendar is what its source text gives",
 
 test("importer: date styles, moon footnote and lines it cannot use", () => {
   const rows = extra => `Aug 8, 2026\tSat\t\nClasses Begin\n\nDec 19, 2026 - Jan 5, 2027\tSat - Tue\t\nFinal Exam & Oral Assessment\n\n${extra}`;
-  const { calendar, warnings } = read(rows("Aug 26, 2026\tWed\t\nHoliday: Eid-e-Miladunnabi**\n\n** Subject to the appearance of the moon.\nSomething new"));
+  const { calendar, notes } = read(rows("Aug 26, 2026\tWed\t\nHoliday: Eid-e-Miladunnabi**\n\n** Subject to the appearance of the moon.\nSomething new"));
   assert.deepEqual(calendar.events.map(({ from, to }) => [from, to]), [["2026-08-08", undefined], ["2026-08-26", undefined], ["2026-12-19", "2027-01-05"]]);
   assert.equal(calendar.events[1].tentative, true);
-  assert.deepEqual(warnings, ['Not used: "Something new"']);
-  assert.match(read(rows("Aug 27, 2026\tMon\t\nHoliday: Test")).warnings[0], /is not a Mon\. Check it/);
+  assert.deepEqual(notes, ['Not used: "Something new"']);
+  assert.match(read(rows("Aug 27, 2026\tMon\t\nHoliday: Test")).problems[0], /is not a Mon\. Check it/);
   assert.throws(() => read("Aug 8, 2026\tSat\t\nClasses Begin"), /no "final" event/);
+});
+
+test("importer: what could move a class day is a problem, not a note", () => {
+  const rows = extra => `Aug 8, 2026\tSat\t\nClasses Begin\n\n${extra}\n\nDec 19- 27 2026\tSat - Sun\t\nFinal Exam`;
+  const { calendar, problems } = read(rows("Oct 5, 2026\tMon\t\nClasses end at noon\n\nOct 6, 2026\tTue\t\nMake-up class (Saturday)\n\nOct 7, 2026\tWed\t\nMake-up class: Regular Tuesday Classes\n\nOct 8 - 9, 2026\tThu - Fri\t\nTrimester break (University will remain closed)"));
+  assert.deepEqual(problems, ['Unknown kind of event, shown as it is: "Classes end at noon" (2026-10-05)']);
+  assert.deepEqual(calendar.events.slice(2, 5).map(({ kind, runs }) => [kind, runs]), [["makeup", "Sat"], ["makeup", "Tue"], ["suspended", undefined]]);
+  assert.equal(calendar.events.at(-1).to, "2026-12-27");
+});
+
+test("importer: reads the revision line of scanned PDFs", () => {
+  assert.deepEqual(["Revised 0l - 24.10.26", "Revised (l) - May 12,2026", "Revised 0l -6.10.2026", "Revised Academic Calendar", "Revised 01-24.13.26"].map(revisionDate),
+    ["2026-10-24", "2026-05-12", "2026-10-06", "", ""]);
 });
 
 test("calendar: Fall 2026 has no classes on Victory Day and Saturday's classes online on 31 December", () => {
   assert.deepEqual(codes("2026-12-16"), []);
   assert.equal(note("2026-12-16"), "No classes: Victory Day");
   assert.deepEqual(classesOn(courses, "2026-12-31", fall), [{ code: "CSE 3711", section: "E", start: 831, end: 910, room: "", online: true }]);
-  assert.equal(note("2026-12-31"), "Saturday's classes, online");
+  assert.equal(note("2026-12-31"), "Saturday's classes, all online. No classes on campus");
   assert.deepEqual(codes("2026-12-17"), ["CSE 3421"]);
 });
 
@@ -130,6 +140,42 @@ test("calendar: no classes before a trimester whose calendar is not published ye
   assert.deepEqual(classesOn(courses, "2026-12-22", null).length, 1, "without a trimester nothing can be said");
 });
 
+test("calendar: says which version is in use, and tells about new and revised ones", () => {
+  const plain = { ...fall, revised: undefined };
+  const spring = { ...fall, term: "271", revised: undefined };
+  assert.equal(calendarVersion(fall), "Fall 2026, undergraduate. Revised by UIU on 24 Oct 2026.");
+  assert.equal(calendarVersion({ ...plain, audience: "grad" }, "MBA-211"), "Fall 2026, graduate. UIU's main version, not revised.");
+  assert.equal(calendarVersion(pickCalendar({}, "271")), "UIU's calendar for Spring 2027 is not here yet.");
+  assert.match(calendarVersion(null, "BPHARM"), /B\.Pharm/);
+  assert.throws(() => checkCalendar({ ...fall, revised: "24.10.26" }), /revision date/);
+
+  const today = "2026-12-22";
+  const news = (before, after) => calendarNews(before, after, today);
+  assert.deepEqual(news({}, { 263: fall }), [], "the first download is not news");
+  assert.deepEqual(news({ 263: { ...fall, audience: "grad" } }, { 263: fall }), [], "nor is another audience");
+  assert.deepEqual(news({ 271: spring }, { 263: fall, 271: spring }), [], "nor an earlier trimester");
+  assert.deepEqual(news({ 263: fall }, { 263: fall }), []);
+  assert.equal(newsText(news({ 263: fall }, { 263: fall, 271: spring })), "UIU's academic calendar for Spring 2027 is here, with holidays, exam weeks and deadlines.");
+  assert.equal(newsText(news({ 263: plain }, { 263: fall })), "UIU revised the Fall 2026 academic calendar on 24 Oct 2026. The dates ahead stay the same.");
+  assert.deepEqual(calendarNews({ 263: plain }, { 263: fall }, "2027-06-01"), [], "a trimester that is over is not news");
+
+  const moved = { ...fall, revised: "2027-01-05", events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };
+  const revision = news({ 263: fall }, { 263: moved });
+  assert.equal(newsText(revision), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final Exam.");
+  const merged = mergeNews(revision, [{ term: "263", isNew: false, revised: "", titles: ["Final Exam", "Victory Day"] }, { term: "271", isNew: true, revised: "", titles: [] }]);
+  assert.equal(newsText(merged), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final Exam, Victory Day. " +
+    "UIU's academic calendar for Spring 2027 is here, with holidays, exam weeks and deadlines.");
+  assert.equal(newsText([{ ...revision[0], revised: "", titles: ["A", "B", "C"] }]), "The Fall 2026 academic calendar changed: A, B and 1 more.");
+});
+
+test("importer: reads the revision line of UIU's PDF", () => {
+  assert.equal(fall.revised, "2026-10-24");
+  const rows = "Aug 8, 2026\tSat\t\nClasses Begin\n\nDec 19, 2026\tSat\t\nFinal Exam\n\n";
+  assert.equal(read(rows).calendar.revised, undefined);
+  assert.equal(read(rows + "Revised 02-05.01.27").calendar.revised, "2027-01-05");
+  assert.match(read(rows + "Revised 02-05.13.27").problems[0], /Could not read the date/);
+});
+
 test("calendar: broken stored calendars are left out", () => {
   assert.deepEqual(cleanCalendars(null), {});
   assert.deepEqual(cleanCalendars({ 263: fall, 271: fall, 281: { term: "281" }, x: null }), { 263: fall });
@@ -159,10 +205,10 @@ test("updates: downloads the calendars of the student's audience and tells them 
   assert.deepEqual(remote.requests, ["data/meta.json"], "nor are files whose change does not matter here");
 
   await publish(fall.events.map(event => event.kind === "next-term" ? { ...event, from: "2999-02-10" } : event));
-  await updates.check();
-  assert.deepEqual(state.updateNotice.update, { changed: 0, mine: [], calendar: ["Spring 2027 classes begin"], seen: false });
+  assert.deepEqual(await updates.check(), { ok: true, changed: 0, calendar: true });
+  assert.deepEqual(state.updateNotice.update, { changed: 0, mine: [], calendar: [{ term: "263", isNew: false, revised: "", titles: ["Spring 2027 classes begin"] }], seen: false });
   await send({ type: "UNDO_UPDATE" });
-  assert.deepEqual(state.updateNotice.update.calendar, ["Spring 2027 classes begin"]);
+  assert.deepEqual(state.updateNotice.update.calendar[0].titles, ["Spring 2027 classes begin"]);
 
   state.studentProfile = { program: "MBA-211" };
   await updates.check();

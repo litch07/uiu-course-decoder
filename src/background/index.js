@@ -5,10 +5,9 @@ import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { migrate } from "./migrate.js";
 import { listenForClicks, REMINDER_ALARM, runReminder } from "./reminder.js";
 import { banner, CATALOG_FILE, cleanNotice, META_FILE } from "../shared/data-feed.js";
-import { cleanExams, examsOver } from "../shared/exam-records.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
-import { KEYS, LOOKUP_KEY, MESSAGES } from "../shared/storage.js";
+import { KEYS, LOOKUP_KEY, MESSAGES, OPEN_KEY } from "../shared/storage.js";
 import { cleanReminder } from "../shared/tomorrow.js";
 
 const UPDATE_ALARM = "data-updates";
@@ -47,14 +46,7 @@ async function showBadge() {
   await chrome.action.setBadgeText({ text: unseen ? "•" : "" });
 }
 
-/** Saved exams are deleted the day after the last one. */
-async function forgetOldExams() {
-  const { [KEYS.examRecords]: exams } = await storage.get(KEYS.examRecords);
-  if (exams && examsOver(cleanExams(exams))) await storage.remove(KEYS.examRecords);
-}
-
 async function checkForUpdates(options) {
-  await forgetOldExams();
   await updates.check(options);
   await showBadge();
 }
@@ -71,13 +63,26 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+const openTab = view => chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#" + view) });
+
+/** Opens the popup at a view, such as "courses/exams", or a tab where the browser does not let the popup open by itself. */
+async function openAt(view) {
+  await chrome.storage.session.set({ [OPEN_KEY]: view });
+  try {
+    await chrome.action.openPopup();
+  } catch {
+    await chrome.storage.session.remove(OPEN_KEY);
+    await openTab(view);
+  }
+}
+
 chrome.contextMenus.onClicked.addListener(({ menuItemId, selectionText = "" }) => {
   if (menuItemId !== DECODE_MENU) return;
   // The popup must be opened during the click itself, so nothing is awaited before it.
   const saved = chrome.storage.session.set({ [LOOKUP_KEY]: selectionText.slice(0, 200) });
   (chrome.action.openPopup?.() ?? Promise.reject()).catch(async () => {
     await saved;
-    await chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#lookup") });
+    await openTab("lookup");
   });
 });
 
@@ -119,7 +124,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message?.type === MESSAGES.openCalendarGuide) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#calendar-guide") }).then(() => sendResponse({ ok: true }));
+    openTab("calendar-guide").then(() => sendResponse({ ok: true }));
     return true;
   }
   const service = [catalog, updates].find(item => item.handles(message?.type));
@@ -128,6 +133,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     sendResponse(response);
     // Shows the review right away where the browser allows it. The badge covers the rest.
     if (message.type === MESSAGES.saveCapture && response.ok) chrome.action.openPopup?.().catch(() => {});
+    if (message.type === MESSAGES.saveExams && response.ok) openAt("courses/exams");
   });
   return true;
 });

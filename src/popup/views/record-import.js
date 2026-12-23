@@ -1,4 +1,4 @@
-// Load My record from UCAM's Course History page, or from a copy of its table, and review it before it is saved.
+// Load My record from UCAM's Result History page, or from a copy of its table, and review it before it is saved.
 import { PROGRAM_LABELS, programFromUcam } from "../../shared/programs.js";
 import { attemptText, changedStates, cleanAcademicRecord, completedCredits, courseStates, parseResults, stateLabel } from "../../shared/record.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
@@ -13,13 +13,13 @@ import { openUcam, readUcam } from "../ui/ucam.js";
 
 const PROBLEMS = {
   "no-access": "Allow access to UCAM to load your results, or paste the table below.",
-  "not-open": "UCAM is not open. Press Open UCAM, sign in, open Course History, then press Load.",
+  "not-open": "UCAM is not open. Press Open UCAM, sign in, open Registration, My View, Result History, then press Load.",
   "signed-out": "Sign in to UCAM first, then press Load again.",
-  "other-page": "Open Course History in UCAM, then press Load again.",
+  "other-page": "In UCAM, open Registration, My View, Result History. Then press Load again.",
   empty: "This page shows no results. Your record here is unchanged.",
   failed: "Could not read the UCAM page. Reload it and try again."
 };
-const PASTE_PROBLEM = "No results found in this text. Copy the whole Course History table, with the trimester and course ID of each row.";
+const PASTE_PROBLEM = "No results found in this text. Copy the whole Result History table, with the trimester and course ID of each row.";
 
 let results = null; // what the review shows
 let source = "ucam";
@@ -70,7 +70,7 @@ function render() {
 
   const counts = new Map();
   for (const item of Object.values(states)) counts.set(item.state, (counts.get(item.state) ?? 0) + 1);
-  $("#resultsCounts").replaceChildren(...["done", "running", "failed", "dropped", "other"].filter(name => counts.has(name))
+  $("#resultsCounts").replaceChildren(...["done", "running", "failed", "withdrawn", "dropped", "other"].filter(name => counts.has(name))
     .map(name => h("span", { class: "origin-badge state-" + name, text: `${counts.get(name)} ${name}` })));
 
   const profile = foundProfile();

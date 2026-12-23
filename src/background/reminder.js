@@ -1,7 +1,7 @@
 // The evening reminder: one notification a day about tomorrow, at the time the student chose in Settings.
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { cleanRecords } from "../shared/course-records.js";
-import { currentExams } from "../shared/exam-records.js";
+import { cleanExams } from "../shared/exam-records.js";
 import { cleanProfile } from "../shared/programs.js";
 import { KEYS } from "../shared/storage.js";
 import { dateStamp, formatDate } from "../shared/time.js";
@@ -15,7 +15,7 @@ export function reminderMessage(stored, today = dateStamp()) {
   const { term, courses } = cleanRecords(stored[KEYS.courseRecords]);
   const catalog = stored[KEYS.courses] ?? {};
   const brief = tomorrowBrief({
-    courses, exams: currentExams(stored[KEYS.examRecords], today),
+    courses, exams: cleanExams(stored[KEYS.examRecords]),
     calendar: pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), term, cleanProfile(stored[KEYS.studentProfile]).program, today),
     nameOf: code => catalog[code]?.name || courses[code]?.title || ""
   }, today);
