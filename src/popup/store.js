@@ -4,7 +4,7 @@ import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { catalogLayers, cleanAliases, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
 import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
-import { cleanOfferings, cleanPrograms, OFFERINGS_FILE, PROGRAMS_FILE, termWord } from "../shared/curriculum.js";
+import { cleanOfferings, cleanPrograms, majorOf, OFFERINGS_FILE, PROGRAMS_FILE, termWord } from "../shared/curriculum.js";
 import { courseMark, eligibility, forProgram, missingCourses, reachedTrimesters } from "../shared/eligibility.js";
 import { cleanExams, examsOn, nextExam } from "../shared/exam-records.js";
 import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
@@ -37,6 +37,7 @@ export const state = {
   capture: null,
   theme: "system",
   profile: cleanProfile(),
+  major: "", // the chosen major when the program has it
   sites: [...DEFAULT_SITES],
   mode: "highlight",
   showExamInfo: false,
@@ -82,6 +83,7 @@ function apply(stored) {
   state.plan = cleanPlan(stored[KEYS.draftCourses]);
   state.draft = state.plan.order;
   state.profile = cleanProfile(stored[KEYS.studentProfile]);
+  state.major = majorOf(state.programs[state.profile.program], state.profile.major);
   state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term, state.profile.program);
   state.exams = cleanExams(stored[KEYS.examRecords]);
   state.record = cleanAcademicRecord(stored[KEYS.academicRecord]);
@@ -152,13 +154,13 @@ export const statusOf = code => hasRecord(state.record) ? eligibility(code, cour
 /** The short form for lists, or null. */
 export const markOf = code => hasRecord(state.record) ? courseMark(code, courseRules(code), state.states, state.completed) : null;
 
-/** The trimesters of a program the student has reached and what is missing in them: { count, word, courses, picks }, or null. */
-export function planProgress(key) {
-  const program = state.programs[key];
+/** The trimesters of the student's program they have reached and what is missing in them: { count, word, courses, picks }, or null. */
+export function planProgress() {
+  const program = state.programs[state.profile.program];
   if (!program?.plan || !hasRecord(state.record)) return null;
   const batch = state.record.batch || (isTerm(state.profile.batch) ? state.profile.batch : "");
-  const count = reachedTrimesters(program, state.states, batch, guessTerm());
-  return count ? { count, word: termWord(program), ...missingCourses(program, state.states, count) } : null;
+  const count = reachedTrimesters(program, state.states, batch, guessTerm(), state.major);
+  return count ? { count, word: termWord(program), ...missingCourses(program, state.states, count, state.major) } : null;
 }
 
 export const origin = code => courseOrigin(code, state.layers);

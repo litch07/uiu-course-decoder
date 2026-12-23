@@ -5,6 +5,7 @@
 - Curriculum: No version published (page of December 2026)
 - Credits: 36
 - Source: https://cse.uiu.ac.bd/graduate-program/course-description/
+- Tracks: Data Science, Cyber Security, Network and Communication Engineering, Software Engineering, Intelligent Computing, Business Intelligence, Health Informatics
 - Last checked: 2026-12-16
 - Offered courses: Fall 2026, published 2026-09, https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/Course-Offerings-for-MSCSE-Program-Fall-2026-1.pdf
 

@@ -56,7 +56,7 @@ function render() {
   $("#recordProgram").textContent = [PROGRAM_LABELS[state.profile.program] ?? record.program, record.batch && "batch " + termName(record.batch)].filter(Boolean).join(" · ");
   $("#recordLoadText").textContent = record.attempts.length ? "Load again when new results are out" : "Your results from UCAM's Result History page";
 
-  const progress = planProgress(state.profile.program);
+  const progress = planProgress();
   $("#recordMissingText").textContent = progress ? progressText(progress)
     : state.profile.program ? "See which courses you have done in each category" : "Choose your program to compare its plan with your record";
 
@@ -80,5 +80,6 @@ export const record = {
 };
 
 export function setupRecord() {
-  $("#recordMissing").addEventListener("click", () => go("catalog", { browse: "program", program: state.profile.program }));
+  $("#recordMissing").addEventListener("click", () => go("progress"));
+  $("#recordTick").addEventListener("click", () => go("progress", { ticking: true }));
 }

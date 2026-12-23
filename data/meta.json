@@ -20,12 +20,12 @@
       "bytes": 4598
     },
     "data/offerings.json": {
-      "sha256": "d8009d97b7cd3317bd08a9c668ef81ce7dbfdd6d754bb3a22e979c6ee0f5daa8",
+      "sha256": "b735ac67ac831d8f8c7f09dedf587f1483d57866f12a9719bef5a50e439958d3",
       "bytes": 8545
     },
     "data/programs.json": {
-      "sha256": "7e9a1476b2a9c50d4c3a8c37bf0678f5d4ca882050947010324a2ab6d0289449",
-      "bytes": 54028
+      "sha256": "016ff898f06d9157f2f4320f4279d09b5bc48813a301cdc08c9d474409bd070c",
+      "bytes": 57307
     }
   },
   "announcement": null

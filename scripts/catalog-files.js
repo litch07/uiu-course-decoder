@@ -2,7 +2,7 @@
 // Everything except readSource() is a pure function.
 import { existsSync, readdirSync } from "node:fs";
 import { courseCode, parseJson } from "../src/shared/catalog.js";
-import { categoryCourses, isChoice, pickText, planCredits, sumCredits as sum, termWord, trimesterCredits } from "../src/shared/curriculum.js";
+import { categoryCourses, groupName, isChoice, pickText, planCredits, sumCredits as sum, termWord, trimesterCredits } from "../src/shared/curriculum.js";
 import { PROGRAM_GROUPS, PROGRAM_LABELS, isProgram } from "../src/shared/programs.js";
 import { isTerm, termName } from "../src/shared/term.js";
 import { readText, ROOT } from "./data-files.js";
@@ -68,12 +68,45 @@ export function buildCourses({ departments, programs, exams }) {
   return result;
 }
 
+/** Majors and the groups that belong to them, and the lists that pair a course with its lab. */
+function checkMajors({ majors, categories }, fail) {
+  const items = majors?.items ?? {};
+  if (majors && (!majors.word || !Object.keys(items).length)) fail('"majors" needs "word" and "items"');
+  const badId = Object.keys(items).find(id => !/^[a-z0-9-]{1,40}$/.test(id));
+  if (badId) fail(`write the major "${badId}" with small letters, digits and hyphens`);
+  for (const category of categories) {
+    const groups = category.groups ?? [];
+    for (const group of groups) {
+      if (group.major === undefined && !group.name) fail(`a group in "${category.name}" needs "major" or "name"`);
+      if (group.major !== undefined && !Object.hasOwn(items, group.major)) fail(`"${category.name}" names the major "${group.major}", which is not in "majors"`);
+      if (group.needs > group.courses.length) fail(`"${category.name}" needs more courses of "${group.major}" than it lists`);
+    }
+    for (const id of Object.keys(items)) {
+      const own = groups.filter(group => group.major === id);
+      const codes = own.flatMap(group => group.courses);
+      if (new Set(codes).size !== codes.length) fail(`"${category.name}" lists a course of "${id}" twice`);
+      if (category.choose && own.reduce((sum, group) => sum + (group.needs ?? category.majorNeeds ?? 0), 0) > category.choose) {
+        fail(`"${id}" needs more courses than "${category.name}" lets a student choose`);
+      }
+    }
+    if (category.withLab) {
+      for (const codes of [category.courses ?? [], ...groups.map(group => group.courses)]) {
+        const alone = codes.find((code, index) => index % 2 === 0 && codes[index + 1] !== code.replace(/\d+$/, number => Number(number) + 1));
+        if (alone) fail(`"${category.name}" must have the lab of ${alone} right after it`);
+      }
+    }
+  }
+  const unused = Object.keys(items).find(id => !categories.some(category => category.groups?.some(group => group.major === id)));
+  if (unused) fail(`the major "${unused}" has no courses`);
+}
+
 function checkPrograms(programs) {
   for (const [key, program] of Object.entries(programs)) {
     const fail = message => { throw new Error(`programs/${key}.json: ${message}`); };
     if (!isProgram(key)) fail("the file name must be a program key from src/shared/programs.js");
     for (const field of ["curriculum", "source", "checked"]) if (!program[field]) fail(`"${field}" is missing`);
     if (!Array.isArray(program.gaps) || !Array.isArray(program.categories)) fail('"gaps" and "categories" must be lists');
+    checkMajors(program, fail);
     const names = program.categories.map(category => category.name);
     if (new Set(names).size !== names.length) fail("two categories have the same name");
     for (const code of [...program.categories.flatMap(categoryCourses), ...(program.plan ?? []).flat().filter(item => item[0] !== "@")]) {
@@ -224,6 +257,7 @@ export function programPage(key, program, offering, courses, checks, remarks = {
     `- Curriculum: ${program.curriculum}`,
     `- Credits: ${program.credits ?? "UIU publishes no total"}`,
     `- Source: ${program.source}${program.planSource ? `\n- ${Term} plan: ${program.planSource}` : ""}`,
+    ...(program.majors ? [`- ${program.majors.word}s: ${Object.values(program.majors.items).join(", ")}`] : []),
     `- Last checked: ${program.checked}`,
     offering
       ? `- Offered courses: ${termName(offering.term)}, published ${offering.published}, ${offering.source}${offering.complete ? "" : ". This is only part of the list, so a blank cell does not mean a course is not offered"}`
@@ -250,7 +284,7 @@ export function programPage(key, program, offering, courses, checks, remarks = {
     if (!isChoice(category) && all.every(code => placed.has(code))) { out.push("", all.join(", ")); continue; }
     if (category.courses?.length) out.push("", table(head, category.courses.map(code => line(code))));
     for (const group of category.groups ?? []) {
-      out.push("", `**${group.name}**${group.note ? ". " + group.note : ""}`, "", table(head, group.courses.map(code => line(code))));
+      out.push("", `**${groupName(program, group)}**${group.note ? ". " + group.note : ""}`, "", table(head, group.courses.map(code => line(code))));
     }
   }
 

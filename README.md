@@ -78,9 +78,9 @@ On UCAM’s attendance chart, hover over a course bar to see its course details 
 - Search by code or name from Home, or select a code on any page, right-click, and choose **Decode course code**. Old three-digit codes such as `CSE 315` lead to the current course.
 - Open a course for its credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
 - Choose your program under **Settings → My program**. When programs list different prerequisites for the same course, the roadmap and course cards use the rule for your program.
-- Open **Course catalog → By program** to see a program’s courses by trimester, its electives, and what the department offers next. The same lists are on GitHub in the [program pages](catalog/README.md).
+- Open **Course catalog → By program** to see a program’s courses by trimester, the electives of each major, and what the department offers next. The same lists are on GitHub in the [program pages](catalog/README.md).
 - Use **Plan next** in **My courses** to try out courses for the next trimester, or load the ones you took in UCAM’s pre-advising. It adds up the credits, flags days with more than one exam, and marks two exams on the same day in the same slot as a clash.
-- Load your results from UCAM’s Result History page into **My record** to see which courses of your program are missing and whether you can take a course. Your results stay on your device.
+- Load your results from UCAM’s Result History page into **My record** to see which courses of your program are missing, how many electives your major still needs, and whether you can take a course. Your results stay on your device.
 - On UCAM’s Pre Advising page, see exam clashes and missing prerequisites beside each course while you choose.
 - Print an **Advising sheet** with your planned courses, their exam slots, and the total credits.
 

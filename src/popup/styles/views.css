@@ -159,6 +159,7 @@ summary.plan-head .icon { width: 15px; height: 15px; color: var(--muted); }
 .plan-section .course-row:last-child { border-bottom-color: var(--border); }
 .plan-group { padding: 8px 10px 5px; border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .plan-note { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 11px; line-height: 1.45; color: var(--muted); }
+.plan-section .plan-section > .plan-head { position: static; padding-left: 14px; background: var(--surface); }
 .plan-pick { min-height: 38px; font-size: 12px; font-weight: 500; color: var(--accent); }
 .course-row.is-missing { display: block; min-height: 0; font-size: 11.5px; color: var(--muted); }
 
@@ -679,6 +680,20 @@ button.record-row:hover { background: var(--surface-2); }
 }
 
 .next-list { padding: 3px; }
+.plan-next { display: flex; flex-direction: column; gap: 12px; }
+.plan-next:not(:has(> .electives:not([hidden]), > :not(:empty):not(.electives))) { display: none; }
+.plan-next.is-early .electives { order: 1; }
+.electives, .electives-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.electives .input { min-height: 34px; padding: 6px 8px; }
+.electives .plan-group { padding: 4px 0 0; border: 0; }
+.elective-counts { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); }
+.elective-counts:empty { display: none; }
+.elective-count { display: flex; gap: 6px; }
+.elective-count.is-part { padding-left: 12px; }
+.elective-count span { margin-right: auto; color: var(--text); }
+.suggestion-marks { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.suggestion-marks:empty { display: none; }
+.progress-main { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 #nextList:not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .next-list .class-card-name { font-size: 11.8px; font-weight: 700; }
 .suggestion-info .origin-badge { align-self: flex-start; margin-top: 2px; }

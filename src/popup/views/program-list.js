@@ -1,18 +1,16 @@
-// The catalog's "By program" list: a program's trimesters and categories, with offered marks.
+// The courses of a program by trimester and category, for the catalog and for My progress.
 import { normalizeCourse, searchCatalog } from "../../shared/catalog.js";
-import { offeringStatus, pickText, programCourses, programSections, sumCredits } from "../../shared/curriculum.js";
+import { groupName, offeringStatus, programCourses, programSections, sumCredits } from "../../shared/curriculum.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { creditText, h, icon, plural } from "../dom.js";
-import { planProgress, state } from "../store.js";
-import { recordBadge } from "../ui/record-badge.js";
-import { progressText } from "./record.js";
+import { state } from "../store.js";
 
 const creditCount = value => plural(value, "credit");
 
-/** The course codes of a program that match the search and, with offeredOnly, are in the department's list. */
-export function programCodes({ program, query, offeredOnly }) {
-  const codes = [...programCourses(state.programs[program])];
+/** The course codes of a program, or of one major in it, that match the search and, with offeredOnly, are in the department's list. */
+export function programCodes({ program, major, query, offeredOnly }) {
+  const codes = [...programCourses(state.programs[program], major)];
   const matches = query && new Set(searchCatalog(state.catalog, query, [], state.aliases).map(([code]) => code));
   const offering = state.offerings[program];
   return new Set(codes.filter(code => (!matches || matches.has(code)) && (!offeredOnly || !offering || offering.courses.includes(code))));
@@ -22,6 +20,12 @@ export function offeredBadge(program, code) {
   const status = offeringStatus(state.offerings[program], code, plannedTerm(state.plan.term));
   return status && h("span", { class: "origin-badge " + (status.listed ? "offered" : "not-offered"), title: status.note, text: status.text });
 }
+
+/** What stands beside a course: its credits, a mark for My progress, and whether it is offered. */
+export const badges = (program, code, mark = null) =>
+  [h("span", { class: "credit-chip", text: creditText(normalizeCourse(state.catalog[code]).credits) }), mark, offeredBadge(program, code)];
+
+export const missingRow = code => h("p", { class: "course-row is-missing", text: code + " · Not in the course catalog" });
 
 function intro(key) {
   const program = state.programs[key];
@@ -38,24 +42,9 @@ function intro(key) {
     h("p", { class: "program-links" }, link(program.source, "Curriculum page"), offering ? link(offering.source, termName(offering.term) + " list") : null));
 }
 
-const pickButton = ({ category, text }) => h("button", { type: "button", class: "course-row plan-pick", dataset: { category }, onclick: openCategory },
+/** "2 courses from Electives", which opens that list below. */
+export const pickButton = ({ category, text }) => h("button", { type: "button", class: "course-row plan-pick", dataset: { category }, onclick: openCategory },
   h("span", { text }), icon("chevron-line", "chevron"));
-
-/** "Trimesters 1 to 6: 2 courses not done yet", with those courses. */
-function missingSection(key, rows) {
-  const progress = planProgress(key);
-  if (!progress) return null;
-  const program = state.programs[key];
-  const degree = key === state.profile.program ? state.record.degreeCredits : null;
-  const note = [
-    degree && program.credits && degree !== program.credits
-      && `UCAM lists ${degree} credits for your degree and this plan has ${program.credits}, so your batch may follow another plan. Check with your department.`,
-    progress.courses.some(code => state.states[code]) && "Failed, withdrawn and dropped courses, and grades such as I, count as not done."
-  ].filter(Boolean).join(" ");
-  return h("section", { class: "plan-section missing-section", "aria-label": "Missing courses" },
-    h("h3", { class: "plan-head", text: progressText(progress) }), note ? h("p", { class: "plan-note", text: note }) : null,
-    rows(progress.courses), progress.picks.map(({ category, count }) => pickButton({ category, text: pickText(category, program, count) })));
-}
 
 function openCategory(event) {
   const target = [...event.target.closest(".course-list").querySelectorAll("details")].find(item => item.dataset.category === event.currentTarget.dataset.category);
@@ -65,29 +54,42 @@ function openCategory(event) {
   target.scrollIntoView({ block: "start" });
 }
 
-/** options: { program, query, offeredOnly }. row(code, marks) makes the row of a course in the catalog. */
+const heading = (title, info) => [h("span", { text: title }), h("span", { class: "plan-head-info", text: info })];
+const fold = (category, head, open, body) =>
+  h("details", { class: "plan-section", open, dataset: { category } }, h("summary", { class: "plan-head" }, head, icon("expand")), ...body);
+
+/** The groups of a category. Without a chosen major, each major is a closed list of its own. */
+function groupNodes(section, { program: key, major }, filtered, rows) {
+  const program = state.programs[key];
+  const offered = state.offerings[key]?.courses ?? [];
+  const groups = section.groups.map(group => ({ ...group, rows: rows(group.courses) })).filter(group => group.rows.length);
+  const part = (title, group) => [title ? h("h4", { class: "plan-group", text: title }) : null, group.note ? h("p", { class: "plan-note", text: group.note }) : null, ...group.rows];
+  const others = groups.filter(group => !group.major).flatMap(group => part(group.name, group));
+  if (major) return [...groups.filter(group => group.major).flatMap(group => part(group.name, group)), ...others];
+  const majors = [...new Set(groups.map(group => group.major).filter(Boolean))].map(id => {
+    const own = groups.filter(group => group.major === id);
+    const codes = new Set(own.flatMap(group => group.courses));
+    const listed = [...codes].filter(code => offered.includes(code)).length;
+    return fold(section.category + "/" + id, heading(groupName(program, { major: id }), [plural(codes.size, "course"), listed && listed + " offered"].filter(Boolean).join(" · ")),
+      filtered, own.flatMap(group => part(group.name, group)));
+  });
+  return [...majors, ...others];
+}
+
+/** options: { program, major, query, offeredOnly }. row(code) makes the row of a course in the catalog. */
 export function programList(options, row) {
-  const { program: key, query, offeredOnly } = options;
+  const { program: key, major, query, offeredOnly } = options;
   const shown = programCodes(options);
   const filtered = !!query || offeredOnly;
-  const rows = codes => codes.filter(code => shown.has(code)).map(code => state.catalog[code]
-    ? row(code, [h("span", { class: "credit-chip", text: creditText(normalizeCourse(state.catalog[code]).credits) }), recordBadge(code), offeredBadge(key, code)])
-    : h("p", { class: "course-row is-missing", text: code + " · Not in the course catalog" }));
-  const sections = programSections(state.programs[key], state.catalog).map(section => {
+  const rows = codes => codes.filter(code => shown.has(code)).map(code => state.catalog[code] ? row(code) : missingRow(code));
+  const sections = programSections(state.programs[key], state.catalog, major).map(section => {
     const list = rows(section.courses);
-    const groups = section.groups.map(group => ({ ...group, rows: rows(group.courses) })).filter(group => group.rows.length);
-    const picks = filtered ? [] : section.picks;
+    const groups = groupNodes(section, options, filtered, rows);
     if (filtered && !list.length && !groups.length) return null;
-    const head = [h("span", { text: section.title }), h("span", { class: "plan-head-info",
-      text: [section.credits && creditCount(sumCredits([section.credits])), section.choose && "choose " + section.choose].filter(Boolean).join(" · ") })];
-    const body = [
-      section.note ? h("p", { class: "plan-note", text: section.note }) : null, ...list,
-      ...groups.flatMap(group => [h("h4", { class: "plan-group", text: group.name }), group.note ? h("p", { class: "plan-note", text: group.note }) : null, ...group.rows]),
-      ...picks.map(pickButton)
-    ];
-    return section.fold
-      ? h("details", { class: "plan-section", open: filtered, dataset: { category: section.title } }, h("summary", { class: "plan-head" }, head, icon("expand")), body)
+    const head = heading(section.title, [section.credits && creditCount(sumCredits([section.credits])), section.choose && "choose " + section.choose].filter(Boolean).join(" · "));
+    const body = [section.note ? h("p", { class: "plan-note", text: section.note }) : null, ...list, ...groups, ...(filtered ? [] : section.picks.map(pickButton))];
+    return section.fold ? fold(section.category, head, filtered, body)
       : h("section", { class: "plan-section", "aria-label": section.title }, h("h3", { class: "plan-head" }, head), body);
   }).filter(Boolean);
-  return { count: shown.size, label: PROGRAM_LABELS[key], nodes: [filtered ? null : intro(key), filtered || options.ticking ? null : missingSection(key, rows), ...sections].filter(Boolean) };
+  return { count: shown.size, label: major ? state.programs[key].majors.items[major] : PROGRAM_LABELS[key], intro: filtered ? [] : [intro(key)], nodes: sections };
 }

@@ -9,6 +9,16 @@
     "MIS 2220, MKT 4102, MKT 4309, MKT 4313, MKT 4319, ACN 4350 and ACN 4351 have blank prerequisite cells. The catalog shows the BBA rule for them."
   ],
   "credits": 122,
+  "majors": {
+    "word": "Specialization",
+    "items": {
+      "quantitative": "Quantitative Economics",
+      "international-development": "International Economics and Development",
+      "business": "Business Economics",
+      "resource-environment": "Resource and Environment",
+      "financial": "Financial Economics"
+    }
+  },
   "categories": [
     {
       "name": "General education",
@@ -43,6 +53,7 @@
       "credits": 27,
       "choose": 9,
       "note": "At least 12 credits must be ECO courses, all at 3000 level or above. 15 credits from one specialization area make a major in it.",
+      "majorNeeds": 5,
       "groups": [
         {
           "name": "General economics",
@@ -52,26 +63,23 @@
           ]
         },
         {
-          "name": "Quantitative Economics",
+          "major": "quantitative",
           "courses": ["ECO 3337", "ECO 3339", "ECO 4123", "ECO 4353", "ECO 3331", "ECO 4371", "ECO 3330"]
         },
         {
-          "name": "International Economics and Development",
+          "major": "international-development",
           "courses": ["ECO 3349", "ECO 3353", "ECO 4320", "ECO 4329", "ECO 4319", "ECO 4344", "ECO 4348"]
         },
         {
-          "name": "Business Economics",
+          "major": "business",
           "courses": [
             "FIN 3123", "FIN 4219", "FIN 3337", "FIN 4321", "IBS 3121", "MGT 3224", "MGT 3341", "MGT 3229",
             "MKT 4102", "MKT 4309"
           ]
         },
+        { "major": "resource-environment", "courses": ["ECO 4386", "ECO 3335", "ECO 4387", "ECO 3383", "ECO 4388"] },
         {
-          "name": "Resource and Environment",
-          "courses": ["ECO 4386", "ECO 3335", "ECO 4387", "ECO 3383", "ECO 4388"]
-        },
-        {
-          "name": "Financial Economics",
+          "major": "financial",
           "courses": [
             "ECO 3351", "ECO 4379", "FIN 4117", "ECO 4346", "ECO 4356", "ECO 4357", "FIN 4219", "ECO 4358",
             "ECO 4359"

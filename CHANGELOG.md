@@ -25,16 +25,17 @@
 
 ### Your program by trimester
 
-- **Course catalog → By program** lists a program’s courses by trimester with their credits, then its electives. Programs without a published plan are listed by category.
+- **Course catalog → By program** lists a program’s courses by trimester with their credits, then its electives. Programs without a published plan are listed by category. The catalog looks the same for every student.
+- Choose a major, concentration, or track to see only its electives. Eight programs have them: CSE, EEE, BBA, Economics (before Fall 2026), English, MBA, Executive MBA, and M.Sc. in CSE. Programs are grouped by department.
 - Courses say whether they are in the department’s newest list of offered courses, and you can show only those. **Plan next** points out a planned course that is not in the list.
 - Course details name the course’s place in your program and the other programs that use it.
 
 ### Your record and what to take next
 
 - **My record** loads your results from UCAM’s Result History page and shows what is done, running, failed, withdrawn, or dropped, with your completed credits. Your results stay on your device, and you can delete them in Settings.
-- **Missing courses by trimester** lists the courses of your program up to your current trimester that you have not done yet. You can also tick courses as done by hand.
+- **My progress** in My record lists the courses of your program up to your current trimester that you have not done yet, and counts the electives of your major. You can also tick courses as done by hand.
 - Search results, course details, the roadmap, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
-- **Plan next** suggests courses you can take and points out a planned course with a missing prerequisite.
+- **Plan next** suggests courses you can take, lists the electives of your major, and points out a planned course with a missing prerequisite.
 - **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. **Hide alerts** on the page turns them off.
 - **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
 

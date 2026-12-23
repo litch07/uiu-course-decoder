@@ -6,9 +6,21 @@
     "The website's course plan calls GED 4001 \"GED 4000 Entrepreneurship and Career\". The PDF and the Spring 2027 exam routine use GED 4001.",
     "EEE 4513, 4515 and 4517 need EEE 4511 on the website and EEE 3403 in the PDF. The website is used here.",
     "No prerequisite is published for EEE 4127, EEE 4421, EEE 4521, EEE 4523 and EEE 4524.",
-    "EEE has published an exam routine and an elective notice for Spring 2027, but no full course offering."
+    "EEE has published an exam routine and an elective notice for Spring 2027, but no full course offering.",
+    "The elective section of the PDF says four areas and lists five groups. All five are shown as majors here.",
+    "The 2027 elective notice names no group for EEE 4521, EEE 4523 and EEE 4524."
   ],
   "credits": 140,
+  "majors": {
+    "word": "Major",
+    "items": {
+      "electronics": "Electronics",
+      "power": "Power",
+      "communication": "Communication",
+      "computer": "Computer",
+      "embedded-robotics": "Embedded System and Robotics"
+    }
+  },
   "categories": [
     {
       "name": "General education",
@@ -51,28 +63,23 @@
       "name": "Elective I",
       "credits": 9,
       "choose": 3,
-      "note": "Two from the major group and one from another group.",
+      "note": "Two from the major group. The electives outside the major come from at least two other groups.",
+      "majorNeeds": 2,
       "groups": [
         {
-          "name": "Electronics",
+          "major": "electronics",
           "courses": ["EEE 4111", "EEE 4113", "EEE 4115", "EEE 4117", "EEE 4119", "EEE 4127"]
         },
+        { "major": "power", "courses": ["EEE 4211", "EEE 4213", "EEE 4219", "EEE 4221", "EEE 4223", "EEE 4227"] },
         {
-          "name": "Power",
-          "courses": ["EEE 4211", "EEE 4213", "EEE 4219", "EEE 4221", "EEE 4223", "EEE 4227"]
-        },
-        {
-          "name": "Communication",
+          "major": "communication",
           "courses": [
             "EEE 4313", "EEE 4317", "EEE 4319", "EEE 4321", "EEE 4323", "EEE 4325", "EEE 4327", "EEE 4329",
             "EEE 4331", "EEE 4333", "EEE 4335", "EEE 4339", "EEE 4341"
           ]
         },
-        { "name": "Computer", "courses": ["EEE 4411", "EEE 4415", "EEE 4419", "EEE 4421"] },
-        {
-          "name": "Embedded System and Robotics",
-          "courses": ["EEE 4513", "EEE 4515", "EEE 4517", "EEE 4519"]
-        },
+        { "major": "computer", "courses": ["EEE 4411", "EEE 4415", "EEE 4419", "EEE 4421"] },
+        { "major": "embedded-robotics", "courses": ["EEE 4513", "EEE 4515", "EEE 4517", "EEE 4519"] },
         { "name": "Added by the 2027 elective notice", "courses": ["EEE 4521"] }
       ]
     },
@@ -80,25 +87,21 @@
       "name": "Elective II with lab",
       "credits": 8,
       "choose": 2,
-      "note": "One from the major group and one from another group, each a course with its lab.",
+      "withLab": true,
+      "note": "One from the major group, each a course with its lab. The electives outside the major come from at least two other groups.",
+      "majorNeeds": 1,
       "groups": [
         {
-          "name": "Electronics",
+          "major": "electronics",
           "courses": ["EEE 4121", "EEE 4122", "EEE 4123", "EEE 4124", "EEE 4225", "EEE 4226"]
         },
+        { "major": "power", "courses": ["EEE 4225", "EEE 4226", "EEE 4215", "EEE 4216", "EEE 4217", "EEE 4218"] },
         {
-          "name": "Power",
-          "courses": ["EEE 4225", "EEE 4226", "EEE 4215", "EEE 4216", "EEE 4217", "EEE 4218"]
-        },
-        {
-          "name": "Communication",
+          "major": "communication",
           "courses": ["EEE 4311", "EEE 4312", "EEE 4315", "EEE 4316", "EEE 4337", "EEE 4338"]
         },
-        {
-          "name": "Computer",
-          "courses": ["EEE 4413", "EEE 4414", "EEE 4417", "EEE 4418", "EEE 4423", "EEE 4424"]
-        },
-        { "name": "Embedded System and Robotics", "courses": ["EEE 4511", "EEE 4512"] },
+        { "major": "computer", "courses": ["EEE 4413", "EEE 4414", "EEE 4417", "EEE 4418", "EEE 4423", "EEE 4424"] },
+        { "major": "embedded-robotics", "courses": ["EEE 4511", "EEE 4512"] },
         { "name": "Added by the 2027 elective notice", "courses": ["EEE 4523", "EEE 4524"] }
       ]
     },

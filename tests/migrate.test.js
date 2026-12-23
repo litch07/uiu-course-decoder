@@ -29,7 +29,7 @@ test("moves v2.2.0 courses, class details and program, and keeps every other set
         "MATH 1151": { ...empty, section: "C" }
       }
     },
-    studentProfile: { program: "BSDS-233", batch: "" }
+    studentProfile: { program: "BSDS-233", batch: "", major: "" }
   });
 });
 
@@ -70,7 +70,7 @@ test("keeps what it can from broken data", async () => {
     await migrate(storage);
     assert.deepEqual(state.courseRecords.order, order);
     for (const code of order) assert.deepEqual(state.courseRecords.courses[code], empty);
-    assert.deepEqual(state.studentProfile, { program: "", batch: "" });
+    assert.deepEqual(state.studentProfile, { program: "", batch: "", major: "" });
     assert.equal(state.classrooms, undefined);
   }
 });

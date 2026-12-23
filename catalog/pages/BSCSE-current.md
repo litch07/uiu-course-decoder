@@ -5,6 +5,7 @@
 - Curriculum: Summer 2026 onward
 - Credits: 141
 - Source: https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/04/BSCSE_Curriculum__UIU_2026.pdf
+- Majors: Network and Cyber Security, Software Engineering, Embedded Systems and Robotics, Business System Engineering, AI and Data Science
 - Last checked: 2026-12-22
 - Offered courses: Spring 2027, published 2026-12-15, https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/12/BSCSE-Course-Offering-Spring-27_compressed.pdf
 

@@ -9,6 +9,16 @@
     "The credit minimums on CSE 4000A and CSE 4451 are not in the curriculum."
   ],
   "credits": 141,
+  "majors": {
+    "word": "Major",
+    "items": {
+      "network-security": "Network and Cyber Security",
+      "software": "Software Engineering",
+      "embedded-robotics": "Embedded Systems and Robotics",
+      "business-systems": "Business System Engineering",
+      "ai-data": "AI and Data Science"
+    }
+  },
   "categories": [
     { "name": "Language", "credits": 6, "courses": ["ENG 1011", "ENG 1013"] },
     { "name": "General education", "credits": 8, "courses": ["SOC 2101", "PMG 4101", "BDS 1201"] },
@@ -23,11 +33,7 @@
     },
     { "name": "Basic sciences", "credits": 7, "courses": ["PHY 2105", "PHY 2106", "BIO 3105"] },
     { "name": "Mathematics", "credits": 12, "courses": ["MATH 1151", "MATH 2183", "MATH 2201", "MATH 2205"] },
-    {
-      "name": "Other engineering",
-      "credits": 10,
-      "courses": ["EEE 2113", "EEE 2123", "EEE 2124", "EEE 4261"]
-    },
+    { "name": "Other engineering", "credits": 10, "courses": ["EEE 2113", "EEE 2123", "EEE 2124", "EEE 4261"] },
     {
       "name": "Core: programming",
       "credits": 13,
@@ -57,16 +63,17 @@
       "credits": 15,
       "choose": 5,
       "note": "A major is declared after at least four electives from one area.",
+      "majorNeeds": 4,
       "groups": [
         {
-          "name": "Network and Cyber Security",
+          "major": "network-security",
           "courses": [
             "CSE 4121", "CSE 4759", "CSE 4123", "CSE 4125", "CSE 4127", "CSE 4129", "CSE 4131", "CSE 3715",
             "CSE 4199", "CSE 4793", "CSE 4783", "CSE 4777", "CSE 4943", "CSE 4949", "CSE 3542"
           ]
         },
         {
-          "name": "Software Engineering",
+          "major": "software",
           "courses": [
             "CSE 4435", "CSE 4181", "CSE 4495", "CSE 4587", "CSE 4567", "CSE 4413", "CSE 4611", "CSE 4123",
             "CSE 4945", "CSE 4871", "CSE 4299", "CSE 4133", "CSE 4451", "CSE 4485", "CSE 4519", "CSE 4523",
@@ -74,21 +81,21 @@
           ]
         },
         {
-          "name": "Embedded Systems and Robotics",
+          "major": "embedded-robotics",
           "courses": [
             "CSE 4379", "CSE 4337", "CSE 4399", "CSE 4327", "CSE 4853", "CSE 4819", "CSE 4813", "CSE 4815",
             "CSE 4329", "CSE 4397", "CSE 3542"
           ]
         },
         {
-          "name": "Business System Engineering",
+          "major": "business-systems",
           "courses": [
             "CSE 4133", "CSE 4891", "CSE 4871", "CSE 4823", "CSE 4817", "CSE 4821", "CSE 4945", "CSE 4451",
             "CSE 4941", "CSE 4765", "CSE 4949", "CSE 4499", "CSE 3542"
           ]
         },
         {
-          "name": "AI and Data Science",
+          "major": "ai-data",
           "courses": [
             "CSE 4811", "CSE 4813", "CSE 4815", "CSE 4893", "CSE 4883", "CSE 4819", "CSE 4891", "CSE 4871",
             "CSE 4817", "CSE 4825", "CSE 4949", "CSE 4599", "CSE 3542"

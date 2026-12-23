@@ -1,6 +1,6 @@
 // Settings: theme, program, enabled websites, course data and About.
 import { CATALOG_FILE } from "../../shared/data-feed.js";
-import { PROGRAM_LABELS } from "../../shared/programs.js";
+import { changeProfile, PROGRAM_LABELS } from "../../shared/programs.js";
 import { hasRecord } from "../../shared/record.js";
 import { resetPlan } from "../../shared/review.js";
 import { normalizeSiteInput, originPattern } from "../../shared/sites.js";
@@ -10,6 +10,7 @@ import { $, $$, arrowKeys, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { save, send, state } from "../store.js";
 import { closeBackup, renderBackup, setupBackup } from "../ui/backup.js";
+import { renderMajor, setupMajors } from "../ui/major.js";
 import { confirm, review } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
 import { relativeTime, renderChecks, showUpdate, undoUpdate } from "../ui/update.js";
@@ -216,6 +217,7 @@ function render() {
   renderRecord();
   renderBackup();
   $("#programSelect").value = state.profile.program;
+  renderMajor($("#settingsMajor"));
   renderSites();
   renderUpdates();
   renderReset();
@@ -243,12 +245,14 @@ export function setupSettings() {
 
   for (const select of $$("[data-program-select]")) {
     select.addEventListener("change", async () => {
-      await save({ [KEYS.studentProfile]: { ...state.profile, program: select.value } });
+      await save({ [KEYS.studentProfile]: changeProfile(state.profile, { program: select.value }) });
       if (select.id === "programSelect") {
         showToast(select.value ? "Roadmaps now use " + PROGRAM_LABELS[select.value] : "Roadmaps now guess the program from each course", "success");
       }
     });
   }
+
+  setupMajors();
 
   $("#reminderToggle").addEventListener("change", toggleReminder);
   $("#reminderTime").addEventListener("change", changeReminderTime);

@@ -13,10 +13,11 @@ import { dateStamp, formatDate, formatTimeRange } from "../../shared/time.js";
 import { classClashes } from "../../shared/timetable.js";
 import { $, $$, announce, arrowKeys, creditText, h, highlight, icon, plural } from "../dom.js";
 import { go, setParams } from "../router.js";
-import { comingUp, courseName, save, state, statusOf } from "../store.js";
+import { comingUp, courseName, planProgress, save, state, statusOf } from "../store.js";
 import { LISTS, requestAdd, requestRemove } from "../ui/my-courses.js";
 import { showToast } from "../ui/toast.js";
 import { recordBadge } from "../ui/record-badge.js";
+import { renderElectives } from "./electives.js";
 import { clashText, todayCard } from "./timetable.js";
 
 const EMPTY = {
@@ -127,6 +128,23 @@ function planStatus(code) {
   return h("p", { class: status.kind === "locked" ? "routine-warning" : "class-card-line", text });
 }
 
+/** A course to add to the plan. */
+const nextRow = (code, mark = null) => h("div", { class: "suggestion" },
+  h("div", { class: "suggestion-info" },
+    h("button", { type: "button", class: "class-card-name", title: "View course details", text: code, onclick: () => go("details", { code }) }),
+    h("div", { class: "suggestion-name", title: courseName(code), text: courseName(code) }), h("div", { class: "suggestion-marks" }, recordBadge(code), mark)),
+  h("div", { class: "suggestion-side" }, creditChip(code),
+    h("button", { type: "button", class: "btn-chip accent", "aria-label": `Add ${code} to your plan`, text: "Add", onclick: () => requestAdd(code, "draft") })));
+
+/** Whether the plan has electives by the next trimester. Until then the courses of the plan matter more. */
+function electivesDue() {
+  const progress = planProgress();
+  if (!progress) return true;
+  const program = state.programs[state.profile.program];
+  const names = program.categories.filter(category => category.groups?.some(group => group.major)).map(category => "@" + category.name);
+  return program.plan.slice(0, progress.count + 1).flat().some(item => names.includes(item));
+}
+
 /** Courses of the plan the student can take next. */
 function suggestions() {
   const program = state.programs[state.profile.program];
@@ -134,16 +152,11 @@ function suggestions() {
   const term = plannedTerm(state.plan.term);
   const offering = state.offerings[state.profile.program];
   const offered = offering?.complete && offering.term === term ? offering.courses : null;
-  const codes = suggestedCourses(program, state.states, { planned: state.draft, offered, statusOf });
+  const codes = suggestedCourses(program, state.states, { planned: state.draft, offered, statusOf, major: state.major });
   if (!codes.length) return [];
   return [h("h2", { class: "list-title", text: "You can take next" }),
     h("p", { class: "hint", text: `In the order of your program's plan${offered ? `, only what the ${termName(term)} list offers` : ""}.` }),
-    h("div", { class: "card next-list" }, codes.map(code => h("div", { class: "suggestion" },
-      h("div", { class: "suggestion-info" },
-        h("button", { type: "button", class: "class-card-name", title: "View course details", text: code, onclick: () => go("details", { code }) }),
-        h("div", { class: "suggestion-name", text: courseName(code) }), recordBadge(code)),
-      h("div", { class: "suggestion-side" }, creditChip(code),
-        h("button", { type: "button", class: "btn-chip accent", "aria-label": `Add ${code} to your plan`, text: "Add", onclick: () => requestAdd(code, "draft") })))))];
+    h("div", { class: "card next-list" }, codes.map(code => nextRow(code)))];
 }
 
 /** The usual exam slots grouped by day, with same-day exams and clashes marked. */
@@ -236,6 +249,8 @@ function render() {
   $("#sheetCard").hidden = tab !== "draft" || !state.draft.length;
   $("#recordCardText").textContent = hasRecord(state.record) ? `${state.completed} credits done` : "What you have done, what is missing, and what you can take";
   $("#nextList").replaceChildren(...(tab === "draft" ? suggestions() : []));
+  renderElectives(tab === "draft", nextRow);
+  $("#planNext").classList.toggle("is-early", tab === "draft" && !electivesDue());
   $("#todaySlot").replaceChildren(...[tab === "mine" && todayCard(comingUp())].filter(Boolean));
   $("#coursesImportText").textContent = state.records.sources.length ? "Load your classes again after a change" : "Sections, class times and rooms from UCAM";
   $("#coursesSearchCard").hidden = tab === "exams";

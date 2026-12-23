@@ -149,7 +149,7 @@ function renderSearch() {
   const summary = matches.length ? plural(matches.length, "matching course") : "No matching courses";
   $("#homeResults").replaceChildren(
     h("p", { class: "suggestions-summary", text: matches.length ? summary : `No course matches "${query}". Check the code, or search by name.` }),
-    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query, false, [recordBadge(code)])),
+    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query, [recordBadge(code)])),
     ...(matches.length > RESULTS
       ? [h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Show all in the catalog", onclick: () => go("catalog", { query }) })] : []));
   clearTimeout(renderSearch.timer);

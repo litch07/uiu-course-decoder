@@ -5,6 +5,7 @@
 - Curriculum: Spring 2023 to Summer 2026
 - Credits: 122
 - Source: https://sobe.uiu.ac.bd/economics/undergraduate-programs/batch-spring-2023-to-onwards/
+- Specializations: Quantitative Economics, International Economics and Development, Business Economics, Resource and Environment, Financial Economics
 - Last checked: 2026-12-22
 - Offered courses: Spring 2027, published 2026-12-12, https://sobe.uiu.ac.bd/wp-content/uploads/sites/5/2026/12/BSECO-Course-Offering_Spring-2027_12.12.26.xlsx
 

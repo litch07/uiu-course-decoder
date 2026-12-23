@@ -9,6 +9,21 @@
     "MKT 4314 needs MKT 3336 and BST 2216 in the Marketing list, and CST 2321 as well in the Business Analytics list."
   ],
   "credits": 125,
+  "majors": {
+    "word": "Major",
+    "items": {
+      "marketing": "Marketing",
+      "finance": "Finance and FinTech",
+      "accounting": "Accounting",
+      "hrm": "Human Resource Management",
+      "international-business": "International Business",
+      "mis": "Management Information System",
+      "supply-chain": "Supply Chain Management",
+      "business-analytics": "Business Analytics",
+      "technology": "Technology Management",
+      "entrepreneurship": "Business Innovation and Entrepreneurship"
+    }
+  },
   "categories": [
     {
       "name": "Core business",
@@ -43,25 +58,33 @@
       "name": "Major",
       "credits": 21,
       "choose": 7,
-      "note": "Choose one major: its five compulsory courses and two of its electives.",
+      "note": "One major: its five compulsory courses and two of its electives. Four courses from another major make a minor in it.",
       "groups": [
         {
-          "name": "Marketing, compulsory",
+          "major": "marketing",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["MKT 4203", "MKT 4101", "MKT 4102", "MKT 4204", "MKT 4311"]
         },
         {
-          "name": "Marketing, electives",
+          "major": "marketing",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "MKT 4313", "MKT 4306", "MKT 4307", "MKT 4308", "MKT 4309", "MKT 4310", "MKT 4312", "MKT 4315",
             "MKT 4314", "MKT 4319"
           ]
         },
         {
-          "name": "Finance and FinTech, compulsory",
+          "major": "finance",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["FIN 4116", "FIN 4117", "FIN 4218", "FIN 4219", "FIN 4331"]
         },
         {
-          "name": "Finance and FinTech, electives",
+          "major": "finance",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "FIN 4320", "FIN 4321", "FIN 4322", "FIN 4324", "FIN 4325", "FIN 4326", "FIN 4327", "FIN 4328",
             "FIN 4330", "FIN 4329", "FIN 4323", "FIN 4332", "FIN 4333", "FIN 4334", "FIN 4335", "FIN 4336",
@@ -69,66 +92,90 @@
           ]
         },
         {
-          "name": "Accounting, compulsory",
+          "major": "accounting",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["ACN 4136", "ACN 4237", "ACN 4238", "ACN 4340", "ACN 4342"]
         },
         {
-          "name": "Accounting, electives",
+          "major": "accounting",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "LAW 4339", "ACN 4343", "ACN 4344", "ACN 4345", "ACN 4346", "FIN 4320", "FIN 4323", "FIN 4218",
             "ACN 4350", "ACN 4351", "ACN 4352", "ACN 4353"
           ]
         },
         {
-          "name": "Human Resource Management, compulsory",
+          "major": "hrm",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["HRM 4152", "HRM 4153", "HRM 4269", "HRM 4270", "HRM 4366"]
         },
         {
-          "name": "Human Resource Management, electives",
+          "major": "hrm",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "HRM 4357", "HRM 4358", "HRM 4359", "HRM 4360", "HRM 4361", "HRM 4362", "HRM 4363", "HRM 4364",
             "HRM 4365", "HRM 4367", "HRM 4368"
           ]
         },
         {
-          "name": "International Business, compulsory",
+          "major": "international-business",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["IBS 4170", "ECN 4171", "MKT 4309", "FIN 4322", "IBS 4169"]
         },
         {
-          "name": "International Business, electives",
+          "major": "international-business",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "IBS 4372", "IBS 4373", "IBS 4374", "ECN 4375", "LAW 4376", "IBS 4377", "IBS 4378", "HRM 4363",
             "IBS 4379"
           ]
         },
         {
-          "name": "Management Information System, compulsory",
+          "major": "mis",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["MIS 4181", "MIS 4395", "MIS 4385", "MIS 4388", "MIS 4394"]
         },
         {
-          "name": "Management Information System, electives",
+          "major": "mis",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "MIS 4283", "MIS 4284", "MIS 4386", "MIS 4387", "MIS 4390", "MIS 4391", "MIS 4392", "MIS 4393",
             "MIS 4396", "MIS 4397", "MIS 4398", "MIS 4399"
           ]
         },
         {
-          "name": "Supply Chain Management, compulsory",
+          "major": "supply-chain",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["SCM 4101", "SCM 4103", "SCM 4102", "SCM 4202", "SCM 4203"]
         },
         {
-          "name": "Supply Chain Management, electives",
+          "major": "supply-chain",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "SCM 4311", "SCM 4312", "SCM 4313", "SCM 4314", "MGT 3341", "SCM 4316", "SCM 4317", "SCM 4318",
             "SCM 4319", "SCM 4320"
           ]
         },
         {
-          "name": "Business Analytics, compulsory",
+          "major": "business-analytics",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["BSA 4101", "BSA 4201", "BSA 4202", "BSA 4401", "BSA 4316"]
         },
         {
-          "name": "Business Analytics, electives",
+          "major": "business-analytics",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "BSA 4311", "MKT 4314", "BSA 4313", "BSA 4314", "BSA 4315", "BSA 4317", "BSA 4318", "BSA 4319",
             "BSA 4320", "BSA 4321", "BSA 4322", "BSA 4323", "FIN 4332", "FIN 4333", "BSA 4324", "HRM 4368",
@@ -136,22 +183,30 @@
           ]
         },
         {
-          "name": "Technology Management, compulsory",
+          "major": "technology",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["TEM 4101", "TEM 4102", "TEM 4201", "TEM 4202", "TEM 4401"]
         },
         {
-          "name": "Technology Management, electives",
+          "major": "technology",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "TEM 4211", "TEM 4212", "TEM 4213", "TEM 4214", "BSA 4315", "BSA 4316", "BSA 4318", "TEM 4318",
             "TEM 4320", "TEM 4321", "BSA 4323"
           ]
         },
         {
-          "name": "Business Innovation and Entrepreneurship, compulsory",
+          "major": "entrepreneurship",
+          "name": "Compulsory",
+          "needs": 5,
           "courses": ["BIE 4101", "BIE 4102", "BIE 4103", "BIE 4201", "BIE 4202"]
         },
         {
-          "name": "Business Innovation and Entrepreneurship, electives",
+          "major": "entrepreneurship",
+          "name": "Electives",
+          "needs": 2,
           "courses": [
             "BIE 4211", "BIE 4212", "BIE 4213", "BIE 4314", "BIE 4315", "BIE 4316", "BIE 4317", "BIE 4318",
             "BIE 4401", "BIE 4319", "BIE 4320"

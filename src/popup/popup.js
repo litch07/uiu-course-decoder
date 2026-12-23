@@ -17,6 +17,7 @@ import { courses, setupCourses } from "./views/courses.js";
 import { details, setupDetails } from "./views/details.js";
 import { home, setupHome, welcome } from "./views/home.js";
 import { importView, setupImport } from "./views/import.js";
+import { progress, setupProgress } from "./views/progress.js";
 import { planImport, setupPlanImport } from "./views/plan-import.js";
 import { record, setupRecord } from "./views/record.js";
 import { recordImport, setupRecordImport } from "./views/record-import.js";
@@ -78,6 +79,7 @@ async function start() {
   router.register("import", importView);
   router.register("plan-import", planImport);
   router.register("record", record);
+  router.register("progress", progress);
   router.register("record-import", recordImport);
   router.register("advising-sheet", advisingSheet);
   router.register("settings", settings);
@@ -93,6 +95,7 @@ async function start() {
   setupImport();
   setupPlanImport();
   setupRecord();
+  setupProgress();
   setupRecordImport();
   setupAdvisingSheet();
   setupAdd();

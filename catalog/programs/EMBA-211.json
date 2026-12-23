@@ -4,9 +4,22 @@
   "checked": "2026-12-16",
   "gaps": [
     "No course offering or exam routine is published.",
-    "Few prerequisites are published."
+    "Few prerequisites are published.",
+    "Technology Management, Management Information System, Operations Management, Bank Management, Microfinance, Capital Market Investments and Apparel Management have course lists but are not among the concentrations named on the page."
   ],
   "credits": 45,
+  "majors": {
+    "word": "Concentration",
+    "items": {
+      "finance": "Finance and Fintech",
+      "marketing": "Marketing",
+      "hrm": "Human Resource Management",
+      "supply-chain": "Supply Chain Management",
+      "business-analytics": "Business Analytics",
+      "islamic-finance": "Islamic Finance and Banking",
+      "accounting": "Professional Accounting"
+    }
+  },
   "categories": [
     {
       "name": "Foundation",
@@ -24,10 +37,11 @@
       "name": "Concentration",
       "credits": 9,
       "choose": 3,
-      "note": "All from one area.",
+      "note": "All from one area. An open elective can replace one course, which is not counted here.",
+      "majorNeeds": 3,
       "groups": [
         {
-          "name": "Finance and Fintech",
+          "major": "finance",
           "courses": [
             "FIN 621", "FIN 623", "FIN 615", "FIN 622", "FIN 624", "FIN 625", "FIN 626", "FIN 627",
             "FIN 628", "FIN 629", "FIN 630", "FIN 638", "FIN 632", "FIN 633", "FIN 634", "FIN 635",
@@ -35,31 +49,52 @@
           ]
         },
         {
-          "name": "Marketing",
+          "major": "marketing",
           "courses": [
             "MKT 611", "MKT 619", "MKT 610", "MKT 612", "MKT 614", "MKT 615", "MKT 616", "MKT 617",
             "MKT 618", "MKT 620", "MKT 621", "MKT 681", "MKT 682", "MKT 683"
           ]
         },
         {
-          "name": "Human Resource Management",
+          "major": "hrm",
           "courses": [
             "HRM 634", "HRM 636", "HRM 637", "HRM 648", "HRM 639", "HRM 640", "HRM 686", "HRM 641",
             "HRM 642", "HRM 643", "HRM 644", "HRM 645", "HRM 646", "HRM 647"
           ]
         },
         {
-          "name": "Supply Chain Management",
+          "major": "supply-chain",
           "courses": ["SCM 621", "SCM 622", "SCM 623", "SCM 624", "SCM 625", "SCM 626", "SCM 627", "SCM 628"]
         },
         {
-          "name": "Business Analytics",
+          "major": "business-analytics",
           "courses": [
             "MKT 621", "FIN 638", "FIN 632", "HRM 647", "SCM 628", "BSA 641", "BSA 642", "BSA 643",
             "BSA 644", "BSA 645", "BSA 646", "BSA 647", "BSA 648", "BSA 649", "BSA 650", "BSA 651",
             "BSA 652", "BSA 653", "BSA 654", "BSA 655", "BSA 656"
           ]
         },
+        {
+          "major": "islamic-finance",
+          "courses": [
+            "IFB 502", "IFB 503", "IFB 504", "IFB 505", "IFB 506", "IFB 507", "IFB 508", "IFB 509",
+            "IFB 510"
+          ]
+        },
+        {
+          "major": "accounting",
+          "courses": [
+            "ACC 611", "ACC 612", "ACC 613", "ACC 661", "ACC 663", "ACC 664", "ACC 665", "ACC 666",
+            "ACC 667", "ACC 668", "FIN 629", "FIN 697"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Other course lists",
+      "optional": true,
+      "note": "UIU's page prints these lists but does not name them as concentrations. Ask your department before you choose from them.",
+      "groups": [
         {
           "name": "Technology Management",
           "courses": [
@@ -75,18 +110,10 @@
           ]
         },
         {
-          "name": "Islamic Finance and Banking",
-          "courses": ["IFB 502", "IFB 503", "IFB 504", "IFB 505", "IFB 506", "IFB 507", "IFB 508", "IFB 509", "IFB 510"]
-        },
-        {
           "name": "Operations Management",
-          "courses": ["OPM 603", "OPM 652", "OPM 651", "OPM 653", "OPM 654", "OPM 655", "OPM 657", "OPM 658", "BUS 692"]
-        },
-        {
-          "name": "Professional Accounting",
           "courses": [
-            "ACC 611", "ACC 612", "ACC 613", "ACC 661", "ACC 663", "ACC 664", "ACC 665", "ACC 666",
-            "ACC 667", "ACC 668", "FIN 629", "FIN 697"
+            "OPM 603", "OPM 652", "OPM 651", "OPM 653", "OPM 654", "OPM 655", "OPM 657", "OPM 658",
+            "BUS 692"
           ]
         },
         {

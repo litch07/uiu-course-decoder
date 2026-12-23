@@ -7,7 +7,7 @@ import {
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
 import { cleanExams } from "../shared/exam-records.js";
-import { cleanProfile } from "../shared/programs.js";
+import { changeProfile } from "../shared/programs.js";
 import { cleanAcademicRecord, cleanResults, RECORD_SOURCES } from "../shared/record.js";
 import { changeCount, updateDiff } from "../shared/review.js";
 import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, parseRoutine } from "../shared/routine-import.js";
@@ -201,8 +201,9 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     const clean = cleanResults(results);
     if (!clean || !RECORD_SOURCES.includes(source)) return { ok: false };
     const { marked } = await readAcademicRecord();
+    const saved = (await storage.get(KEYS.studentProfile))[KEYS.studentProfile];
     await storage.set({ [KEYS.academicRecord]: cleanAcademicRecord({ ...clean, source, loadedAt: now(), marked }),
-      ...(profile ? { [KEYS.studentProfile]: cleanProfile(profile) } : {}) });
+      ...(profile ? { [KEYS.studentProfile]: changeProfile(saved, profile) } : {}) });
     return { ok: true };
   }
 

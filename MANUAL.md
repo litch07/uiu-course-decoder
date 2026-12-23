@@ -27,7 +27,7 @@ Use UIU Course Code Decoder to read routines, keep your class times and rooms at
 
 Press `Alt + Shift + U` to open the popup from the keyboard. If another program uses that shortcut, change it on your browser’s extension shortcuts page.
 
-Open **Settings** from the gear icon to choose **System**, **Light**, or **Dark** under **Appearance**. Under **My program**, pick the program you study. Under **Enabled websites**, you can review which sites can use the decoder or add a site you want to decode. An entry such as `*.uiu.ac.bd` covers every website under it, so those are switched off here and not on Home.
+Open **Settings** from the gear icon to choose **System**, **Light**, or **Dark** under **Appearance**. Under **My program**, pick the program you study, and your major if the program has majors. Under **Enabled websites**, you can review which sites can use the decoder or add a site you want to decode. An entry such as `*.uiu.ac.bd` covers every website under it, so those are switched off here and not on Home.
 
 <img src="assets/img/extension/light/settings.png" width="260" alt="Settings with Appearance, My program, and Enabled websites" />
 
@@ -134,7 +134,11 @@ Use **Edit details** to correct a local record, then select **Save changes**. Fo
 
 ### See your program by trimester
 
-Open **Course catalog → By program** and choose a program. Its courses are listed by trimester with their credits, followed by the lists you pick electives from. Select a line such as **2 courses from Electives** to go to that list.
+Open **Course catalog → By program** and choose a program. Programs are grouped by department. The courses are listed by trimester with their credits, followed by the lists you pick electives from. Select a line such as **2 courses from Electives** to go to that list.
+
+If the program has majors, a second list appears. Pick a major to see only its electives, together with the ones open to everyone. **All majors** shows every major as a list you can open. Some programs use another word, such as concentration or track. The catalog starts with the major you saved, and a different choice here does not change it.
+
+The catalog is the same for every student. For what you have done and what is missing, see [My progress](#see-your-progress).
 
 - **Offered in Spring 2027** means the course is in the list your department published for that trimester. **Not in the Spring 2027 list** means the full list is out and the course is not in it. When there is no list, or only a part of it, nothing is said about the courses that are not in it.
 - Turn on **Only courses in the Spring 2027 list** to hide the rest.
@@ -149,7 +153,7 @@ The lists come from UIU’s websites and can change, so check UCAM before you re
 **My courses** has two more tabs:
 
 - **Exams** keeps your real exam dates, times, and rooms once you save them from UIU’s exam site, and says whether they are the mid-terms or the finals and when they are over. Until then it lists the usual exam day and slot of this trimester’s courses.
-- **Plan next** is for the courses you want to take next. Search for a course to add it, use **Plan next** on its details page, or load the courses you took in UCAM’s pre-advising. You see the total credits and any exam clashes before you register. A course that is not in your department’s list for that trimester is pointed out. Use UCAM for the registration itself.
+- **Plan next** is for the courses you want to take next. Search for a course to add it, use **Plan next** on its details page, or load the courses you took in UCAM’s pre-advising. You see the total credits and any exam clashes before you register. A course that is not in your department’s list for that trimester is pointed out. If your program has majors, [your electives](#pick-electives-from-your-major) are listed there too. Use UCAM for the registration itself.
 
 When a course adds another exam to a day already in your list, the confirmation lists the other exams and their slots. Two exams on the same day in the same slot are an exam clash, marked in red. Exams on the same day in different slots are marked in amber, with the number of exams on that day. The extension shows slots such as T3 and not clock times, because UIU sets the times for each routine. **In-class assessments** are listed separately from scheduled slots.
 
@@ -204,15 +208,17 @@ Select **Hide alerts** above the list to turn them off, and **Show course alerts
 
 Load again when new results are out. The review then shows what changed. Your results stay on this device. Your name, ID, photo, grade points, and CGPA are not kept. **Settings → Forget my record** deletes it.
 
-No results to load? Open **Course catalog → By program** and turn on **Tick the courses I have done**.
+No results to load? Select **Tick my courses myself** in My record.
 
-| My record | Missing courses |
+| My record | My progress |
 | :---: | :---: |
-| <img src="assets/img/extension/light/record.png" width="260" alt="My record with completed credits, missing courses, and running courses" /> | <img src="assets/img/extension/light/missing-courses.png" width="260" alt="List of courses from the first seven trimesters that are not done yet" /> |
+| <img src="assets/img/extension/light/record.png" width="260" alt="My record with completed credits, My progress, and running courses" /> | <img src="assets/img/extension/light/my-progress.png" width="260" alt="My progress with the chosen major, its elective count, and the courses that are not done yet" /> |
 
-### Find missing courses
+### See your progress
 
-Select **Missing courses by trimester** in My record. The top of the list names the courses up to your current trimester that you have not done, and whether your department offers them next. Below it, each course of your program has a mark such as **Done**, **Running**, or **Failed**. Failed, withdrawn, and dropped courses, and grades such as I, count as not done.
+Select **My progress** in My record. The top of the list names the courses up to your current trimester that you have not done, and whether your department offers them next. Below it, each course of your program has a mark such as **Done**, **Running**, or **Failed**. Failed, withdrawn, and dropped courses, and grades such as I, count as not done. Turn on **Tick the courses I have done** to mark courses by hand.
+
+If your program has majors, choose yours at the top. You then see how many electives you have from it, such as **Software Engineering: 2 of 4**, and the major’s compulsory courses are included in what is missing.
 
 UIU’s plan for your batch can differ from the one in the extension. If the credits UCAM lists for your degree are different, the list says so. Check with your department then.
 
@@ -227,6 +233,14 @@ Search for the course, or open its details. With your record saved, you see one 
 **Plan next** suggests courses you can take, in the order of your program’s plan, and points out a planned course with a missing prerequisite. On UCAM and eLMS, course cards have the same line under **For you**. Turn off **Prerequisites** on Home to hide it there.
 
 Many courses have no prerequisites in the catalog, and no answer is shown for those. Your department decides, so check there and in UCAM before you register.
+
+### Pick electives from your major
+
+If your program has majors, **My courses → Plan next** has a list called **Electives**. Choose your major to see only its electives, with an **Add** button for each. Courses your department offers next come first. Choose **All majors** to look at the others.
+
+The extension remembers the major you choose here, in My progress, or in **Settings → My program**. You can change it at any time. It is only a filter: your department decides whether a major is declared.
+
+<img src="assets/img/extension/light/electives.png" width="260" alt="Electives of the Software Engineering major in Plan next, with the ones offered in Spring 2027 first" />
 
 ### Print an advising sheet
 

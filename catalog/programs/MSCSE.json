@@ -9,6 +9,18 @@
     "CSE 6073, CSE 6155 and CSE 6171 are in the course list but in no track."
   ],
   "credits": 36,
+  "majors": {
+    "word": "Track",
+    "items": {
+      "data-science": "Data Science",
+      "cyber-security": "Cyber Security",
+      "network-communication": "Network and Communication Engineering",
+      "software": "Software Engineering",
+      "intelligent-computing": "Intelligent Computing",
+      "business-intelligence": "Business Intelligence",
+      "health-informatics": "Health Informatics"
+    }
+  },
   "categories": [
     {
       "name": "Bridging courses",
@@ -25,7 +37,7 @@
       "note": "12 courses, or 10 with a 6-credit project, or 6 with an 18-credit thesis.",
       "groups": [
         {
-          "name": "Data Science",
+          "major": "data-science",
           "courses": [
             "CSE 6207", "CSE 6023", "CSE 6197", "CSE 6209", "CSE 6211", "CSE 6213", "CSE 6215", "CSE 6115",
             "CSE 6113", "CSE 6309", "CSE 6127", "CSE 6067", "CSE 6217", "CSE 6021", "CSE 6001", "CSE 6009",
@@ -33,7 +45,7 @@
           ]
         },
         {
-          "name": "Cyber Security",
+          "major": "cyber-security",
           "courses": [
             "CSE 6127", "CSE 6177", "CSE 6179", "CSE 6299", "CSE 6301", "CSE 6183", "CSE 6185", "CSE 6187",
             "CSE 6189", "CSE 6191", "CSE 6193", "CSE 6195", "CSE 6145", "CSE 6067", "CSE 6125", "CSE 6197",
@@ -41,7 +53,7 @@
           ]
         },
         {
-          "name": "Network and Communication Engineering",
+          "major": "network-communication",
           "courses": [
             "CSE 6259", "CSE 6127", "CSE 6125", "CSE 6299", "CSE 6301", "CSE 6065", "CSE 6119", "CSE 6121",
             "CSE 6067", "CSE 6075", "CSE 6081", "CSE 6145", "CSE 6091", "CSE 6095", "CSE 6197", "CSE 6199",
@@ -49,7 +61,7 @@
           ]
         },
         {
-          "name": "Software Engineering",
+          "major": "software",
           "courses": [
             "CSE 6147", "CSE 6237", "CSE 6003", "CSE 6005", "CSE 6087", "CSE 6007", "CSE 6031", "CSE 6039",
             "CSE 6029", "CSE 6095", "CSE 6135", "CSE 6143", "CSE 6239", "CSE 6151", "CSE 6157", "CSE 6159",
@@ -57,7 +69,7 @@
           ]
         },
         {
-          "name": "Intelligent Computing",
+          "major": "intelligent-computing",
           "courses": [
             "CSE 6009", "CSE 6131", "CSE 6011", "CSE 6027", "CSE 6013", "CSE 6015", "CSE 6019", "CSE 6021",
             "CSE 6025", "CSE 6309", "CSE 6113", "CSE 6115", "CSE 6153", "CSE 6023", "CSE 6211", "CSE 6229",
@@ -65,7 +77,7 @@
           ]
         },
         {
-          "name": "Business Intelligence",
+          "major": "business-intelligence",
           "courses": [
             "CSE 6219", "CSE 6113", "CSE 6221", "CSE 6223", "CSE 6115", "CSE 6199", "CSE 6001", "CSE 6207",
             "CSE 6197", "CSE 6145", "CSE 6181", "CSE 6011", "CSE 6023", "CSE 6211", "CSE 6131", "CSE 6009",
@@ -74,7 +86,7 @@
           ]
         },
         {
-          "name": "Health Informatics",
+          "major": "health-informatics",
           "courses": [
             "CSE 6255", "CSE 6307", "CSE 6221", "CSE 6207", "CSE 6265", "CSE 6267", "CSE 6269", "CSE 6271",
             "CSE 6011", "CSE 6027", "CSE 6277", "CSE 6213", "CSE 6281", "CSE 6283", "CSE 6285", "CSE 6287",

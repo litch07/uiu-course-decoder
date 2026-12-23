@@ -185,7 +185,10 @@ test("results wait for the review, keep marks, and save the program only when as
   await send({ type: "MARK_DONE", code: "CSE 1112", done: false });
   assert.deepEqual(state.academicRecord.marked, ["ENG 1013"]);
   await send({ type: "SAVE_RESULTS", results, source: "paste", profile: { program: "BSCSE-current", batch: "243" } });
-  assert.deepEqual(state.studentProfile, { program: "BSCSE-current", batch: "243" });
+  assert.deepEqual(state.studentProfile, { program: "BSCSE-current", batch: "243", major: "" });
+  state.studentProfile.major = "software";
+  await send({ type: "SAVE_RESULTS", results, source: "paste", profile: { program: "BSCSE-current", batch: "251" } });
+  assert.deepEqual(state.studentProfile, { program: "BSCSE-current", batch: "251", major: "software" }, "loading results keeps the major");
   assert.equal((await send({ type: "SAVE_RESULTS", results, source: "email" })).ok, false);
   assert.equal((await send({ type: "MARK_DONE", code: "" })).ok, false);
 });

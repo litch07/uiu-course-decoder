@@ -10,6 +10,7 @@
     "ENG 2105 and ENG 3103 are marked \"This will not be offered\".",
     "ENG 4106 needs ENG 3204 in the ELT list and nothing in the Literature list."
   ],
+  "majors": { "word": "Major", "items": { "literature": "Literature", "elt": "English Language Teaching" } },
   "categories": [
     {
       "name": "Core and general education",
@@ -30,24 +31,24 @@
       "name": "Major, trimester 10",
       "credits": 10.5,
       "groups": [
-        { "name": "Literature", "courses": ["ENG 4201A", "ENG 4102", "ENG 4103", "ENG 4205"] },
-        { "name": "English Language Teaching", "courses": ["ENG 4201A", "ENG 4209", "ENG 4211", "ENG 4210"] }
+        { "major": "literature", "courses": ["ENG 4201A", "ENG 4102", "ENG 4103", "ENG 4205"] },
+        { "major": "elt", "courses": ["ENG 4201A", "ENG 4209", "ENG 4211", "ENG 4210"] }
       ]
     },
     {
       "name": "Major, trimester 11",
       "credits": 10.5,
       "groups": [
-        { "name": "Literature", "courses": ["ENG 4202", "ENG 4203", "ENG 4206", "ENG 4201B"] },
-        { "name": "English Language Teaching", "courses": ["ENG 4207", "ENG 4107", "ENG 4108", "ENG 4201B"] }
+        { "major": "literature", "courses": ["ENG 4202", "ENG 4203", "ENG 4206", "ENG 4201B"] },
+        { "major": "elt", "courses": ["ENG 4207", "ENG 4107", "ENG 4108", "ENG 4201B"] }
       ]
     },
     {
       "name": "Major, trimester 12",
       "credits": 9,
       "groups": [
-        { "name": "Literature", "courses": ["ENG 4101", "ENG 4105", "ENG 4106"] },
-        { "name": "English Language Teaching", "courses": ["ENG 4105", "ENG 4208", "ENG 4106"] }
+        { "major": "literature", "courses": ["ENG 4101", "ENG 4105", "ENG 4106"] },
+        { "major": "elt", "courses": ["ENG 4105", "ENG 4208", "ENG 4106"] }
       ]
     }
   ],

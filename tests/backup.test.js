@@ -10,7 +10,7 @@ const stored = {
   courses: bundled, userCourses: { "ART 1000": { name: "Drawing" }, "CSE 1115": { name: "My name" } }, softDeletedCourses: ["CSE 1111"],
   courseRecords: { term: "263", order: ["CSE 1115"], courses: { "CSE 1115": { section: "A" } } }, draftCourses: { order: ["CSE 1111"], courses: {} },
   academicRecord: { loadedAt: 1, source: "ucam", attempts: [{ term: "251", code: "CSE 1111", grade: "A" }], marked: [] },
-  studentProfile: { program: "BSCSE-current", batch: "251" }, mode: "inline", showPrerequisites: true, allowedSites: ["ucam.uiu.ac.bd"],
+  studentProfile: { program: "BSCSE-current", batch: "251", major: "software" }, mode: "inline", showPrerequisites: true, allowedSites: ["ucam.uiu.ac.bd"],
   eveningReminder: { on: true, time: 1200, shownOn: "" }, academicCalendars: { big: true }, pendingImport: { text: "x" }, dataFeed: {}
 };
 const text = options => JSON.stringify(makeBackup(stored, { now: 0, ...options }));

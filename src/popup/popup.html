@@ -239,8 +239,8 @@
       </div>
       <div class="program-bar" id="programBar" hidden>
         <select id="catalogProgram" class="input" data-program-options data-empty-label="Choose a program" aria-label="Program"></select>
+        <select id="catalogMajor" class="input" hidden></select>
         <label class="check-row" id="offeredRow"><input type="checkbox" id="offeredOnly"><span id="offeredText"></span></label>
-        <label class="check-row" id="tickRow"><input type="checkbox" id="tickDone"><span>Tick the courses I have done</span></label>
       </div>
       <div class="filter-row" id="catalogFilters" role="radiogroup" aria-label="Course list filters">
         <button type="button" class="filter-btn" data-filter="all" role="radio">All</button>
@@ -572,7 +572,16 @@
           <div class="suggestions" id="coursesSuggestions" hidden></div>
         </section>
         <div id="coursesList"></div>
-        <div id="nextList"></div>
+        <div class="plan-next" id="planNext">
+          <section class="electives" id="electives" aria-labelledby="electivesTitle" hidden>
+            <h2 class="list-title" id="electivesTitle">Electives</h2>
+            <select id="electivesMajor" class="input" data-my-major></select>
+            <div class="elective-counts" id="electivesCounts"></div>
+            <p class="hint" id="electivesHint" hidden></p>
+            <div class="electives-list" id="electivesList"></div>
+          </section>
+          <div class="next-block" id="nextList"></div>
+        </div>
         <div class="empty-state" id="coursesEmpty" hidden>
           <span class="empty-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
           <strong id="coursesEmptyTitle"></strong>
@@ -885,7 +894,7 @@
         <p>Load your results once to see what you have done, which courses are missing, and what you can take next.</p>
         <p class="hint">The results stay on this device. They are never sent anywhere, and you can delete them in Settings.</p>
         <button type="button" class="btn btn-primary" data-open="record-import"><svg class="icon"><use href="#i-import"/></svg>Load my results</button>
-        <p class="hint">You can also tick courses yourself: open the course catalog, choose By program, then “Tick the courses I have done”.</p>
+        <button type="button" class="btn btn-secondary" id="recordTick">Tick my courses myself</button>
       </section>
       <div class="record-main" id="recordMain" hidden>
         <section class="card record-summary" aria-label="Credits">
@@ -895,7 +904,7 @@
         <p class="import-note warn" id="recordNote" hidden></p>
         <button type="button" class="card action-card" id="recordMissing">
           <svg class="icon lead"><use href="#i-program"/></svg>
-          <span class="action-copy"><strong>Missing courses by trimester</strong><span id="recordMissingText"></span></span>
+          <span class="action-copy"><strong>My progress</strong><span id="recordMissingText"></span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         <button type="button" class="card action-card" data-open="record-import">
@@ -904,6 +913,29 @@
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         <div class="record-groups" id="recordGroups"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="progress" aria-label="My progress" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>My progress</h1><p id="progressSubtitle"></p></div>
+    </header>
+    <div class="body">
+      <section class="card form-card" id="progressStart" aria-labelledby="progressStartTitle">
+        <h2 class="list-title" id="progressStartTitle"><label for="progressProgram">Choose your program</label></h2>
+        <p class="hint">Your courses are then listed by trimester.</p>
+        <select id="progressProgram" class="input" data-program-options data-program-select data-empty-label="Choose a program"></select>
+      </section>
+      <div class="progress-main" id="progressMain" hidden>
+        <div class="program-bar">
+          <select id="progressMajor" class="input" data-my-major></select>
+          <div class="elective-counts" id="progressCounts"></div>
+          <label class="check-row"><input type="checkbox" id="tickDone"><span>Tick the courses I have done</span></label>
+          <p class="hint" id="progressHint" hidden></p>
+        </div>
+        <div class="course-list" id="progressList" aria-label="My courses by trimester"></div>
       </div>
     </div>
   </section>
@@ -980,6 +1012,7 @@
         <h2 id="programTitle"><svg class="icon"><use href="#i-program"/></svg>My program</h2>
         <p class="hint" id="programHint">Course roadmaps use this program's prerequisite rules. Auto guesses the program from the course you open.</p>
         <select id="programSelect" class="input" data-program-options data-program-select data-empty-label="Auto (guess from course code)" aria-describedby="programHint"></select>
+        <select id="settingsMajor" class="input" data-my-major hidden></select>
       </section>
 
       <section class="card settings-card" aria-labelledby="recordTitle">

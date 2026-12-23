@@ -5,6 +5,7 @@
 - Curriculum: No version published (page of June 2025)
 - Credits: UIU publishes no total
 - Source: https://english.uiu.ac.bd/ug-program/course-curriculum/
+- Majors: Literature, English Language Teaching
 - Last checked: 2026-12-16
 - Offered courses: Fall 2026, published 2026-09, https://english.uiu.ac.bd/wp-content/uploads/sites/15/2026/09/Pre-Adsining-Notice-263.pdf
 

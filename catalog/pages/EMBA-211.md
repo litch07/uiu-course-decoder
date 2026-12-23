@@ -5,6 +5,7 @@
 - Curriculum: Spring 2021 onward
 - Credits: 45
 - Source: https://sobe.uiu.ac.bd/emba/course-summary/emba-course-summary-spring-2021-current/
+- Concentrations: Finance and Fintech, Marketing, Human Resource Management, Supply Chain Management, Business Analytics, Islamic Finance and Banking, Professional Accounting
 - Last checked: 2026-12-16
 - Offered courses: no list found
 
@@ -12,6 +13,7 @@
 
 - No course offering or exam routine is published.
 - Few prerequisites are published.
+- Technology Management, Management Information System, Operations Management, Bank Management, Microfinance, Capital Market Investments and Apparel Management have course lists but are not among the concentrations named on the page.
 
 ## Courses by trimester
 
@@ -79,7 +81,7 @@ MKT 601, FIN 602, HRM 604
 
 ### Concentration (9 credits, choose 3)
 
-All from one area.
+All from one area. An open elective can replace one course, which is not counted here.
 
 **Finance and Fintech**
 
@@ -184,6 +186,41 @@ All from one area.
 | BSA 655 | Sample survey design and big data analytics for research | 3 |  |
 | BSA 656 | Analysis for Services and Revenue Management | 3 |  |
 
+**Islamic Finance and Banking**
+
+| Code | Course | Credits | Prerequisites |
+| --- | --- | --- | --- |
+| IFB 502 | Maqasid Al Shari’ah and Islamic Jurisprudence | 3 |  |
+| IFB 503 | Islamic Deposits and Investment Products | 3 |  |
+| IFB 504 | Advanced Theory and Practices of Takaful | 3 |  |
+| IFB 505 | Islamic Capital Market and Sukuk Structuring | 3 |  |
+| IFB 506 | Shari’ah and Governance Standards | 3 |  |
+| IFB 507 | Islamic Economics | 3 |  |
+| IFB 508 | Zakat and Social Finance | 3 |  |
+| IFB 509 | Advanced Accounting for Islamic Finance | 3 |  |
+| IFB 510 | Advanced Risk Management for IFIs | 3 |  |
+
+**Professional Accounting**
+
+| Code | Course | Credits | Prerequisites |
+| --- | --- | --- | --- |
+| ACC 611 | Advanced Managerial Accounting & Control System | 3 |  |
+| ACC 612 | Advanced Financial Accounting I | 3 |  |
+| ACC 613 | Advanced Financial Accounting II | 3 |  |
+| ACC 661 | Accounting Information Systems & Practices | 3 |  |
+| ACC 663 | Advanced Auditing and Assurance | 3 |  |
+| ACC 664 | Corporate Financial Reporting & IFRSs | 3 |  |
+| ACC 665 | Corporate Governance | 3 |  |
+| ACC 666 | Accounting Theory | 3 |  |
+| ACC 667 | Corporate Tax Accounting & Planning | 3 |  |
+| ACC 668 | Cases in Accounting | 3 |  |
+| FIN 629 | Financial Statement Analysis | 3 |  |
+| FIN 697 | Financial Criminology and Forensic Accounting | 3 |  |
+
+### Other course lists (choose one group)
+
+UIU's page prints these lists but does not name them as concentrations. Ask your department before you choose from them.
+
 **Technology Management**
 
 | Code | Course | Credits | Prerequisites |
@@ -218,20 +255,6 @@ All from one area.
 | MIS 649 | Management of Information Technology | 3 |  |
 | MIS 650 | Data Mining | 3 |  |
 
-**Islamic Finance and Banking**
-
-| Code | Course | Credits | Prerequisites |
-| --- | --- | --- | --- |
-| IFB 502 | Maqasid Al Shari’ah and Islamic Jurisprudence | 3 |  |
-| IFB 503 | Islamic Deposits and Investment Products | 3 |  |
-| IFB 504 | Advanced Theory and Practices of Takaful | 3 |  |
-| IFB 505 | Islamic Capital Market and Sukuk Structuring | 3 |  |
-| IFB 506 | Shari’ah and Governance Standards | 3 |  |
-| IFB 507 | Islamic Economics | 3 |  |
-| IFB 508 | Zakat and Social Finance | 3 |  |
-| IFB 509 | Advanced Accounting for Islamic Finance | 3 |  |
-| IFB 510 | Advanced Risk Management for IFIs | 3 |  |
-
 **Operations Management**
 
 | Code | Course | Credits | Prerequisites |
@@ -245,23 +268,6 @@ All from one area.
 | OPM 657 | Cases in Operations Management | 3 |  |
 | OPM 658 | Operations Research | 3 |  |
 | BUS 692 | Project Management | 3 |  |
-
-**Professional Accounting**
-
-| Code | Course | Credits | Prerequisites |
-| --- | --- | --- | --- |
-| ACC 611 | Advanced Managerial Accounting & Control System | 3 |  |
-| ACC 612 | Advanced Financial Accounting I | 3 |  |
-| ACC 613 | Advanced Financial Accounting II | 3 |  |
-| ACC 661 | Accounting Information Systems & Practices | 3 |  |
-| ACC 663 | Advanced Auditing and Assurance | 3 |  |
-| ACC 664 | Corporate Financial Reporting & IFRSs | 3 |  |
-| ACC 665 | Corporate Governance | 3 |  |
-| ACC 666 | Accounting Theory | 3 |  |
-| ACC 667 | Corporate Tax Accounting & Planning | 3 |  |
-| ACC 668 | Cases in Accounting | 3 |  |
-| FIN 629 | Financial Statement Analysis | 3 |  |
-| FIN 697 | Financial Criminology and Forensic Accounting | 3 |  |
 
 **Bank Management**
 

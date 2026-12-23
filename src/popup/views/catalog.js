@@ -1,8 +1,8 @@
 // Course catalog, Trash, export and the "Improve catalog" dialog.
 import { exportRecord, normalizeCourse, ORIGIN_LABELS, searchCatalog, searchRank } from "../../shared/catalog.js";
-import { examClashes } from "../../shared/plan.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { downloadFile } from "../../shared/download.js";
+import { majorWord } from "../../shared/curriculum.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { termName } from "../../shared/term.js";
@@ -11,9 +11,9 @@ import { $, $$, announce, arrowKeys, h, highlight, icon, plural } from "../dom.j
 import { go, setParams } from "../router.js";
 import { origin, send, state } from "../store.js";
 import { confirm, openDialog } from "../ui/dialogs.js";
-import { recordBadge } from "../ui/record-badge.js";
+import { fillMajors } from "../ui/major.js";
 import { showToast } from "../ui/toast.js";
-import { programCodes, programList } from "./program-list.js";
+import { badges, programCodes, programList } from "./program-list.js";
 
 const EMPTY_FILTER = {
   custom: ["No custom courses", "Select Add courses to create a custom entry."],
@@ -22,7 +22,7 @@ const EMPTY_FILTER = {
   all: ["No courses available", "Import courses from JSON below or sync the catalog to get started."]
 };
 
-const DEFAULTS = { trash: false, query: "", filter: "all", browse: "all", program: "", offeredOnly: false, ticking: false };
+const DEFAULTS = { trash: false, query: "", filter: "all", browse: "all", program: "", major: "", offeredOnly: false };
 
 let view = { ...DEFAULTS };
 const section = () => $('[data-view="catalog"]');
@@ -52,7 +52,7 @@ function emptyState(title, text, withClear) {
 }
 
 /** A course in a list of search results. An old code that led to it is shown beside it. `marks` are more badges. */
-export function courseRow(code, course, query, clashing = false, marks = []) {
+export function courseRow(code, course, query, marks = []) {
   const old = query && searchRank(code, course, query) === Infinity
     ? Object.keys(state.aliases).find(item => state.aliases[item] === code && searchRank(item, "", query) < 2) : "";
   const name = normalizeCourse(course).name;
@@ -63,24 +63,9 @@ export function courseRow(code, course, query, clashing = false, marks = []) {
         h("span", { class: "course-row-code" }, highlight(code, query, { compact: true })),
         old ? h("span", { class: "origin-badge", text: "Was " + old }) : null,
         kind !== "catalog" ? h("span", { class: "origin-badge " + kind, text: ORIGIN_LABELS[kind] }) : null,
-        clashing ? h("span", { class: "origin-badge clash", text: "Exam clash" }) : null, marks.filter(Boolean)),
+        marks.filter(Boolean)),
       name ? h("span", { class: "course-row-name" }, highlight(name, query)) : null),
     icon("chevron-line", "chevron"));
-}
-
-async function markDone(code, done) {
-  try { await send({ type: MESSAGES.markDone, code, done }); }
-  catch { showToast("Could not save. Try again.", "error"); render(); }
-}
-
-/** A course to tick as done. Results loaded from UCAM decide for the courses they have. */
-function tickRow(code) {
-  const own = state.states[code];
-  return h("label", { class: "course-row tick-row" },
-    h("input", { type: "checkbox", checked: own?.state === "done", disabled: !!own && !own.marked, dataset: { tick: code },
-      onchange: event => markDone(code, event.target.checked) }),
-    h("span", {}, h("span", { class: "course-row-meta" }, h("span", { class: "course-row-code", text: code }), own && !own.marked ? recordBadge(code) : null),
-      h("span", { class: "course-row-name", text: normalizeCourse(state.catalog[code]).name })));
 }
 
 function trashCard(code, course) {
@@ -157,8 +142,7 @@ function render() {
     return;
   }
 
-  const clashing = new Set(examClashes(state.mine, state.catalog).flatMap(clash => clash.courses));
-  if (byProgram) return renderProgram(list, clashing);
+  if (byProgram) return renderProgram(list);
 
   const items = visibleCourses();
   const subtitle = view.query ? plural(items.length, "matching course")
@@ -172,13 +156,12 @@ function render() {
       : emptyState(...EMPTY_FILTER[view.filter], false));
     return;
   }
-  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query, clashing.has(code), [recordBadge(code, { own: !view.query })])));
+  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query)));
 }
 
-function renderProgram(list, clashing) {
+function renderProgram(list) {
   $("#catalogProgram").value = view.program;
-  $("#tickRow").hidden = !listedProgram();
-  $("#tickDone").checked = view.ticking;
+  fillMajors($("#catalogMajor"), state.programs[view.program], view.major);
   const offering = state.offerings[view.program];
   $("#offeredRow").hidden = !offering;
   $("#offeredOnly").checked = view.offeredOnly;
@@ -189,15 +172,13 @@ function renderProgram(list, clashing) {
       h("strong", { text: "Choose a program" }), h("p", { text: "You see its courses by trimester, its electives, and what the department offers next." })));
     return;
   }
-  const { count, label, nodes } = programList(view, (code, marks) => view.ticking ? tickRow(code)
-    : courseRow(code, state.catalog[code], view.query, clashing.has(code), marks));
-  $("#catalogSubtitle").textContent = plural(count, "course") + " in " + label;
+  const { count, label, intro, nodes } = programList(view, code => courseRow(code, state.catalog[code], view.query, badges(view.program, code)));
+  $("#catalogSubtitle").textContent = plural(count, "course") + (view.major ? " · " : " in ") + label;
   // Rebuilding the list after a change elsewhere keeps the opened categories open.
   const open = new Set($$("details[open]", list).map(item => item.dataset.category));
-  const ticked = document.activeElement?.dataset?.tick;
-  list.replaceChildren(...(count ? nodes : [emptyState("No matching courses", `No results in ${label}.`, !!view.query)]));
+  const more = view.major ? ` Choose “All ${majorWord(state.programs[view.program], false)}” to search the whole program.` : "";
+  list.replaceChildren(...(count ? [...intro, ...nodes] : [emptyState("No matching courses", `No results in ${label}.${more}`, !!view.query)]));
   for (const item of $$("details", list)) item.open ||= open.has(item.dataset.category);
-  if (ticked) $(`[data-tick="${ticked}"]`, list)?.focus({ preventScroll: true });
 }
 
 function setView(change) {
@@ -297,7 +278,7 @@ async function openExport() {
 
 export const catalog = {
   enter(params) {
-    view = { ...DEFAULTS, program: state.profile.program, ...params };
+    view = { ...DEFAULTS, program: state.profile.program, major: state.major, ...params };
     render();
   },
   save: () => ({ ...view }),
@@ -325,9 +306,11 @@ export function setupCatalog() {
   const browse = tab => setView({ browse: tab.dataset.browse });
   for (const tab of $$("[data-browse]", tabs)) tab.addEventListener("click", () => browse(tab));
   arrowKeys(tabs, "[data-browse]", browse);
-  $("#catalogProgram").addEventListener("change", event => setView({ program: event.target.value, offeredOnly: false }));
+  $("#catalogProgram").addEventListener("change", event => setView({
+    program: event.target.value, major: event.target.value === state.profile.program ? state.major : "", offeredOnly: false
+  }));
+  $("#catalogMajor").addEventListener("change", event => setView({ major: event.target.value }));
   $("#offeredOnly").addEventListener("change", event => setView({ offeredOnly: event.target.checked }));
-  $("#tickDone").addEventListener("change", event => setView({ ticking: event.target.checked }));
   $("#openAddBtn").addEventListener("click", () => go("add"));
   $("#exportCatalogBtn").addEventListener("click", openExport);
 

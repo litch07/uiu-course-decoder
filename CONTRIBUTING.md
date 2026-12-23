@@ -106,7 +106,8 @@ The file name is the program’s ID, the same one used in `src/shared/programs.j
 | `curriculum`, `source`, `planSource`, `checked` | Which curriculum this is, the UIU page or PDF, a second link if the plan is on another page, and the date you compared them. |
 | `gaps` | What UIU’s documents leave open or contradict, one sentence each. |
 | `credits` | The credits the degree needs. Leave it out if UIU publishes no total. |
-| `categories` | `name`, `credits`, and `courses`. Add `choose` when students pick some of them, `groups` for majors or areas, `optional` for courses outside the required credits, `after` for a last requirement such as an internship, and `note` for a rule in words. |
+| `categories` | `name`, `credits`, and `courses`. Add `choose` when students pick some of them, `groups` for majors or areas, `withLab` when each choice is a course followed by its lab, `optional` for courses outside the required credits, `after` for a last requirement such as an internship, and `note` for a rule in words. |
+| `majors` | Only if UIU publishes majors, concentrations, or tracks. `word` is what UIU calls them, and `items` gives each one an ID and a name. Students’ choices are saved by ID, so never change an ID. A group in `categories` belongs to a major with `"major": "software"` in place of a name. A group with only a `name` is for everyone. `majorNeeds` on the category, or `needs` on a group, says how many courses the major takes from it. |
 | `plan` | One list of course codes per trimester. Write `"@Electives"` for one course from the category named Electives. Leave it out if UIU publishes none. |
 | `planCredits` | The credits UIU prints for each trimester, if it does. |
 | `termName` | `"semester"` if the plan is by semester. |
