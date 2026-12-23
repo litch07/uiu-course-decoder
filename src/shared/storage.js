@@ -9,6 +9,7 @@ export const KEYS = Object.freeze({
   deleted: "hardDeletedCourses",          // codes deleted permanently
   dataFeed: "dataFeed",                   // update checks and file checksums, see data-feed.js
   catalogBackup: "catalogBackup",         // the shared catalog before the last update, for Undo
+  programData: "programData",             // downloaded programs and offerings, see curriculum.js
   academicCalendars: "academicCalendars", // downloaded calendars by term, see academic-calendar.js
   updateNotice: "updateNotice",           // what the Home banner shows, see data-feed.js
   mode: "mode",                           // "highlight" | "tooltip" | "inline"
@@ -16,10 +17,14 @@ export const KEYS = Object.freeze({
   showExamInfo: "showExamInfo",
   showPrerequisites: "showPrerequisites",
   showSectionClassroom: "showSectionClassroom",
+  markMyCourses: "markMyCourses",
+  eveningReminder: "eveningReminder",     // { on, time, shownOn }, see tomorrow.js
   theme: "themePreference",               // "system" | "light" | "dark"
   courseRecords: "courseRecords",         // My courses, see course-records.js
-  draftCourses: "draftCourses",           // course codes planned for the next trimester
-  pendingImport: "pendingImport",         // a class schedule captured on UCAM, waiting for review
+  draftCourses: "draftCourses",           // the plan for the next trimester, see course-plan.js
+  academicRecord: "academicRecord",       // results and courses marked as done, see record.js
+  examRecords: "examRecords",             // exams saved from UIU's exam site, see exam-records.js
+  pendingImport: "pendingImport",         // classes, taken courses or results captured on UCAM, waiting for review
   studentProfile: "studentProfile",       // { program, batch }
   welcomeDismissed: "welcomeDismissed",
   migratedFrom: "migratedFrom"            // set by migrate.js
@@ -41,6 +46,11 @@ export const MESSAGES = Object.freeze({
   importRoutine: "IMPORT_ROUTINE",
   restoreRecords: "RESTORE_COURSE_RECORDS",
   saveCapture: "SAVE_CAPTURE",
+  saveExams: "SAVE_EXAMS",
+  saveResults: "SAVE_RESULTS",
+  markDone: "MARK_DONE",
+  restoreBackup: "RESTORE_BACKUP",
+  openCalendarGuide: "OPEN_CALENDAR_GUIDE",
   checkForUpdates: "CHECK_FOR_UPDATES",
   undoUpdate: "UNDO_UPDATE",
   answerBanner: "ANSWER_BANNER",

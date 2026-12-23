@@ -1,12 +1,15 @@
 // Settings: theme, program, enabled websites, course data and About.
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
+import { hasRecord } from "../../shared/record.js";
 import { resetPlan } from "../../shared/review.js";
 import { normalizeSiteInput, originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
+import { changedReminder } from "../../shared/tomorrow.js";
 import { $, $$, arrowKeys, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { save, send, state } from "../store.js";
+import { closeBackup, renderBackup, setupBackup } from "../ui/backup.js";
 import { confirm, review } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
 import { showUpdate, undoUpdate } from "../ui/update.js";
@@ -47,6 +50,52 @@ function renderTheme() {
   const hint = $("#themeHint");
   hint.hidden = state.theme !== "system";
   hint.textContent = "Follows your device: " + (matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light") + ".";
+}
+
+/* Evening reminder */
+
+function renderReminder() {
+  const { on, time } = state.reminder;
+  $("#reminderToggle").checked = on;
+  $("#reminderTimeRow").hidden = !on;
+  $("#reminderTime").value = String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(time % 60).padStart(2, "0");
+}
+
+const saveReminder = change => save({ [KEYS.eveningReminder]: changedReminder({ ...state.reminder, ...change }) });
+
+async function toggleReminder({ target }) {
+  const message = $("#reminderMsg");
+  message.hidden = true;
+  if (target.checked) {
+    // The permission prompt must come straight from the click.
+    const granted = await chrome.permissions.request({ permissions: ["notifications"] }).catch(() => false);
+    if (!granted) {
+      message.hidden = false;
+      return renderReminder();
+    }
+  }
+  await saveReminder({ on: target.checked });
+}
+
+function changeReminderTime({ target }) {
+  const [hours, minutes] = target.value.split(":").map(Number);
+  if (target.value) saveReminder({ time: hours * 60 + minutes });
+}
+
+/* My record */
+
+function renderRecord() {
+  const { attempts, marked, loadedAt } = state.record;
+  $("#recordInfo").textContent = !hasRecord(state.record) ? "Nothing is saved."
+    : [attempts.length && `Results loaded ${relativeTime(loadedAt).toLowerCase()}.`, marked.length && plural(marked.length, "course") + " marked as done by you."].filter(Boolean).join(" ");
+  $("#forgetRecordBtn").disabled = !hasRecord(state.record);
+}
+
+async function forgetRecord() {
+  if (!(await confirm({ title: "Forget my record?", desc: "This deletes your results and the courses you marked as done from this device. UCAM is not changed.",
+    confirmLabel: "Forget my record", tone: "danger" }))) return;
+  await save({ [KEYS.academicRecord]: null });
+  showToast("Your record is deleted from this device", "success");
 }
 
 /* Websites */
@@ -202,6 +251,9 @@ async function reviewReset() {
 
 function render() {
   renderTheme();
+  renderReminder();
+  renderRecord();
+  renderBackup();
   $("#programSelect").value = state.profile.program;
   renderSites();
   renderUpdates();
@@ -209,17 +261,13 @@ function render() {
 }
 
 export const settings = {
-  enter() {
+  enter(params) {
+    closeBackup();
     render();
+    if (params.tab === "backup") requestAnimationFrame(() => $("#backupTitle").scrollIntoView());
     $("#version").textContent = "v" + chrome.runtime.getManifest().version;
   },
-  refresh() {
-    renderTheme();
-    $("#programSelect").value = state.profile.program;
-    renderSites();
-    renderUpdates();
-    renderReset();
-  }
+  refresh: render
 };
 
 export function setupSettings() {
@@ -240,6 +288,12 @@ export function setupSettings() {
       }
     });
   }
+
+  $("#reminderToggle").addEventListener("change", toggleReminder);
+  $("#reminderTime").addEventListener("change", changeReminderTime);
+
+  $("#forgetRecordBtn").addEventListener("click", forgetRecord);
+  setupBackup();
 
   $("#siteForm").addEventListener("submit", addSite);
   $("#siteSearch").addEventListener("input", event => { siteQuery = event.target.value.trim(); renderSites(); });

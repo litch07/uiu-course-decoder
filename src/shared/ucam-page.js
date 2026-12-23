@@ -1,5 +1,9 @@
-// Reads the class schedule from UCAM's Student Home page after the student asks for it.
-// The page also shows personal details, so only the schedule table and the current term are read, by id.
+// Reads the class schedule from UCAM's Student Home page, the taken courses from its Pre Advising page or the results from
+// its Course History page, after the student asks for it. These pages also show personal details, so only the table and the
+// few labels a feature needs are read, by id.
+import { cleanTaken } from "./course-plan.js";
+import { cellText } from "./page-text.js";
+import { cleanResults, readAttempts, resultColumns } from "./record.js";
 import { isTerm, parseTerm } from "./term.js";
 import { parseWeekday } from "./time.js";
 
@@ -8,22 +12,19 @@ export const UCAM_HOME = "https://ucam.uiu.ac.bd/";
 
 const TABLE_ID = "ctl00_MainContainer_Class_Schedule";
 const TERM_ID = "ctl00_lblCurrent";
+const TAKEN_ID = "ctl00_MainContainer_gvTakenCourse";
+const TAKEN_TERM_ID = "ctl00_lblRegistration";
+const RESULTS_ID = "ctl00_MainContainer_gvRegisteredCourse";
+const WAIVED_ID = "ctl00_MainContainer_gvWaiVeredCourse";
+const LABEL_IDS = { program: "ctl00_MainContainer_lblStudentProgram", batch: "ctl00_MainContainer_lblStudentBatch", degreeCredits: "ctl00_MainContainer_lblDegreeReq" };
 const COURSE_CELL = /^[A-Z]{2,5}\s*\d{3,4}[A-Z]?\s*\([\w-]+\)$/i;
 const MAX_CAPTURE = 20_000;
 
 export const isUcam = url => /^https?:\/\/ucam\.uiu\.ac\.bd\//i.test(url ?? "");
 export const isUcamHome = url => isUcam(url) && /\/StudentHome\.aspx$/i.test(new URL(url).pathname);
+export const isPreAdvising = url => isUcam(url) && /\/PreAdvising\.aspx$/i.test(new URL(url).pathname);
 
-/** A cell's text as UCAM wrote it, without the names and marks this extension adds. */
-function cellText(cell) {
-  let text = "";
-  (function visit(node) {
-    if (node.nodeType === 3) text += node.nodeValue;
-    else if (node.hasAttribute?.("data-cce-done")) text += node.dataset.cceOriginal || node.dataset.cceMatch || "";
-    else if (!node.className?.toString().startsWith("cce-")) node.childNodes.forEach(visit);
-  })(cell);
-  return text.replace(/\s+/g, " ").trim();
-}
+export const isCourseHistory = url => isUcam(url) && /\/StudentCourseHistory\.aspx$/i.test(new URL(url).pathname);
 
 const readRows = table => [...table.rows].map(row => ({ title: row.title, cells: [...row.cells].map(cellText) }));
 
@@ -56,8 +57,78 @@ export function readSchedule(doc) {
   };
 }
 
-/** A capture saved for the review, or null when it is not usable. */
+/** Where Code, Title and Credits stand in a header row, or null when it is not the header of Taken Courses. */
+export function takenColumns(cells) {
+  const find = pattern => cells.findIndex(cell => pattern.test(cell));
+  const columns = { code: find(/\bcode\b/i), title: find(/\b(title|name)\b/i), credits: find(/\bcredits?\b/i) };
+  // The list of offered courses has the same columns, with an Action button and no Grade.
+  return columns.code < 0 || columns.title < 0 || find(/\bgrade\b/i) < 0 || find(/\baction\b/i) >= 0 ? null : columns;
+}
+
+const headerRow = table => [...table.rows].findIndex(row => takenColumns([...row.cells].map(cellText)));
+
+/** The Taken Courses table: by its id, or the first table with its header if UCAM ever renames it. */
+export function findTaken(doc) {
+  const table = doc.getElementById(TAKEN_ID)
+    ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && headerRow(item) >= 0);
+  return table && headerRow(table) >= 0 ? table : null;
+}
+
+/** { status: "ok", kind: "plan", term, courses }, or { status: "signed-out" | "other-page" | "empty" }. */
+export function readTaken(doc) {
+  const table = findTaken(doc);
+  if (!table) {
+    if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
+    return { status: isPreAdvising(doc.location?.href) ? "empty" : "other-page" };
+  }
+  const header = headerRow(table);
+  const columns = takenColumns([...table.rows[header].cells].map(cellText));
+  const cell = (row, column) => column >= 0 && row.cells[column] ? cellText(row.cells[column]) : "";
+  const taken = cleanTaken({
+    term: parseTerm(doc.getElementById(TAKEN_TERM_ID)?.textContent),
+    courses: [...table.rows].slice(header + 1).map(row =>
+      ({ code: cell(row, columns.code), title: cell(row, columns.title), credits: parseFloat(cell(row, columns.credits)) }))
+  });
+  return taken ? { status: "ok", kind: "plan", ...taken } : { status: "empty" };
+}
+
+const tableCells = table => [...table.rows].map(row => [...row.cells].map(cellText));
+const isResults = table => tableCells(table).some(cells => (resultColumns(cells)?.grade ?? -1) >= 0);
+
+/** The table of results: by its id, or the first table with "Course ID" and "Grade" in its header if UCAM ever renames it. */
+export function findResults(doc) {
+  const table = doc.getElementById(RESULTS_ID) ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && isResults(item));
+  return table && isResults(table) ? table : null;
+}
+
+/** { status: "ok", kind: "results", program, batch, degreeCredits, attempts }, or { status: "signed-out" | "other-page" | "empty" }. */
+export function readResults(doc) {
+  const table = findResults(doc);
+  if (!table) {
+    if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
+    return { status: isCourseHistory(doc.location?.href) ? "empty" : "other-page" };
+  }
+  const label = name => doc.getElementById(LABEL_IDS[name])?.textContent.trim() ?? "";
+  const waived = doc.getElementById(WAIVED_ID);
+  // Waived and transferred courses are read only when their table names a "Course ID" column.
+  const waivedRows = waived ? tableCells(waived) : [];
+  const results = cleanResults({
+    program: label("program"), batch: parseTerm(label("batch")) || label("batch").match(/^\d{3}\b/)?.[0], degreeCredits: parseFloat(label("degreeCredits")),
+    attempts: [...readAttempts(tableCells(table)), ...(waivedRows.some(resultColumns) ? readAttempts(waivedRows, { waived: true }) : [])]
+  });
+  return results ? { status: "ok", kind: "results", ...results } : { status: "empty" };
+}
+
+/** A capture saved for the review, or null when it is not usable. One with kind "plan" holds taken courses, "results" a course history. */
 export function cleanCapture(value) {
+  if (value?.kind === "results") {
+    const results = cleanResults(value);
+    return results && { kind: "results", ...results };
+  }
+  if (value?.kind === "plan") {
+    const taken = cleanTaken(value);
+    return taken && { kind: "plan", ...taken };
+  }
   if (typeof value?.text !== "string" || !value.text.trim() || value.text.length > MAX_CAPTURE) return null;
   const titles = Object.entries(value.titles ?? {}).filter(([, title]) => typeof title === "string").slice(0, 40);
   return {

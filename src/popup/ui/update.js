@@ -1,4 +1,5 @@
 // The last course data update: what it changed, and Undo.
+import { sharedCatalog } from "../../shared/catalog.js";
 import { updateDiff } from "../../shared/review.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { send, state } from "../store.js";
@@ -15,5 +16,5 @@ export const undoUpdate = () => undo().catch(error => showToast(error.message, "
 /** Lists every change of the last update, the student's own courses first. */
 export async function showUpdate() {
   if (!state.backup) return;
-  await review(updateDiff(state.layers.bundled, state.backup.remote, state.layers.remote), "update", undo);
+  await review(updateDiff(sharedCatalog(state.bundled, state.backup.remote), state.layers.shared), "update", undo);
 }

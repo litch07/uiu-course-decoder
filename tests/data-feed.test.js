@@ -77,7 +77,7 @@ test("shows calendar changes with the student's courses, or on their own", () =>
 
 test("cleans broken stored status", () => {
   for (const broken of [null, "x", 5, [], { files: "x", checkedAt: "now", update: 3, announcement: { id: 1 } }]) {
-    assert.deepEqual(cleanFeed(broken), { checkedAt: 0, error: "", files: {}, previous: {}, undone: {} });
+    assert.deepEqual(cleanFeed(broken), { updated: "", checkedAt: 0, error: "", files: {}, previous: {}, undone: {} });
     assert.deepEqual(cleanNotice(broken), { update: null, announcement: null });
   }
   assert.deepEqual(cleanNotice({ update: { changed: 1, mine: [null, { code: "CSE 1", fields: ["credits", 4] }] } }).update,

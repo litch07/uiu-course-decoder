@@ -32,7 +32,7 @@
 
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. | Listed |
+| ENG 1013 | English II | 3 | ENG 1011 | Listed |
 | CSE 1111 | Structured Programming Language | 3 | CSE 1110 | Listed |
 | CSE 1112 | Structured Programming Language Laboratory | 1 | CSE 1110 | Listed |
 | CSE 2213 | Discrete Mathematics | 3 |  | Listed, as trimester 1 |
@@ -44,8 +44,8 @@
 | MATH 2183 | Calculus and Linear Algebra | 3 | MATH 1151 | Listed, as trimester 2 |
 | PHY 2105 | Physics | 3 |  | Listed |
 | PHY 2106 | Physics Laboratory | 1 |  | Listed |
-| CSE 2215 | Data Structure and Algorithms I | 3 | CSE 1111. Course contents print "CSI 1111" (typo); the course sequence says CSE 1111. | Listed |
-| CSE 2216 | Data Structure and Algorithms I Laboratory | 1 | CSE 1112. Default: current BSCSE course plan (CSE 1112). BSDS 233 uses DS 1115 and DS 1116. Earlier curricula differ; verify the curriculum that applies to you. | Listed |
+| CSE 2215 | Data Structure and Algorithms I | 3 | CSE 1111 | Listed |
+| CSE 2216 | Data Structure and Algorithms I Laboratory | 1 | CSE 1112. Earlier curricula differ. Check the one that applies to you. | Listed |
 
 ### Trimester 4 (11 credits)
 
@@ -63,8 +63,8 @@
 | --- | --- | --- | --- | --- |
 | MATH 2205 | Probability and Statistics | 3 | MATH 1151 | Listed, as trimester 4 |
 | SOC 2101 | Society, Environment and Engineering Ethics | 3 |  | Listed |
-| CSE 2217 | Data Structure and Algorithms II | 3 | CSE 2215. Default: current BSCSE course plan (CSE 2215). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you. | Listed |
-| CSE 2218 | Data Structure and Algorithms II Laboratory | 1 | CSE 2216. Default: current BSCSE course plan (CSE 2216). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you. | Listed |
+| CSE 2217 | Data Structure and Algorithms II | 3 | CSE 2215. Earlier curricula differ. Check the one that applies to you. | Listed |
+| CSE 2218 | Data Structure and Algorithms II Laboratory | 1 | CSE 2216. Earlier curricula differ. Check the one that applies to you. | Listed |
 | EEE 2113 | Electrical Circuits | 3 |  | Listed |
 
 ### Trimester 6 (11 credits)
@@ -95,7 +95,7 @@
 | CSE 4326 | Microprocessors and Microcontrollers Laboratory | 1 | EEE 2124 | Listed |
 | CSE 3421 | Software Engineering | 3 | CSE 3411 | Listed |
 | CSE 3422 | Software Engineering Laboratory | 1 | CSE 3412 | Listed |
-| CSE 3811 | Artificial Intelligence | 3 | CSE 2217, MATH 2205. Default: BSCSE curriculum (CSE 2217 and MATH 2205). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department. | Listed, as trimester 7 |
+| CSE 3811 | Artificial Intelligence | 3 | CSE 2217, MATH 2205 | Listed, as trimester 7 |
 | CSE 3812 | Artificial Intelligence Laboratory | 1 | CSE 2218, MATH 2205 | Listed, as trimester 7 |
 
 ### Trimester 9 (13 credits)
@@ -103,7 +103,7 @@
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
 | CSE 2233 | Theory of Computation | 3 |  | Listed |
-| PMG 4101 | Project Management | 3 | CSE 3411. Default: BSCSE curriculum (CSE 3411). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department. | Listed |
+| PMG 4101 | Project Management | 3 | CSE 3411 | Listed |
 | CSE 3711 | Computer Networks | 3 | CSE 2217 | Listed |
 | CSE 3712 | Computer Networks Laboratory | 1 |  | Listed |
 | CSE 4889 | Machine Learning | 3 | CSE 3811, CSE 3812, MATH 2183 | Listed, as trimester 8 |
@@ -112,7 +112,7 @@
 
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
-| CSE 4000A | Final Year Design Project - I | 2 | MINIMUM 85 credits | Listed |
+| CSE 4000A | Final Year Design Project - I | 2 | At least 85 completed credits. | Listed |
 |  | One course from Electives | 3 |  |  |
 | CSE 4509 | Operating Systems | 3 | CSE 2217, CSE 3313 | Listed |
 | CSE 4510 | Operating Systems Laboratory | 1 | CSE 2218 | Listed |
@@ -125,7 +125,7 @@
 | CSE 4000B | Final Year Design Project - II | 2 | CSE 4000A | Listed |
 |  | One course from Electives | 3 |  |  |
 |  | One course from Electives | 3 |  |  |
-| CSE 4531 | Computer Security | 3 | CSE 3711, CSE 4509. Default: BSCSE curriculum (CSE 3711 and CSE 4509). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department. | Listed, as trimester 10 |
+| CSE 4531 | Computer Security | 3 | CSE 3711, CSE 4509 | Listed, as trimester 10 |
 |  | One course from General education, optional | 3 |  |  |
 
 ### Trimester 12 (14 credits)
@@ -165,7 +165,7 @@ SOC 2101, PMG 4101, BDS 1201
 | SWL 4101 | Software and Law | 3 |  | Not listed |
 | BHV 2101 | Introduction to Behavioral Science | 3 |  | Not listed |
 | URC 1101 | Life Skills for Success | 3 |  | Not listed |
-| GED 1005 | AI Literacy and Prompt Engineering | 3 | New optional GED course listed on the CSE website; not in the March 2026 curriculum PDF. | Listed |
+| GED 1005 | AI Literacy and Prompt Engineering | 3 | New optional GED course. | Listed |
 
 ### Basic sciences (7 credits)
 
@@ -239,7 +239,7 @@ A major is declared after at least four electives from one area.
 | CSE 4871 | Data Analytics | 3 |  | Not listed |
 | CSE 4299 | Special Topics | 3 |  | Not listed |
 | CSE 4133 | Business Intelligence | 3 | CSE 3411 | Listed |
-| CSE 4451 | Human Computer Interaction | 3 | MINIMUM COMPLETED CREDIT 70 | Listed |
+| CSE 4451 | Human Computer Interaction | 3 | At least 70 completed credits. | Listed |
 | CSE 4485 | Game Design and Development | 3 |  | Not listed |
 | CSE 4519 | Distributed Systems | 3 |  | Not listed |
 | CSE 4523 | Simulation and Modeling | 3 | MATH 2205 | Not listed |
@@ -257,14 +257,14 @@ A major is declared after at least four electives from one area.
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
 | CSE 4379 | Real-time Embedded Systems | 3 | CSE 4325 | Listed |
-| CSE 4337 | Robotics | 3 | CSE 3811, CSE 4325. Default: BSCSE curriculum (CSE 3811 and CSE 4325). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department. | Listed |
+| CSE 4337 | Robotics | 3 | CSE 3811, CSE 4325 | Listed |
 | CSE 4399 | Special Topics on Embedded System and Robotics | 3 |  | Not listed |
-| CSE 4327 | VLSI Design | 3 | Prerequisite information requires verification; the previous catalog entry incorrectly listed this course itself. | Listed |
+| CSE 4327 | VLSI Design | 3 | The prerequisite is not confirmed. Check with your department. | Listed |
 | CSE 4853 | Internet of Things (IoT) | 3 | CSE 4325 | Not listed |
 | CSE 4819 | AI for Autonomous Systems | 3 | CSE 4889 | Not listed |
 | CSE 4813 | Deep Learning | 3 | CSE 4889 | Listed, offered in alternate trimesters |
-| CSE 4815 | Large Language Model and Generative AI | 3 | CSE 4811. Curriculum lists CSE 4811/DS 4213 (either course). | Listed |
-| CSE 4329 | Digital System Design | 3 | CSE 3313. Course contents print "3313" without a prefix; read as CSE 3313. | Not listed |
+| CSE 4815 | Large Language Model and Generative AI | 3 | CSE 4811. Either CSE 4811 or DS 4213. | Listed |
+| CSE 4329 | Digital System Design | 3 | CSE 3313 | Not listed |
 | CSE 4397 | Interfacing | 3 | CSE 4325 | Not listed |
 | CSE 3542 | Industry Internship | 3 | Completion of all credits except CSE 3542. | Not listed |
 
@@ -279,9 +279,9 @@ A major is declared after at least four electives from one area.
 | CSE 4817 | Big Data Analytics | 3 | CSE 4889 | Listed |
 | CSE 4821 | Digital Marketing | 3 |  | Not listed |
 | CSE 4945 | UI: Concepts and Design | 3 |  | Not listed |
-| CSE 4451 | Human Computer Interaction | 3 | MINIMUM COMPLETED CREDIT 70 | Listed |
+| CSE 4451 | Human Computer Interaction | 3 | At least 70 completed credits. | Listed |
 | CSE 4941 | Enterprise Systems: Concepts and Practice | 3 |  | Not listed |
-| CSE 4765 | Electronic Commerce | 3 | No course description in the curriculum. Equivalent course CSE 4763 Electronic Business lists CSE 3711 as its prerequisite. | Not listed |
+| CSE 4765 | Electronic Commerce | 3 | Its equivalent, CSE 4763, lists CSE 3711 as prerequisite. | Not listed |
 | CSE 4949 | IT Audit: Concepts and Practice | 3 | CSE 3421 | Listed, offered in alternate trimesters |
 | CSE 4499 | Special Topics | 3 |  | Not listed |
 | CSE 3542 | Industry Internship | 3 | Completion of all credits except CSE 3542. | Not listed |
@@ -292,7 +292,7 @@ A major is declared after at least four electives from one area.
 | --- | --- | --- | --- | --- |
 | CSE 4811 | Natural Language Processing | 3 | CSE 4889 | Listed |
 | CSE 4813 | Deep Learning | 3 | CSE 4889 | Listed, offered in alternate trimesters |
-| CSE 4815 | Large Language Model and Generative AI | 3 | CSE 4811. Curriculum lists CSE 4811/DS 4213 (either course). | Listed |
+| CSE 4815 | Large Language Model and Generative AI | 3 | CSE 4811. Either CSE 4811 or DS 4213. | Listed |
 | CSE 4893 | Introduction to Bioinformatics | 3 | CSE 4889 | Not listed |
 | CSE 4883 | Digital Image Processing | 3 | CSE 4889 | Listed |
 | CSE 4819 | AI for Autonomous Systems | 3 | CSE 4889 | Not listed |
@@ -307,6 +307,23 @@ A major is declared after at least four electives from one area.
 ### Final Year Design Project (6 credits)
 
 CSE 4000A, CSE 4000B, CSE 4000C
+
+## Remarks on UIU's documents
+
+- CSE 2215: Course contents print "CSI 1111" (typo); the course sequence says CSE 1111.
+- CSE 2216: Default: current BSCSE course plan (CSE 1112). BSDS 233 uses DS 1115 and DS 1116. Earlier curricula differ; verify the curriculum that applies to you.
+- CSE 2217: Default: current BSCSE course plan (CSE 2215). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.
+- CSE 2218: Default: current BSCSE course plan (CSE 2216). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.
+- CSE 3811: Default: BSCSE curriculum (CSE 2217 and MATH 2205). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.
+- CSE 4327: Prerequisite information requires verification; the previous catalog entry incorrectly listed this course itself.
+- CSE 4329: Course contents print "3313" without a prefix; read as CSE 3313.
+- CSE 4337: Default: BSCSE curriculum (CSE 3811 and CSE 4325). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.
+- CSE 4531: Default: BSCSE curriculum (CSE 3711 and CSE 4509). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.
+- CSE 4765: No course description in the curriculum. Equivalent course CSE 4763 Electronic Business lists CSE 3711 as its prerequisite.
+- CSE 4815: Curriculum lists CSE 4811/DS 4213 (either course).
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
+- GED 1005: New optional GED course listed on the CSE website; not in the March 2026 curriculum PDF.
+- PMG 4101: Default: BSCSE curriculum (CSE 3411). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.
 
 ## To check
 

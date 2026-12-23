@@ -1,7 +1,6 @@
 // Builds the change lists shown before an import or a reset, and after a shared catalog update.
 import {
-  auditCatalog, catalogRevision, courseCode, describeChanges, findCycle, issueKey, mergeCatalog, mergeEntry,
-  normalizeCourse, validateCourse
+  anyCycle, auditCatalog, catalogRevision, courseCode, cycleText, describeChanges, issueKey, mergeEntry, normalizeCourse, validateCourse
 } from "./catalog.js";
 
 /** What importing `parsed` (a JSON object keyed by course code) would change in `current`. */
@@ -44,9 +43,9 @@ export function importDiff(parsed, current) {
   const changed = [...toAdd, ...toUpdate];
   const next = { ...current };
   for (const item of changed) next[item.code] = item.incoming;
-  const cycle = changed.length ? findCycle(next) : null;
+  const cycle = changed.length ? anyCycle(next) : null;
   if (cycle) {
-    return { toAdd: [], toUpdate: [], unchanged, blocked: true, errors: [...errors, { code: cycle, reason: "Prerequisite cycle detected" }] };
+    return { toAdd: [], toUpdate: [], unchanged, blocked: true, errors: [...errors, { code: cycle[0], reason: cycleText(cycle) }] };
   }
   const touched = new Set(changed.map(item => item.code));
   const known = new Set(auditCatalog(current).map(issueKey));
@@ -62,10 +61,8 @@ export function importDiff(parsed, current) {
   };
 }
 
-/** What replacing the applied shared catalog with `next` would change. */
-export function updateDiff(bundled, previous, next) {
-  const before = mergeCatalog(bundled, previous);
-  const after = mergeCatalog(bundled, next);
+/** What changed between two shared catalogs. */
+export function updateDiff(before, after) {
   const diff = { toAdd: [], toUpdate: [], toRemove: [] };
   for (const [code, incoming] of Object.entries(after)) {
     if (!Object.hasOwn(before, code)) diff.toAdd.push({ code, incoming });
@@ -82,7 +79,7 @@ export function updateDiff(bundled, previous, next) {
 
 /** Saved edits to shared courses and removed shared courses that a reset would undo. */
 export function resetPlan(layers) {
-  const shared = mergeCatalog(layers.bundled, layers.remote);
+  const { shared } = layers;
   const toUpdate = [];
   for (const [code, override] of Object.entries(layers.user)) {
     if (!Object.hasOwn(shared, code)) continue;

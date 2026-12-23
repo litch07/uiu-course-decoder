@@ -34,8 +34,8 @@
     "EDS 4708": { "name": "GIS and Remote Sensing-II", "credits": 3 },
     "EDS 4709": { "name": "Environmental Hazards and Disaster Management", "credits": 3 },
     "EDS 4801": { "name": "Techniques of Environmental Valuation", "credits": 3 },
-    "EDS 4803": { "name": "Research Project/Monograph", "credits": 6, "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published." },
-    "EDS 4804": { "name": "Practicum and Internship", "credits": 6, "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published." },
+    "EDS 4803": { "name": "Research Project/Monograph", "credits": 6, "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804." },
+    "EDS 4804": { "name": "Practicum and Internship", "credits": 6, "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804." },
     "EDS 4805": { "name": "Environmental and Social Impact Assessment (ESIA)", "credits": 3 },
     "GEN 1201": { "name": "Bangladesh Studies", "credits": 3 }
   }

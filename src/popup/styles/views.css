@@ -141,7 +141,26 @@
 .course-row-code { font-size: 11.7px; font-weight: 700; color: var(--accent); }
 .course-row-name { display: block; margin-top: 3px; font-size: 12px; line-height: 1.35; }
 .course-row .chevron { width: 16px; height: 16px; }
-.load-more { margin: 8px auto; }
+.program-bar { display: grid; gap: 7px; }
+.program-bar .input { min-height: 34px; padding: 6px 8px; }
+.program-intro { display: grid; gap: 4px; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.program-links { display: flex; gap: 14px; }
+.plan-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-bottom: 1px solid var(--border); background: var(--surface-2);
+  font-size: 11.7px; font-weight: 700; list-style: none;
+}
+.plan-head::-webkit-details-marker { display: none; }
+.plan-head-info { margin-left: auto; font-weight: 500; color: var(--muted); white-space: nowrap; }
+summary.plan-head { cursor: pointer; }
+summary.plan-head .icon { width: 15px; height: 15px; color: var(--muted); }
+.plan-section[open] > summary .icon { transform: rotate(180deg); }
+.plan-section .course-row:last-child { border-bottom-color: var(--border); }
+.plan-group { padding: 8px 10px 5px; border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.plan-note { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 11px; line-height: 1.45; color: var(--muted); }
+.plan-pick { min-height: 38px; font-size: 12px; font-weight: 500; color: var(--accent); }
+.course-row.is-missing { display: block; min-height: 0; font-size: 11.5px; color: var(--muted); }
 
 .catalog-view.is-trash .course-list { border: 0; background: none; display: flex; flex-direction: column; gap: 8px; }
 .trash-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
@@ -168,6 +187,9 @@
   color: var(--accent); font-weight: 600;
 }
 .requirement-note summary::-webkit-details-marker { display: none; }
+.detail-offered { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.used-in { display: grid; gap: 5px; margin: 0; padding: 4px 0 0; list-style: none; font-size: 12px; line-height: 1.4; }
+.used-in span { display: block; font-size: 11.5px; color: var(--muted); }
 .requirement-note p { padding-top: 4px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
 .editor-card { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
@@ -419,6 +441,7 @@ button.class-card-name:hover { color: var(--accent); text-decoration: underline;
 .routine-card-top > span { display: flex; align-items: center; gap: 6px; }
 .routine-card-top strong { font-size: 12.8px; letter-spacing: -.01em; }
 .routine-time-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--muted); }
+.routine-warning { font-size: 11px; line-height: 1.4; color: var(--warning); }
 .routine-overlap { color: var(--danger); font-size: 11px; font-weight: 600; }
 .routine-card .btn-chip.danger { min-height: 32px; padding: 2px 6px; font-size: 10px; }
 
@@ -523,6 +546,11 @@ button.code-chip:hover { border-color: var(--accent-edge); color: var(--accent);
 .class-row-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .class-row-room { max-width: 96px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .class-row-room.is-online { color: var(--success); }
+.is-exam .class-row-copy strong { color: var(--accent); }
+.grid-class.is-exam { background: var(--warning-tint); border-color: var(--warning-edge); }
+.exam-room { color: var(--accent); }
+#savedExams:empty { display: none; }
+#savedExams h2, .list-title, #guideUpdateTitle { font-size: 12.5px; font-weight: 700; }
 .class-card-clash { font-size: 11px; font-weight: 600; color: var(--danger); }
 .plan-card-next { font-size: 11.2px; font-weight: 600; color: var(--accent); }
 
@@ -551,6 +579,29 @@ button.code-chip:hover { border-color: var(--accent-edge); color: var(--accent);
 .date-what strong { font-weight: 600; }
 .date-what span { font-size: 10.6px; color: var(--muted); }
 
+/* Tomorrow on Home, the reminder and the timetable image */
+.tomorrow-card { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; text-align: left; }
+.tomorrow-card:hover { background: var(--surface-2); }
+.tomorrow-copy, .tomorrow-lines { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tomorrow-copy strong { font-size: 12.5px; }
+.tomorrow-line { font-size: 11.3px; line-height: 1.45; }
+.tomorrow-line:is(.is-exam, .is-exam-week) { font-weight: 600; color: var(--accent); }
+.tomorrow-line:is(.is-deadline, .is-holiday, .is-suspended, .is-makeup) { font-weight: 600; color: var(--warning); }
+.tomorrow-card .chevron { width: 16px; height: 16px; color: var(--muted); }
+.reminder-time { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 600; }
+.reminder-time .input { width: 130px; }
+.image-ready { display: flex; flex-direction: column; gap: 8px; }
+#imageCanvas { align-self: center; border: 1px solid var(--border); border-radius: var(--radius-md); }
+#imageCanvas[data-shape="phone"] { width: min(100%, 230px); }
+#imageCanvas[data-shape="wide"] { width: 100%; }
+
+/* Calendar file and its guide */
+.export-parts { display: flex; flex-direction: column; gap: 6px; }
+.export-part { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; cursor: pointer; }
+.export-part input { margin-top: 2px; }
+.export-part:has(input:disabled) { opacity: .65; cursor: default; }
+[data-guide] { gap: 9px; }
+
 .week-grid { display: none; }
 .in-tab #openWeekBtn { display: none; }
 @media (width >= 760px) {
@@ -577,3 +628,25 @@ button.code-chip:hover { border-color: var(--accent-edge); color: var(--accent);
 .grid-class:hover { background: var(--accent-tint-hover); }
 .grid-class.is-clash { border-color: var(--danger-edge); border-left-color: var(--danger); background: var(--danger-tint); }
 .grid-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+
+/* My record */
+.record-main, .record-groups { display: flex; flex-direction: column; gap: 8px; }
+#recordEmpty { gap: 10px; font-size: 12.5px; line-height: 1.5; }
+.record-summary { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.record-summary strong { font-size: 26px; line-height: 1; font-weight: 800; color: var(--accent); }
+.record-summary > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12.5px; font-weight: 600; }
+.record-summary small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.record-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 11px; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; }
+.record-row:last-child { border-bottom: 0; }
+button.record-row:hover { background: var(--surface-2); }
+.record-row-copy { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; }
+.record-row-top { display: flex; align-items: center; gap: 6px; }
+.record-row small { font-size: 11px; color: var(--muted); }
+.record-counts { display: flex; flex-wrap: wrap; gap: 5px; }
+.course-row.tick-row { display: flex; justify-content: flex-start; gap: 10px; cursor: pointer; }
+.tick-row input { flex: none; }
+.missing-section .plan-head { color: var(--accent); }
+.next-list { padding: 3px; }
+#nextList:not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.next-list .class-card-name { font-size: 11.8px; font-weight: 700; }
+.suggestion-info .origin-badge { align-self: flex-start; margin-top: 2px; }

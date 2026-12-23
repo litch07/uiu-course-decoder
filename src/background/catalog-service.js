@@ -1,10 +1,14 @@
 // Every write to the catalog and to My courses goes through this service, one at a time.
 // It is created with its storage and network access passed in, so tests can run it directly.
+import { restorePlan } from "../shared/backup.js";
 import {
-  auditCatalog, catalogLayers, catalogRevision, courseCode, findCycle, isCourseCode, mergeCatalog,
-  mergeEntry, mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, validateCatalog, validateCourse
+  anyCycle, auditCatalog, catalogLayers, catalogRevision, courseCode, cycleText, fitEdits, isCourseCode, mergeCatalog, mergeEntry,
+  mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, sharedCatalog, validateCatalog, validateCourse, withSharedRules
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
+import { cleanExams } from "../shared/exam-records.js";
+import { cleanProfile } from "../shared/programs.js";
+import { cleanAcademicRecord, cleanResults, RECORD_SOURCES } from "../shared/record.js";
 import { changeCount, updateDiff } from "../shared/review.js";
 import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, parseRoutine } from "../shared/routine-import.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
@@ -18,42 +22,40 @@ import { serializer } from "./serialize.js";
 export function createCatalogService({ storage, loadBundled, now = () => Date.now(), log = console }) {
   const serialized = serializer();
 
-  async function readLayers() {
-    const bundled = await loadBundled();
-    return catalogLayers(bundled, await storage.get([KEYS.userCourses, KEYS.remoteCourses, KEYS.trash, KEYS.deleted]));
-  }
+  const readLayers = async () =>
+    catalogLayers(await loadBundled(), await storage.get([KEYS.userCourses, KEYS.remoteCourses, KEYS.trash, KEYS.deleted]));
 
   /** Writes the merged catalog (and any changed layers) for content scripts and the popup. */
   async function save(layers, extra = {}) {
     const courses = mergeLayers(layers);
-    const catalogDiagnostics = [...auditCatalog(courses), ...overrideIssues(layers.bundled, layers.remote, layers.user)];
+    const catalogDiagnostics = [...auditCatalog(courses), ...overrideIssues(layers.shared, layers.user)];
     await storage.set({ ...extra, [KEYS.courses]: courses, [KEYS.catalogDiagnostics]: catalogDiagnostics });
     return courses;
   }
 
-  /** Drops saved edits that now match the shared catalog exactly. Returns true when any were dropped. */
-  function pruneMatchingEdits(layers) {
-    const shared = mergeCatalog(layers.bundled, layers.remote);
-    let pruned = false;
-    for (const [code, override] of Object.entries(layers.user)) {
-      if (shared[code] && sameCourse(mergeEntry(shared[code], override), shared[code])) {
-        delete layers.user[code];
-        pruned = true;
-      }
-    }
-    return pruned;
+  /**
+   * Makes the student's edits fit the shared catalog: prerequisites that would go in a circle are replaced, see fitEdits, and
+   * edits that match the shared course are dropped. Returns { layers, replaced: [code] }.
+   */
+  function fit(layers) {
+    const { user, replaced } = fitEdits(mergeCatalog(layers.shared, {}, [], layers.deleted), layers.user);
+    const kept = Object.entries(user).filter(([code, edit]) =>
+      !layers.shared[code] || !sameCourse(mergeEntry(layers.shared[code], edit), layers.shared[code]));
+    return { layers: { ...layers, user: Object.fromEntries(kept) }, replaced };
   }
 
   async function rebuild() {
-    const layers = await readLayers();
-    const pruned = pruneMatchingEdits(layers);
-    await save(layers, pruned ? { [KEYS.userCourses]: layers.user } : {});
+    const { layers } = fit(await readLayers());
+    await save(layers, { [KEYS.userCourses]: layers.user });
     return { ok: true };
   }
 
   const layerUpdate = layers => ({ [KEYS.userCourses]: layers.user, [KEYS.trash]: layers.trash, [KEYS.deleted]: layers.deleted });
   const current = mergeLayers;
+  /** Courses in Trash count too, so they can always be restored. */
+  const findCircle = layers => anyCycle(mergeCatalog(layers.shared, layers.user, [], layers.deleted));
 
+  /** importBatch: courses that are already there are updated. Without it they are refused. */
   async function addCourses({ entries, importBatch }) {
     if (!Array.isArray(entries) || !entries.length) return { ok: false };
     const layers = await readLayers();
@@ -66,17 +68,18 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
       if (error) return { ok: false, validationError: error };
       codes.add(code);
       const existing = before[code];
+      if (existing && !importBatch) return { ok: false, validationError: code + " is already in your catalog. Open it there to change it." };
+      if (!importBatch && layers.trash.includes(code)) return { ok: false, validationError: code + " is in Trash. Restore it from there." };
       if (!existing) addedCount++;
       // A name-only import entry renames the course and keeps its other details.
-      layers.user[code] = importBatch && isNameOnly && existing ? mergeEntry(existing, incoming.name)
-        : importBatch ? mergeEntry(existing, incoming) : incoming;
+      layers.user[code] = mergeEntry(existing, isNameOnly && existing ? incoming.name : incoming);
     }
     layers.trash = layers.trash.filter(code => !codes.has(code));
     layers.deleted = layers.deleted.filter(code => !codes.has(code));
-    const after = current(layers);
-    if (findCycle(after)) return { ok: false, validationError: "These prerequisites create a cycle." };
+    const circle = findCircle(layers);
+    if (circle) return { ok: false, validationError: cycleText(circle) };
     if (importBatch) {
-      const invalid = newErrors(before, after, codes)[0];
+      const invalid = newErrors(before, current(layers), codes)[0];
       if (invalid) return { ok: false, validationError: invalid.message };
     }
     await save(layers, layerUpdate(layers));
@@ -92,14 +95,14 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     if (!before[code] || !sameCourse(before[code], previous)) {
       return { ok: false, validationError: "This course changed since you opened it. Reopen it before saving." };
     }
-    const shared = mergeCatalog(layers.bundled, layers.remote)[code];
+    const shared = layers.shared[code];
     const edited = mergeEntry(shared, incoming);
     if (shared && sameCourse(edited, shared)) delete layers.user[code];
     else layers.user[code] = edited;
-    const after = current(layers);
-    if (findCycle(after)) return { ok: false, validationError: "These prerequisites create a cycle." };
-    await save(layers, layerUpdate(layers));
-    return { ok: true, course: after[code] };
+    const circle = findCircle(layers);
+    if (circle) return { ok: false, validationError: cycleText(circle) };
+    const courses = await save(layers, layerUpdate(layers));
+    return { ok: true, course: courses[code] };
   }
 
   async function updateTrash({ action, code, codes }) {
@@ -131,12 +134,12 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     if (revision !== catalogRevision(layers)) {
       return { ok: false, validationError: "Catalog changed since review. Review the reset again." };
     }
-    const shared = mergeCatalog(layers.bundled, layers.remote);
-    const inShared = item => Object.hasOwn(shared, item);
+    const inShared = item => Object.hasOwn(layers.shared, item);
     for (const item of [...layers.trash, ...layers.deleted, ...revertedCodes]) if (inShared(item)) delete layers.user[item];
     layers.trash = layers.trash.filter(item => !inShared(item));
     layers.deleted = layers.deleted.filter(item => !inShared(item));
-    await save(layers, layerUpdate(layers));
+    const { layers: next } = fit(layers);
+    await save(next, layerUpdate(next));
     return { ok: true };
   }
 
@@ -175,12 +178,57 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true, previous };
   }
 
-  /** Keeps a schedule captured on UCAM until the student reviews it in the popup. */
+  /** Keeps what was captured on UCAM until the student reviews it in the popup. */
   async function saveCapture({ capture }) {
     const clean = cleanCapture(capture);
-    if (!clean || !parseRoutine(clean.text)) return { ok: false };
+    if (!clean || (!clean.kind && !parseRoutine(clean.text))) return { ok: false };
     await storage.set({ [KEYS.pendingImport]: clean });
     return { ok: true };
+  }
+
+  /** Replaces the saved exams, so finals take the place of mid-terms. */
+  async function saveExams({ records }) {
+    const clean = cleanExams({ ...records, savedAt: now() });
+    if (!clean.exams.length) return { ok: false };
+    await storage.set({ [KEYS.examRecords]: clean });
+    return { ok: true };
+  }
+
+  const readAcademicRecord = async () => cleanAcademicRecord((await storage.get(KEYS.academicRecord))[KEYS.academicRecord]);
+
+  /** Replaces the saved results. Courses marked by hand stay. profile: the program and batch, when the student wants them saved. */
+  async function saveResults({ results, source, profile }) {
+    const clean = cleanResults(results);
+    if (!clean || !RECORD_SOURCES.includes(source)) return { ok: false };
+    const { marked } = await readAcademicRecord();
+    await storage.set({ [KEYS.academicRecord]: cleanAcademicRecord({ ...clean, source, loadedAt: now(), marked }),
+      ...(profile ? { [KEYS.studentProfile]: cleanProfile(profile) } : {}) });
+    return { ok: true };
+  }
+
+  /** Marks a course as done, or takes the mark away. */
+  async function markDone({ code: raw, done }) {
+    if (!isCourseCode(raw ?? "")) return { ok: false };
+    const code = courseCode(raw);
+    const record = await readAcademicRecord();
+    const marked = record.marked.filter(item => item !== code);
+    await storage.set({ [KEYS.academicRecord]: { ...record, marked: done === true ? [...marked, code] : marked } });
+    return { ok: true };
+  }
+
+  /**
+   * Puts back what a backup file holds and builds the catalog again. exact: also removes what restorePlan would keep, for Undo.
+   * replaced: the courses whose prerequisites in the backup do not fit the shared catalog any more, see fit.
+   */
+  async function restoreBackup({ data, exact }) {
+    const { set, remove } = restorePlan(data, exact === true);
+    if (!Object.keys(set).length) return { ok: false };
+    const { shared } = await readLayers();
+    const { layers, replaced } = fit({ shared, user: set[KEYS.userCourses] ?? {}, trash: set[KEYS.trash] ?? [], deleted: set[KEYS.deleted] ?? [] });
+    // Written before anything is removed, so an interrupted restore loses nothing.
+    await save(layers, { ...set, ...layerUpdate(layers) });
+    await storage.remove(remove.filter(key => !Object.hasOwn(layerUpdate(layers), key)));
+    return { ok: true, replaced };
   }
 
   async function restoreRecords({ records }) {
@@ -188,54 +236,51 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true };
   }
 
-  /** Checks a shared catalog against the saved one. Returns the clean catalog or throws a readable error. */
-  function checkShared(text, layers) {
+  /** A downloaded catalog, or an error the student can read. */
+  function readShared(text) {
     let data;
     try { data = parseJson(text); } catch { throw new Error("The downloaded catalog is not valid JSON."); }
-    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("The downloaded catalog is not in the expected format.");
-    data = validateCatalog(data);
-    refuseNewErrors(layers, { ...layers, remote: data });
-    return data;
-  }
-
-  /** Compares whole catalogs, so problems that already exist (e.g. a prerequisite in Trash) do not block a change. */
-  function refuseNewErrors(layers, next) {
-    const conflict = newErrors(current(layers), current(next))[0];
-    if (conflict) throw new Error("The course data conflicts with your saved catalog. " + conflict.message + ".");
+    if (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length) {
+      throw new Error("The downloaded catalog is not in the expected format.");
+    }
+    return validateCatalog(data);
   }
 
   /**
-   * Replaces the shared catalog and keeps a copy of the old one for undoShared. Local edits stay on top.
-   * extra({ before, after, changed, firstUpdate }) returns more values to store in the same write.
+   * Replaces the shared catalog and keeps a copy of the old one for undoShared. The student's edits stay on top, see fit.
+   * extra({ before, after, changed, replaced }) returns more values to store in the same write.
    */
   async function applyShared(text, extra) {
+    const data = readShared(text);
     const layers = await readLayers();
-    const data = checkShared(text, layers);
-    const next = { ...layers, remote: data, user: { ...layers.user } };
-    pruneMatchingEdits(next);
-    const diff = updateDiff(layers.bundled, layers.remote, data);
+    const { layers: next, replaced } = fit({ ...layers, shared: data });
+    const diff = updateDiff(layers.shared, data);
     const changed = changeCount(diff);
-    const dropped = Object.entries(layers.user).filter(([code]) => !Object.hasOwn(next.user, code));
+    const { [KEYS.remoteCourses]: remote = {} } = await storage.get(KEYS.remoteCourses);
     const backup = {
-      remote: layers.remote, edits: Object.fromEntries(dropped), appliedAt: now(),
-      added: diff.toAdd.length, updated: diff.toUpdate.length, removed: diff.toRemove.length
+      remote, edits: Object.fromEntries(Object.entries(layers.user).filter(([code]) => replaced.includes(code) || !Object.hasOwn(next.user, code))),
+      appliedAt: now(), added: diff.toAdd.length, updated: diff.toUpdate.length, removed: diff.toRemove.length
     };
     await save(next, {
       [KEYS.remoteCourses]: data, [KEYS.userCourses]: next.user,
       ...(changed ? { [KEYS.catalogBackup]: backup } : {}),
-      ...extra({ before: current(layers), after: current(next), changed, firstUpdate: !Object.keys(layers.remote).length })
+      ...extra({ before: current(layers), after: current(next), changed, replaced })
     });
     return { changed };
   }
 
-  /** Puts back the shared catalog from before the last update, with the edits that update made unnecessary. */
+  /** Puts back the shared catalog from before the last update, with the edits that update dropped or changed. */
   async function undoShared(extra) {
     const backup = (await storage.get(KEYS.catalogBackup))[KEYS.catalogBackup];
     if (!backup) return { ok: false, validationError: "There is no update to undo." };
     const layers = await readLayers();
-    const next = { ...layers, remote: backup.remote, user: { ...backup.edits, ...layers.user } };
-    try { refuseNewErrors(layers, next); } catch (error) { return { ok: false, validationError: error.message }; }
-    await save(next, { [KEYS.remoteCourses]: next.remote, [KEYS.userCourses]: next.user, [KEYS.catalogBackup]: null, ...extra });
+    // An edit the student made after the update stays.
+    const untouched = ([code, edit]) => !Object.hasOwn(layers.user, code) || sameCourse(layers.user[code], withSharedRules(edit, layers.shared[code]));
+    const next = { ...layers, shared: sharedCatalog(await loadBundled(), backup.remote),
+      user: { ...layers.user, ...Object.fromEntries(Object.entries(backup.edits).filter(untouched)) } };
+    const circle = findCircle(next);
+    if (circle) return { ok: false, validationError: "Undo does not fit your own courses. " + cycleText(circle) };
+    await save(next, { [KEYS.remoteCourses]: backup.remote, [KEYS.userCourses]: next.user, [KEYS.catalogBackup]: null, ...extra });
     return { ok: true };
   }
 
@@ -249,7 +294,11 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     [MESSAGES.saveRecord]: saveMyCourse,
     [MESSAGES.importRoutine]: importRoutine,
     [MESSAGES.restoreRecords]: restoreRecords,
-    [MESSAGES.saveCapture]: saveCapture
+    [MESSAGES.saveCapture]: saveCapture,
+    [MESSAGES.saveExams]: saveExams,
+    [MESSAGES.saveResults]: saveResults,
+    [MESSAGES.markDone]: markDone,
+    [MESSAGES.restoreBackup]: restoreBackup
   };
 
   return {

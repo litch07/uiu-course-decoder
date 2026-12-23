@@ -7,18 +7,24 @@ import * as router from "./router.js";
 import { load, state, subscribe } from "./store.js";
 import { setupToast } from "./ui/toast.js";
 import { add, setupAdd } from "./views/add.js";
+import { calendarExport, setupCalendarExport } from "./views/calendar-export.js";
+import { calendarGuide, setupCalendarGuide } from "./views/calendar-guide.js";
 import { catalog, setupCatalog } from "./views/catalog.js";
 import { courseEdit, setupCourseEdit } from "./views/course-edit.js";
 import { courses, setupCourses } from "./views/courses.js";
 import { details, setupDetails } from "./views/details.js";
 import { home, setupHome, welcome } from "./views/home.js";
 import { importView, setupImport } from "./views/import.js";
+import { planImport, setupPlanImport } from "./views/plan-import.js";
+import { record, setupRecord } from "./views/record.js";
+import { recordImport, setupRecordImport } from "./views/record-import.js";
 import { roadmap } from "./views/roadmap.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
+import { setupTimetableImage, timetableImage } from "./views/timetable-image.js";
 import { setupTimetable, timetable } from "./views/timetable.js";
 
 function buildSelects() {
-  for (const select of $$("[data-program-select]")) {
+  for (const select of $$("[data-program-options]")) {
     select.replaceChildren(h("option", { value: "", text: select.dataset.emptyLabel }),
       ...PROGRAM_GROUPS.map(([group, programs]) =>
         h("optgroup", { label: group }, programs.map(([value, label]) => h("option", { value, text: label })))));
@@ -64,7 +70,13 @@ async function start() {
   router.register("courses", courses);
   router.register("course-edit", courseEdit);
   router.register("timetable", timetable);
+  router.register("timetable-image", timetableImage);
+  router.register("calendar-export", calendarExport);
+  router.register("calendar-guide", calendarGuide);
   router.register("import", importView);
+  router.register("plan-import", planImport);
+  router.register("record", record);
+  router.register("record-import", recordImport);
   router.register("settings", settings);
   setupHome();
   setupCatalog();
@@ -72,7 +84,13 @@ async function start() {
   setupCourses();
   setupCourseEdit();
   setupTimetable();
+  setupTimetableImage();
+  setupCalendarExport();
+  setupCalendarGuide();
   setupImport();
+  setupPlanImport();
+  setupRecord();
+  setupRecordImport();
   setupAdd();
   setupSettings();
 
@@ -82,13 +100,19 @@ async function start() {
     if (keys.has(KEYS.theme)) applyTheme(state.theme);
     router.refresh(keys);
   });
-  const view = location.hash.slice(1);
+  const [view, tab] = location.hash.slice(1).split("/"); // "#import/pdf"
   const lookup = await takeLookup();
   const code = codeInText(lookup, state.catalog, state.aliases);
   await router.go(state.welcomeDismissed || view || lookup ? "home" : "welcome", { query: code ? "" : lookup }, { root: true });
   if (code) await router.go("details", { code });
-  else if (router.has(view)) await router.go(view);
-  else if (state.capture) await router.go("import", { source: "ucam" });
+  else if (router.has(view)) await router.go(view, view === "calendar-guide" ? { downloaded: true } : tab ? { tab } : {});
+  else if (state.capture?.kind === "plan") {
+    await router.go("courses", { tab: "draft" });
+    await router.go("plan-import");
+  } else if (state.capture?.kind === "results") {
+    await router.go("record");
+    await router.go("record-import");
+  } else if (state.capture) await router.go("import", { tab: "ucam" });
 }
 
 start();

@@ -2,7 +2,8 @@
 //
 // data/calendar/<term>-<audience>.json: { schema, term, audience, source, events: [event] }
 // event: { from, to?, kind, title, note?, runs?, online?, tentative? }  dates are "2026-12-21"; `to` is for more than one day
-import { isTerm, termName } from "./term.js";
+import { calendarAudience } from "./programs.js";
+import { isTerm, shiftTerm, termName, usualDates } from "./term.js";
 import { addDays, dateStamp, formatDate, WEEKDAYS, weekdayOf } from "./time.js";
 
 export const CALENDAR_SCHEMA = 1;
@@ -48,20 +49,49 @@ const eventOf = (calendar, kind) => calendar.events.find(event => event.kind ===
 const lastDay = event => event.to ?? event.from;
 const covers = (event, date) => event.from <= date && date <= lastDay(event);
 
-/** The calendar of the student's trimester, or null. Without a trimester, the one that is running now. */
-export function pickCalendar(calendars, term, today = dateStamp()) {
-  if (term) return calendars[term] ?? null;
-  const known = Object.values(calendars).sort((a, b) => a.term.localeCompare(b.term));
-  return known.find(calendar => today <= lastDay(eventOf(calendar, "final"))) ?? known.at(-1) ?? null;
+/**
+ * What can be said about a trimester before UIU's calendar for it is here: { term, outline: true, from, to, events }.
+ * The calendars beside it say when classes begin and when the next trimester does. Otherwise the usual months are taken.
+ */
+function outlineOf(calendars, term, program) {
+  const begins = calendars[shiftTerm(term, -1)]?.events.find(({ kind }) => kind === "next-term")?.from;
+  const following = calendars[shiftTerm(term, 1)];
+  const usual = usualDates(term, calendarAudience(program) === "");
+  return { term, outline: true, from: begins ?? usual.from, to: following ? addDays(eventOf(following, "classes-begin").from, -1) : usual.to,
+    events: begins ? [{ from: begins, kind: "classes-begin", title: termName(term) + " classes begin" }] : [] };
 }
 
 /**
+ * The calendar of the student's trimester, or an outline until UIU's is here, see outlineOf. Without a trimester, the calendar that
+ * is running now, or null when none is.
+ */
+export function pickCalendar(calendars, term, program = "", today = dateStamp()) {
+  if (term) return calendars[term] ?? outlineOf(calendars, term, program);
+  const known = Object.values(calendars).sort((a, b) => a.term.localeCompare(b.term));
+  const running = known.find(calendar => today <= lastDay(eventOf(calendar, "final")));
+  if (running || !known.length) return running ?? null;
+  // Between two trimesters the last one is over. Once the next one has begun, nothing is known about it.
+  const next = known.at(-1).events.find(({ kind }) => kind === "next-term");
+  return next && next.from <= today ? null : known.at(-1);
+}
+
+/** UIU's calendar itself is here, with holidays, exam weeks and deadlines. */
+export const isFullCalendar = calendar => !!calendar && !calendar.outline;
+
+/**
  * What a date is on the calendar: { runs, online, kind, title, tentative }.
- * runs is the weekday whose classes take place, or "" when there are none. Without a calendar every week is a normal week.
+ * runs is the weekday whose classes take place, or "" when there are none. Without any calendar every week is a normal week.
  */
 export function dayInfo(calendar, date) {
   const normal = { runs: weekdayOf(date), online: false, kind: "", title: "", tentative: false };
   if (!calendar) return normal;
+  const over = { ...normal, runs: "", kind: "after", title: termName(calendar.term) + " is over" };
+  if (calendar.outline) {
+    if (date > calendar.to) return over;
+    if (date >= calendar.from) return normal;
+    return { ...normal, runs: "", kind: "before",
+      title: calendar.events.length ? "Classes begin on " + formatDate(calendar.from) : termName(calendar.term) + " has not started yet" };
+  }
   const begin = eventOf(calendar, "classes-begin").from;
   if (date < begin) return { ...normal, runs: "", kind: "before", title: "Classes begin on " + formatDate(begin) };
   const event = ["midterm", "final", "holiday", "suspended", "makeup"]
@@ -70,8 +100,7 @@ export function dayInfo(calendar, date) {
     return { runs: event.runs ?? "", online: event.online === true, kind: event.kind,
       title: event.title.replace(/^Holiday:\s*/i, ""), tentative: event.tentative === true };
   }
-  if (date > lastDay(eventOf(calendar, "final"))) return { ...normal, runs: "", kind: "after", title: termName(calendar.term) + " is over" };
-  return normal;
+  return date > lastDay(eventOf(calendar, "final")) ? over : normal;
 }
 
 /** One line about a day that is not a normal class day, or "". */

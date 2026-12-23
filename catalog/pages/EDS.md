@@ -32,7 +32,7 @@
 
 | Code | Course | Credits | Prerequisites |
 | --- | --- | --- | --- |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. |
+| ENG 1013 | English II | 3 | ENG 1011 |
 | EDS 1201 | Introduction to Development Studies | 4 |  |
 | EDS 3601 | Environment: Science and Society | 3 |  |
 | SOC 2105 | Environmental Sociology | 3 |  |
@@ -153,8 +153,12 @@ EDS 1101, EDS 1201, EDS 2301
 
 | Code | Course | Credits | Prerequisites |
 | --- | --- | --- | --- |
-| EDS 4803 | Research Project/Monograph | 6 | Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published. |
-| EDS 4804 | Practicum and Internship | 6 | Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published. |
+| EDS 4803 | Research Project/Monograph | 6 | Capstone: take either EDS 4803 or EDS 4804. |
+| EDS 4804 | Practicum and Internship | 6 | Capstone: take either EDS 4803 or EDS 4804. |
+
+## Remarks on UIU's documents
+
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
 
 ## To check
 

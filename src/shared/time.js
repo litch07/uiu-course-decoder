@@ -57,6 +57,9 @@ export function addDays(stamp, count) {
   return date.toISOString().slice(0, 10);
 }
 
+/** "2026-12-21", "2026-12-24" -> 3 */
+export const daysBetween = (from, to) => Math.round((utcDate(to) - utcDate(from)) / 86_400_000);
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-16" -> "Wed, 16 Dec" */

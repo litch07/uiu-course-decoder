@@ -4,7 +4,7 @@ import {
   cleanAliases, codeInText, courseCode, describeChanges, findCode, parseJson, prerequisiteGraph, searchCatalog
 } from "../src/shared/catalog.js";
 import { creditSummary, examClashes, examLabel, examNotice, examOverlap, homeExamSummary, sameDayExams } from "../src/shared/plan.js";
-import { isHostEnabled, normalizeSiteInput, originPattern, sitePatterns } from "../src/shared/sites.js";
+import { hostFromOrigin, isHostEnabled, normalizeSiteInput, originPattern, sitePatterns } from "../src/shared/sites.js";
 import { buildCourseReport } from "../src/shared/report.js";
 
 test("describes changed fields with explicit labels for cleared values", () => {
@@ -101,6 +101,7 @@ test("matches enabled websites and their permission patterns", () => {
   assert.deepEqual(sitePatterns("ucam.uiu.ac.bd"), ["*://ucam.uiu.ac.bd/*", "*://*.ucam.uiu.ac.bd/*"]);
   assert.equal(normalizeSiteInput("https://UCAM.uiu.ac.bd/Student/"), "ucam.uiu.ac.bd");
   assert.equal(normalizeSiteInput("localhost"), "");
+  for (const site of ["www.example.com", "example.com", "*.uiu.ac.bd"]) assert.equal(hostFromOrigin(originPattern(site)), site);
 });
 
 test("keeps report text on one Markdown line", () => {

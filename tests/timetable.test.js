@@ -46,10 +46,10 @@ test("pages: section, class times, next class and the short table text", () => {
 
 test("pages: another section shows no room, and an unknown room is left out of the short text", () => {
   const other = pageClass(networks, "A", at(19, 8));
-  assert.deepEqual(other, { section: "A", yourSection: "E", classes: [], next: "", soon: false, chip: "" });
+  assert.deepEqual(other, { section: "A", yourSection: "E", classes: [], next: "", soon: false, chip: "", exam: "" });
   assert.equal(pageClass(calculus, "", at(19, 8)).chip, "B");
   assert.equal(pageClass(calculus, "B", at(19, 8)).chip, "");
-  assert.deepEqual(pageClass(undefined, "A"), { section: "A", yourSection: "", classes: [], next: "", soon: false, chip: "" });
+  assert.deepEqual(pageClass(undefined, "A"), { section: "A", yourSection: "", classes: [], next: "", soon: false, chip: "", exam: "" });
   assert.equal(pageClass(undefined, ""), null);
   assert.equal(pageClass(cleanRecord({}), ""), null);
   // A room typed without class times, as v2.2.0 stored it.

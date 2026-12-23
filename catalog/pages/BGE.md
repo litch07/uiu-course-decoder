@@ -25,7 +25,7 @@
 
 | Code | Course | Credits | Prerequisites | Spring 2026 |
 | --- | --- | --- | --- | --- |
-| ENG 1105 | Intensive English I | 3 | The BGE course plan calls this course Basic English; the Spring 2027 SoBE exam routine calls it Intensive English I and uses ENG 1101 for Basic English. | Not listed |
+| ENG 1105 | Intensive English I | 3 |  | Not listed |
 | MATH 1105 | Fundamentals of Mathematics | 3 |  | Listed |
 | CHEM 1103 | Biophysical Chemistry | 3 |  | Listed |
 | BGE 1001 | General Biology | 3 |  | Listed |
@@ -125,7 +125,12 @@ The department uses these for ENG 1105, BDS 1201 and PHY 1201.
 | --- | --- | --- | --- | --- |
 | ENG 1011 | English I | 3 |  | Listed |
 | BDS 1202 | History of the Emergence of Bangladesh | 3 |  | Listed |
-| PHY 1203 | Physics for Biologists I | 3 | Code from the Spring 2026 offering; the curriculum lists Physics for Biologists-I as PHY 1201. | Listed |
+| PHY 1203 | Physics for Biologists I | 3 |  | Listed |
+
+## Remarks on UIU's documents
+
+- ENG 1105: The BGE course plan calls this course Basic English; the Spring 2027 SoBE exam routine calls it Intensive English I and uses ENG 1101 for Basic English.
+- PHY 1203: Code from the Spring 2026 offering; the curriculum lists Physics for Biologists-I as PHY 1201.
 
 ## To check
 

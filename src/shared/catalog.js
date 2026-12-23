@@ -46,7 +46,6 @@ export function normalizeCourse(value) {
   };
 }
 
-export const hasNoPrerequisites = course => normalizeCourse(course).prerequisites[0] === "None";
 export const prerequisiteCodes = course => normalizeCourse(course).prerequisites.filter(p => p !== "None");
 
 /** Returns an error message for an invalid record, or null. */
@@ -172,29 +171,41 @@ export function prerequisiteGraph(catalog, curriculum = "") {
   };
 }
 
-/** The first course found on a prerequisite cycle, or null. */
-export function findCycle(catalog, curriculum) {
+/** The courses of a prerequisite cycle, each one requiring the next and the last one the first, or null. */
+function findCycle(catalog, curriculum) {
   const { forward } = prerequisiteGraph(catalog, curriculum);
-  const state = new Map();
-  function visit(key) {
-    if (state.get(key) === 1) return key;
-    if (state.get(key) === 2) return null;
-    state.set(key, 1);
-    for (const dep of forward.get(key) || []) {
-      if (forward.has(dep)) {
-        const found = visit(dep);
-        if (found) return found;
-      }
+  const finished = new Set();
+  function visit(key, path) {
+    if (path.includes(key)) return path.slice(path.indexOf(key));
+    if (finished.has(key)) return null;
+    for (const dep of forward.get(key)) {
+      const found = forward.has(dep) && visit(dep, [...path, key]);
+      if (found) return found;
     }
-    state.set(key, 2);
+    finished.add(key);
     return null;
   }
   for (const key of forward.keys()) {
-    const found = visit(key);
+    const found = visit(key, []);
     if (found) return found;
   }
   return null;
 }
+
+/** "" for the default rules, then every program that has rules of its own. */
+const curriculaOf = records => new Set(["", ...Object.values(records).flatMap(value => Object.keys(value?.prerequisiteVariants || {}))]);
+
+/** A cycle in the default rules or the rules of any program, see findCycle. */
+export function anyCycle(catalog) {
+  for (const name of curriculaOf(catalog)) {
+    const cycle = findCycle(catalog, name);
+    if (cycle) return cycle;
+  }
+  return null;
+}
+
+/** "These prerequisites go in a circle: CSE 1111 needs CSE 1112, which needs CSE 1111." */
+export const cycleText = cycle => `These prerequisites go in a circle: ${cycle[0]} needs ${[...cycle.slice(1), cycle[0]].join(", which needs ")}.`;
 
 const ISSUE_TEXT = {
   "self-dependency": "self-dependency",
@@ -214,13 +225,7 @@ export function auditCatalog(catalog, curriculum) {
     const error = validateCourse(key, value);
     if (error) issues.push({ type: "invalid-record", severity: "error", code: key, message: key + ": " + error });
   }
-  const curricula = new Set([curriculum || ""]);
-  if (!curriculum) {
-    for (const value of Object.values(records)) {
-      for (const name of Object.keys(value?.prerequisiteVariants || {})) curricula.add(name);
-    }
-  }
-  for (const name of curricula) {
+  for (const name of curriculum ? [curriculum] : curriculaOf(records)) {
     const selected = prerequisiteGraph(records, name).catalog;
     for (const [key, value] of Object.entries(selected)) {
       if (!curriculum && name && !records[key]?.prerequisiteVariants?.[name]) continue;
@@ -248,8 +253,8 @@ export function auditCatalog(catalog, curriculum) {
     const cycle = findCycle(records, name);
     if (cycle) {
       issues.push({
-        type: "cycle", severity: "error", code: cycle, curriculum: name,
-        message: "Prerequisite cycle at " + cycle + (name ? " [" + name + "]" : "")
+        type: "cycle", severity: "error", code: cycle[0], curriculum: name,
+        message: "Prerequisite cycle at " + cycle[0] + (name ? " [" + name + "]" : "")
       });
     }
   }
@@ -258,11 +263,10 @@ export function auditCatalog(catalog, curriculum) {
 
 export const issueKey = issue => JSON.stringify([issue.type, issue.code, issue.prerequisite, issue.curriculum]);
 
-/** Errors in `next` that `current` did not already have. */
-export function newErrors(current, next, onlyCodes = null) {
+/** Errors of the courses `onlyCodes` in `next` that `current` did not already have. */
+export function newErrors(current, next, onlyCodes) {
   const known = new Set(auditCatalog(current).map(issueKey));
-  return auditCatalog(next).filter(issue => issue.severity === "error" &&
-    (!onlyCodes || onlyCodes.has(issue.code)) && (issue.type === "cycle" || !known.has(issueKey(issue))));
+  return auditCatalog(next).filter(issue => issue.severity === "error" && onlyCodes.has(issue.code) && !known.has(issueKey(issue)));
 }
 
 /** Validates a whole catalog and returns it normalized. Throws with a readable message. */
@@ -333,36 +337,47 @@ export function mergeEntry(base, override) {
   return result;
 }
 
-/** bundled < remote < user, minus Trash and permanently deleted codes. */
-export function mergeCatalog(bundled, remote = {}, user = {}, trash = [], deleted = []) {
-  const merged = normalizeCatalog(bundled);
-  for (const layer of [normalizeCatalog(remote), normalizeCatalog(user)]) {
-    for (const [key, value] of Object.entries(layer)) merged[key] = mergeEntry(merged[key], value);
-  }
-  for (const raw of [...(trash || []), ...(deleted || [])]) delete merged[courseCode(raw)];
+/** The student's courses on top of the shared catalog, minus Trash and permanently deleted codes. */
+export function mergeCatalog(shared, user = {}, trash = [], deleted = []) {
+  const merged = normalizeCatalog(shared);
+  for (const [key, value] of Object.entries(normalizeCatalog(user))) merged[key] = mergeEntry(merged[key], value);
+  for (const raw of [...trash, ...deleted]) delete merged[courseCode(raw)];
   return merged;
 }
 
-/** Warnings for saved prerequisites that differ from the shared catalog. */
-export function overrideIssues(bundled, remote = {}, user = {}) {
-  const base = normalizeCatalog(bundled);
-  const official = mergeCatalog(base, remote);
-  const issues = [];
-  const codes = item => JSON.stringify((Array.isArray(item?.prerequisites) ? item.prerequisites : []).map(courseCode).sort());
-  for (const [source, layer, baseline] of [["remoteCourses", remote, base], ["userCourses", user, official]]) {
-    for (const [key, value] of Object.entries(normalizeCatalog(layer))) {
-      if (!value || typeof value !== "object" || !baseline[key] ||
-          (!Object.hasOwn(value, "prerequisites") && !Object.hasOwn(value, "prerequisiteVariants"))) continue;
-      const merged = mergeEntry(baseline[key], value);
-      if (codes(merged) !== codes(baseline[key]) || variantSignature(merged) !== variantSignature(baseline[key])) {
-        issues.push({
-          type: "prerequisite-override", severity: "warning", code: key, source,
-          message: key + ": " + source + " prerequisites differ from the catalog; review saved details (they may be intentional)."
-        });
-      }
-    }
+const sameRules = (a, b) => JSON.stringify(normalizeCourse(a).prerequisites) === JSON.stringify(normalizeCourse(b).prerequisites) &&
+  variantSignature(a) === variantSignature(b);
+
+/** Warnings for the student's prerequisites that differ from the shared catalog. */
+export const overrideIssues = (shared, user) => Object.keys(user)
+  .filter(code => shared[code] && !sameRules(mergeEntry(shared[code], user[code]), shared[code]))
+  .map(code => ({
+    type: "prerequisite-override", severity: "warning", code,
+    message: code + ": your saved prerequisites differ from the shared catalog. Check them if you did not mean that."
+  }));
+
+/** A student's course with the prerequisites of the shared one, or without any when it is not shared. */
+export function withSharedRules(course, shared) {
+  const { prerequisites: _, prerequisiteVariants: __, ...rest } = typeof course === "string" ? { name: course } : course;
+  const { prerequisites = [], prerequisiteVariants } = shared && typeof shared === "object" ? shared : {};
+  return { ...rest, prerequisites, ...(prerequisiteVariants && { prerequisiteVariants }) };
+}
+
+/**
+ * Makes the student's courses fit a shared catalog: prerequisites of theirs that would go in a circle with it give way to the
+ * shared ones. Returns { user, replaced: [code] }.
+ */
+export function fitEdits(shared, edits) {
+  const user = { ...edits };
+  const replaced = [];
+  for (let cycle; (cycle = anyCycle(mergeCatalog(shared, user)));) {
+    const own = cycle.filter(code => Object.hasOwn(user, code) && !sameRules(mergeEntry(shared[code], user[code]), shared[code]));
+    if (!own.length) break;
+    const code = own.find(item => Object.hasOwn(shared, item)) ?? own[0];
+    user[code] = withSharedRules(user[code], shared[code]);
+    replaced.push(code);
   }
-  return issues;
+  return { user, replaced };
 }
 
 /** JSON.parse that also rejects duplicate keys inside an object. */
@@ -392,11 +407,7 @@ export function parseJson(text) {
 }
 
 /** "custom" (added here), "edited" (catalog course changed here) or "catalog". */
-export function courseOrigin(code, { bundled = {}, remote = {}, user = {} }) {
-  const shared = Object.hasOwn(bundled, code) || Object.hasOwn(remote, code);
-  if (!Object.hasOwn(user, code)) return "catalog";
-  return shared ? "edited" : "custom";
-}
+export const courseOrigin = (code, { shared, user }) => !Object.hasOwn(user, code) ? "catalog" : Object.hasOwn(shared, code) ? "edited" : "custom";
 
 export const ORIGIN_LABELS = { custom: "Custom", edited: "Edited", catalog: "Catalog" };
 
@@ -462,22 +473,22 @@ export function exportRecord(course) {
 }
 
 /** Identifies the exact catalog state a reset was reviewed against. */
-export function catalogRevision({ bundled, remote, user, trash, deleted }) {
-  return JSON.stringify([bundled, remote, user, trash, deleted]);
-}
+export const catalogRevision = ({ shared, user, trash, deleted }) => JSON.stringify([shared, user, trash, deleted]);
 
 const uniqueCodes = list => [...new Set((Array.isArray(list) ? list : []).filter(c => typeof c === "string").map(courseCode))];
+
+/** The shared catalog in use: the downloaded one, or the one in the package until there is one. */
+export const sharedCatalog = (bundled, remote) => normalizeCatalog(Object.keys(remote || {}).length ? remote : bundled);
 
 /** Catalog layers from stored values (current key names), all normalized. */
 export function catalogLayers(bundled, { userCourses, remoteCourses, softDeletedCourses, hardDeletedCourses }) {
   return {
-    bundled: normalizeCatalog(bundled),
-    remote: normalizeCatalog(remoteCourses),
+    shared: sharedCatalog(bundled, remoteCourses),
     user: normalizeCatalog(userCourses),
     trash: uniqueCodes(softDeletedCourses),
     deleted: uniqueCodes(hardDeletedCourses)
   };
 }
 
-export const mergeLayers = layers => mergeCatalog(layers.bundled, layers.remote, layers.user, layers.trash, layers.deleted);
+export const mergeLayers = layers => mergeCatalog(layers.shared, layers.user, layers.trash, layers.deleted);
 export { uniqueCodes };

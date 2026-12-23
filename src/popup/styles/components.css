@@ -137,6 +137,12 @@
 .origin-badge.custom { background: var(--custom-tint); color: var(--custom); border-color: var(--custom-edge); }
 .origin-badge.edited { background: var(--edited-tint); color: var(--edited); border-color: var(--edited-edge); }
 .origin-badge.clash { background: var(--danger-tint); color: var(--danger); border-color: var(--danger-edge); }
+.origin-badge.offered { background: var(--success-tint); color: var(--success); border-color: var(--success-edge); }
+.origin-badge.not-offered { background: var(--warning-tint); color: var(--warning); border-color: var(--warning-edge); }
+.origin-badge.state-done, .origin-badge.state-open { background: var(--success-tint); color: var(--success); border-color: var(--success-edge); }
+.origin-badge.state-running, .origin-badge.state-after { background: var(--accent-tint); color: var(--accent); border-color: transparent; }
+.origin-badge.state-failed { background: var(--danger-tint); color: var(--danger); border-color: var(--danger-edge); }
+.origin-badge.state-locked { background: var(--warning-tint); color: var(--warning); border-color: var(--warning-edge); }
 .header .origin-badge { color: var(--text); }
 
 mark.search-match {
@@ -179,7 +185,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); margi
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .grid-code { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-.form-actions { display: flex; gap: 8px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .form-actions > .btn { flex: 1; }
 .form-actions > .btn-primary:first-child { flex: 1.6; }
 

@@ -31,6 +31,15 @@ svg .cce-highlight { background: none; }
   outline-offset: 3px;
   border-radius: 2px;
 }
+/* The student's own courses: teal, and with an outline beside their own section, so color is not the only sign. */
+.cce-highlight.cce-mine { background-color: rgba(13, 148, 136, 0.22); }
+.cce-highlight.cce-mine:is(:hover, :focus-visible) { background-color: rgba(13, 148, 136, 0.32); }
+.cce-tooltip-wrap.cce-mine { border-bottom: 2px solid #0d9488; }
+.cce-inline.cce-mine .cce-inline-code, .cce-inline.cce-mine[data-cce-split-code] { background-color: rgba(13, 148, 136, 0.22); border-radius: 3px; }
+:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline[data-cce-split-code]).cce-my-section, .cce-inline.cce-my-section .cce-inline-code {
+  box-shadow: 0 0 0 2px #0d9488;
+  border-radius: 3px;
+}
 .cce-global-tooltip {
   all: initial;
   /* The card follows the theme chosen in the popup; "system" follows the device. */

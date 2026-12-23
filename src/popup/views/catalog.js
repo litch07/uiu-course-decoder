@@ -2,13 +2,18 @@
 import { exportRecord, normalizeCourse, ORIGIN_LABELS, searchCatalog, searchRank } from "../../shared/catalog.js";
 import { examClashes } from "../../shared/plan.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
+import { downloadFile } from "../../shared/download.js";
+import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { MESSAGES } from "../../shared/storage.js";
+import { termName } from "../../shared/term.js";
 import { dateStamp } from "../../shared/time.js";
-import { $, $$, announce, arrowKeys, downloadFile, h, highlight, icon, plural } from "../dom.js";
+import { $, $$, announce, arrowKeys, h, highlight, icon, plural } from "../dom.js";
 import { go, setParams } from "../router.js";
 import { origin, send, state } from "../store.js";
 import { confirm, openDialog } from "../ui/dialogs.js";
+import { recordBadge } from "../ui/record-badge.js";
 import { showToast } from "../ui/toast.js";
+import { programCodes, programList } from "./program-list.js";
 
 const EMPTY_FILTER = {
   custom: ["No custom courses", "Select Add courses to create a custom entry."],
@@ -17,18 +22,23 @@ const EMPTY_FILTER = {
   all: ["No courses available", "Import courses from JSON below or sync the catalog to get started."]
 };
 
-let view = { trash: false, query: "", filter: "all" };
+const DEFAULTS = { trash: false, query: "", filter: "all", browse: "all", program: "", offeredOnly: false, ticking: false };
+
+let view = { ...DEFAULTS };
 const section = () => $('[data-view="catalog"]');
 
+/** The program whose courses are listed, or "" outside "By program" and until one is chosen. */
+const listedProgram = () => view.browse === "program" && !view.trash && state.programs[view.program] ? view.program : "";
+
 function visibleCourses() {
+  if (listedProgram()) return [...programCodes(view)].filter(code => state.catalog[code]).map(code => [code, state.catalog[code]]);
   const matches = searchCatalog(state.catalog, view.query, [], state.aliases);
   return view.filter === "all" ? matches : matches.filter(([code]) => origin(code) === view.filter);
 }
 
 function trashCourses() {
-  const shared = { ...state.layers.bundled, ...state.layers.remote };
   return state.layers.trash
-    .map(code => [code, state.layers.user[code] ?? shared[code]])
+    .map(code => [code, state.layers.user[code] ?? state.layers.shared[code]])
     .map(([code, course]) => [code, course, searchCatalog({ [code]: course ?? code }, view.query).length > 0])
     .filter(([, , match]) => match)
     .sort((a, b) => a[0].localeCompare(b[0]));
@@ -41,8 +51,8 @@ function emptyState(title, text, withClear) {
     withClear ? h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Clear search", onclick: clearSearch }) : null);
 }
 
-/** A course in a list of search results. An old code that led to it is shown beside it. */
-export function courseRow(code, course, query, clashing = false) {
+/** A course in a list of search results. An old code that led to it is shown beside it. `marks` are more badges. */
+export function courseRow(code, course, query, clashing = false, marks = []) {
   const old = query && searchRank(code, course, query) === Infinity
     ? Object.keys(state.aliases).find(item => state.aliases[item] === code && searchRank(item, "", query) < 2) : "";
   const name = normalizeCourse(course).name;
@@ -53,9 +63,24 @@ export function courseRow(code, course, query, clashing = false) {
         h("span", { class: "course-row-code" }, highlight(code, query, { compact: true })),
         old ? h("span", { class: "origin-badge", text: "Was " + old }) : null,
         kind !== "catalog" ? h("span", { class: "origin-badge " + kind, text: ORIGIN_LABELS[kind] }) : null,
-        clashing ? h("span", { class: "origin-badge clash", text: "Exam clash" }) : null),
+        clashing ? h("span", { class: "origin-badge clash", text: "Exam clash" }) : null, marks.filter(Boolean)),
       name ? h("span", { class: "course-row-name" }, highlight(name, query)) : null),
     icon("chevron-line", "chevron"));
+}
+
+async function markDone(code, done) {
+  try { await send({ type: MESSAGES.markDone, code, done }); }
+  catch { showToast("Could not save. Try again.", "error"); render(); }
+}
+
+/** A course to tick as done. Results loaded from UCAM decide for the courses they have. */
+function tickRow(code) {
+  const own = state.states[code];
+  return h("label", { class: "course-row tick-row" },
+    h("input", { type: "checkbox", checked: own?.state === "done", disabled: !!own && !own.marked, dataset: { tick: code },
+      onchange: event => markDone(code, event.target.checked) }),
+    h("span", {}, h("span", { class: "course-row-meta" }, h("span", { class: "course-row-code", text: code }), own && !own.marked ? recordBadge(code) : null),
+      h("span", { class: "course-row-name", text: normalizeCourse(state.catalog[code]).name })));
 }
 
 function trashCard(code, course) {
@@ -94,7 +119,15 @@ function render() {
   $("#catalogTitle").textContent = view.trash ? "Trash" : "Course catalog";
   for (const element of $$(".trash-only", root)) element.hidden = !view.trash;
   for (const element of $$(".catalog-only", root)) element.hidden = view.trash;
-  $("#catalogFilters").hidden = view.trash;
+  const byProgram = view.browse === "program" && !view.trash;
+  $("#catalogFilters").hidden = view.trash || byProgram;
+  $("#programBar").hidden = !byProgram;
+  if (byProgram) $("#openAddBtn").hidden = true;
+  for (const tab of $$("#catalogTabs [data-browse]")) {
+    const selected = tab.dataset.browse === view.browse;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
   $("#exportCatalogBtn").hidden = view.trash;
   const search = $("#catalogSearch");
   search.placeholder = view.trash ? "Search Trash by code or name…" : "Search by code or name…";
@@ -124,6 +157,9 @@ function render() {
     return;
   }
 
+  const clashing = new Set(examClashes(state.mine, state.catalog).flatMap(clash => clash.courses));
+  if (byProgram) return renderProgram(list, clashing);
+
   const items = visibleCourses();
   const subtitle = view.query ? plural(items.length, "matching course")
     : view.filter !== "all" ? plural(items.length, "course") + " in this filter"
@@ -136,8 +172,39 @@ function render() {
       : emptyState(...EMPTY_FILTER[view.filter], false));
     return;
   }
-  const clashing = new Set(examClashes(state.mine, state.catalog).flatMap(clash => clash.courses));
-  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query, clashing.has(code))));
+  list.replaceChildren(...items.map(([code, course]) => courseRow(code, course, view.query, clashing.has(code), [recordBadge(code, { own: !view.query })])));
+}
+
+function renderProgram(list, clashing) {
+  $("#catalogProgram").value = view.program;
+  $("#tickRow").hidden = !listedProgram();
+  $("#tickDone").checked = view.ticking;
+  const offering = state.offerings[view.program];
+  $("#offeredRow").hidden = !offering;
+  $("#offeredOnly").checked = view.offeredOnly;
+  if (offering) $("#offeredText").textContent = `Only courses in the ${termName(offering.term)} list${offering.complete ? "" : " (partly published)"}`;
+  if (!listedProgram()) {
+    $("#catalogSubtitle").textContent = "Courses by trimester and category";
+    list.replaceChildren(h("div", { class: "empty-state" }, h("span", { class: "empty-icon" }, icon("program")),
+      h("strong", { text: "Choose a program" }), h("p", { text: "You see its courses by trimester, its electives, and what the department offers next." })));
+    return;
+  }
+  const { count, label, nodes } = programList(view, (code, marks) => view.ticking ? tickRow(code)
+    : courseRow(code, state.catalog[code], view.query, clashing.has(code), marks));
+  $("#catalogSubtitle").textContent = plural(count, "course") + " in " + label;
+  // Rebuilding the list after a change elsewhere keeps the opened categories open.
+  const open = new Set($$("details[open]", list).map(item => item.dataset.category));
+  const ticked = document.activeElement?.dataset?.tick;
+  list.replaceChildren(...(count ? nodes : [emptyState("No matching courses", `No results in ${label}.`, !!view.query)]));
+  for (const item of $$("details", list)) item.open ||= open.has(item.dataset.category);
+  if (ticked) $(`[data-tick="${ticked}"]`, list)?.focus({ preventScroll: true });
+}
+
+function setView(change) {
+  Object.assign(view, change);
+  setParams(change);
+  render();
+  $("#courseList").scrollTop = 0;
 }
 
 function setQuery(query) {
@@ -181,7 +248,11 @@ function exportOptions() {
   const options = [];
   const stamp = dateStamp();
   const query = view.query.trim();
-  if (view.filter !== "all" || query) {
+  const program = listedProgram();
+  if (program) {
+    options.push({ id: "view", title: PROGRAM_LABELS[program], entries: visibleCourses(), file: `uiu-courses-${program}-${stamp}.json`,
+      desc: query || view.offeredOnly ? "The courses of this program that you see now." : "Every course of this program." });
+  } else if (view.filter !== "all" || query) {
     const entries = visibleCourses();
     const label = query.length > 64 ? query.slice(0, 64) + "…" : query;
     const safe = query.toLowerCase().replace(/[^a-z0-9]/gi, "_").slice(0, 64);
@@ -226,7 +297,7 @@ async function openExport() {
 
 export const catalog = {
   enter(params) {
-    view = { trash: !!params.trash, query: params.query || "", filter: params.filter || "all" };
+    view = { ...DEFAULTS, program: state.profile.program, ...params };
     render();
   },
   save: () => ({ ...view }),
@@ -247,9 +318,16 @@ export function setupCatalog() {
   $("#catalogSearch").addEventListener("input", event => setQuery(event.target.value));
   $("#catalogSearchClear").addEventListener("click", clearSearch);
   const filters = $("#catalogFilters");
-  const pick = button => { view.filter = button.dataset.filter; setParams({ filter: view.filter }); render(); };
+  const pick = button => setView({ filter: button.dataset.filter });
   filters.addEventListener("click", event => { const button = event.target.closest(".filter-btn"); if (button) pick(button); });
   arrowKeys(filters, ".filter-btn", pick);
+  const tabs = $("#catalogTabs");
+  const browse = tab => setView({ browse: tab.dataset.browse });
+  for (const tab of $$("[data-browse]", tabs)) tab.addEventListener("click", () => browse(tab));
+  arrowKeys(tabs, "[data-browse]", browse);
+  $("#catalogProgram").addEventListener("change", event => setView({ program: event.target.value, offeredOnly: false }));
+  $("#offeredOnly").addEventListener("change", event => setView({ offeredOnly: event.target.checked }));
+  $("#tickDone").addEventListener("change", event => setView({ ticking: event.target.checked }));
   $("#openAddBtn").addEventListener("click", () => go("add"));
   $("#exportCatalogBtn").addEventListener("click", openExport);
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PROGRAM_LABELS, programUnit } from "../src/shared/programs.js";
-import { guessTerm, shiftTerm, parseTerm, termName } from "../src/shared/term.js";
+
+import { guessTerm, plannedTerm, shiftTerm, parseTerm, termName } from "../src/shared/term.js";
 import { formatTime, parseTime, parseTimeRange, parseWeekday } from "../src/shared/time.js";
 
 test("reads the time formats UIU uses", () => {
@@ -31,11 +31,6 @@ test("converts term names and codes both ways", () => {
   assert.equal(parseTerm("Autumn 2026"), "");
 });
 
-test("knows the school of every program", () => {
-  for (const program of Object.keys(PROGRAM_LABELS)) assert.match(programUnit(program).school, /^School of /, program);
-  assert.equal(programUnit("BSDS-233").department, "Computer Science and Engineering");
-  assert.equal(programUnit("GONE-1"), null);
-});
 
 test("a date suggests a term, and terms can be stepped", () => {
   assert.equal(guessTerm(new Date(2026, 11, 22)), "263");
@@ -44,4 +39,11 @@ test("a date suggests a term, and terms can be stepped", () => {
   assert.equal(guessTerm(new Date(2027, 6, 1)), "272");
   assert.equal(shiftTerm("263", 1), "271");
   assert.equal(shiftTerm("271", -1), "263");
+});
+
+test("plans for the trimester in the plan until it is over, then for the next one", () => {
+  const december = new Date(2026, 11, 22);
+  assert.equal(plannedTerm("", december), "271");
+  assert.equal(plannedTerm("263", december), "263");
+  assert.equal(plannedTerm("262", december), "271");
 });

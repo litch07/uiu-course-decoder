@@ -1,5 +1,6 @@
 // Adding and removing courses in the two lists: this trimester's courses and the plan for the next one.
 import { normalizeCourse } from "../../shared/catalog.js";
+import { addToPlan, removeFromPlan } from "../../shared/course-plan.js";
 import { recordLabel } from "../../shared/course-records.js";
 import { courseLabel, examLabel, examOverlap, slotText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
@@ -19,14 +20,10 @@ export const LISTS = {
   draft: {
     title: "your plan",
     codes: () => state.draft,
-    add: entries => {
-      const next = [...state.draft];
-      for (const { code, index = 0 } of entries) if (!next.includes(code)) next.splice(index, 0, code);
-      return save({ [KEYS.draftCourses]: next });
-    },
+    add: entries => save({ [KEYS.draftCourses]: addToPlan(state.plan, entries) }),
     remove: async codes => {
-      const removed = state.draft.map((code, index) => ({ code, index })).filter(entry => codes.includes(entry.code));
-      await save({ [KEYS.draftCourses]: state.draft.filter(code => !codes.includes(code)) });
+      const { plan, removed } = removeFromPlan(state.plan, codes);
+      await save({ [KEYS.draftCourses]: plan });
       return removed;
     }
   }

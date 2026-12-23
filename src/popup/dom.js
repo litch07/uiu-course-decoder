@@ -83,16 +83,7 @@ export function announce(text) {
 /** "3.0 Cr", or the fallback when credits are not listed. */
 export const creditText = (credits, fallback = "Credits unlisted") => credits ? credits.toFixed(1) + " Cr" : fallback;
 
-export function downloadFile(name, text, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = h("a", { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Opens a file dialog. Firefox closes the popup when that happens, so there the view opens in a tab first. */
+/** Opens a file dialog. Firefox closes the popup when that happens, so there the view opens in a tab first. view: "import/pdf" */
 export function pickFile(input, view) {
   const popup = !document.documentElement.classList.contains("in-tab");
   if (popup && location.protocol === "moz-extension:") chrome.tabs.create({ url: location.pathname + "#" + view });

@@ -37,6 +37,14 @@ test("the page's term and titles are used", () => {
   assert.equal(routine.courses[1].title, "Structured Programming Language");
 });
 
+test("a section can be a number in a paste and in the PDF's text", () => {
+  const [schedule] = parseRoutine("Sat\nCSE 1111 (12)\n08:30 AM - 09:50 AM").courses;
+  assert.deepEqual([schedule.section, schedule.meetings], ["12", [at("Sat", 510, 590)]]);
+  const { courses } = parseRoutine("CSE 1111 Structured Programming Language 3.00 2 Sat 08:30:AM - 09:50:AM 305 10,500\nCSE 4000A Design Project I 2.00 X 7,000");
+  assert.deepEqual(courses.map(({ code, section, credits, meetings }) => [code, section, credits, meetings]),
+    [["CSE 1111", "2", 3, [at("Sat", 510, 590, "305")]], ["CSE 4000A", "X", 2, []]]);
+});
+
 test("text without a routine gives nothing", () => {
   assert.equal(parseRoutine(""), null);
   assert.equal(parseRoutine("Hello, my courses are fun"), null);

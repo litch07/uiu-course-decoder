@@ -2,12 +2,14 @@
 // Everything except readSource() is a pure function.
 import { existsSync, readdirSync } from "node:fs";
 import { courseCode, parseJson } from "../src/shared/catalog.js";
+import { categoryCourses, isChoice, pickText, planCredits, sumCredits as sum, termWord, trimesterCredits } from "../src/shared/curriculum.js";
 import { PROGRAM_GROUPS, PROGRAM_LABELS, isProgram } from "../src/shared/programs.js";
 import { isTerm, termName } from "../src/shared/term.js";
 import { readText, ROOT } from "./data-files.js";
 
 const REPORT = "https://github.com/litch07/uiu-course-decoder/issues";
-const COURSE_FIELDS = ["name", "credits", "prerequisites", "prerequisiteNote"];
+/** `remark` is about UIU's documents. It is shown on the pages in catalog/ and never reaches the extension. */
+const COURSE_FIELDS = ["name", "credits", "prerequisites", "prerequisiteNote", "remark"];
 const PROGRAMS = PROGRAM_GROUPS.flatMap(([, programs]) => programs.map(([key]) => key));
 const prefixOf = code => code.split(" ")[0];
 const lower = value => value[0].toLowerCase() + value.slice(1);
@@ -66,12 +68,6 @@ export function buildCourses({ departments, programs, exams }) {
   return result;
 }
 
-/** Every course code a category names, in all its groups. */
-export const categoryCourses = category => [...new Set([...(category.courses ?? []), ...(category.groups ?? []).flatMap(group => group.courses)])];
-/** Categories a student picks from; the rest is taken by everyone. */
-const isChoice = category => Boolean(category.choose || category.groups || category.optional);
-const sum = values => Math.round(values.reduce((total, value) => total + value, 0) * 100) / 100;
-
 function checkPrograms(programs) {
   for (const [key, program] of Object.entries(programs)) {
     const fail = message => { throw new Error(`programs/${key}.json: ${message}`); };
@@ -122,13 +118,6 @@ export function buildOfferings({ offerings }) {
     }
   }
   return result;
-}
-
-/** Credits of one plan entry: a course, or one course from the named category. */
-function planCredits(item, program, courses) {
-  if (item[0] !== "@") return courses[item]?.credits ?? 0;
-  const category = program.categories.find(({ name }) => name === item.slice(1));
-  return (category.credits ?? 0) / (category.choose ?? 1);
 }
 
 /**
@@ -206,10 +195,10 @@ const row = values => `| ${values.map(cell).join(" | ")} |`;
 const table = (head, rows) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-/** The Markdown page of one program. */
-export function programPage(key, program, offering, courses, checks) {
-  const term = program.termName ?? "trimester";
-  const Term = term[0].toUpperCase() + term.slice(1);
+/** The Markdown page of one program. remarks: { code: text } */
+export function programPage(key, program, offering, courses, checks, remarks = {}) {
+  const Term = termWord(program);
+  const term = Term.toLowerCase();
   const plan = program.plan ?? [];
   const placed = new Set(plan.flat());
   const chosen = new Set(program.categories.filter(isChoice).flatMap(categoryCourses));
@@ -247,9 +236,9 @@ export function programPage(key, program, offering, courses, checks) {
   out.push("", `## Courses by ${term}`);
   if (!plan.length) out.push("", `UIU has published no ${term} plan for this program.`);
   plan.forEach((items, index) => {
-    out.push("", `### ${Term} ${index + 1} (${plural(program.planCredits?.[index] ?? sum(items.map(item => planCredits(item, program, courses))), "credit")})`, "",
+    out.push("", `### ${Term} ${index + 1} (${plural(trimesterCredits(program, index, courses), "credit")})`, "",
       table(head, items.map(item => item[0] === "@"
-        ? ["", `One course from ${item.slice(1)}`, planCredits(item, program, courses) || "", "", ...(offering ? [""] : [])] : line(item, index + 1))));
+        ? ["", pickText(item.slice(1), program), planCredits(item, program, courses) || "", "", ...(offering ? [""] : [])] : line(item, index + 1))));
   });
 
   out.push("", "## Courses by category");
@@ -264,6 +253,9 @@ export function programPage(key, program, offering, courses, checks) {
       out.push("", `**${group.name}**${group.note ? ". " + group.note : ""}`, "", table(head, group.courses.map(code => line(code))));
     }
   }
+
+  const remarked = [...new Set([...plan.flat(), ...program.categories.flatMap(categoryCourses)])].filter(code => remarks[code]).sort();
+  if (remarked.length) out.push("", "## Remarks on UIU's documents", "", ...remarked.map(code => `- ${code}: ${remarks[code]}`));
 
   out.push("", "## To check", "", ...(checks.length ? checks.map(check => "- " + check.text) : ["Nothing to check."]), "",
     `Found a mistake? [Report it](${REPORT}) with a link to the UIU page that shows the right value.`, "");
@@ -305,12 +297,14 @@ export function buildAll(source) {
     return [key, findChecks(key, programs[key], offerings[key], courses, partners)];
   }));
   const leftovers = coursesInNoProgram(programs, courses);
+  const remarks = Object.fromEntries(Object.values(source.departments).flatMap(({ courses }) => Object.entries(courses))
+    .filter(([, { remark }]) => remark).map(([code, { remark }]) => [code, remark]));
   const files = {
     "courses.json": JSON.stringify(courses, null, 2) + "\n",
     "data/programs.json": compactJson(programs),
     "data/offerings.json": compactJson(offerings),
     "catalog/README.md": indexPage(source, offerings, courses, checks, leftovers)
   };
-  for (const key of Object.keys(programs)) files[`catalog/pages/${key}.md`] = programPage(key, programs[key], offerings[key], courses, checks[key]);
+  for (const key of Object.keys(programs)) files[`catalog/pages/${key}.md`] = programPage(key, programs[key], offerings[key], courses, checks[key], remarks);
   return { files, checks, leftovers };
 }

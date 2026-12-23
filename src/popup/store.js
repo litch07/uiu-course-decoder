@@ -2,24 +2,38 @@
 // Writes to the catalog and My courses go through the background worker (send).
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { catalogLayers, cleanAliases, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
-import { cleanCodes, cleanRecords } from "../shared/course-records.js";
+import { cleanPlan } from "../shared/course-plan.js";
+import { cleanRecords } from "../shared/course-records.js";
+import { cleanOfferings, cleanPrograms, OFFERINGS_FILE, PROGRAMS_FILE, termWord } from "../shared/curriculum.js";
+import { courseMark, eligibility, forProgram, missingCourses, reachedTrimesters } from "../shared/eligibility.js";
+import { currentExams, examsOn, nextExam } from "../shared/exam-records.js";
 import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
-import { cleanProfile } from "../shared/programs.js";
+import { cleanProfile, guessProgram } from "../shared/programs.js";
+import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
 import { DEFAULT_SITES } from "../shared/sites.js";
 import { DISPLAY_MODES, KEYS } from "../shared/storage.js";
-import { nextClass, nextClassLabel } from "../shared/timetable.js";
+import { guessTerm, isTerm } from "../shared/term.js";
+import { classesOn, nextClass, nextClassLabel } from "../shared/timetable.js";
+import { cleanReminder, tomorrowBrief } from "../shared/tomorrow.js";
 import { cleanCapture } from "../shared/ucam-page.js";
 
 export const state = {
   bundled: {},
-  layers: { bundled: {}, remote: {}, user: {}, trash: [], deleted: [] },
+  layers: { shared: {}, user: {}, trash: [], deleted: [] },
   catalog: {},
+  programs: {},  // see curriculum.js
+  offerings: {}, // the newest list of offered courses per program
   aliases: {}, // old three-digit codes -> current codes
   diagnostics: [],
   records: cleanRecords(),
   mine: [],
+  plan: cleanPlan(), // Plan next, with `draft` as its codes
   draft: [],
-  calendar: null, // the academic calendar of the trimester in My courses
+  calendar: null, // the academic calendar of the trimester in My courses, see pickCalendar
+  exams: currentExams(), // saved from UIU's exam site
+  record: cleanAcademicRecord(), // results and courses marked as done
+  states: {},     // what the record says about each course, see courseStates
+  completed: 0,   // credits done
   capture: null,
   theme: "system",
   profile: cleanProfile(),
@@ -28,6 +42,8 @@ export const state = {
   showExamInfo: false,
   showPrerequisites: false,
   showSectionClassroom: true,
+  markMyCourses: true,
+  reminder: cleanReminder(),
   feed: cleanFeed(),
   notice: cleanNotice(),
   backup: null,
@@ -36,14 +52,16 @@ export const state = {
 
 const listeners = new Set();
 let bundledPromise;
+let packaged = {}; // the programs and offerings shipped with the extension
 
 const loadFile = path => fetch(chrome.runtime.getURL(path)).then(response => response.json());
-const loadBundled = () => bundledPromise ??= Promise.all([loadFile("courses.json"), loadFile("data/aliases.json")]);
+const loadBundled = () => bundledPromise ??= Promise.all(["courses.json", "data/aliases.json", PROGRAMS_FILE, OFFERINGS_FILE].map(loadFile));
 
 export async function load() {
-  const [[bundled, aliases], stored] = await Promise.all([loadBundled(), chrome.storage.local.get(null)]);
+  const [[bundled, aliases, programs, offerings], stored] = await Promise.all([loadBundled(), chrome.storage.local.get(null)]);
   state.bundled = bundled;
   state.aliases = cleanAliases(aliases);
+  packaged = { programs, offerings };
   apply(stored);
 }
 
@@ -55,19 +73,29 @@ function apply(stored) {
     hardDeletedCourses: stored[KEYS.deleted]
   });
   state.catalog = mergeLayers(state.layers);
+  const { programs, offerings } = { ...packaged, ...stored[KEYS.programData] };
+  state.programs = cleanPrograms(programs);
+  state.offerings = cleanOfferings(offerings);
   state.diagnostics = Array.isArray(stored[KEYS.catalogDiagnostics]) ? stored[KEYS.catalogDiagnostics] : [];
   state.records = cleanRecords(stored[KEYS.courseRecords]);
   state.mine = state.records.order;
-  state.draft = cleanCodes(stored[KEYS.draftCourses]);
-  state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term);
+  state.plan = cleanPlan(stored[KEYS.draftCourses]);
+  state.draft = state.plan.order;
+  state.profile = cleanProfile(stored[KEYS.studentProfile]);
+  state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term, state.profile.program);
+  state.exams = currentExams(stored[KEYS.examRecords]);
+  state.record = cleanAcademicRecord(stored[KEYS.academicRecord]);
+  state.states = courseStates(state.record, state.catalog, state.aliases);
+  state.completed = completedCredits(state.states);
   state.capture = cleanCapture(stored[KEYS.pendingImport]);
   state.theme = ["light", "dark"].includes(stored[KEYS.theme]) ? stored[KEYS.theme] : "system";
-  state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.sites = Array.isArray(stored[KEYS.allowedSites]) ? stored[KEYS.allowedSites] : [...DEFAULT_SITES];
   state.mode = DISPLAY_MODES.includes(stored[KEYS.mode]) ? stored[KEYS.mode] : "highlight";
   state.showExamInfo = stored[KEYS.showExamInfo] === true;
   state.showPrerequisites = stored[KEYS.showPrerequisites] === true;
   state.showSectionClassroom = stored[KEYS.showSectionClassroom] !== false;
+  state.markMyCourses = stored[KEYS.markMyCourses] !== false;
+  state.reminder = cleanReminder(stored[KEYS.eveningReminder]);
   state.feed = cleanFeed(stored[KEYS.dataFeed]);
   state.notice = cleanNotice(stored[KEYS.updateNotice]);
   state.backup = stored[KEYS.catalogBackup] || null;
@@ -89,19 +117,48 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 export const save = values => chrome.storage.local.set(values);
 
-/** Sends a request to the background worker. Rejects when it did not succeed. */
+/** Sends a request to the background worker. `state` has the result when it is done. Rejects when it did not succeed. */
 export async function send(message) {
   const response = await chrome.runtime.sendMessage(message);
   if (!response?.ok) {
     throw new Error(response?.validationError || response?.error || "Could not save. Try again.");
   }
+  // The change event can come later than the answer.
+  apply(await chrome.storage.local.get(null));
   return response;
 }
 
-/** The class that is running or comes next, with a `label` such as "Today, 1:51 PM · Room 328". Null when there is none. */
-export function comingClass() {
-  const next = nextClass(state.records.courses, new Date(), state.calendar);
-  return next && { ...next, label: nextClassLabel(next) };
+/** What a day holds, first one first: its exams, or else its classes. Exams have `exam` set to true. */
+export function itemsOn(date) {
+  const exams = examsOn(state.exams, date).map(exam => ({ ...exam, exam: true }));
+  return exams.length ? exams : classesOn(state.records.courses, date, state.calendar);
+}
+
+/** "Next: CSE 4889, Today, 1:51 PM · Room 328" for the class or exam that is running or comes next, or "". */
+export function comingUp(now = new Date()) {
+  const time = item => item.date + String(item.start).padStart(4, "0");
+  const [next] = [nextExam(state.exams, now), nextClass(state.records.courses, now, state.calendar)].filter(Boolean)
+    .sort((a, b) => time(a).localeCompare(time(b)));
+  return next ? { ...next, text: `Next: ${next.code}${next.exam ? " exam" : ""}, ${nextClassLabel(next)}` } : null;
+}
+
+/** Tomorrow's classes or exams and close dates, see tomorrow.js. */
+export const tomorrow = () => tomorrowBrief({ courses: state.records.courses, exams: state.exams, calendar: state.calendar, nameOf: courseName });
+
+const courseRules = code => forProgram(state.catalog[code], state.profile.program || guessProgram(code));
+
+/** Whether the student can take a course, see eligibility.js. Null without anything in My record. */
+export const statusOf = code => hasRecord(state.record) ? eligibility(code, courseRules(code), state.states, state.completed) : null;
+/** The short form for lists, or null. */
+export const markOf = code => hasRecord(state.record) ? courseMark(code, courseRules(code), state.states, state.completed) : null;
+
+/** The trimesters of a program the student has reached and what is missing in them: { count, word, courses, picks }, or null. */
+export function planProgress(key) {
+  const program = state.programs[key];
+  if (!program?.plan || !hasRecord(state.record)) return null;
+  const batch = state.record.batch || (isTerm(state.profile.batch) ? state.profile.batch : "");
+  const count = reachedTrimesters(program, state.states, batch, guessTerm());
+  return count ? { count, word: termWord(program), ...missingCourses(program, state.states, count) } : null;
 }
 
 export const origin = code => courseOrigin(code, state.layers);
@@ -109,4 +166,4 @@ export const origin = code => courseOrigin(code, state.layers);
 export const isMine = code => state.mine.includes(code) || state.draft.includes(code);
 
 /** A course's name from the catalog, or the one UCAM printed for a course that is not in it. */
-export const courseName = code => normalizeCourse(state.catalog[code]).name || state.records.courses[code]?.title || "";
+export const courseName = code => normalizeCourse(state.catalog[code]).name || state.records.courses[code]?.title || state.plan.courses[code]?.title || state.states[code]?.title || "";

@@ -95,6 +95,14 @@ test("courses in no program are found", () => {
   assert.deepEqual(coursesInNoProgram(data.programs, buildCourses(data)), ["CSE 5000"]);
 });
 
+test("a remark about UIU's documents is on the page and never in the built catalog", () => {
+  const data = source();
+  data.departments.cse.courses["CSE 4001"].remark = "The website prints another name.";
+  const { files } = buildAll(data);
+  assert.doesNotMatch(files["courses.json"], /remark|another name/);
+  assert.match(files["catalog/pages/BSCSE-current.md"], /## Remarks on UIU's documents\n\n- CSE 4001: The website prints another name\./);
+});
+
 test("the page shows the plan with what is offered, the choices and the open points", () => {
   const data = source();
   const page = programPage("BSCSE-current", data.programs["BSCSE-current"], buildOfferings(data)["BSCSE-current"], buildCourses(data), [{ text: "Look here." }]);

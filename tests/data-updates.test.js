@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { banner } from "../src/shared/data-feed.js";
 import { testService } from "./helpers.js";
 
 const first = "CSE 9100";
@@ -33,7 +34,7 @@ test("refuses a file that does not match its checksum and keeps the current cata
   assert.match(state.dataFeed.error, /checksum/);
   assert.equal(state.dataFeed.checkedAt, 0);
   assert.equal(state.remoteCourses, undefined);
-  assert.equal(state.updateNotice, undefined);
+  assert.equal(state.updateNotice.update, null);
   await remote.publish(linked);
   assert.equal((await send(manual)).ok, true);
   assert.equal(state.dataFeed.error, "", "a later check that works clears the error");
@@ -88,38 +89,95 @@ test("keeps the student's edits on top, and Undo brings back an edit the update 
   assert.deepEqual(state.courses[second].prerequisites, [first]);
 });
 
-test("refuses an update that would create a cycle with a saved prerequisite", async () => {
-  const { send, remote, state } = testService({ userCourses: { [first]: reversed } }, { bundled });
+test("a saved prerequisite that goes in a circle with an update gives way, and Undo brings it back", async () => {
+  const edit = { ...reversed, name: "My title" };
+  const { send, remote, state } = testService({ userCourses: { [first]: edit } }, { bundled });
   await remote.publish(linked);
-  const result = await send(manual);
-  assert.equal(result.ok, false);
-  assert.match(result.error, /prerequisite cycle/i);
-  assert.equal(state.remoteCourses, undefined);
-  assert.deepEqual(state.userCourses[first], reversed);
+  assert.deepEqual(await send(manual), { ok: true, changed: 1 });
+  assert.deepEqual([state.courses[first].name, state.courses[first].prerequisites], ["My title", []]);
+  assert.deepEqual(state.courses[second].prerequisites, [first]);
+  assert.match(banner(state.updateNotice).text, /^CSE 9100: your own prerequisites would now lead back/);
+  assert.equal((await send(undo)).ok, true);
+  assert.deepEqual(state.userCourses[first], edit);
+  assert.equal(state.courses[second].prerequisites, undefined);
 });
 
-test("refuses an Undo that would create a cycle with a later edit", async () => {
-  const { send, updates, remote } = testService({}, { bundled: linked });
+test("refuses an Undo that does not fit a later edit", async () => {
+  const { send, updates, remote, state } = testService({}, { bundled: linked });
   await remote.publish(bundled);
   await updates.check();
-  const edited = await send({ type: "EDIT_COURSE", code: first, previous: { ...bundled[first] }, incoming: reversed });
-  // The bundled rule for the second course still applies until the shared catalog lists its own.
-  assert.equal(edited.ok, false);
-  const clear = { ...bundled, [second]: { name: "Second course", prerequisites: ["None"] } };
-  await remote.publish(clear);
-  await updates.check();
-  assert.equal((await send({ type: "EDIT_COURSE", code: first, previous: { ...bundled[first] }, incoming: reversed })).ok, true);
+  assert.equal((await send({ type: "EDIT_COURSE", code: first, previous: bundled[first], incoming: reversed })).ok, true);
   const result = await send(undo);
   assert.equal(result.ok, false);
-  assert.match(result.validationError, /cycle/);
+  assert.match(result.validationError, /Undo does not fit your own courses.*circle/);
+  assert.deepEqual(state.courses[first].prerequisites, [second]);
 });
 
-test("applies an update when a prerequisite is already in Trash", async () => {
-  const { updates, remote, state } = testService({ softDeletedCourses: [first] }, { bundled: linked });
-  await remote.publish({ ...linked, [second]: { ...linked[second], credits: 3 } });
-  assert.equal((await updates.check()).changed, 1);
-  assert.equal(state.courses[second].credits, 3);
-  assert.equal(state.courses[first], undefined);
+test("applies an update that needs a course in Trash or a deleted one", async () => {
+  for (const key of ["softDeletedCourses", "hardDeletedCourses"]) {
+    const { updates, remote, state } = testService({ [key]: [first] }, { bundled });
+    await remote.publish({ ...linked, "CSE 9300": { name: "Third course", prerequisites: [first] } });
+    assert.deepEqual(await updates.check(), { ok: true, changed: 2 });
+    assert.deepEqual(state.courses[second].prerequisites, [first]);
+    assert.equal(state.courses[first], undefined);
+  }
+});
+
+test("applies an update that removes a course the student's own course needs", async () => {
+  const { updates, remote, state } = testService({ userCourses: { "OWN 1000": { name: "Mine", prerequisites: [first] } } }, { bundled });
+  await remote.publish({ [second]: bundled[second] });
+  assert.equal((await updates.check()).ok, true);
+  assert.deepEqual(Object.keys(state.courses).sort(), [second, "OWN 1000"]);
+});
+
+test("courses and details that were removed online are removed here", async () => {
+  const { updates, remote, state } = testService(myCourses, { bundled: { ...linked, "CSE 9300": { name: "Third course" } } });
+  await remote.publish(bundled);
+  assert.equal((await updates.check()).changed, 2);
+  assert.equal(state.courses["CSE 9300"], undefined);
+  assert.equal(state.courses[second].prerequisites, undefined);
+  assert.deepEqual(state.updateNotice.update.mine, [{ code: second, fields: ["prerequisites"] }]);
+});
+
+/** The data list of a package with this catalog. */
+async function packagedList(catalog, updated) {
+  const { remote } = testService();
+  await remote.publish(catalog, { updated, calendars: { "data/programs.json": {}, "data/offerings.json": {} } });
+  return remote.files["data/meta.json"];
+}
+
+test("a newer package replaces older downloads, and an older one does not", async () => {
+  const old = { remoteCourses: { [first]: { name: "Version 2 title" } }, programData: { programs: { x: 1 } }, catalogBackup: { remote: {} } };
+  const { updates, service, remote, state } = testService(old, { bundled: linked, packagedList: await packagedList(linked, "2027-01-05") });
+  await updates.usePackaged();
+  await service.rebuild();
+  assert.deepEqual([state.remoteCourses, state.programData, state.catalogBackup], [{}, {}, null]);
+  assert.equal(state.courses[first].name, "First course");
+  await remote.publish(linked);
+  assert.deepEqual(await updates.check(), { ok: true, changed: 0 });
+  assert.deepEqual(remote.requests, ["data/meta.json"], "the packaged catalog is not downloaded again");
+  await remote.publish(bundled);
+  await updates.check();
+  assert.deepEqual([state.dataFeed.updated, state.updateNotice.update.changed], ["2027-01-10", 1]);
+  await updates.usePackaged();
+  assert.equal(state.courses[second].prerequisites, undefined);
+  assert.notDeepEqual(state.remoteCourses, {});
+  await remote.publish(linked, { updated: "2027-01-01" });
+  assert.deepEqual(await updates.check(), { ok: true, changed: 0 }, "an older list from a cache is left alone");
+});
+
+test("a version the student undid does not come back with the package", async () => {
+  const later = { ...bundled, [first]: { ...bundled[first], credits: 4 } };
+  const setup = testService({}, { bundled: linked, packagedList: await packagedList(linked, "2027-02-01") });
+  await setup.remote.publish(later);
+  await setup.updates.check();
+  await setup.remote.publish(linked, { updated: "2027-01-20" });
+  await setup.updates.check();
+  await setup.send(undo);
+  await setup.updates.usePackaged();
+  await setup.service.rebuild();
+  assert.equal(setup.state.courses[first].credits, 4);
+  assert.equal((await setup.updates.check()).changed, 0);
 });
 
 test("says nothing about general changes right after installing, and does later", async () => {
@@ -158,11 +216,55 @@ test("shares one running check and reports a failed one", async () => {
   assert.equal(state.dataFeed.error, "HTTP 404");
 });
 
+test("downloads the programs and offerings when they changed", async () => {
+  const programs = { "BSCSE-current": { categories: [{ name: "Core", courses: [first] }], plan: [[first]] }, "NEW-1": { categories: [] } };
+  const offerings = { "BSCSE-current": { term: "271", complete: true, courses: [first] } };
+  const { updates, remote, state } = testService({}, { bundled });
+  const publish = () => remote.publish(linked, { calendars: { "data/programs.json": programs, "data/offerings.json": offerings } });
+  await publish();
+  assert.equal((await updates.check()).ok, true);
+  assert.deepEqual(Object.keys(state.programData.programs), ["BSCSE-current"], "a program this version does not know is left out");
+  assert.deepEqual(state.programData.offerings, offerings);
+  remote.requests.length = 0;
+  await updates.check();
+  assert.deepEqual(remote.requests, ["data/meta.json"]);
+  offerings["BSCSE-current"].courses = [first, second];
+  await publish();
+  await updates.check();
+  assert.deepEqual(remote.requests, ["data/meta.json", "data/meta.json", "data/offerings.json"]);
+  assert.deepEqual(state.programData.offerings["BSCSE-current"].courses, [first, second]);
+  remote.files["data/offerings.json"] = "{}";
+  offerings["BSCSE-current"].term = "272";
+  await publish();
+  remote.files["data/offerings.json"] += " ";
+  assert.equal((await updates.check()).ok, false, "a file that does not match its checksum is refused");
+  assert.equal(state.programData.offerings["BSCSE-current"].term, "271");
+});
+
+test("one bad file does not hold back the others", async () => {
+  const offerings = { "BSCSE-current": { term: "271", complete: true, courses: [first] } };
+  const { updates, remote, state } = testService({}, { bundled });
+  await remote.publish({ [first]: { name: "" } }, { calendars: { "data/offerings.json": offerings },
+    announcement: { id: "a1", text: "Hello", until: "2999-01-01" } });
+  assert.equal((await updates.check()).ok, false);
+  assert.match(state.dataFeed.error, /Course name is required/);
+  assert.deepEqual([state.dataFeed.checkedAt, state.dataFeed.updated], [0, ""]);
+  assert.deepEqual(state.programData.offerings, offerings);
+  assert.equal(state.updateNotice.announcement.text, "Hello");
+});
+
+test("checks again when something changed during a check", async () => {
+  const { updates, remote } = testService({}, { bundled });
+  await remote.publish(bundled);
+  await Promise.all([updates.check(), updates.check({ again: true }), updates.check()]);
+  assert.equal(remote.requests.filter(path => path === "data/meta.json").length, 2);
+});
+
 test("ignores data files it does not know", async () => {
   const { updates, remote } = testService({}, { bundled });
   await remote.publish(linked);
   const meta = JSON.parse(remote.files["data/meta.json"]);
-  meta.files["data/programs.json"] = { sha256: "0".repeat(64), bytes: 10 };
+  meta.files["data/later.json"] = { sha256: "0".repeat(64), bytes: 10 };
   remote.files["data/meta.json"] = JSON.stringify(meta);
   assert.equal((await updates.check()).ok, true);
   assert.deepEqual(remote.requests, ["data/meta.json", "courses.json"]);

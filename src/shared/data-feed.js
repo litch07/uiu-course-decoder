@@ -59,10 +59,11 @@ export async function checkFile(bytes, file) {
 const hashes = value => Object.fromEntries(Object.entries(isObject(value) ? value : {}).filter(([, hash]) => HASH.test(hash)));
 
 /**
- * Stored update status. checkedAt: last successful check. error: why the latest check failed.
+ * Stored update status. checkedAt: last successful check. error: why the latest check failed. updated: the date of the data list in use.
  * files, previous, undone: path -> checksum of the copy in use, the copy before it, and a copy the student undid.
  */
 export const cleanFeed = value => ({
+  updated: DATE.test(value?.updated) ? value.updated : "",
   checkedAt: Number.isFinite(value?.checkedAt) ? value.checkedAt : 0,
   error: text(value?.error),
   files: hashes(value?.files),
@@ -116,6 +117,10 @@ export function changesForYou(codes, before, after, program = "") {
   return changes;
 }
 
+const REPLACED = "replaced";
+/** Changes in which the student's own prerequisites gave way to the shared ones: [{ code, fields }]. */
+export const replacedRules = codes => codes.map(code => ({ code, fields: [REPLACED] }));
+
 /** Adds an applied update to the notice. Unread changes to the student's courses and calendar stay in the list. */
 export function addUpdate(notice, { changed = 0, mine = [], calendar = [] }) {
   const old = notice.update;
@@ -139,6 +144,7 @@ const joinWords = words => words.length < 2 ? words.join("") : words.slice(0, -1
 function mineText(mine) {
   if (mine.length === 1) {
     const [{ code, fields }] = mine;
+    if (fields.includes(REPLACED)) return `${code}: your own prerequisites would now lead back to the course itself, so the shared ones are used.`;
     return fields.includes("removed") ? code + " was removed from the catalog." : `${code}: ${joinWords(fields)} changed.`;
   }
   const shown = mine.slice(0, 3).map(item => item.code);

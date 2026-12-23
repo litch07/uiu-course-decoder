@@ -6,7 +6,10 @@ import { isHostEnabled, originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { $, $$, announce, h, plural } from "../dom.js";
 import { go } from "../router.js";
-import { comingClass, save, send, state } from "../store.js";
+import { formatDate } from "../../shared/time.js";
+import { comingUp, save, send, state, tomorrow } from "../store.js";
+import { recordBadge } from "../ui/record-badge.js";
+import { showToast } from "../ui/toast.js";
 import { showUpdate } from "../ui/update.js";
 import { courseRow } from "./catalog.js";
 
@@ -53,6 +56,12 @@ async function renderSite() {
 async function toggleSite(event) {
   const toggle = event.target;
   if (!tab.host) { toggle.checked = false; return; }
+  // An entry such as *.uiu.ac.bd covers more than this website, so it is only changed in Settings.
+  const wider = state.sites.find(site => site !== tab.host && isHostEnabled(tab.host, [site]));
+  if (!toggle.checked && wider) {
+    toggle.checked = true;
+    return showToast(`${tab.host} is on because ${wider} is in your enabled websites.`, "info", { label: "Open Settings", run: () => go("settings") });
+  }
   if (toggle.checked) {
     // Ask first: the permission prompt needs the click that started it.
     const granted = await chrome.permissions.request({ origins: [originPattern(tab.host)] }).catch(() => false);
@@ -94,9 +103,10 @@ function renderPlanCard() {
   $("#homePlanCount").textContent = String(count);
   $("#homePlanCredits").textContent = count ? credits.label : "Add your classes and exams";
   $("#homePlanHint").textContent = count ? plural(count, "course") + " selected" : "This trimester";
-  const next = comingClass();
+  // What comes tomorrow is on the Tomorrow card.
+  const next = [comingUp()].find(item => item?.days === 0);
   $("#homeNextClass").hidden = !next;
-  $("#homeNextClass").textContent = next ? `Next: ${next.code}, ${next.label}` : "";
+  $("#homeNextClass").textContent = next?.text ?? "";
   const summary = homeExamSummary(examClashes(state.mine, state.catalog), sameDayExams(state.mine, state.catalog));
   for (const [id, part] of [["#homeClashBadge", summary.conflicts], ["#homeSameDayBadge", summary.sameDay]]) {
     const badge = $(id);
@@ -105,6 +115,17 @@ function renderPlanCard() {
     badge.title = part?.full || "";
   }
   $("#homeExamSummary").hidden = !summary.conflicts && !summary.sameDay;
+}
+
+function renderTomorrow() {
+  const brief = tomorrow();
+  const card = $("#homeTomorrow");
+  card.hidden = !brief;
+  if (!brief) return;
+  const checkRooms = !state.exams.exams.length && brief.lines.some(({ kind }) => kind === "exam-week");
+  card.onclick = () => checkRooms ? go("courses", { tab: "exams" }) : go("timetable", { date: brief.date });
+  $("#homeTomorrowTitle").textContent = "Tomorrow, " + formatDate(brief.date);
+  $("#homeTomorrowLines").replaceChildren(...brief.lines.map(({ kind, text }) => h("span", { class: "tomorrow-line is-" + kind, text })));
 }
 
 function renderDisplay() {
@@ -128,7 +149,7 @@ function renderSearch() {
   const summary = matches.length ? plural(matches.length, "matching course") : "No matching courses";
   $("#homeResults").replaceChildren(
     h("p", { class: "suggestions-summary", text: matches.length ? summary : `No course matches "${query}". Check the code, or search by name.` }),
-    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query)),
+    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query, false, [recordBadge(code)])),
     ...(matches.length > RESULTS
       ? [h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Show all in the catalog", onclick: () => go("catalog", { query }) })] : []));
   clearTimeout(renderSearch.timer);
@@ -144,6 +165,7 @@ function render() {
   if ($("#homeSearch").value) renderSearch();
   $("#courseCount").textContent = Object.keys(state.catalog).length.toLocaleString();
   renderBanner();
+  renderTomorrow();
   renderPlanCard();
   renderDisplay();
 }

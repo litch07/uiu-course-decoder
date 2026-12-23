@@ -12,7 +12,7 @@ const TIME = String.raw`\d{1,2}:\d{2}[:\s]*[AP]\.?M\.?`;
 const RANGE = String.raw`(${TIME})\s*[-–—]\s*(${TIME})`;
 const DAY = String.raw`\b(?:Sat(?:urday)?|Sun(?:day)?|Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs(?:day)?)?|Fri(?:day)?)\b`;
 const CODE = String.raw`\b(?!(?:Fall|AM|PM|Room|Lab)\b)([A-Z]{2,5}\s?\d{3,4}[A-Z]?)`;
-const SECTION = String.raw`\d{2,3}-\d{1,4}-[A-Z]{1,2}|[A-Z]{1,2}\d{0,3}`;
+const SECTION = String.raw`\d{2,3}-\d{1,4}-[A-Z]{1,2}|[A-Z]{1,2}\d{0,3}|\d{1,3}`;
 /** What can follow a room in the PDF's text: money, the next class or a fee row. */
 const AFTER_ROOM = String.raw`-?\d{1,3}(?:,\d{3})+|${DAY}|(?:Tuition|Trimester|Semester|Late|Grand|Total)\b`;
 

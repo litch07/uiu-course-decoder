@@ -33,7 +33,7 @@
 
 | Code | Course | Credits | Prerequisites | Fall 2026 |
 | --- | --- | --- | --- | --- |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. | Listed |
+| ENG 1013 | English II | 3 | ENG 1011 | Listed |
 | ENG 1103 | Introduction to Linguistics | 3 |  | Listed |
 | CSE 1105 | Introduction to Computer | 3 |  | Listed |
 
@@ -101,19 +101,19 @@
 
 | Code | Course | Credits | Prerequisites | Fall 2026 |
 | --- | --- | --- | --- | --- |
-|  | One course from Major, trimester 10 | 10.5 |  |  |
+|  | One group from Major, trimester 10 | 10.5 |  |  |
 
 ### Trimester 11 (10.5 credits)
 
 | Code | Course | Credits | Prerequisites | Fall 2026 |
 | --- | --- | --- | --- | --- |
-|  | One course from Major, trimester 11 | 10.5 |  |  |
+|  | One group from Major, trimester 11 | 10.5 |  |  |
 
 ### Trimester 12 (9 credits)
 
 | Code | Course | Credits | Prerequisites | Fall 2026 |
 | --- | --- | --- | --- | --- |
-|  | One course from Major, trimester 12 | 9 |  |  |
+|  | One group from Major, trimester 12 | 9 |  |  |
 
 ## Courses by category
 
@@ -213,6 +213,10 @@ ENG 1011, ENG 1102, BDS 1202, ENG 1013, ENG 1103, CSE 1105, ENG 1202, ENG 1203, 
 | ENG 4105 | Teaching Language Through Literature | 3 | ENG 3204 | Not listed |
 | ENG 4208 | Technology Assisted Language Learning and Teaching | 3 | ENG 3204 | Not listed |
 | ENG 4106 | Teaching Practicum | 3 | ENG 3204. Listed with ENG 3204 as prerequisite under the ELT major and with none under the Literature major. | Not listed |
+
+## Remarks on UIU's documents
+
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
 
 ## To check
 

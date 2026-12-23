@@ -47,12 +47,12 @@ export function testRemote() {
   };
 }
 
-/** The catalog and update services on in-memory storage. */
-export function testService(initial = {}, { bundled = {}, now = () => 1000 } = {}) {
+/** The catalog and update services on in-memory storage. packagedList: the data list shipped with the extension. */
+export function testService(initial = {}, { bundled = {}, packagedList = "", now = () => 1000 } = {}) {
   const { storage, state, writes } = testStorage(initial);
   const remote = testRemote();
   const service = createCatalogService({ storage, loadBundled: async () => structuredClone(bundled), now, log: {} });
-  const updates = createDataUpdates({ storage, catalog: service, fetchBytes: remote.fetchBytes, now, log: {} });
+  const updates = createDataUpdates({ storage, catalog: service, loadPackagedList: async () => packagedList, fetchBytes: remote.fetchBytes, now, log: {} });
   const send = message => [service, updates].find(item => item.handles(message.type)).handle(message);
   return { service, updates, remote, state, writes, send };
 }

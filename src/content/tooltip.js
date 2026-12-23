@@ -3,8 +3,8 @@
 import { roomLabel } from "../shared/course-records.js";
 import { inlineCardDetails, processNode, refreshInlineTitles } from "./decorate.js";
 import {
-  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, resolve,
-  sectionDetails, sectionFromSuffix, settings
+  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, recordStatus, resolve,
+  sectionDetails, sectionFromSuffix, sectionInRow, settings
 } from "./state.js";
 
 const TARGETS = '.cce-tooltip-wrap, .cce-highlight, .cce-inline[data-cce-inline-details="1"]';
@@ -51,7 +51,8 @@ function buildCard(details, container) {
   const rows = [
     ["New code", details.newCode], ["Section", details.own?.section], ["Your section", details.own?.yourSection],
     ["Class", details.own?.classes.length && classLines(doc, details.own.classes)], ["Next class", details.own?.next],
-    ["Credits", details.credits && String(details.credits) + " Cr"], ["Exam", details.exam], ["Prerequisites", details.prereq]
+    ["Credits", details.credits && String(details.credits) + " Cr"], ["Exam", details.own?.exam || details.exam], ["Prerequisites", details.prereq],
+    ["For you", details.status]
   ].filter(([, value]) => value);
   if (rows.length) {
     const list = element(doc, "div", "cce-tooltip-details");
@@ -68,7 +69,7 @@ function buildCard(details, container) {
   return content;
 }
 
-const hasAnything = details => ["name", "own", "credits", "exam", "prereq"].some(key => details[key]);
+const hasAnything = details => ["name", "own", "credits", "exam", "prereq", "status"].some(key => details[key]);
 
 /** Highcharts tooltip text, one entry per line. */
 function chartLines(root) {
@@ -92,7 +93,7 @@ function buildChartCard(nativeTooltip, container) {
   if (!course) return null;
   const doc = container.ownerDocument;
   container.textContent = "";
-  const details = { ...courseDetails(course), own: sectionDetails(marker.dataset, doc) };
+  const details = { ...courseDetails(course), own: sectionDetails(marker.dataset, doc), status: recordStatus(course, doc) };
   const content = buildCard(details, container);
   content.prepend(element(doc, "div", "cce-tooltip-code",
     (marker.dataset.cceBefore || "") + marker.dataset.cceMatch + (marker.dataset.cceAfter || "")));
@@ -239,7 +240,7 @@ export function attachTooltip(doc, win) {
     const course = resolve(target.dataset.cceKey);
     if (!settings.enabled || !target.isConnected || !course) return;
     const details = { ...courseDetails(course), newCode: target.dataset.cceOld && course.key,
-      own: sectionDetails(target.dataset, doc, target.closest("td, th")) };
+      own: sectionDetails(target.dataset, doc, target.closest("td, th")), status: recordStatus(course, doc) };
     const fullDetails = target.dataset.cceCompact === "1" || target.dataset.cceAlias === "1";
     const cardDetails = target.classList.contains("cce-inline") ? inlineCardDetails(details, fullDetails) : details;
     if (!hasAnything(cardDetails)) return;
@@ -291,8 +292,9 @@ export function attachTooltip(doc, win) {
     if (!target.isConnected) return;
     const rect = (target.querySelector(".cce-inline-code") || target).getBoundingClientRect();
     const viewport = viewportBounds(win, frameBounds);
-    const pageSection = sectionFromSuffix(target.dataset.cceSuffix) || sectionFromSuffix(target.dataset.cceAliasSuffix);
-    const roomInRoutine = routineHost && settings.showSectionClassroom && (hasClass(target.dataset.cceKey) || pageSection);
+    const pageSection = sectionFromSuffix(target.dataset.cceSuffix) || sectionFromSuffix(target.dataset.cceAliasSuffix) ||
+      sectionInRow(target.closest("td, th"));
+    const roomInRoutine = routineHost && settings.showSectionClassroom && (hasClass(target.dataset.cceKey) || pageSection || cardDetails.own);
     const useRoutine = routineHost && fullDetails !== undefined && (roomInRoutine || focused !== target);
     const handoff = useRoutine ? () => handOff(target, cardDetails, frameBounds, rect, fullDetails, pageSection) : null;
     // Saved class details stay in the UCAM page, even when the Sheet has room for its own card.
@@ -361,7 +363,8 @@ export function attachTooltip(doc, win) {
       if (x + width <= viewport.left || x >= viewport.right || rect.bottom <= viewport.top || y >= viewport.bottom) return;
       const course = resolve(message.code);
       if (!course) return;
-      const details = { ...courseDetails(course), own: sectionDetails({ cceKey: course.key, cceSuffix: message.sectionSuffix }, doc) };
+      const details = { ...courseDetails(course), own: sectionDetails({ cceKey: course.key, cceSuffix: message.sectionSuffix }, doc),
+        status: recordStatus(course, doc) };
       hide();
       if (render(settings.mode === "inline" ? inlineCardDetails(details, message.fullDetails === true) : details, rect, viewport)) {
         sheetCard = { source: event.source, id: message.id, frame };

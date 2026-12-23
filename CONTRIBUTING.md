@@ -90,7 +90,8 @@ Use uppercase course codes with a space between the prefix and number. A course 
 | `name` | The course title. |
 | `credits` | A positive number. Leave it out if the value is unknown. |
 | `prerequisites` | A list of course codes from the catalog. Leave it out if none are published. Use `["None"]` only if the source confirms there are none. |
-| `prerequisiteNote` | Other requirements, such as a minimum number of completed credits. |
+| `prerequisiteNote` | Other requirements, such as `At least 70 completed credits.` Students see this text. |
+| `remark` | Why a value was chosen when UIU’s documents disagree or contain a mistake. It is shown on the program pages, not in the extension. |
 
 ### Exam days
 

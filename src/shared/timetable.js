@@ -2,7 +2,7 @@
 // Dates are written as "2026-12-21" and times are minutes after midnight.
 import { dayInfo } from "./academic-calendar.js";
 import { roomLabel } from "./course-records.js";
-import { addDays, dateStamp, formatTime, WEEKDAYS, weekdayOf } from "./time.js";
+import { addDays, dateStamp, formatDate, formatTime, WEEKDAYS, weekdayOf } from "./time.js";
 
 /** How many days ahead to look for the next class. Exam weeks and holidays are shorter than this. */
 const LOOK_AHEAD = 21;
@@ -41,7 +41,7 @@ export const placeLabel = ({ online, room }) => online ? "Online" : room ? roomL
 
 /** "Today, 1:51 PM · Room 328" */
 export function nextClassLabel(item) {
-  const day = item.days === 0 ? "Today" : item.days === 1 ? "Tomorrow" : weekdayOf(item.date);
+  const day = item.days === 0 ? "Today" : item.days === 1 ? "Tomorrow" : item.days < 7 ? weekdayOf(item.date) : formatDate(item.date);
   return [day + ", " + formatTime(item.start), placeLabel(item)].filter(Boolean).join(" · ");
 }
 
@@ -66,15 +66,19 @@ export function classClashes(courses) {
   return [...clashes.values()];
 }
 
-/** Side by side columns for classes of one day that overlap: adds `lane` and `lanes` to each class. */
+/**
+ * Side by side columns for classes of one day that overlap: adds `lane` and `lanes` to each class. Classes are sorted by start.
+ * Classes that touch each other, also through a third one, share the same number of lanes, so none covers another.
+ */
 export function withLanes(classes) {
-  const ends = [];
-  const placed = classes.map(item => {
-    const free = ends.findIndex(end => end <= item.start);
-    const lane = free < 0 ? ends.length : free;
-    ends[lane] = item.end;
-    return { ...item, lane };
-  });
-  return placed.map(item => ({ ...item,
-    lanes: 1 + Math.max(...placed.filter(other => other.start < item.end && item.start < other.end).map(other => other.lane)) }));
+  const groups = [];
+  for (const item of classes) {
+    let group = groups.at(-1);
+    if (!group || item.start >= Math.max(...group.ends)) groups.push(group = { ends: [], items: [] });
+    const free = group.ends.findIndex(end => end <= item.start);
+    const lane = free < 0 ? group.ends.length : free;
+    group.ends[lane] = item.end;
+    group.items.push({ ...item, lane });
+  }
+  return groups.flatMap(({ ends, items }) => items.map(item => ({ ...item, lanes: ends.length })));
 }

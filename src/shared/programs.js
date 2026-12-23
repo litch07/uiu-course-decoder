@@ -27,44 +27,11 @@ export const PROGRAM_GROUPS = [
   ]]
 ];
 
-const SCIENCE = "School of Science & Engineering";
-const BUSINESS = "School of Business & Economics";
-const HUMANITIES = "School of Humanities & Social Sciences";
-const LIFE = "School of Life Sciences";
-
-/** Program -> [school, department], as listed on uiu.ac.bd. Business programs and MDS belong to the school itself. */
-const PROGRAM_UNITS = {
-  "BSCSE-current": [SCIENCE, "Computer Science and Engineering"],
-  "BSDS-233": [SCIENCE, "Computer Science and Engineering"],
-  "EEE-231": [SCIENCE, "Electrical and Electronic Engineering"],
-  "CE-251": [SCIENCE, "Civil Engineering"],
-  "BBA-231": [BUSINESS, ""],
-  "AIS-231": [BUSINESS, ""],
-  "BSECO-263": [BUSINESS, "Economics"],
-  "BSECO-231": [BUSINESS, "Economics"],
-  EDS: [HUMANITIES, "Environment and Development Studies"],
-  MSJ: [HUMANITIES, "Media Studies and Journalism"],
-  ENG: [HUMANITIES, "English"],
-  BPHARM: [LIFE, "Pharmacy"],
-  BGE: [LIFE, "Biotechnology & Genetic Engineering"],
-  "MBA-211": [BUSINESS, ""],
-  "EMBA-211": [BUSINESS, ""],
-  "MIHRM-211": [BUSINESS, ""],
-  MSECO: [BUSINESS, "Economics"],
-  MSCSE: [SCIENCE, "Computer Science and Engineering"],
-  MDS: [HUMANITIES, ""]
-};
 
 export const PROGRAM_LABELS = Object.fromEntries(PROGRAM_GROUPS.flatMap(([, programs]) => programs));
 
 export const isProgram = value => typeof value === "string" && Object.hasOwn(PROGRAM_LABELS, value);
 
-/** { school, department } of a program, or null. The department is "" when the school runs the program. */
-export function programUnit(program) {
-  if (!isProgram(program)) return null;
-  const [school, department] = PROGRAM_UNITS[program];
-  return { school, department };
-}
 
 /** Which academic calendar a program follows: "ug", "grad", or "" for B.Pharm, which has semesters of its own. */
 export function calendarAudience(program) {
@@ -78,6 +45,20 @@ export function cleanProfile(value) {
     program: isProgram(value?.program) ? value.program : "",
     batch: typeof value?.batch === "string" ? value.batch.trim() : ""
   };
+}
+
+/** UCAM's short program names, without spaces and dots. */
+const UCAM_PROGRAMS = {
+  BSCSE: "BSCSE-current", BSDS: "BSDS-233", BSEEE: "EEE-231", EEE: "EEE-231", BSCE: "CE-251", CE: "CE-251", BBA: "BBA-231",
+  BBAAIS: "AIS-231", BBAINAIS: "AIS-231", AIS: "AIS-231", EDS: "EDS", BSSEDS: "EDS", MSJ: "MSJ", BSSMSJ: "MSJ", ENG: "ENG", ENGLISH: "ENG", BAENG: "ENG",
+  BAENGLISH: "ENG", BPHARM: "BPHARM", BGE: "BGE", BSBGE: "BGE", MBA: "MBA-211", EMBA: "EMBA-211", MIHRM: "MIHRM-211", MSECO: "MSECO", MSCSE: "MSCSE", MDS: "MDS"
+};
+
+/** The program UCAM names, such as "BSCSE", or "" when it is not clear. Economics has two curricula, so its batch decides. */
+export function programFromUcam(name, batch = "") {
+  const key = String(name).toUpperCase().replace(/[^A-Z]/g, "");
+  if (["BSECO", "BSSECO", "ECO"].includes(key)) return batch ? (batch >= "263" ? "BSECO-263" : "BSECO-231") : "";
+  return Object.hasOwn(UCAM_PROGRAMS, key) ? UCAM_PROGRAMS[key] : "";
 }
 
 /** Used when the student has not chosen a program: Data Science courses suggest BSDS. */

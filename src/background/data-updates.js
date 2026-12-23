@@ -1,20 +1,26 @@
 // Downloads the public data files from GitHub when data/meta.json lists a new version, and undoes the last update.
 import { CALENDAR_FILE, calendarChanges, checkCalendar, cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import {
-  addUpdate, answerBanner, CATALOG_FILE, changesForYou, checkFile, cleanFeed, cleanNotice, META_FILE, parseMeta, setAnnouncement
+  addUpdate, answerBanner, CATALOG_FILE, changesForYou, checkFile, cleanFeed, cleanNotice, META_FILE, parseMeta, replacedRules, setAnnouncement
 } from "../shared/data-feed.js";
-import { cleanCodes, cleanRecords } from "../shared/course-records.js";
+import { cleanOfferings, cleanPrograms, OFFERINGS_FILE, PROGRAMS_FILE } from "../shared/curriculum.js";
+import { cleanPlan } from "../shared/course-plan.js";
+import { cleanRecords } from "../shared/course-records.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 import { serializer } from "./serialize.js";
 
 export const DATA_URL = "https://raw.githubusercontent.com/litch07/uiu-course-decoder/main/";
 
+/** Data files that are also in the package. */
+const PACKAGED = [CATALOG_FILE, PROGRAMS_FILE, OFFERINGS_FILE];
+
 /**
  * catalog: the catalog service, which stores the course catalog
+ * loadPackagedList: () -> Promise<string>              the data list shipped with the extension
  * fetchBytes: (path, version) -> Promise<Uint8Array>   downloads one file; version is part of its checksum
  */
-export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Date.now(), log = console }) {
+export function createDataUpdates({ storage, catalog, loadPackagedList, fetchBytes, now = () => Date.now(), log = console }) {
   const serialized = serializer();
   const decode = bytes => new TextDecoder().decode(bytes);
 
@@ -25,11 +31,29 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
     return {
       feed: cleanFeed(stored[KEYS.dataFeed]),
       notice: cleanNotice(stored[KEYS.updateNotice]),
-      codes: [...new Set([...records.order, ...cleanCodes(stored[KEYS.draftCourses])])],
+      codes: [...new Set([...records.order, ...cleanPlan(stored[KEYS.draftCourses]).order])],
       program: cleanProfile(stored[KEYS.studentProfile]).program,
       term: records.term,
       calendars: cleanCalendars(stored[KEYS.academicCalendars])
     };
+  }
+
+  /**
+   * After installing or updating the extension: data downloaded before the package was made gives way to the data in the package.
+   * A catalog the student undid does not come back this way.
+   */
+  async function usePackaged() {
+    const list = parseMeta(await loadPackagedList());
+    const { feed } = await read();
+    if (list.updated <= feed.updated) return;
+    const { [KEYS.remoteCourses]: remote } = await storage.get(KEYS.remoteCourses);
+    const undone = Object.keys(remote ?? {}).length > 0 && feed.undone[CATALOG_FILE] === list.files[CATALOG_FILE].sha256;
+    const files = Object.fromEntries(PACKAGED.filter(path => !(undone && path === CATALOG_FILE)).map(path => [path, list.files[path].sha256]));
+    await storage.set({
+      [KEYS.dataFeed]: { ...feed, updated: list.updated, files: { ...feed.files, ...files }, ...(undone ? {} : { previous: {}, undone: {} }) },
+      [KEYS.programData]: {},
+      ...(undone ? {} : { [KEYS.remoteCourses]: {}, [KEYS.catalogBackup]: null })
+    });
   }
 
   const saveNotice = notice => storage.set({ [KEYS.updateNotice]: notice });
@@ -37,8 +61,8 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
   /** Stores a checked catalog. Returns how many courses changed. */
   async function applyCatalog(text, sha256) {
     const { feed, notice, codes, program } = await read();
-    const applied = await catalog.applyShared(text, ({ before, after, changed, firstUpdate }) => {
-      const mine = changesForYou(codes, before, after, program);
+    const applied = await catalog.applyShared(text, ({ before, after, changed, replaced }) => {
+      const mine = [...changesForYou(codes.filter(code => !replaced.includes(code)), before, after, program), ...replacedRules(replaced)];
       const { [CATALOG_FILE]: _, ...undone } = feed.undone;
       return {
         [KEYS.dataFeed]: {
@@ -47,7 +71,7 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
           previous: changed ? { ...feed.previous, [CATALOG_FILE]: feed.files[CATALOG_FILE] } : feed.previous
         },
         // Right after installing, only changes to the student's own courses are news.
-        ...(mine.length || (changed && !firstUpdate) ? { [KEYS.updateNotice]: addUpdate(notice, { changed, mine }) } : {})
+        ...(mine.length || (changed && feed.checkedAt) ? { [KEYS.updateNotice]: addUpdate(notice, { changed, mine }) } : {})
       };
     });
     return applied.changed;
@@ -69,11 +93,13 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
       await checkFile(bytes, file);
       next[term] = checkCalendar(JSON.parse(decode(bytes)));
     }
-    if (JSON.stringify(next) === JSON.stringify(calendars)) return;
+    const saved = Object.entries(feed.files).filter(([path]) => CALENDAR_FILE.test(path));
+    if (JSON.stringify(next) === JSON.stringify(calendars) && saved.length === Object.keys(hashes).length &&
+      saved.every(([path, hash]) => hashes[path] === hash)) return;
     await serialized(async () => {
       const current = await read();
       const others = Object.entries(current.feed.files).filter(([path]) => !CALENDAR_FILE.test(path));
-      const [before, after] = [calendars, next].map(list => pickCalendar(list, current.term));
+      const [before, after] = [calendars, next].map(list => pickCalendar(list, current.term, current.program));
       // A new trimester, another audience or the first download is not a change to tell the student about.
       const changes = before?.term === after?.term && before?.audience === after?.audience ? calendarChanges(before, after) : [];
       await storage.set({
@@ -84,38 +110,75 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
     });
   }
 
-  async function run(manual) {
-    const meta = parseMeta(decode(await fetchBytes(META_FILE)));
-    const file = meta.files[CATALOG_FILE];
-    const { feed } = await read();
-    let changed = 0;
-    // An undone version stays away until a newer one is published or the student asks for it again.
-    if (file && file.sha256 !== feed.files[CATALOG_FILE] && (manual || file.sha256 !== feed.undone[CATALOG_FILE])) {
-      const bytes = await fetchBytes(CATALOG_FILE, file.sha256.slice(0, 12));
-      await checkFile(bytes, file);
-      changed = await serialized(() => applyCatalog(decode(bytes), file.sha256));
-    }
-    await updateCalendars(meta.files);
+  /** Downloads the programs or the offering lists when they changed. The popup uses the packaged ones until then. */
+  async function updateProgramData(files, path, name, clean) {
+    const file = files[path];
+    if (!file || (await read()).feed.files[path] === file.sha256) return;
+    const bytes = await fetchBytes(path, file.sha256.slice(0, 12));
+    await checkFile(bytes, file);
+    const value = clean(JSON.parse(decode(bytes)));
+    if (!Object.keys(value).length) throw new Error("The downloaded program data is not in the expected format.");
     await serialized(async () => {
-      const current = await read();
+      const { [KEYS.programData]: stored } = await storage.get(KEYS.programData);
+      const { feed } = await read();
       await storage.set({
-        [KEYS.dataFeed]: { ...current.feed, checkedAt: now(), error: "" },
-        [KEYS.updateNotice]: setAnnouncement(current.notice, meta.announcement)
+        [KEYS.programData]: { ...stored, [name]: value },
+        [KEYS.dataFeed]: { ...feed, files: { ...feed.files, [path]: file.sha256 } }
       });
     });
+  }
+
+  /** Downloads the catalog when it changed. Returns how many courses changed. */
+  async function updateCatalog(files, manual) {
+    const file = files[CATALOG_FILE];
+    const { feed } = await read();
+    // An undone version stays away until a newer one is published or the student asks for it again.
+    if (!file || file.sha256 === feed.files[CATALOG_FILE] || (!manual && file.sha256 === feed.undone[CATALOG_FILE])) return 0;
+    const bytes = await fetchBytes(CATALOG_FILE, file.sha256.slice(0, 12));
+    await checkFile(bytes, file);
+    return serialized(() => applyCatalog(decode(bytes), file.sha256));
+  }
+
+  /** Each kind of data is updated on its own, so one bad file does not hold back the others. */
+  async function run(manual) {
+    const errors = [];
+    const attempt = task => task().catch(error => { errors.push(error); });
+    const { files, updated, announcement } = parseMeta(decode(await fetchBytes(META_FILE)));
+    let changed = 0;
+    // A list older than the data in use is an old copy, for example from GitHub's cache.
+    if (updated >= (await read()).feed.updated) {
+      await attempt(async () => { changed = await updateCatalog(files, manual); });
+      await attempt(() => updateCalendars(files));
+      await attempt(() => updateProgramData(files, PROGRAMS_FILE, "programs", cleanPrograms));
+      await attempt(() => updateProgramData(files, OFFERINGS_FILE, "offerings", cleanOfferings));
+      await serialized(async () => {
+        const { feed, notice } = await read();
+        await storage.set({
+          [KEYS.updateNotice]: setAnnouncement(notice, announcement),
+          ...(errors.length ? {} : { [KEYS.dataFeed]: { ...feed, updated } })
+        });
+      });
+    }
+    if (errors.length) throw errors[0];
+    await serialized(async () => storage.set({ [KEYS.dataFeed]: { ...(await read()).feed, checkedAt: now(), error: "" } }));
     return { ok: true, changed };
   }
 
   let running = null;
 
-  /** Checks for new data. A check that is already running is shared. */
-  function check({ manual = false } = {}) {
-    return running ??= run(manual).catch(async error => {
+  /**
+   * Checks for new data. A check that is already running is shared, unless `again` is set: then another one follows it, because
+   * something changed that the running one may have missed.
+   */
+  function check({ manual = false, again = false } = {}) {
+    if (running && !again) return running;
+    const mine = Promise.resolve(running).then(() => run(manual)).catch(async error => {
       log.warn?.("[CourseDecoder] Update check failed:", error.message || error);
       const message = error.message || "Could not check for updates.";
       await serialized(async () => storage.set({ [KEYS.dataFeed]: { ...(await read()).feed, error: message } }));
       return { ok: false, error: message };
-    }).finally(() => { running = null; });
+    }).finally(() => { if (running === mine) running = null; });
+    return running = mine;
   }
 
   async function undo() {
@@ -147,6 +210,7 @@ export function createDataUpdates({ storage, catalog, fetchBytes, now = () => Da
 
   return {
     check,
+    usePackaged: () => serialized(usePackaged),
     handles: type => Object.hasOwn(handlers, type),
     /** Answers one popup message. */
     handle: message => handlers[message.type](message).catch(error => {

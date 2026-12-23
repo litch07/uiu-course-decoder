@@ -1,16 +1,24 @@
 // My courses: this trimester's classes, their exam slots, and a plan for the next trimester.
 import { normalizeCourse, searchCatalog } from "../../shared/catalog.js";
-import { meetingLines } from "../../shared/course-records.js";
+import { meetingLines, roomLabel } from "../../shared/course-records.js";
+import { offeringStatus } from "../../shared/curriculum.js";
+import { daysLeft, examDays, examKindName } from "../../shared/exam-records.js";
+import { suggestedCourses } from "../../shared/eligibility.js";
+import { EXAMCON } from "../../shared/examcon.js";
+import { hasRecord } from "../../shared/record.js";
 import { creditSummary, examClashes, routineGroups, sameDayExams, slotText } from "../../shared/plan.js";
-import { termName } from "../../shared/term.js";
+import { KEYS } from "../../shared/storage.js";
+import { plannedTerm, termName } from "../../shared/term.js";
+import { formatDate, formatTimeRange } from "../../shared/time.js";
 import { classClashes } from "../../shared/timetable.js";
 import { $, $$, announce, arrowKeys, creditText, h, highlight, icon, plural } from "../dom.js";
 import { go, setParams } from "../router.js";
-import { comingClass, courseName, state } from "../store.js";
+import { comingUp, courseName, save, state, statusOf } from "../store.js";
 import { LISTS, requestAdd, requestRemove } from "../ui/my-courses.js";
+import { showToast } from "../ui/toast.js";
+import { recordBadge } from "../ui/record-badge.js";
 import { clashText, todayCard } from "./timetable.js";
 
-const EXAMCON = "https://examcon.uiu.ac.bd/";
 const EMPTY = {
   mine: ["No courses yet", "Import your classes, or search for a course above to add it."],
   exams: ["No courses yet", "Add this trimester's courses to see their usual exam days."],
@@ -38,7 +46,8 @@ function renderSuggestions() {
     return h("div", { class: "suggestion" },
       h("div", { class: "suggestion-info" },
         h("div", { class: "suggestion-code" }, h("span", {}, highlight(code, query, { compact: true })), exam ? h("small", { text: exam }) : null),
-        h("div", { class: "suggestion-name", title: data.name }, highlight(data.name, query))),
+        h("div", { class: "suggestion-name", title: data.name }, highlight(data.name, query)),
+        target === "draft" ? recordBadge(code) : null),
       h("div", { class: "suggestion-side" },
         h("span", { class: "credit-chip", text: creditText(data.credits, "Credits not listed") }),
         h("button", { type: "button", class: "btn-chip accent", "aria-label": `Add ${code} to ${LISTS[target].title}`, text: "Add",
@@ -57,7 +66,7 @@ function clearSearch() {
 /* ---------- Lists ---------- */
 
 const creditChip = code => h("span", { class: "credit-chip",
-  text: creditText(normalizeCourse(state.catalog[code]).credits ?? state.records.courses[code]?.credits, "Credits not listed") });
+  text: creditText(normalizeCourse(state.catalog[code]).credits ?? state.records.courses[code]?.credits ?? state.plan.courses[code]?.credits, "Credits not listed") });
 
 /** The course name, which opens the details page when the course is in the catalog. */
 const nameLine = code => state.catalog[code]
@@ -84,16 +93,55 @@ function classCard(code, clashes) {
     record.note ? h("p", { class: "class-card-note", text: record.note }) : null);
 }
 
+/** The student's department has a list for the planned trimester, and the course is not in it. */
+function notOffered(code) {
+  const term = plannedTerm(state.plan.term);
+  const offering = state.offerings[state.profile.program];
+  return offering?.term === term && offeringStatus(offering, code, term)?.listed === false
+    ? `Not in the department's ${termName(term)} list. Ask your department before you count on it.` : "";
+}
+
 function examCard({ code, examDay, examSlot }, clashing) {
   return h("article", { class: "card routine-card" + (clashing.has(code) ? " is-clash" : "") },
     h("div", { class: "routine-card-top" },
-      h("span", {}, h("strong", { text: code }), creditChip(code)),
+      h("span", {}, h("strong", { text: code }), creditChip(code),
+        tab === "draft" && state.plan.courses[code].taken ? h("span", { class: "origin-badge", title: "Taken on UCAM's Pre Advising page", text: "In UCAM" }) : null,
+        state.catalog[code] ? null : h("span", { class: "origin-badge", text: "Not in the catalog" })),
       tab === "draft" ? h("button", { type: "button", class: "btn-chip danger", "aria-label": "Remove " + code + " from your plan",
         onclick: () => requestRemove(code, "draft") }, icon("x"), "Remove") : null),
     nameLine(code),
     examDay !== "In-Class" && (examDay || examSlot) ? h("div", { class: "routine-time-row" },
       h("span", { text: slotText(examSlot) }),
-      clashing.has(code) ? h("span", { class: "routine-overlap", text: "Same slot" }) : null) : null);
+      clashing.has(code) ? h("span", { class: "routine-overlap", text: "Same slot" }) : null) : null,
+    tab === "draft" && notOffered(code) ? h("p", { class: "routine-warning", text: notOffered(code) }) : null,
+    tab === "draft" ? planStatus(code) : null);
+}
+
+/** What stands in the way of a planned course, or which running course it waits for. */
+function planStatus(code) {
+  const status = state.catalog[code] && statusOf(code);
+  if (!["locked", "after", "done", "running"].includes(status?.kind)) return null;
+  const text = status.kind === "done" || status.kind === "running" ? `My record says: ${status.text}.` : status.text;
+  return h("p", { class: status.kind === "locked" ? "routine-warning" : "class-card-line", text });
+}
+
+/** Courses of the plan the student can take next. */
+function suggestions() {
+  const program = state.programs[state.profile.program];
+  if (!program?.plan || !hasRecord(state.record)) return [];
+  const term = plannedTerm(state.plan.term);
+  const offering = state.offerings[state.profile.program];
+  const offered = offering?.complete && offering.term === term ? offering.courses : null;
+  const codes = suggestedCourses(program, state.states, { planned: state.draft, offered, statusOf });
+  if (!codes.length) return [];
+  return [h("h2", { class: "list-title", text: "You can take next" }),
+    h("p", { class: "hint", text: `In the order of your program's plan${offered ? `, only what the ${termName(term)} list offers` : ""}.` }),
+    h("div", { class: "card next-list" }, codes.map(code => h("div", { class: "suggestion" },
+      h("div", { class: "suggestion-info" },
+        h("button", { type: "button", class: "class-card-name", title: "View course details", text: code, onclick: () => go("details", { code }) }),
+        h("div", { class: "suggestion-name", text: courseName(code) }), recordBadge(code)),
+      h("div", { class: "suggestion-side" }, creditChip(code),
+        h("button", { type: "button", class: "btn-chip accent", "aria-label": `Add ${code} to your plan`, text: "Add", onclick: () => requestAdd(code, "draft") })))))];
 }
 
 /** The usual exam slots grouped by day, with same-day exams and clashes marked. */
@@ -113,6 +161,38 @@ function examGroups(codes) {
   });
 }
 
+/* ---------- Exams saved from UIU's exam site ---------- */
+
+function savedExamCard({ code, section, title, start, end, room, rooms }) {
+  return h("article", { class: "card routine-card" },
+    h("div", { class: "routine-card-top" }, h("span", {}, h("strong", { text: code }), section ? h("span", { class: "chip", text: "Section " + section }) : null),
+      room ? h("strong", { class: "exam-room", text: roomLabel(room) }) : null),
+    state.catalog[code] ? nameLine(code) : h("p", { class: "class-card-name", text: courseName(code) || title }),
+    h("div", { class: "routine-time-row" }, h("span", { text: formatTimeRange(start, end) })),
+    rooms.length ? h("p", { class: "routine-warning", text: "Find your room by your student ID:" }) : null,
+    rooms.map(line => h("p", { class: "class-card-line", text: line })));
+}
+
+async function clearExams() {
+  const { exams } = state;
+  await save({ [KEYS.examRecords]: null });
+  showToast("Removed your saved exams.", "success", { label: "Undo", run: () => save({ [KEYS.examRecords]: exams }) });
+}
+
+function savedExams() {
+  if (!state.exams.exams.length) return [];
+  return [h("div", { class: "today-head" },
+    h("h2", { text: [examKindName(state.exams) + " exams", termName(state.exams.term)].filter(Boolean).join(", ") }),
+    h("button", { type: "button", class: "link-btn", "aria-label": "Clear saved exams", text: "Clear", onclick: clearExams })),
+  ...examDays(state.exams).map(({ date, exams }) => h("section", { class: "routine-group", "aria-label": formatDate(date) },
+    h("div", { class: "routine-group-head" + (exams.length > 1 ? " is-warning" : "") }, h("h3", { text: formatDate(date) }),
+      h("span", { text: [exams.length > 1 && exams.length + " exams", daysLeft(date)].filter(Boolean).join(" · ") })),
+    exams.map(savedExamCard)))];
+}
+
+/** Courses without a saved exam. */
+const withoutExam = codes => codes.filter(code => !state.exams.exams.some(exam => exam.code === code || exam.aliases.includes(code)));
+
 function render() {
   for (const button of $$("#coursesTabs [data-tab]")) {
     const selected = button.dataset.tab === tab;
@@ -121,21 +201,32 @@ function render() {
   }
   $("#coursesPanel").setAttribute("aria-labelledby", "coursesTab-" + tab);
 
-  const codes = LISTS[list()].codes();
+  const saved = tab === "exams" && state.exams.exams.length > 0;
+  const codes = saved ? withoutExam(state.mine) : LISTS[list()].codes();
   const clashes = classClashes(state.records.courses);
-  $("#coursesSubtitle").textContent = !codes.length ? "Kept on this device" : [
-    tab !== "draft" && termName(state.records.term), plural(codes.length, "course"),
-    creditSummary(codes, state.catalog, state.records.courses).label
+  $("#coursesSubtitle").textContent = saved ? "Saved from UIU's exam site, kept on this device" : !codes.length ? "Kept on this device" : [
+    termName(tab === "draft" ? state.plan.term : state.records.term), plural(codes.length, "course"),
+    creditSummary(codes, state.catalog, tab === "draft" ? state.plan.courses : state.records.courses).label
   ].filter(Boolean).join(" · ");
   $("#coursesImport").hidden = tab !== "mine";
-  $("#todaySlot").replaceChildren(...[tab === "mine" && todayCard(comingClass())].filter(Boolean));
+  $("#planImportCard").hidden = tab !== "draft";
+  $("#recordCard").hidden = tab === "exams";
+  $("#recordCardText").textContent = hasRecord(state.record) ? `${state.completed} credits done` : "What you have done, what is missing, and what you can take";
+  $("#nextList").replaceChildren(...(tab === "draft" ? suggestions() : []));
+  $("#todaySlot").replaceChildren(...[tab === "mine" && todayCard(comingUp())].filter(Boolean));
   $("#coursesImportText").textContent = state.records.sources.length ? "Load your classes again after a change" : "Sections, class times and rooms from UCAM";
   $("#coursesSearchCard").hidden = tab === "exams";
   $("#coursesSearchTitle").textContent = tab === "draft" ? "Plan your next trimester" : "Add a course";
-  $("#examconCard").hidden = tab !== "exams";
+  $("#savedExams").replaceChildren(...(tab === "exams" ? savedExams() : []));
+  $("#examsCalendar").hidden = !saved;
+  $("#examconCard").hidden = $("#examconHint").hidden = tab !== "exams";
+  $("#examconText").textContent = saved ? "Save your exams again after UIU changes something"
+    : "Your real dates and rooms from UIU's exam site. Press “Save to UIU Course Decoder” there to keep them here.";
+  $("#usualExamsTitle").hidden = tab !== "exams" || !codes.length;
+  $("#usualExamsTitle").textContent = saved ? "Not in your saved exams" : "Usual exam days and slots";
   $("#coursesList").className = tab === "mine" ? "class-list" : "routine";
   $("#coursesList").replaceChildren(...(tab === "mine" ? codes.map(code => classCard(code, clashes)) : examGroups(codes)));
-  $("#coursesEmpty").hidden = codes.length > 0;
+  $("#coursesEmpty").hidden = saved || codes.length > 0;
   $("#coursesEmptyTitle").textContent = EMPTY[tab][0];
   $("#coursesEmptyText").textContent = EMPTY[tab][1];
   $("#coursesRemoveAll").hidden = tab === "exams" || codes.length < 2;

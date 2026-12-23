@@ -95,7 +95,7 @@
             <p id="welcomeProgramHint">Roadmaps follow its curriculum. Change it anytime in Settings.</p>
           </div>
         </div>
-        <select id="welcomeProgramSelect" class="input" data-program-select data-empty-label="Not sure yet (guess from the course)" aria-describedby="welcomeProgramHint"></select>
+        <select id="welcomeProgramSelect" class="input" data-program-options data-program-select data-empty-label="Not sure yet (guess from the course)" aria-describedby="welcomeProgramHint"></select>
       </section>
       <section aria-labelledby="welcomeFeaturesTitle">
         <h2 class="eyebrow muted welcome-label" id="welcomeFeaturesTitle">What you can do</h2>
@@ -148,6 +148,10 @@
           </div>
           <button type="button" class="search-clear" id="bannerClose" title="Dismiss" aria-label="Dismiss this message"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
+        <button type="button" class="card tomorrow-card" id="homeTomorrow" hidden>
+          <span class="tomorrow-copy"><strong id="homeTomorrowTitle"></strong><span class="tomorrow-lines" id="homeTomorrowLines"></span></span>
+          <svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
         <div class="card catalog-card">
           <button type="button" class="catalog-link" id="openCatalogBtn" aria-label="Browse Course catalog">
             <span class="tile-icon small"><svg class="icon"><use href="#i-collection"/></svg></span>
@@ -161,7 +165,7 @@
             <span class="tile-icon plan-icon"><svg class="icon"><use href="#i-school"/></svg></span>
             <span class="plan-card-info">
               <span class="plan-card-title">My courses <span class="count-chip" id="homePlanCount">0</span></span>
-              <span class="plan-card-sub"><span id="homePlanCredits">Add courses to plan your exams</span><span class="dot-sep" id="homePlanSep">&bull;</span><span id="homePlanHint">Plan exam routine</span></span>
+              <span class="plan-card-sub"><span id="homePlanCredits">Add courses to plan your exams</span><span class="dot-sep">&bull;</span><span id="homePlanHint">Plan exam routine</span></span>
               <span class="plan-card-next" id="homeNextClass" hidden></span>
             </span>
             <svg class="icon chevron"><use href="#i-chevron"/></svg>
@@ -193,6 +197,7 @@
           <label class="toggle-row"><span>Exam day &amp; slot</span><span class="switch"><input type="checkbox" data-setting="showExamInfo"><span class="switch-track"></span></span></label>
           <label class="toggle-row"><span>Prerequisites</span><span class="switch"><input type="checkbox" data-setting="showPrerequisites"><span class="switch-track"></span></span></label>
           <label class="toggle-row"><span>My section &amp; rooms</span><span class="switch"><input type="checkbox" data-setting="showSectionClassroom"><span class="switch-track"></span></span></label>
+          <label class="toggle-row"><span>Mark my courses</span><span class="switch"><input type="checkbox" data-setting="markMyCourses"><span class="switch-track"></span></span></label>
         </div>
       </div>
     </div>
@@ -223,10 +228,19 @@
       </div>
     </header>
     <div class="body">
+      <div class="segmented tabs catalog-only" role="tablist" aria-label="Browse the catalog" id="catalogTabs">
+        <button type="button" role="tab" data-browse="all" aria-controls="courseList">All courses</button>
+        <button type="button" role="tab" data-browse="program" aria-controls="courseList">By program</button>
+      </div>
       <div class="search-field">
         <svg class="icon"><use href="#i-search-fill"/></svg>
         <input type="search" id="catalogSearch" placeholder="Search by code or name…" autocomplete="off" spellcheck="false" aria-label="Search courses">
         <button type="button" class="search-clear" id="catalogSearchClear" aria-label="Clear search" title="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="program-bar" id="programBar" hidden>
+        <select id="catalogProgram" class="input" data-program-options data-empty-label="Choose a program" aria-label="Program"></select>
+        <label class="check-row" id="offeredRow"><input type="checkbox" id="offeredOnly"><span id="offeredText"></span></label>
+        <label class="check-row" id="tickRow"><input type="checkbox" id="tickDone"><span>Tick the courses I have done</span></label>
       </div>
       <div class="filter-row" id="catalogFilters" role="radiogroup" aria-label="Course list filters">
         <button type="button" class="filter-btn" data-filter="all" role="radio">All</button>
@@ -264,10 +278,15 @@
           <div><dt>Exam schedule</dt><dd id="detailExam"></dd></div>
           <div><dt>Credits</dt><dd id="detailCredits"></dd></div>
           <div class="wide"><dt>Prerequisites</dt><dd id="detailPrereqs"></dd></div>
+          <div class="wide" id="detailProgram" hidden><dt id="detailProgramName"></dt><dd id="detailPlace"></dd><dd class="detail-offered" id="detailOffered"></dd></div>
         </dl>
         <details class="requirement-note" id="detailNote" hidden>
           <summary>Additional requirements<svg class="icon"><use href="#i-expand"/></svg></summary>
           <p id="detailNoteText"></p>
+        </details>
+        <details class="requirement-note" id="detailUsedIn" hidden>
+          <summary><span id="detailUsedInTitle"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
+          <ul class="used-in" id="detailUsedInList"></ul>
         </details>
       </section>
 
@@ -302,6 +321,10 @@
       </form>
 
       <section class="card lists-card" aria-label="My courses">
+        <div class="list-row" id="recordStatusRow">
+          <div class="list-copy"><strong>My record</strong><span id="recordStatus"></span></div>
+          <span id="recordRow"><button type="button" class="btn-chip" id="recordBtn"></button></span>
+        </div>
         <div class="list-row" id="mineRow">
           <div class="list-copy"><strong>This trimester</strong><span id="mineStatus"></span></div>
           <button type="button" class="link-btn" id="mineEditBtn">Edit</button>
@@ -511,11 +534,29 @@
           <span class="action-copy"><strong>Import my classes</strong><span id="coursesImportText"></span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
+        <button type="button" class="card action-card" id="planImportCard" data-open="plan-import" hidden>
+          <svg class="icon lead"><use href="#i-import"/></svg>
+          <span class="action-copy"><strong>Load from UCAM</strong><span>The courses you took on the Pre Advising page</span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
+        <button type="button" class="card action-card" id="recordCard" data-open="record">
+          <svg class="icon lead"><use href="#i-check-circle"/></svg>
+          <span class="action-copy"><strong>My record</strong><span id="recordCardText"></span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
+        <div id="savedExams" class="routine"></div>
+        <button type="button" class="card action-card" id="examsCalendar" data-open="calendar-export" hidden>
+          <svg class="icon lead"><use href="#i-calendar"/></svg>
+          <span class="action-copy"><strong>Add to my calendar</strong><span>A file for Google, Apple, Outlook or Samsung Calendar</span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
         <button type="button" class="card action-card" id="examconCard" hidden>
           <svg class="icon lead"><use href="#i-calendar"/></svg>
-          <span class="action-copy"><strong>Open my exam routine</strong><span>UIU's exam site has your real dates and rooms. Below are the usual exam days and slots.</span></span>
+          <span class="action-copy"><strong>Open my exam routine</strong><span id="examconText"></span></span>
           <svg class="icon trail"><use href="#i-external"/></svg>
         </button>
+        <p class="hint" id="examconHint" hidden>Sign in there with your UCAM ID and password. The extension never sees your password.</p>
+        <h2 class="list-title" id="usualExamsTitle" hidden></h2>
         <section class="card add-search-card" id="coursesSearchCard" aria-labelledby="coursesSearchTitle">
           <h2 id="coursesSearchTitle"></h2>
           <div class="search-field boxed">
@@ -526,6 +567,7 @@
           <div class="suggestions" id="coursesSuggestions" hidden></div>
         </section>
         <div id="coursesList"></div>
+        <div id="nextList"></div>
         <div class="empty-state" id="coursesEmpty" hidden>
           <span class="empty-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
           <strong id="coursesEmptyTitle"></strong>
@@ -537,6 +579,108 @@
   </section>
 
   <!-- Timetable -->
+  <section class="view" data-view="timetable-image" aria-label="Timetable as an image" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Timetable as an image</h1><p>Your usual week, without your name or ID</p></div>
+    </header>
+    <div class="body">
+      <div class="empty-state" id="imageEmpty" hidden>
+        <span class="empty-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <strong>No class times yet</strong>
+        <p>Import your classes, or add the times by hand under My courses.</p>
+      </div>
+      <div class="image-ready" id="imageReady">
+        <div class="grid-2">
+          <div class="segmented" role="radiogroup" aria-label="Shape">
+            <label><input type="radio" name="imageShape" value="phone" checked>Phone</label>
+            <label><input type="radio" name="imageShape" value="wide">Wide</label>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Colors">
+            <label><input type="radio" name="imageTheme" value="light">Light</label>
+            <label><input type="radio" name="imageTheme" value="dark">Dark</label>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="imageDownload"><svg class="icon"><use href="#i-download"/></svg>Download image</button>
+        <canvas id="imageCanvas" role="img" aria-label="Preview of the timetable image"></canvas>
+        <p class="hint">The phone image leaves room for the lock screen clock.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="calendar-export" aria-label="Add to my calendar" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Add to my calendar</h1><p id="exportTerm"></p></div>
+    </header>
+    <div class="body">
+      <p class="hint">Choose what goes into the calendar file. It is made on this device and saved to your downloads.</p>
+      <div class="export-parts" id="exportParts"></div>
+      <button type="button" class="btn btn-primary" id="exportBtn"><svg class="icon"><use href="#i-download"/></svg>Download calendar file</button>
+      <button type="button" class="link-btn" data-open="calendar-guide">How do I add this to my calendar?</button>
+    </div>
+  </section>
+
+  <section class="view" data-view="calendar-guide" aria-label="How to add the calendar file" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Add the file to your calendar</h1><p>The file ends in .ics and is in your downloads</p></div>
+    </header>
+    <div class="body">
+      <p class="form-msg success" id="guideDownloaded" role="status" hidden>Downloaded. Now add the file to your calendar.</p>
+      <div class="segmented tabs" role="tablist" aria-label="Calendar app" id="guideTabs">
+        <button type="button" role="tab" id="guideTab-google" data-app="google">Google</button>
+        <button type="button" role="tab" id="guideTab-apple" data-app="apple">Apple</button>
+        <button type="button" role="tab" id="guideTab-outlook" data-app="outlook">Outlook</button>
+        <button type="button" role="tab" id="guideTab-samsung" data-app="samsung">Samsung</button>
+      </div>
+      <section class="card form-card" role="tabpanel" data-guide="google" aria-labelledby="guideTab-google">
+          <p class="hint">The Google Calendar phone app can't import files. Do this once on a computer and the events show up on your phone.</p>
+          <ol class="steps">
+            <li>Open Google Calendar on a computer.</li>
+            <li>Next to <strong>Other calendars</strong>, press <strong>+</strong>, then <strong>Create new calendar</strong>. Name it, for example, UIU Fall 2026.</li>
+            <li>Open <strong>Settings</strong>, then <strong>Import &amp; export</strong> on the left.</li>
+            <li>Press <strong>Select file from your computer</strong> and choose the .ics file.</li>
+            <li>Choose your UIU calendar, then press <strong>Import</strong>.</li>
+          </ol>
+          <a class="btn btn-secondary" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar<svg class="icon"><use href="#i-external"/></svg></a>
+          <p class="import-note">Google may leave out the reminders in the file. If it does, open the UIU calendar's settings and add your own under Event notifications.</p>
+        </section>
+      <section class="card form-card" role="tabpanel" data-guide="apple" aria-labelledby="guideTab-apple">
+          <p class="hint">On a Mac, the events also reach your iPhone when the calendar is in iCloud.</p>
+          <ol class="steps">
+            <li>Open the <strong>Calendar</strong> app on your Mac and create a new calendar for UIU.</li>
+            <li>Choose <strong>File</strong>, then <strong>Import</strong>, and select the .ics file.</li>
+            <li>Choose your UIU calendar, then press <strong>OK</strong>.</li>
+          </ol>
+          <p class="import-note">Only an iPhone? Email the file to yourself, open it in Mail and tap the attachment. If your iPhone shows no button to add all events, import the file in Google Calendar on a computer and add that Google account to your iPhone.</p>
+        </section>
+      <section class="card form-card" role="tabpanel" data-guide="outlook" aria-labelledby="guideTab-outlook">
+          <p class="hint">For Outlook.com and Outlook on the web. The events then show up in the Outlook phone app.</p>
+          <ol class="steps">
+            <li>Open Outlook in your browser and go to <strong>Calendar</strong>.</li>
+            <li>Press <strong>Add calendar</strong>, then <strong>Upload from file</strong>.</li>
+            <li>Press <strong>Browse</strong> and choose the .ics file.</li>
+            <li>Choose a calendar, then press <strong>Import</strong>.</li>
+          </ol>
+          <a class="btn btn-secondary" href="https://outlook.live.com/calendar/" target="_blank" rel="noopener noreferrer">Open Outlook<svg class="icon"><use href="#i-external"/></svg></a>
+        </section>
+      <section class="card form-card" role="tabpanel" data-guide="samsung" aria-labelledby="guideTab-samsung">
+          <p class="hint">Phones differ here, so the menu names can be different on yours.</p>
+          <ol class="steps">
+            <li>Send the .ics file to your phone, for example by email.</li>
+            <li>Open <strong>My Files</strong>, then <strong>Downloads</strong>, and tap the file.</li>
+            <li>Choose <strong>Calendar</strong>, then save the events.</li>
+          </ol>
+          <p class="import-note">If no calendar app opens the file, import it in Google Calendar on a computer. Samsung Calendar shows the events when the same Google account is on your phone.</p>
+        </section>
+      <section class="card form-card" aria-labelledby="guideUpdateTitle">
+        <h2 id="guideUpdateTitle">When something changes</h2>
+        <p class="hint">A calendar file does not update itself. Delete the UIU calendar in your calendar app, download a new file here and import it again. A separate UIU calendar keeps your other events safe.</p>
+      </section>
+    </div>
+  </section>
+
   <section class="view timetable-view" data-view="timetable" aria-label="Timetable" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
@@ -566,6 +710,16 @@
         <p>Import your classes, or add the times by hand under My courses.</p>
         <button type="button" class="btn btn-secondary" data-open="import">Import my classes</button>
       </div>
+      <button type="button" class="card action-card" id="timetableCalendar" data-open="calendar-export">
+        <svg class="icon lead"><use href="#i-calendar"/></svg>
+        <span class="action-copy"><strong>Add to my calendar</strong><span>A file for Google, Apple, Outlook or Samsung Calendar</span></span>
+        <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+      </button>
+      <button type="button" class="card action-card" id="timetableImage" data-open="timetable-image">
+        <svg class="icon lead"><use href="#i-download"/></svg>
+        <span class="action-copy"><strong>Save as image</strong><span>Your week for the lock screen or to share</span></span>
+        <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+      </button>
       <section class="card dates-card" id="datesCard" aria-labelledby="datesTitle">
         <h2 id="datesTitle">Academic calendar</h2>
         <ul id="datesList" role="list"></ul>
@@ -662,7 +816,113 @@
     </footer>
   </section>
 
+  <!-- Load Plan next from UCAM -->
+  <section class="view import-view" data-view="plan-import" aria-label="Load your plan from UCAM" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Load Plan next</h1><p id="planImportSubtitle"></p></div>
+    </header>
+    <div class="body" id="planStart">
+      <section class="card form-card" aria-label="Load from UCAM">
+        <p class="hint">Reads the Taken Courses table on UCAM's Pre Advising page: codes, titles and credits. Nothing else on the page is used, and nothing is changed in UCAM.</p>
+        <ol class="steps">
+          <li>Open UCAM and sign in there yourself.</li>
+          <li>Open Pre Advising from the UCAM menu.</li>
+          <li>Come back here and press Load.</li>
+        </ol>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="planOpenBtn">Open UCAM<svg class="icon"><use href="#i-external"/></svg></button>
+          <button type="button" class="btn btn-primary" id="planLoadBtn"><svg class="icon"><use href="#i-import"/></svg>Load from UCAM</button>
+        </div>
+      </section>
+      <p class="form-msg error" id="planMsg" role="alert" hidden></p>
+    </div>
+    <div class="body" id="planReview" hidden>
+      <div class="import-notes" id="planNotes"></div>
+      <div class="import-list" id="planList"></div>
+      <label class="check-row" id="planRemoveRow" hidden><input type="checkbox" id="planRemove"><span id="planRemoveText"></span></label>
+    </div>
+    <footer class="footer import-actions" id="planActionsBar" hidden>
+      <button type="button" class="btn btn-secondary" id="planBackBtn">Start over</button>
+      <button type="button" class="btn btn-primary" id="planSaveBtn"><svg class="icon"><use href="#i-check"/></svg><span>Save my plan</span></button>
+    </footer>
+  </section>
+
   <!-- Settings -->
+  <section class="view record-view" data-view="record" aria-label="My record" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>My record</h1><p id="recordSubtitle"></p></div>
+    </header>
+    <div class="body">
+      <section class="card form-card" id="recordEmpty" aria-label="Start your record">
+        <p>Load your results once to see what you have done, which courses are missing, and what you can take next.</p>
+        <p class="hint">The results stay on this device. They are never sent anywhere, and you can delete them in Settings.</p>
+        <button type="button" class="btn btn-primary" data-open="record-import"><svg class="icon"><use href="#i-import"/></svg>Load my results</button>
+        <p class="hint">You can also tick courses yourself: open the course catalog, choose By program, then “Tick the courses I have done”.</p>
+      </section>
+      <div class="record-main" id="recordMain" hidden>
+        <section class="card record-summary" aria-label="Credits">
+          <strong id="recordCredits"></strong>
+          <span><span id="recordCreditsText"></span><small id="recordProgram"></small></span>
+        </section>
+        <p class="import-note warn" id="recordNote" hidden></p>
+        <button type="button" class="card action-card" id="recordMissing">
+          <svg class="icon lead"><use href="#i-program"/></svg>
+          <span class="action-copy"><strong>Missing courses by trimester</strong><span id="recordMissingText"></span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
+        <button type="button" class="card action-card" data-open="record-import">
+          <svg class="icon lead"><use href="#i-import"/></svg>
+          <span class="action-copy"><strong>Load my results</strong><span id="recordLoadText"></span></span>
+          <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
+        </button>
+        <div class="record-groups" id="recordGroups"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view import-view" data-view="record-import" aria-label="Load my results" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="header-text"><h1>Load my results</h1><p id="resultsSubtitle"></p></div>
+    </header>
+    <div class="body" id="resultsStart">
+      <section class="card form-card" aria-label="Load from UCAM">
+        <p class="hint">Reads the results table on UCAM's Course History page, your program, batch and degree credits. Your name, ID, photo and CGPA are not read.</p>
+        <ol class="steps">
+          <li>Open UCAM and sign in there yourself.</li>
+          <li>Open Course History from the UCAM menu.</li>
+          <li>Come back here and press Load.</li>
+        </ol>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="resultsOpenBtn">Open UCAM<svg class="icon"><use href="#i-external"/></svg></button>
+          <button type="button" class="btn btn-primary" id="resultsLoadBtn"><svg class="icon"><use href="#i-import"/></svg>Load from UCAM</button>
+        </div>
+      </section>
+      <p class="form-msg error" id="resultsMsg" role="alert" hidden></p>
+      <details class="fold">
+        <summary><span>Paste the table instead</span><svg class="icon"><use href="#i-expand"/></svg></summary>
+        <div class="fold-body">
+          <label class="hint" for="resultsText">Copy the results table on Course History and paste it here.</label>
+          <textarea class="input routine-text" id="resultsText" spellcheck="false" placeholder="251&#9;CSE 1111&#9;Structured Programming Language&#9;3.00&#9;B+"></textarea>
+          <button type="button" class="btn btn-secondary" id="resultsReadBtn">Read my results</button>
+        </div>
+      </details>
+    </div>
+    <div class="body" id="resultsReview" hidden>
+      <div class="record-counts" id="resultsCounts"></div>
+      <label class="check-row" id="resultsProfileRow" hidden><input type="checkbox" id="resultsProfile"><span id="resultsProfileText"></span></label>
+      <p class="import-note warn" id="resultsGone" hidden></p>
+      <p class="hint" id="resultsSame" hidden>Nothing changed since you loaded your results last time.</p>
+      <div class="import-list" id="resultsList"></div>
+    </div>
+    <footer class="footer import-actions" id="resultsActionsBar" hidden>
+      <button type="button" class="btn btn-secondary" id="resultsBackBtn">Start over</button>
+      <button type="button" class="btn btn-primary" id="resultsSaveBtn"><svg class="icon"><use href="#i-check"/></svg><span>Save my record</span></button>
+    </footer>
+  </section>
+
   <section class="view settings-view" data-view="settings" aria-label="Settings" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
@@ -679,10 +939,25 @@
         <p class="hint" id="themeHint" hidden></p>
       </section>
 
-      <section class="card settings-card" aria-labelledby="programTitle" id="programCard">
+      <section class="card settings-card" aria-labelledby="programTitle">
         <h2 id="programTitle"><svg class="icon"><use href="#i-program"/></svg>My program</h2>
         <p class="hint" id="programHint">Course roadmaps use this program's prerequisite rules. Auto guesses the program from the course you open.</p>
-        <select id="programSelect" class="input" data-program-select data-empty-label="Auto (guess from course code)" aria-describedby="programHint"></select>
+        <select id="programSelect" class="input" data-program-options data-program-select data-empty-label="Auto (guess from course code)" aria-describedby="programHint"></select>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="recordTitle">
+        <div class="settings-heading"><h2 id="recordTitle"><svg class="icon"><use href="#i-check-circle"/></svg>My record</h2>
+          <button type="button" class="link-btn" data-open="record">Open</button></div>
+        <p class="hint" id="recordInfo"></p>
+        <button type="button" class="btn btn-danger-soft" id="forgetRecordBtn"><svg class="icon"><use href="#i-trash"/></svg>Forget my record</button>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="reminderTitle">
+        <div class="settings-heading"><h2 id="reminderTitle"><svg class="icon"><use href="#i-clock"/></svg>Evening reminder</h2>
+          <span class="switch"><input type="checkbox" id="reminderToggle" aria-labelledby="reminderTitle" aria-describedby="reminderHint"><span class="switch-track"></span></span></div>
+        <p class="hint" id="reminderHint">One notification a day about tomorrow: your first class and room, exams, holidays, and deadlines. It needs the browser to be open, and stays quiet when there is nothing to tell.</p>
+        <label class="reminder-time" id="reminderTimeRow" hidden><span>Remind me at</span><input type="time" class="input" id="reminderTime" required></label>
+        <p class="form-msg error" id="reminderMsg" role="alert" hidden>Allow notifications to use the reminder.</p>
       </section>
 
       <section class="card settings-card" aria-labelledby="sitesTitle">
@@ -732,6 +1007,27 @@
           <p class="hint" id="resetHint" hidden>No catalog changes to reset.</p>
           <div class="result-card" id="resetResult" role="status" aria-live="polite" hidden></div>
         </section>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="backupTitle">
+        <h2 id="backupTitle"><svg class="icon"><use href="#i-download"/></svg>Backup and restore</h2>
+        <p class="hint">Save your courses, plan, exams, edits and settings as a file, and open it on another computer or browser. The file stays with you.</p>
+        <label class="check-row" id="backupRecordRow" hidden><input type="checkbox" id="backupRecord"><span>Include my results. Anyone who opens the file can read them.</span></label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="backupOpenBtn"><svg class="icon"><use href="#i-upload"/></svg>Restore</button>
+          <button type="button" class="btn btn-secondary" id="backupSaveBtn"><svg class="icon"><use href="#i-download"/></svg>Save a backup</button>
+        </div>
+        <input type="file" id="backupFile" accept=".json,application/json" aria-label="Backup file" hidden>
+        <p class="form-msg error" id="backupMsg" role="alert" hidden></p>
+        <div class="result-card has-changes" id="backupReview" role="status" hidden>
+          <span class="result-title" id="backupReviewTitle"></span>
+          <ul class="used-in" id="backupReviewList"></ul>
+          <p class="hint">Restoring replaces what you have saved here now.</p>
+          <div class="update-actions">
+            <button type="button" class="btn btn-secondary btn-small" id="backupCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary btn-small" id="backupRestoreBtn"><svg class="icon"><use href="#i-restore"/></svg>Restore this backup</button>
+          </div>
+        </div>
       </section>
 
       <section class="card settings-card" aria-labelledby="aboutTitle">

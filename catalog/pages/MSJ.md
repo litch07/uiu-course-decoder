@@ -32,7 +32,7 @@ UIU has published no trimester plan for this program.
 | ENG 1002 | English II | 3 |  | Not listed |
 | GED 2001 | Contemporary Affairs | 3 |  | Not listed |
 | GED 2002 | Social and Political Institutions | 3 |  | Not listed |
-| GED 2003 | Social and Political Institutions | 3 | Name conflict: the curriculum page calls GED 2003 "Bangla Language and Literature"; the Fall 2026 offering uses GED 2003 for "Social and Political Institutions" and GED 2005 for Bangla. | Listed |
+| GED 2003 | Social and Political Institutions | 3 |  | Listed |
 | SSAP 1001 | Soft Skills and Art of Presentation | 3 |  | Not listed |
 | GED 3004 | History of the Emergence of Bangladesh | 3 |  | Not listed |
 
@@ -155,10 +155,15 @@ Newer codes the department offers. Most replace a course above, for example MSJ 
 | GED 2005 | Bangla Language and Literature | 3 |  | Listed |
 | CST 1001 | Computer Operation Skills | 3 |  | Listed |
 | ENG 1011 | English I | 3 |  | Listed |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. | Listed |
+| ENG 1013 | English II | 3 | ENG 1011 | Listed |
 | BDS 1202 | History of the Emergence of Bangladesh | 3 |  | Listed |
 | MSJ 3109 | Online and Multimedia Journalism | 3 |  | Listed |
 | MSJ 3204 | Camera and Cinematography | 3 |  | Listed |
+
+## Remarks on UIU's documents
+
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
+- GED 2003: Name conflict: the curriculum page calls GED 2003 "Bangla Language and Literature"; the Fall 2026 offering uses GED 2003 for "Social and Political Institutions" and GED 2005 for Bangla.
 
 ## To check
 

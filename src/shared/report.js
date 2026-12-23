@@ -1,5 +1,4 @@
 // GitHub issue drafts for catalog corrections and additions. Opening a draft submits nothing.
-import { normalizeCatalog } from "./catalog.js";
 
 export const REPOSITORY = "https://github.com/litch07/uiu-course-decoder";
 
@@ -88,11 +87,3 @@ export function reportUrl(report) {
     "&body=" + encodeURIComponent(report.body) + "&labels=" + encodeURIComponent(report.labels);
 }
 
-/** The shared catalog's version of a course (bundled, then remote), before local edits. */
-export function sharedBaseline(code, bundled, remote) {
-  const base = normalizeCatalog(bundled)[code];
-  const update = normalizeCatalog(remote)[code];
-  if (!base && !update) return null;
-  const record = typeof base === "string" ? { name: base } : (base || {});
-  return typeof update === "string" ? { ...record, name: update } : { ...record, ...(update || {}) };
-}

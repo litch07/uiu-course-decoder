@@ -34,10 +34,8 @@ export function normalizeSiteInput(value) {
   return text;
 }
 
-/** Host from a granted origin, e.g. "*://www.example.com/*" -> "example.com". */
-export function hostFromOrigin(origin) {
-  return String(origin).match(/:\/\/(?:www\.)?([^/:]+)/)?.[1] || "";
-}
+/** Host from a granted origin, e.g. "*://www.example.com/*" -> "www.example.com". */
+export const hostFromOrigin = origin => String(origin).match(/:\/\/([^/:]+)/)?.[1] || "";
 
 /** Files that run on enabled pages. The loader imports the rest of the page script. */
 export const CONTENT_SCRIPT = Object.freeze({

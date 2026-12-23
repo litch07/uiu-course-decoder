@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGED = ["courses.json", "data/aliases.json", "data/offerings.json", "data/programs.json", "LICENSE", "icons", "src"]
+PACKAGED = ["courses.json", "data/aliases.json", "data/meta.json", "data/offerings.json", "data/programs.json", "LICENSE", "icons", "src"]
 
 
 def package_files():
@@ -33,7 +33,7 @@ def build(destination, manifest):
 def main():
     chromium = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     firefox = {
-        **chromium,
+        **{key: value for key, value in chromium.items() if key != "minimum_chrome_version"},
         # Firefox runs the background as an event page with the same module.
         "background": {"scripts": [chromium["background"]["service_worker"]], "type": "module"},
         "browser_specific_settings": {

@@ -4,10 +4,12 @@ import { roomOn } from "../shared/page-class.js";
 import { parseTimeRange, parseWeekday } from "../shared/time.js";
 import {
   INTERACTIVE, PROCESSED_ATTR, codeMatcher, courseDetails, hasCourses, isExamTableCell, isSheetContext,
-  isSheetsEditor, isSheetsHome, resolve, sectionDetails, sectionFromSuffix, settings
+  isSheetsEditor, isSheetsHome, ownCourse, resolve, sectionDetails, sectionFromSuffix, settings
 } from "./state.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+/** Keeps the title an element had while its codes are marked. */
+const TITLE_ATTR = "data-cce-title";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION", "CODE", "PRE",
   "KBD", "SAMP", "MATH", "CANVAS", "IFRAME", "OBJECT", "EMBED", "HEAD", "META", "LINK", "TITLE"]);
 /** Labels this script adds beside codes. They are never decorated themselves. */
@@ -40,6 +42,7 @@ export function inlineCardDetails(details, fullDetails) {
     own: details.own,
     newCode: null,
     credits: details.credits || null,
+    status: details.status,
     prereq: details.inlinePrereq && details.prereq !== details.inlinePrereq ? details.prereq : null
   };
 }
@@ -98,10 +101,11 @@ function buildInlineContent(matchText, details, wrap) {
   if (wrap.dataset.cceCompact === "1" || wrap.dataset.cceAlias === "1") return;
 
   // UCAM's class schedule already lists the times, and the rooms go beside them (refreshClassNotes).
-  const own = wrap.hasAttribute("data-cce-class-routine") ? null : sectionDetails(wrap.dataset, doc);
+  const saved = sectionDetails(wrap.dataset, doc);
+  const own = wrap.hasAttribute("data-cce-class-routine") ? null : saved;
   const classes = own?.classes.map(({ when, room }) => [when, room && roomLabel(room)].filter(Boolean).join(" · ")).join("\n");
   for (const [label, value] of [["New code", wrap.dataset.cceOld && wrap.dataset.cceKey], ["Section", !sectionFromSuffix(wrap.dataset.cceSuffix) && own?.section], ["Your section", own?.yourSection],
-    ["Class", classes], ["Next", own?.soon && own.next], ["Exam", details.exam], ["Prerequisites", details.inlinePrereq || details.prereq]]) {
+    ["Class", classes], ["Next", own?.soon && own.next], ["Exam", saved?.exam || details.exam], ["Prerequisites", details.inlinePrereq || details.prereq]]) {
     if (!value) continue;
     const row = span(doc, "cce-inline-row");
     row.append(span(doc, "cce-inline-label", label + ":"), span(doc, "cce-inline-value",
@@ -150,12 +154,12 @@ function scheduleDay(row) {
 
 /**
  * Short notes for the student's own courses in tables: the room beside each time on UCAM's class schedule,
- * and section and room ("E · 328") at the end of the cell in other tables.
+ * section and room ("E · 328") at the end of the cell in other tables, and the saved exam in exam routines.
  */
 function refreshClassNotes(area) {
   if (settings.mode !== "inline") return;
   const notes = new Map();
-  for (const marker of area.querySelectorAll("[data-cce-class-routine], [data-cce-table-inline]:not([data-cce-exam-table])")) {
+  for (const marker of area.querySelectorAll("[data-cce-class-routine], [data-cce-table-inline], [data-cce-exam-table]")) {
     const cell = marker.closest("td, th");
     const own = cell && sectionDetails(marker.dataset, cell.ownerDocument, cell);
     if (!own || own.yourSection) continue;
@@ -165,9 +169,9 @@ function refreshClassNotes(area) {
         .map(node => node.textContent).join("").trim())?.start;
       const room = roomOn(settings.records[marker.dataset.cceKey], scheduleDay(cell.parentElement), start);
       if (room && start !== undefined && start !== null) notes.set(time, [roomLabel(room)]);
-    } else if (own.chip) {
-      if (!notes.has(cell)) notes.set(cell, []);
-      notes.get(cell).push(own.chip);
+    } else {
+      const note = marker.hasAttribute("data-cce-exam-table") ? own.exam && "Exam: " + own.exam : own.chip;
+      if (note) notes.set(cell, [...notes.get(cell) ?? [], note]);
     }
   }
   for (const note of area.querySelectorAll(".cce-class-note")) if (!notes.has(note.parentElement)) note.remove();
@@ -176,6 +180,16 @@ function refreshClassNotes(area) {
     const note = cell.querySelector(":scope > .cce-class-note") || span(cell.ownerDocument, "cce-class-note");
     if (note.textContent !== text) note.textContent = text;
     if (cell.lastChild !== note) cell.append(note);
+  }
+}
+
+/** Marks the student's own courses in every display mode, and more strongly beside their own section. Charts keep their look. */
+function markOwnCourses(area) {
+  for (const wrap of area.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
+    if (wrap.ownerSVGElement) continue;
+    const own = ownCourse(wrap.dataset, wrap.closest("td, th"));
+    wrap.classList.toggle("cce-mine", !!own);
+    wrap.classList.toggle("cce-my-section", own === "section");
   }
 }
 
@@ -450,7 +464,9 @@ export function processTextNode(textNode) {
     label.title.remove();
   }
   for (let element = parent; element && element !== doc.documentElement; element = element.parentElement) {
-    element.removeAttribute?.("title");
+    if (!element.hasAttribute("title")) continue;
+    element.setAttribute(TITLE_ATTR, element.getAttribute("title"));
+    element.removeAttribute("title");
   }
   return fragment;
 }
@@ -488,6 +504,7 @@ export function processNode(root) {
     if (fragment) replacements.push([node, fragment]);
   }
   for (const [node, fragment] of replacements) node.parentNode?.replaceChild(fragment, node);
+  if (root.querySelectorAll) markOwnCourses(root);
   if (replacements.length || (settings.mode === "inline" && root.querySelector?.("[data-cce-split-code]"))) refreshInlineTitles(root);
 }
 
@@ -497,10 +514,11 @@ export function processTextInPlace(node) {
   if (!fragment || !node.parentNode) return null;
   const parent = node.parentNode;
   parent.replaceChild(fragment, node);
+  markOwnCourses(parent);
   return parent;
 }
 
-/** Rebuilds Inline mode content after a setting changed (exam, prerequisites, my courses…). */
+/** Rebuilds Inline mode content and the marks on own courses after a setting changed (exam, prerequisites, my courses…). */
 export function refreshDecorations(doc) {
   for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
     const course = wrap.dataset.cceKey && resolve(wrap.dataset.cceKey);
@@ -509,6 +527,7 @@ export function refreshDecorations(doc) {
     prepareInlineLayout(wrap, wrap.parentElement, details);
     buildInlineContent(wrap.dataset.cceMatch, details, wrap);
   }
+  markOwnCourses(doc);
   refreshInlineTitles(doc);
 }
 
@@ -525,6 +544,10 @@ export function undecorate(doc) {
       wrap.parentNode.append(title);
     }
     wrap.replaceWith(doc.createTextNode(wrap.dataset.cceOriginal || wrap.dataset.cceMatch));
+  }
+  for (const element of doc.querySelectorAll(`[${TITLE_ATTR}]`)) {
+    if (!element.hasAttribute("title")) element.setAttribute("title", element.getAttribute(TITLE_ATTR));
+    element.removeAttribute(TITLE_ATTR);
   }
   doc.querySelectorAll("[data-cce-course-chart]").forEach(chart => chart.removeAttribute("data-cce-course-chart"));
   try { (doc.body || doc.documentElement).normalize(); } catch { /* detached document */ }

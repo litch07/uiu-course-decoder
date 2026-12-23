@@ -31,7 +31,7 @@
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
 | ECO 1335 | Introduction to Statistics for Economics | 3 | ECO 1304 | Listed |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. | Listed |
+| ENG 1013 | English II | 3 | ENG 1011 | Listed |
 | ECO 1302 | Introduction to Macroeconomics | 3 | ECO 1301 | Listed |
 
 ### Trimester 3 (11 credits)
@@ -39,7 +39,7 @@
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
 | ECO 2307 | Mathematical Methods for Economics | 3 | ECO 1304 | Listed |
-| CST 1206 | Computer Applications | 3 | Spring 2027 exam template lists this course on Day 4 in all three time slots. | Listed |
+| CST 1206 | Computer Applications | 3 |  | Listed |
 | BDS 1201 | History of the Emergence of Bangladesh | 2 | ENG 1011 | Listed |
 | BUS 1102 | Introduction to Business | 3 |  | Listed |
 
@@ -183,6 +183,11 @@ ECO 1301, ECO 1302, ECO 1376, ECO 2307, ECO 2316, ECO 2319, ECO 2365, ECO 3305, 
 | --- | --- | --- | --- | --- |
 | ECO 4396 | Internship | 3 | Requires completing all core courses. | Listed |
 | ECO 4397 | Research Monograph | 3 | Requires completing all core courses. | Listed |
+
+## Remarks on UIU's documents
+
+- CST 1206: Spring 2027 exam template lists this course on Day 4 in all three time slots.
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
 
 ## To check
 

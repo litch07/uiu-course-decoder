@@ -1,12 +1,13 @@
 // Timetable: a week of classes with holidays, exam weeks and make-up days, and the dates that are coming up.
 // The popup shows one day at a time. In a browser tab the whole week is shown as a grid.
-import { dayInfo, dayNote, eventDates, upcomingEvents } from "../../shared/academic-calendar.js";
+import { dayInfo, dayNote, eventDates, isFullCalendar, upcomingEvents } from "../../shared/academic-calendar.js";
+import { calendarAudience } from "../../shared/programs.js";
 import { termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from "../../shared/time.js";
-import { classClashes, classesOn, hasClassTimes, placeLabel, weekOf, withLanes } from "../../shared/timetable.js";
+import { classClashes, hasClassTimes, placeLabel, weekOf, withLanes } from "../../shared/timetable.js";
 import { $, h, icon } from "../dom.js";
 import { current, go } from "../router.js";
-import { courseName, state } from "../store.js";
+import { courseName, itemsOn, state } from "../store.js";
 
 const PIXELS_PER_MINUTE = 1.05;
 let day = "";
@@ -14,11 +15,17 @@ let day = "";
 /** "CSE 3711 and MATH 1151 overlap on Sat, Tue." */
 export const clashText = ({ codes, days }) => `${codes.join(" and ")} overlap on ${days.join(", ")}.`;
 
-export function classRow({ code, section, start, end, ...place }) {
-  return h("button", { type: "button", class: "class-row", onclick: () => go("course-edit", { code }), title: "Open class details" },
+const open = ({ code, exam }) => exam ? go("courses", { tab: "exams" }) : go("course-edit", { code });
+/** The course name, or the title UIU's exam site showed for an exam of a course that is not known here. */
+const nameOf = ({ code, title }) => courseName(code) || title || "";
+const placeOf = item => placeLabel(item) || (item.exam ? "Room by ID" : "Room not set");
+
+function classRow(item) {
+  const { code, section, start, end, exam, online } = item;
+  return h("button", { type: "button", class: "class-row" + (exam ? " is-exam" : ""), onclick: () => open(item), title: exam ? "Open my exams" : "Open class details" },
     h("span", { class: "class-row-time" }, h("strong", { text: formatTime(start) }), h("span", { text: formatTime(end) })),
-    h("span", { class: "class-row-copy" }, h("strong", { text: code + (section ? ` (${section})` : "") }), h("span", { text: courseName(code) })),
-    h("span", { class: "class-row-room" + (place.online ? " is-online" : ""), text: placeLabel(place) || "Room not set" }));
+    h("span", { class: "class-row-copy" }, h("strong", { text: code + (section ? ` (${section})` : "") }), h("span", { text: (exam ? "Exam: " : "") + nameOf(item) })),
+    h("span", { class: "class-row-room" + (online ? " is-online" : ""), text: placeOf(item) }));
 }
 
 /** "Today, 22 Dec" */
@@ -31,10 +38,11 @@ export function dayTitle(date) {
 function renderStrip(dates) {
   const today = dateStamp();
   $("#weekStrip").replaceChildren(...dates.map(date => {
-    const count = classesOn(state.records.courses, date, state.calendar).length;
+    const items = itemsOn(date);
+    const count = items.length;
     const note = dayNote(dayInfo(state.calendar, date));
     return h("button", { type: "button", class: "week-day" + (date === today ? " is-today" : "") + (note ? " has-note" : ""), "aria-pressed": String(date === day),
-      "aria-label": [formatDate(date), count ? count + (count === 1 ? " class" : " classes") : "no classes", note].filter(Boolean).join(", "),
+      "aria-label": [formatDate(date), count ? count + (items[0].exam ? count === 1 ? " exam" : " exams" : count === 1 ? " class" : " classes") : "no classes", note].filter(Boolean).join(", "),
       onclick: () => { day = date; render(); } },
       h("span", { text: weekdayOf(date) }), h("strong", { text: String(Number(date.slice(8))) }),
       h("span", { class: "week-dots", "aria-hidden": "true" }, Array.from({ length: Math.min(count, 4) }, () => h("i"))));
@@ -42,18 +50,19 @@ function renderStrip(dates) {
 }
 
 function renderDay() {
-  const classes = classesOn(state.records.courses, day, state.calendar);
+  const items = itemsOn(day);
   const note = dayNote(dayInfo(state.calendar, day));
   $("#dayTitle").textContent = dayTitle(day);
-  $("#dayNote").textContent = note || (classes.length ? "" : "No classes");
+  $("#dayNote").textContent = note || (items.length ? "" : "No classes");
   $("#dayNote").hidden = !$("#dayNote").textContent;
-  $("#dayClasses").replaceChildren(...classes.map(classRow));
+  $("#dayClasses").replaceChildren(...items.map(classRow));
 }
 
-function gridBlock({ code, section, start, end, lane, lanes, ...place }, from) {
-  const block = h("button", { type: "button", class: "grid-class" + (lanes > 1 ? " is-clash" : ""), title: courseName(code), onclick: () => go("course-edit", { code }) },
-    h("strong", { text: code + (section ? ` (${section})` : "") }), h("span", { text: placeLabel(place) }),
-    h("span", { text: formatTimeRange(start, end) }), h("span", { class: "grid-name", text: courseName(code) }));
+function gridBlock(item, from) {
+  const { code, section, start, end, lane, lanes, exam } = item;
+  const block = h("button", { type: "button", class: "grid-class" + (lanes > 1 ? " is-clash" : "") + (exam ? " is-exam" : ""), title: nameOf(item), onclick: () => open(item) },
+    h("strong", { text: (exam ? "Exam: " : "") + code + (section ? ` (${section})` : "") }), h("span", { text: exam ? placeOf(item) : placeLabel(item) }),
+    h("span", { text: formatTimeRange(start, end) }), h("span", { class: "grid-name", text: nameOf(item) }));
   block.style.top = (start - from) * PIXELS_PER_MINUTE + "px";
   block.style.height = (end - start) * PIXELS_PER_MINUTE - 2 + "px";
   block.style.left = (lane / lanes) * 100 + "%";
@@ -62,9 +71,10 @@ function gridBlock({ code, section, start, end, lane, lanes, ...place }, from) {
 }
 
 function renderGrid(dates) {
-  const columns = dates.map(date => ({ date, note: dayNote(dayInfo(state.calendar, date)), classes: withLanes(classesOn(state.records.courses, date, state.calendar)) }))
+  const columns = dates.map(date => ({ date, note: dayNote(dayInfo(state.calendar, date)), classes: withLanes(itemsOn(date)) }))
     .filter(({ date, classes, note }) => weekdayOf(date) !== "Fri" || classes.length || note);
-  const usual = Object.values(state.records.courses).flatMap(record => record.meetings).filter(meeting => meeting.start !== null);
+  const usual = Object.values(state.records.courses).flatMap(record => record.meetings).filter(meeting => meeting.start !== null)
+    .concat(columns.flatMap(({ classes }) => classes.filter(({ exam }) => exam)));
   const from = Math.floor(Math.min(...usual.map(meeting => meeting.start)) / 60) * 60;
   const until = Math.ceil(Math.max(...usual.map(meeting => meeting.end)) / 60) * 60;
   const height = (until - from) * PIXELS_PER_MINUTE + "px";
@@ -92,6 +102,10 @@ function renderDates() {
     h("span", { class: "date-what" }, h("strong", { text: event.title }), event.note ? h("span", { text: event.note }) : null))));
 }
 
+const missingCalendar = () => calendarAudience(state.profile.program)
+  ? "UIU's academic calendar for this trimester is not here yet, so holidays and exam weeks are not marked."
+  : "The B.Pharm calendar is not in the extension, so check when classes begin. Holidays and exam weeks are not marked.";
+
 function render() {
   const dates = weekOf(day);
   const known = hasClassTimes(state.records.courses);
@@ -101,7 +115,7 @@ function render() {
   $("#timetableEmpty").hidden = known;
   $("#timetableWeek").hidden = !known;
   $("#timetableNotes").replaceChildren(...classClashes(state.records.courses).map(clash => h("p", { class: "import-note warn", text: clashText(clash) })),
-    ...(known && !state.calendar ? [h("p", { class: "import-note", text: "The academic calendar for this trimester is not here yet, so holidays and exam weeks are not marked." })] : []));
+    ...(known && !isFullCalendar(state.calendar) ? [h("p", { class: "import-note", text: missingCalendar() })] : []));
   if (known) {
     renderStrip(dates);
     renderDay();
@@ -133,17 +147,16 @@ export function setupTimetable() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && current()?.name === "timetable") render(); });
 }
 
-/** The card with today's classes on My courses, or null while no class times are known. */
+/** The card with today's classes or exams on My courses, or null while neither is known. */
 export function todayCard(next) {
-  const { courses } = state.records;
-  if (!hasClassTimes(courses)) return null;
   const today = dateStamp();
-  const classes = classesOn(courses, today, state.calendar);
-  const note = dayNote(dayInfo(state.calendar, today)) || (classes.length ? "" : "No classes today");
+  const items = itemsOn(today);
+  if (!items.length && !hasClassTimes(state.records.courses)) return null;
+  const note = items[0]?.exam ? "" : dayNote(dayInfo(state.calendar, today)) || (items.length ? "" : "No classes today");
   return h("section", { class: "card today-card", "aria-label": "Today" },
     h("div", { class: "today-head" }, h("h2", { text: dayTitle(today) }),
       h("button", { type: "button", class: "link-btn", onclick: () => go("timetable") }, "Timetable", icon("chevron-line"))),
     note ? h("p", { class: "day-note", text: note }) : null,
-    classes.map(classRow),
-    next && next.days > 0 ? h("p", { class: "today-next", text: `Next: ${next.code}, ${next.label}` }) : null);
+    items.map(classRow),
+    next && next.days > 0 ? h("p", { class: "today-next", text: next.text }) : null);
 }

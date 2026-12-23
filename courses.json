@@ -2196,7 +2196,6 @@
     "prerequisites": [
       "CSE 1111"
     ],
-    "prerequisiteNote": "Course contents print \"CSI 1111\" (typo); the course sequence says CSE 1111.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2215,7 +2214,7 @@
     "prerequisites": [
       "CSE 1112"
     ],
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 1112). BSDS 233 uses DS 1115 and DS 1116. Earlier curricula differ; verify the curriculum that applies to you.",
+    "prerequisiteNote": "Earlier curricula differ. Check the one that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2234,7 +2233,7 @@
     "prerequisites": [
       "CSE 2215"
     ],
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2215). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.",
+    "prerequisiteNote": "Earlier curricula differ. Check the one that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2253,7 +2252,7 @@
     "prerequisites": [
       "CSE 2216"
     ],
-    "prerequisiteNote": "Default: current BSCSE course plan (CSE 2216). BSDS 233 uses CSE 2215 and CSE 2216. Earlier curricula differ; verify the curriculum that applies to you.",
+    "prerequisiteNote": "Earlier curricula differ. Check the one that applies to you.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [
@@ -2381,7 +2380,6 @@
       "CSE 2217",
       "MATH 2205"
     ],
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 2217 and MATH 2205). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
@@ -2405,7 +2403,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM 85 credits"
+    "prerequisiteNote": "At least 85 completed credits."
   },
   "CSE 4000B": {
     "name": "Final Year Design Project - II",
@@ -2555,7 +2553,7 @@
     "examDay": "Day 4",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "Prerequisite information requires verification; the previous catalog entry incorrectly listed this course itself."
+    "prerequisiteNote": "The prerequisite is not confirmed. Check with your department."
   },
   "CSE 4329": {
     "name": "Digital System Design",
@@ -2564,8 +2562,7 @@
     "examSlot": "",
     "prerequisites": [
       "CSE 3313"
-    ],
-    "prerequisiteNote": "Course contents print \"3313\" without a prefix; read as CSE 3313."
+    ]
   },
   "CSE 4337": {
     "name": "Robotics",
@@ -2576,7 +2573,6 @@
       "CSE 3811",
       "CSE 4325"
     ],
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3811 and CSE 4325). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
@@ -2631,7 +2627,7 @@
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70"
+    "prerequisiteNote": "At least 70 completed credits."
   },
   "CSE 4485": {
     "name": "Game Design and Development",
@@ -2709,7 +2705,6 @@
       "CSE 3711",
       "CSE 4509"
     ],
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3711 and CSE 4509). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
@@ -2834,7 +2829,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "No course description in the curriculum. Equivalent course CSE 4763 Electronic Business lists CSE 3711 as its prerequisite."
+    "prerequisiteNote": "Its equivalent, CSE 4763, lists CSE 3711 as prerequisite."
   },
   "CSE 4777": {
     "name": "Network Security",
@@ -2889,7 +2884,7 @@
     "prerequisites": [
       "CSE 4811"
     ],
-    "prerequisiteNote": "Curriculum lists CSE 4811/DS 4213 (either course)."
+    "prerequisiteNote": "Either CSE 4811 or DS 4213."
   },
   "CSE 4817": {
     "name": "Big Data Analytics",
@@ -3963,8 +3958,7 @@
     "credits": 3,
     "examDay": "Day 4",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Spring 2027 exam template lists this course on Day 4 in all three time slots."
+    "prerequisites": []
   },
   "CST 1303": {
     "name": "Computer Application in Business",
@@ -4062,7 +4056,7 @@
     "examDay": "Day 6",
     "examSlot": "T3",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 55"
+    "prerequisiteNote": "At least 55 completed credits."
   },
   "DS 3521": {
     "name": "Data Visualization",
@@ -4107,7 +4101,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 85"
+    "prerequisiteNote": "At least 85 completed credits."
   },
   "DS 4000B": {
     "name": "Capstone Project - II",
@@ -4179,7 +4173,7 @@
     "examDay": "Day 3",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "MINIMUM COMPLETED CREDIT 70"
+    "prerequisiteNote": "At least 70 completed credits."
   },
   "DS 4125": {
     "name": "Medical Image and Signal Processing",
@@ -4536,7 +4530,7 @@
     "examDay": "Day 7",
     "examSlot": "T2",
     "prerequisites": [],
-    "prerequisiteNote": "Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula."
+    "prerequisiteNote": "Older BSECO course (Spring 2021 to Fall 2022 curriculum)."
   },
   "ECO 2302": {
     "name": "Intermediate Macroeconomic Theory I",
@@ -4544,7 +4538,7 @@
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [],
-    "prerequisiteNote": "Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula."
+    "prerequisiteNote": "Older BSECO course (Spring 2021 to Fall 2022 curriculum)."
   },
   "ECO 2303": {
     "name": "Mathematics for Business and Economics II",
@@ -4561,7 +4555,7 @@
     "examDay": "Day 7",
     "examSlot": "T2",
     "prerequisites": [],
-    "prerequisiteNote": "Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula."
+    "prerequisiteNote": "Older BSECO course (Spring 2021 to Fall 2022 curriculum)."
   },
   "ECO 2305": {
     "name": "Intermediate Macroeconomics",
@@ -4569,7 +4563,7 @@
     "examDay": "Day 7",
     "examSlot": "T3",
     "prerequisites": [],
-    "prerequisiteNote": "Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula."
+    "prerequisiteNote": "Older BSECO course (Spring 2021 to Fall 2022 curriculum)."
   },
   "ECO 2307": {
     "name": "Mathematical Methods for Economics",
@@ -5947,7 +5941,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published."
+    "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804."
   },
   "EDS 4804": {
     "name": "Practicum and Internship",
@@ -5955,7 +5949,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804. No prerequisite is published."
+    "prerequisiteNote": "Capstone: take either EDS 4803 or EDS 4804."
   },
   "EDS 4805": {
     "name": "Environmental and Social Impact Assessment (ESIA)",
@@ -6377,8 +6371,7 @@
     "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Prerequisite not published."
+    "prerequisites": []
   },
   "EEE 4211": {
     "name": "Transmission and Distribution Systems",
@@ -6743,8 +6736,7 @@
     "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Prerequisite not published."
+    "prerequisites": []
   },
   "EEE 4423": {
     "name": "Object-Oriented Programming",
@@ -6823,24 +6815,21 @@
     "credits": 3,
     "examDay": "Day 7",
     "examSlot": "T1",
-    "prerequisites": [],
-    "prerequisiteNote": "Prerequisite not published."
+    "prerequisites": []
   },
   "EEE 4523": {
     "name": "Introduction to Internet of Things",
     "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Prerequisite not published."
+    "prerequisites": []
   },
   "EEE 4524": {
     "name": "Introduction to Internet of Things Laboratory",
     "credits": 1,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Prerequisite not published."
+    "prerequisites": []
   },
   "EEE 4901": {
     "name": "Capstone Project I",
@@ -6848,7 +6837,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "Major declaration required; at least 84 completed credits (EEE notice, Nov 2026)."
+    "prerequisiteNote": "Major declaration required; at least 84 completed credits."
   },
   "EEE 4902": {
     "name": "Capstone Project II",
@@ -6921,15 +6910,13 @@
     "examSlot": "T2",
     "prerequisites": [
       "ENG 1011"
-    ],
-    "prerequisiteNote": "Curriculum course sequence prints \"ENG 1101\"; the course contents and the web course description say ENG 1011."
+    ]
   },
   "ENG 1101": {
     "name": "Basic English",
     "examDay": "Day 1",
     "examSlot": "T1",
-    "prerequisites": [],
-    "prerequisiteNote": "Listed as \"ENG 1011/ENG 1101 English I/Basic English\" in the SoBE routine. BBA/AIS/BSECO curricula print ENG 1101 in the course sequence (see existing prerequisiteNote on ENG 1013). Credits and prerequisites not published."
+    "prerequisites": []
   },
   "ENG 1102": {
     "name": "Introduction to Literature",
@@ -6950,8 +6937,7 @@
     "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
-    "prerequisites": [],
-    "prerequisiteNote": "The BGE course plan calls this course Basic English; the Spring 2027 SoBE exam routine calls it Intensive English I and uses ENG 1101 for Basic English."
+    "prerequisites": []
   },
   "ENG 1202": {
     "name": "Phonetics and Phonology",
@@ -6975,8 +6961,7 @@
     "name": "Composition and Communication Skills",
     "examDay": "Day 1",
     "examSlot": "T2",
-    "prerequisites": [],
-    "prerequisiteNote": "Listed as \"ENG 1013/ENG 1204\" in the SoBE routine. Credits and prerequisites not published."
+    "prerequisites": []
   },
   "ENG 1205": {
     "name": "Introduction to Drama",
@@ -6991,8 +6976,7 @@
     "name": "Intensive English II",
     "examDay": "Day 1",
     "examSlot": "T2",
-    "prerequisites": [],
-    "prerequisiteNote": "SoBE routine: \"Intensive English II (if offered)\". Credits and prerequisites not published."
+    "prerequisites": []
   },
   "ENG 2101": {
     "name": "Introduction to Prose: Fiction and Non-fiction",
@@ -7831,7 +7815,7 @@
     "examDay": "Day 1",
     "examSlot": "T1",
     "prerequisites": [],
-    "prerequisiteNote": "New optional GED course listed on the CSE website; not in the March 2026 curriculum PDF."
+    "prerequisiteNote": "New optional GED course."
   },
   "GED 1101": {
     "name": "English",
@@ -7902,8 +7886,7 @@
     "credits": 3,
     "examDay": "Day 1",
     "examSlot": "T1",
-    "prerequisites": [],
-    "prerequisiteNote": "Name conflict: the curriculum page calls GED 2003 \"Bangla Language and Literature\"; the Fall 2026 offering uses GED 2003 for \"Social and Political Institutions\" and GED 2005 for Bangla."
+    "prerequisites": []
   },
   "GED 2005": {
     "name": "Bangla Language and Literature",
@@ -9659,7 +9642,6 @@
       "MGT 3225",
       "MKT 3336"
     ],
-    "prerequisiteNote": "Default: BBA course summary (MKT 3336, MGT 3225). BSDS 233 course plan lists no prerequisite for its humanities option; verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],
@@ -9676,7 +9658,7 @@
       "BST 2216",
       "MKT 3336"
     ],
-    "prerequisiteNote": "The Business Analytics major list also requires CST 2321."
+    "prerequisiteNote": "The Business Analytics major also requires CST 2321."
   },
   "MKT 4315": {
     "name": "Green Marketing",
@@ -10358,7 +10340,7 @@
     "examDay": "",
     "examSlot": "",
     "prerequisites": [],
-    "prerequisiteNote": "The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department."
+    "prerequisiteNote": "Check this prerequisite with your department."
   },
   "PHR 2001": {
     "name": "Physical Pharmacy-II",
@@ -10368,7 +10350,7 @@
     "prerequisites": [
       "PHR 1004"
     ],
-    "prerequisiteNote": "The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department."
+    "prerequisiteNote": "Check this prerequisite with your department."
   },
   "PHR 2001L": {
     "name": "Physical Pharmacy-II Laboratory",
@@ -10385,7 +10367,7 @@
     "prerequisites": [
       "PHR 1005"
     ],
-    "prerequisiteNote": "The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department."
+    "prerequisiteNote": "Check this prerequisite with your department."
   },
   "PHR 2002L": {
     "name": "Pharmacognosy & Natural Product Chemistry-II Laboratory",
@@ -10404,7 +10386,7 @@
     "prerequisites": [
       "PHR 1006"
     ],
-    "prerequisiteNote": "Missing from the theory list on the website; name and credits come from the semester plan. Prerequisite PHR 1006 inferred from the shifted row (see PHR 2001)."
+    "prerequisiteNote": "Check this prerequisite with your department."
   },
   "PHR 2003L": {
     "name": "Physiology-II Laboratory",
@@ -10843,8 +10825,7 @@
     "credits": 3,
     "examDay": "",
     "examSlot": "",
-    "prerequisites": [],
-    "prerequisiteNote": "Code from the Spring 2026 offering; the curriculum lists Physics for Biologists-I as PHY 1201."
+    "prerequisites": []
   },
   "PHY 2101": {
     "name": "Physics for Biologists-II",
@@ -10875,7 +10856,6 @@
     "prerequisites": [
       "CSE 3411"
     ],
-    "prerequisiteNote": "Default: BSCSE curriculum (CSE 3411). BSDS 233 course plan lists no prerequisite; this conflicts with BSCSE, verify with the department.",
     "prerequisiteVariants": {
       "BSDS-233": {
         "prerequisites": [],

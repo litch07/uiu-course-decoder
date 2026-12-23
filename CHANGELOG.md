@@ -1,14 +1,42 @@
 # Changelog
 
-## v3.0.0 (unreleased)
+## [v3.0.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v3.0.0)
 
 ### Your classes
 
 - **Import my classes** loads this trimester’s courses, sections, and class times: from UCAM with one click, from the registration PDF (which adds the rooms), or by pasting the routine. You review the changes before they are saved, and can undo them.
-- The new **My courses** has three tabs. **This trimester** shows each course with its class times, room, faculty, and note. **Exams** shows the usual exam days and links to UIU’s exam site for your real dates and rooms. **Plan next** checks credits and exam clashes for the courses you want to take next.
-- **Timetable** shows any week, with holidays, exam weeks, and make-up days from UIU’s academic calendar. Open it in a tab to see the whole week. Overlapping classes are pointed out.
+- The new **My courses** has three tabs. **This trimester** shows each course with its class times, room, faculty, and note. **Exams** keeps your real dates and rooms from UIU’s exam site, and shows the usual exam days until you save them. **Plan next** checks credits and exam clashes for the courses you want to take next.
+- **Load from UCAM** in **Plan next** takes the courses you picked on UCAM’s Pre Advising page. You review them first, courses you added yourself stay, and you can undo it.
+- **Timetable** shows any week, with holidays, exam weeks, and make-up days from UIU’s academic calendar. Open it in a tab to see the whole week. Overlapping classes are pointed out. No classes are shown before the trimester starts, even while its calendar is not published yet.
 - Home and **My courses** show your next class and its room.
+- The **Tomorrow** card on Home names your first class and room, exams, holidays, make-up days, and deadlines that are close. **Settings → Evening reminder** sends the same as one notification a day, at a time you choose.
+- **Save as image** on the timetable makes a picture of your week for your lock screen or to share, in light or dark.
+- Your own courses are marked on UCAM, eLMS, and exam routines, with an outline beside your own section.
 - On UCAM and eLMS, your own courses show their section, class times, room, and next class, in every display mode. Select a room in the card to copy it.
+
+### Exams and your calendar
+
+- On UIU’s exam site, **Save to UIU Course Decoder** keeps your exams in the extension with their dates, times, and your own room. The list is deleted the day after your last exam. Your name, ID, and password are never saved.
+- On an exam day, Today and the timetable show your exams and rooms instead of classes, and Home names the next one.
+- Your saved exam dates, times, and rooms also show on UCAM, eLMS, and exam routines in Google Sheets.
+- **Add to my calendar** makes a calendar file with your classes, exams, and academic dates, with reminders for exams and deadlines. A guide shows how to add it to Google, Apple, Outlook, and Samsung calendars.
+
+### Your program by trimester
+
+- **Course catalog → By program** lists a program’s courses by trimester with their credits, then its electives. Programs without a published plan are listed by category.
+- Courses say whether they are in the department’s newest list of offered courses, and you can show only those. **Plan next** points out a planned course that is not in the list.
+- Course details name the course’s place in your program and the other programs that use it.
+
+### Your record and what to take next
+
+- **My record** loads your results from UCAM’s Course History page and shows what is done, running, failed, or dropped, with your completed credits. Your results stay on your device, and you can delete them in Settings.
+- **Missing courses by trimester** lists the courses of your program up to your current trimester that you have not done yet. You can also tick courses as done by hand.
+- Search results, course details, the roadmap, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
+- **Plan next** suggests courses you can take and points out a planned course with a missing prerequisite.
+
+### Backup
+
+- **Settings → Backup and restore** saves your courses, plan, exams, edits, and settings as a file, and restores them on another computer. Your results are only included if you tick the box.
 
 ### Quick lookup
 
@@ -19,17 +47,25 @@
 
 ### Automatic course data updates
 
-- Course data and the academic calendar now update by themselves: the extension checks GitHub when the browser starts and every 12 hours, downloads a file only when it changed, and checks it before use. Your own courses and edits stay on top.
+- Course data and the academic calendar now update by themselves: the extension checks GitHub when the browser starts and every 12 hours, downloads a file only when it changed, and checks it before use. Your own courses and edits stay on top. If a new prerequisite and one of your own would lead in a circle, the shared ones are used and Home tells you.
 - Home shows a message when an update changes the prerequisites, credits, or exam slot of a course in **My courses** or a date in the academic calendar, and for announcements. The toolbar icon shows a dot until you have seen it.
 - **Settings → Course data** shows the last check and the last update, with **Check now**, **See what changed**, and **Undo**.
 - The catalog is now kept as one file per department and one per program, with [readable pages](catalog/README.md) that show each program’s courses by trimester and category and what is offered.
 - Added INT 4399, the internship or project course of the BBA program.
+- Shortened the prerequisite notes of 44 courses to what a student needs. Remarks about mistakes in UIU’s documents are on the program pages now.
+
+### Fixes
+
+- **Add a course** no longer replaces a course that is already in the catalog. It offers to open that course, or Trash, instead.
+- Switching the decoder off on a website that a wider entry such as `*.uiu.ac.bd` keeps on now says so and opens Settings.
+- Switching the decoder off puts back the hints a page shows on its own course codes.
 
 ### Under the hood
 
+- Chrome, Edge, Brave, and Opera need version 123 of Chromium or newer.
 - Rebuilt the extension code as small ES modules for the popup, the page scripts, and the background, with shared logic and tests in one place. Settings, saved courses, class details, and catalog edits carry over when you update from v2.2.0.
-- Removed the Markdown export of the exam routine and the exam slot times in Settings. An exam clash is now two exams on the same day in the same slot. Your real dates, times, and rooms are on UIU’s exam site.
-- Two new permissions without an install warning: `alarms` for the update check and `contextMenus` for the right-click entry.
+- Removed the Markdown export of the exam routine and the exam slot times in Settings. An exam clash is now two exams on the same day in the same slot. Your real dates, times, and rooms come from UIU’s exam site.
+- Two new permissions without an install warning: `alarms` for the update check and `contextMenus` for the right-click entry. `notifications` is optional and asked for only when you turn on the evening reminder.
 
 ## [v2.2.0](https://github.com/litch07/uiu-course-decoder/releases/tag/v2.2.0)
 

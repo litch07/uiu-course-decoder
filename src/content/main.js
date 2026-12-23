@@ -1,14 +1,16 @@
 // Page script entry: reads settings, decorates the page and keeps it up to date.
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { cleanRecords } from "../shared/course-records.js";
+import { currentExams } from "../shared/exam-records.js";
 import { cleanProfile } from "../shared/programs.js";
+import { cleanAcademicRecord } from "../shared/record.js";
 import { isHostEnabled } from "../shared/sites.js";
 import { KEYS } from "../shared/storage.js";
-import { isUcamHome } from "../shared/ucam-page.js";
+import { isCourseHistory, isPreAdvising, isUcamHome } from "../shared/ucam-page.js";
 import {
   isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
 } from "./decorate.js";
-import { hasCourses, setAliases, setCourses, settings } from "./state.js";
+import { hasCourses, setAcademicRecord, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
 import { addCaptureButton, removeCaptureButton } from "./ucam-capture.js";
 
@@ -119,6 +121,8 @@ function processQueue() {
   }
   for (const table of tables) refreshInlineTitles(table);
   queued.clear();
+  // Taking a course on the Pre Advising page redraws its table without a reload.
+  if (isPreAdvising(location.href)) showCaptureButton();
 }
 
 function queue(node) {
@@ -189,15 +193,18 @@ function applySettings(data) {
   settings.showExamInfo = !!data[KEYS.showExamInfo];
   settings.showPrerequisites = !!data[KEYS.showPrerequisites];
   settings.showSectionClassroom = data[KEYS.showSectionClassroom] !== false;
+  settings.markMyCourses = data[KEYS.markMyCourses] !== false;
   settings.program = cleanProfile(data[KEYS.studentProfile]).program;
+  setAcademicRecord(cleanAcademicRecord(data[KEYS.academicRecord]));
   applyClasses(data);
 }
 
-/** My courses and the academic calendar of their trimester. */
+/** My courses, saved exams and the academic calendar of their trimester. */
 function applyClasses(data) {
   const records = cleanRecords(data[KEYS.courseRecords]);
   settings.records = records.courses;
-  settings.calendar = pickCalendar(cleanCalendars(data[KEYS.academicCalendars]), records.term);
+  settings.exams = currentExams(data[KEYS.examRecords]);
+  settings.calendar = pickCalendar(cleanCalendars(data[KEYS.academicCalendars]), records.term, cleanProfile(data[KEYS.studentProfile]).program);
 }
 
 function decorateAll() {
@@ -216,7 +223,8 @@ function refreshAll() {
 }
 
 const WATCHED = [KEYS.courses, KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites, KEYS.theme,
-  KEYS.courseRecords, KEYS.academicCalendars, KEYS.showSectionClassroom, KEYS.studentProfile];
+  KEYS.courseRecords, KEYS.examRecords, KEYS.academicCalendars, KEYS.showSectionClassroom, KEYS.markMyCourses, KEYS.studentProfile,
+  KEYS.academicRecord];
 
 async function onStorageChange(changes, area) {
   if (area !== "local" || !chrome.runtime?.id) return;
@@ -240,10 +248,13 @@ async function onStorageChange(changes, area) {
   if (changes[KEYS.showExamInfo]) { settings.showExamInfo = !!value(KEYS.showExamInfo); refresh = true; }
   if (changes[KEYS.showPrerequisites]) { settings.showPrerequisites = !!value(KEYS.showPrerequisites); refresh = true; }
   if (changes[KEYS.showSectionClassroom]) { settings.showSectionClassroom = value(KEYS.showSectionClassroom) !== false; refresh = true; }
-  if (changes[KEYS.courseRecords] || changes[KEYS.academicCalendars]) {
-    try { applyClasses(await chrome.storage.local.get([KEYS.courseRecords, KEYS.academicCalendars])); } catch { return; } // extension reloaded
+  if (changes[KEYS.markMyCourses]) { settings.markMyCourses = value(KEYS.markMyCourses) !== false; refresh = true; }
+  const classKeys = [KEYS.courseRecords, KEYS.examRecords, KEYS.academicCalendars, KEYS.studentProfile];
+  if (classKeys.some(key => changes[key])) {
+    try { applyClasses(await chrome.storage.local.get(classKeys)); } catch { return; } // extension reloaded
     refresh = true;
   }
+  if (changes[KEYS.academicRecord]) { setAcademicRecord(cleanAcademicRecord(value(KEYS.academicRecord))); refresh = true; }
   if (changes[KEYS.studentProfile]) { settings.program = cleanProfile(value(KEYS.studentProfile)).program; refresh = true; }
 
   if (!settings.enabled) return;
@@ -252,7 +263,8 @@ async function onStorageChange(changes, area) {
 }
 
 function showCaptureButton() {
-  if (settings.enabled && window === window.top && isUcamHome(location.href)) addCaptureButton();
+  const page = isUcamHome(location.href) ? "classes" : isPreAdvising(location.href) ? "plan" : isCourseHistory(location.href) ? "results" : "";
+  if (settings.enabled && window === window.top && page) addCaptureButton(page);
   else removeCaptureButton();
 }
 

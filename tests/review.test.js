@@ -48,14 +48,13 @@ test("blocks an import that creates a prerequisite cycle", () => {
   assert.equal(diff.blocked, true);
   assert.deepEqual(diff.toAdd, []);
   assert.deepEqual(diff.toUpdate, []);
-  assert.ok(diff.errors.some(error => /cycle/i.test(error.reason)));
+  assert.deepEqual(diff.errors, [{ code: "CSE 1111", reason: "These prerequisites go in a circle: CSE 1111 needs CSE 2215, which needs CSE 1111." }]);
 });
 
 test("lists what a shared catalog update adds, changes and removes", () => {
-  const bundled = { "CSE 1111": current["CSE 1111"] };
-  const previous = { "CSE 9001": { name: "Old elective" } };
+  const previous = { "CSE 1111": current["CSE 1111"], "CSE 9001": { name: "Old elective" } };
   const next = { "CSE 1111": { ...current["CSE 1111"], examDay: "Day 5" }, "CSE 9002": { name: "New elective" } };
-  const diff = updateDiff(bundled, previous, next);
+  const diff = updateDiff(previous, next);
   assert.deepEqual(diff.toAdd.map(item => item.code), ["CSE 9002"]);
   assert.deepEqual(diff.toUpdate.map(item => item.code), ["CSE 1111"]);
   assert.deepEqual(diff.toRemove.map(item => item.code), ["CSE 9001"]);
@@ -64,8 +63,7 @@ test("lists what a shared catalog update adds, changes and removes", () => {
 
 test("a reset undoes edits to shared courses and restores removed ones", () => {
   const layers = {
-    bundled: current,
-    remote: {},
+    shared: current,
     user: {
       "CSE 1111": { ...current["CSE 1111"], examDay: "Day 6" },
       "CSE 7777": { name: "My own course" }

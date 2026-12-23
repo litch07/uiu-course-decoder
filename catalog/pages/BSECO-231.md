@@ -28,12 +28,12 @@ UIU has published no trimester plan for this program.
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
 | BUS 1102 | Introduction to Business | 3 |  | Listed |
-| CST 1206 | Computer Applications | 3 | Spring 2027 exam template lists this course on Day 4 in all three time slots. | Listed |
+| CST 1206 | Computer Applications | 3 |  | Listed |
 | ECO 1303 | Mathematics for Business and Economics I | 3 |  | Listed |
 | ECO 1334 | Statistics for Business and Economics I | 3 | ECO 1303 | Listed |
 | BUS 2112 | Business Communication | 3 | ENG 1013 | Listed |
 | ENG 1011 | English I | 3 |  | Listed |
-| ENG 1013 | English II | 3 | ENG 1011. Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011. | Listed |
+| ENG 1013 | English II | 3 | ENG 1011 | Listed |
 | BDS 1201 | History of the Emergence of Bangladesh | 2 |  | Listed |
 | ECO 3360 | Socioeconomic Profiles of Bangladesh | 3 | ECO 2314, ECO 2315 | Listed |
 
@@ -62,7 +62,7 @@ UIU has published no trimester plan for this program.
 | FLN 1101 | Introduction to a Foreign Language | 3 |  | Not listed |
 | SWL 4101 | Software and Law | 3 |  | Not listed |
 | BHV 2101 | Introduction to Behavioral Science | 3 |  | Not listed |
-| MKT 4313 | Digital Marketing | 3 | MGT 3225, MKT 3336. Default: BBA course summary (MKT 3336, MGT 3225). BSDS 233 course plan lists no prerequisite for its humanities option; verify with the department. | Not listed |
+| MKT 4313 | Digital Marketing | 3 | MGT 3225, MKT 3336 | Not listed |
 | MKT 4319 | Selling & Sales Management | 3 | MKT 3336 | Not listed |
 | ACN 4351 | Advanced Taxation | 3 | ACN 4135 | Not listed |
 | ACN 4350 | Sustainability Accounting: Theory and Practice | 3 | ACN 4237 | Not listed |
@@ -189,10 +189,20 @@ From the Spring 2021 to Fall 2022 curriculum, taught together with the newer cou
 
 | Code | Course | Credits | Prerequisites | Spring 2027 |
 | --- | --- | --- | --- | --- |
-| ECO 2301 | Intermediate Microeconomic Theory I | 3 | Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula. | Listed |
-| ECO 2304 | Intermediate Microeconomics | 3 | Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula. | Listed |
-| ECO 2302 | Intermediate Macroeconomic Theory I | 3 | Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula. | Listed |
-| ECO 2305 | Intermediate Macroeconomics | 3 | Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula. | Listed |
+| ECO 2301 | Intermediate Microeconomic Theory I | 3 | Older BSECO course (Spring 2021 to Fall 2022 curriculum). | Listed |
+| ECO 2304 | Intermediate Microeconomics | 3 | Older BSECO course (Spring 2021 to Fall 2022 curriculum). | Listed |
+| ECO 2302 | Intermediate Macroeconomic Theory I | 3 | Older BSECO course (Spring 2021 to Fall 2022 curriculum). | Listed |
+| ECO 2305 | Intermediate Macroeconomics | 3 | Older BSECO course (Spring 2021 to Fall 2022 curriculum). | Listed |
+
+## Remarks on UIU's documents
+
+- CST 1206: Spring 2027 exam template lists this course on Day 4 in all three time slots.
+- ECO 2301: Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula.
+- ECO 2302: Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula.
+- ECO 2304: Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula.
+- ECO 2305: Older BSECO code (Spring 2021 to Fall 2022 curriculum). Offered and examined together with ECO 2316/ECO 2319 in Spring 2027; prerequisites not published for the current curricula.
+- ENG 1013: Curriculum course sequence prints "ENG 1101"; the course contents and the web course description say ENG 1011.
+- MKT 4313: Default: BBA course summary (MKT 3336, MGT 3225). BSDS 233 course plan lists no prerequisite for its humanities option; verify with the department.
 
 ## To check
 

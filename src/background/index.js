@@ -3,10 +3,13 @@ import { createCatalogService } from "./catalog-service.js";
 import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-scripts.js";
 import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { migrate } from "./migrate.js";
-import { banner, cleanNotice } from "../shared/data-feed.js";
+import { listenForClicks, REMINDER_ALARM, runReminder } from "./reminder.js";
+import { banner, CATALOG_FILE, cleanNotice, META_FILE } from "../shared/data-feed.js";
+import { cleanExams, examsOver } from "../shared/exam-records.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
 import { KEYS, LOOKUP_KEY, MESSAGES } from "../shared/storage.js";
+import { cleanReminder } from "../shared/tomorrow.js";
 
 const UPDATE_ALARM = "data-updates";
 const DECODE_MENU = "decode-selection";
@@ -18,10 +21,10 @@ const storage = {
   remove: keys => chrome.storage.local.remove(keys)
 };
 
-async function loadBundled() {
-  const response = await fetch(chrome.runtime.getURL("courses.json"));
-  if (!response.ok) throw new Error("Could not read the bundled catalog (HTTP " + response.status + ")");
-  return response.json();
+async function readPackaged(path) {
+  const response = await fetch(chrome.runtime.getURL(path));
+  if (!response.ok) throw new Error("Could not read " + path + " (HTTP " + response.status + ")");
+  return response.text();
 }
 
 /** The version in the address keeps GitHub's cache from answering with an older copy of the file. */
@@ -32,8 +35,8 @@ async function fetchBytes(path, version) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-const catalog = createCatalogService({ storage, loadBundled });
-const updates = createDataUpdates({ storage, catalog, fetchBytes });
+const catalog = createCatalogService({ storage, loadBundled: async () => JSON.parse(await readPackaged(CATALOG_FILE)) });
+const updates = createDataUpdates({ storage, catalog, loadPackagedList: () => readPackaged(META_FILE), fetchBytes });
 
 /** A dot on the toolbar icon while a captured schedule waits for review or the Home banner has something new. */
 async function showBadge() {
@@ -44,13 +47,21 @@ async function showBadge() {
   await chrome.action.setBadgeText({ text: unseen ? "•" : "" });
 }
 
-async function checkForUpdates() {
-  await updates.check();
+/** Saved exams are deleted the day after the last one. */
+async function forgetOldExams() {
+  const { [KEYS.examRecords]: exams } = await storage.get(KEYS.examRecords);
+  if (exams && examsOver(cleanExams(exams))) await storage.remove(KEYS.examRecords);
+}
+
+async function checkForUpdates(options) {
+  await forgetOldExams();
+  await updates.check(options);
   await showBadge();
 }
 
 async function prepare() {
   await migrate(storage).catch(error => console.error("[CourseDecoder] Could not move data from the older version:", error));
+  await updates.usePackaged().catch(error => console.error("[CourseDecoder] Could not use the data in the package:", error));
   await catalog.rebuild();
 }
 
@@ -80,16 +91,22 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (Object.keys(defaults).length) await storage.set(defaults);
   await syncRegistration();
   await injectIntoOpenTabs(defaults[KEYS.allowedSites] || stored[KEYS.allowedSites]);
+  await runReminder(storage);
   await checkForUpdates();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await prepare();
   await syncRegistration();
+  await runReminder(storage);
   await checkForUpdates();
 });
 
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === UPDATE_ALARM) checkForUpdates(); });
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === UPDATE_ALARM) checkForUpdates();
+  if (alarm.name === REMINDER_ALARM) runReminder(storage);
+});
+listenForClicks();
 
 // Creating an alarm again would restart its countdown, so only a missing one is created.
 chrome.alarms.get(UPDATE_ALARM).then(alarm => {
@@ -99,6 +116,10 @@ chrome.alarms.get(UPDATE_ALARM).then(alarm => {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === MESSAGES.enableTab && Number.isInteger(message.tabId)) {
     syncRegistration().then(() => injectIntoTab(message.tabId)).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (message?.type === MESSAGES.openCalendarGuide) {
+    chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#calendar-guide") }).then(() => sendResponse({ ok: true }));
     return true;
   }
   const service = [catalog, updates].find(item => item.handles(message?.type));
@@ -115,16 +136,28 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes[KEYS.allowedSites]) syncRegistration();
   if (changes[KEYS.updateNotice] || changes[KEYS.pendingImport]) showBadge();
+  const reminder = changes[KEYS.eveningReminder];
+  if (reminder) {
+    const [before, after] = [cleanReminder(reminder.oldValue), cleanReminder(reminder.newValue)];
+    if (before.on !== after.on || before.time !== after.time) runReminder(storage);
+  }
   // Graduate programs follow another academic calendar.
   const audience = value => calendarAudience(cleanProfile(value).program);
   const profile = changes[KEYS.studentProfile];
-  if (profile && audience(profile.oldValue) !== audience(profile.newValue)) checkForUpdates();
+  if (profile && audience(profile.oldValue) !== audience(profile.newValue)) checkForUpdates({ again: true });
 });
 
-chrome.permissions.onRemoved?.addListener(() => syncRegistration());
+chrome.permissions.onRemoved?.addListener(async ({ permissions = [] }) => {
+  if (permissions.includes("notifications")) {
+    const { [KEYS.eveningReminder]: reminder } = await storage.get(KEYS.eveningReminder);
+    await storage.set({ [KEYS.eveningReminder]: { ...cleanReminder(reminder), on: false } });
+  }
+  await syncRegistration();
+});
 
 // Access granted from the browser's own site settings also enables the site here.
 chrome.permissions.onAdded.addListener(async ({ origins = [] }) => {
+  listenForClicks();
   const { [KEYS.allowedSites]: sites = [] } = await storage.get(KEYS.allowedSites);
   const added = origins.map(hostFromOrigin).filter(host => host && (host.startsWith("*.") || !host.includes("*")) && !sites.includes(host));
   const next = [...sites, ...new Set(added)];

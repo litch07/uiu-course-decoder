@@ -117,8 +117,9 @@
           <div class="manual-split">
             <div>
               <h3>See your timetable</h3>
-              <p>Home shows your next class and its room. In <strong>My courses</strong>, select <strong>Timetable</strong> to see any week. Holidays, exam weeks, and make-up days follow UIU’s academic calendar, and the dates that are coming up are listed below. UIU can change them, so check its website before an important date.</p>
-              <p>Select the button in the corner to open the full week in a browser tab.</p>
+              <p>Home shows your next class, and a <strong>Tomorrow</strong> card with your first class, exams, holidays, and deadlines. In <strong>My courses</strong>, select <strong>Timetable</strong> to see any week. Holidays, exam weeks, and make-up days follow UIU’s academic calendar, and the dates that are coming up are listed below. UIU can change them, so check its website before an important date.</p>
+              <p>Select the button in the corner to open the full week in a browser tab, or <strong>Save as image</strong> to keep your week on your lock screen.</p>
+              <p>For one notification each evening about tomorrow, turn on <strong>Settings → Evening reminder</strong> and choose a time. The browser must be running at that time.</p>
             </div>
             <figure class="manual-shot">
               <a data-image-link href="assets/img/extension/light/timetable.png" aria-label="Open the timetable screenshot at full size">
@@ -194,6 +195,7 @@
             <details>
               <summary>See your section and room on UCAM and eLMS</summary>
               <p>The courses in <strong>My courses</strong> also show your section, class times, room, and next class. Select a room in the card to copy it. Turn off <strong>My section &amp; rooms</strong> on Home to hide these details, for example before you share your screen.</p>
+              <p>Your own courses are marked in teal, with an outline when the row also names your section. Exams you saved from UIU’s exam site show there too, with the exam room.</p>
               <p><a href="assets/img/extension/ucam/my-classes-card.png">View a course card with class details</a></p>
             </details>
             <details>
@@ -218,7 +220,8 @@
               <h2 id="lookup-title">Find a course and its prerequisites</h2>
               <ol class="manual-task">
                 <li>Type a code or name in the search box on Home and press <kbd>Enter</kbd>, or open <strong>Course catalog</strong> to browse all courses.</li>
-                <li>Check the course’s credits, exam information, and prerequisites.</li>
+                <li>Check the course’s credits, exam information, and prerequisites. With a program chosen, you also see its trimester in the plan and whether your department offers it.</li>
+                <li>To see a whole program, open <strong>Course catalog → By program</strong>. Courses are listed by trimester, then the electives. Turn on the switch below the program to show only offered courses.</li>
                 <li>Open <strong>Course roadmap</strong> to see what to take first and which courses it unlocks. The roadmap names the program it follows; change it in <strong>Settings → My program</strong>. Check the prerequisite notes and the curriculum that applies to you.</li>
               </ol>
               <p>Use <strong>Edit details</strong> to correct the record in your browser. To suggest a shared correction, see <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">the contribution guide</a>.</p>
@@ -240,8 +243,11 @@
               <h2 id="planning-title">Check exams and plan ahead</h2>
               <p><strong>My courses</strong> has two more tabs, next to <strong>This trimester</strong>.</p>
               <ul class="manual-task">
-                <li><strong>Exams</strong> lists the usual exam day and slot of your courses. For your real dates and rooms, select <strong>Open my exam routine</strong>, which opens UIU’s exam site.</li>
+                <li><strong>Exams</strong> keeps your real dates, times, and rooms. Select <strong>Open my exam routine</strong>, sign in on UIU’s exam site, and select <strong>Save to UIU Course Decoder</strong> above your routine. Until then you see the usual exam days and slots. Your name, ID, and password are not saved.</li>
+                <li><strong>Put it in your calendar.</strong> In <strong>Timetable</strong>, select <strong>Add to my calendar</strong> and choose classes, exams, or academic dates. A guide shows how to add the file to Google, Apple, Outlook, and Samsung calendars.</li>
                 <li><strong>Plan next</strong> is for the courses you want to take next. Add them to see the total credits and any exam clashes before you register.</li>
+                <li><strong>Load your plan from UCAM.</strong> Sign in to UCAM, open <strong>Pre Advising</strong>, and select <strong>Load into UIU Course Decoder</strong> above Taken Courses, or <strong>Load from UCAM</strong> in Plan next. You review the courses before they are saved.</li>
+                <li><strong>See what is missing.</strong> Open <strong>Course History</strong> in UCAM and select <strong>Load results into UIU Course Decoder</strong>. <strong>My record</strong> then shows your completed credits, the courses you have not done yet, and whether you can take a course. Your results stay on your device.</li>
                 <li><strong>Check exam notices.</strong> When a course adds another exam to a day, the confirmation lists the others. Two exams on the same day in the same slot are a clash, marked in red. Review the list before choosing <strong>Add anyway</strong>.</li>
               </ul>
               <p class="manual-note">Your plan is saved in this browser. Use UCAM for official registration.</p>
@@ -279,6 +285,10 @@
                 <p>Choose <strong>Export</strong> in the catalog. Select <strong>Full catalog</strong>, <strong>Current results</strong> when a search or filter is active, or <strong>My additions and edits</strong>. The resulting JSON can be imported again.</p>
               </details>
               <details>
+                <summary>Back up your data or move to another computer</summary>
+                <p>Open <strong>Settings → Backup and restore</strong> and select <strong>Save a backup</strong>. On the other computer, select <strong>Restore</strong>, choose the file, and check what it holds. Your results are only in the file if you tick <strong>Include my results</strong>.</p>
+              </details>
+              <details>
                 <summary>Move, restore, or delete a course</summary>
                 <p>Open a course, choose <strong>Move to Trash</strong>, and confirm. Use the notification’s <strong>Undo</strong>, or open <strong>Course catalog → menu → Trash</strong> to restore it.</p>
                 <p><strong>Delete permanently</strong> removes the trashed record and its local edits. A catalog reset can restore a shared course. To recover a deleted custom course, add it again or import an earlier export.</p>
@@ -312,6 +322,14 @@
               <p>Sign in to UCAM, open its home page, and wait until the Class Routine table shows. If the table is empty there, use the registration PDF.</p>
             </details>
             <details>
+              <summary>Load from UCAM finds no taken courses</summary>
+              <p>Open <strong>Pre Advising</strong> in UCAM and check that the Taken Courses table lists your courses. The page may be closed outside the pre-advising period.</p>
+            </details>
+            <details>
+              <summary>Load my results finds nothing</summary>
+              <p>Open <strong>Course History</strong> in UCAM and wait until the table with your grades shows, then load again.</p>
+            </details>
+            <details>
               <summary>My timetable shows no rooms or holidays</summary>
               <p>UCAM’s Class Routine has no rooms. Load the registration PDF or type them under <strong>Edit</strong>. Holidays appear once the calendar of your trimester has been published and added.</p>
             </details>
@@ -333,7 +351,7 @@
             </details>
             <details>
               <summary>No exam times are shown</summary>
-              <p>The catalog holds the usual exam day and slot, not clock times. Select <strong>Open my exam routine</strong> on the <strong>Exams</strong> tab for your real dates, times, and rooms.</p>
+              <p>The catalog holds the usual exam day and slot, not clock times. Select <strong>Open my exam routine</strong> on the <strong>Exams</strong> tab and save your real dates, times, and rooms.</p>
             </details>
           </div>
           <div class="manual-report">

@@ -2,12 +2,15 @@
 import { courseCode, normalizeCourse, ORIGIN_LABELS, prerequisiteGraph, sameCourse } from "../../shared/catalog.js";
 import { meetingLines } from "../../shared/course-records.js";
 import { examLabel, examNotice } from "../../shared/plan.js";
-import { guessProgram } from "../../shared/programs.js";
-import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
+import { listedElsewhere, offeringStatus, usedIn } from "../../shared/curriculum.js";
+import { guessProgram, PROGRAM_LABELS } from "../../shared/programs.js";
+import { attemptText } from "../../shared/record.js";
+import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
-import { $, plural, setIcon } from "../dom.js";
+import { plannedTerm } from "../../shared/term.js";
+import { $, h, plural, setIcon } from "../dom.js";
 import { back, go } from "../router.js";
-import { origin, send, state } from "../store.js";
+import { origin, send, state, statusOf } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
 import { LISTS, requestAdd, requestRemove } from "../ui/my-courses.js";
 import { showToast } from "../ui/toast.js";
@@ -85,6 +88,42 @@ function renderOverview(data) {
   $("#detailNoteText").textContent = data.prerequisiteNote;
 }
 
+/** The course in the student's program, whether the department offers it, and the other programs that use it. */
+function renderPrograms() {
+  const places = usedIn(state.programs, code);
+  const mine = places.find(item => item.program === state.profile.program);
+  $("#detailProgram").hidden = !mine;
+  if (mine) {
+    const offering = state.offerings[mine.program];
+    const status = offeringStatus(offering, code, plannedTerm(state.plan.term));
+    $("#detailProgramName").textContent = PROGRAM_LABELS[mine.program];
+    $("#detailPlace").textContent = mine.place;
+    $("#detailOffered").textContent = [status && status.text + ".", status?.note && status.note + ".",
+      listedElsewhere(state.programs[mine.program], offering, code)].filter(Boolean).join(" ");
+  }
+  const others = places.filter(item => item !== mine);
+  $("#detailUsedIn").hidden = !others.length;
+  $("#detailUsedInTitle").textContent = "Used in " + plural(others.length, mine ? "other program" : "program");
+  $("#detailUsedInList").replaceChildren(...others.map(({ program, place }) => h("li", {}, PROGRAM_LABELS[program], h("span", { text: place }))));
+}
+
+/** Whether the course is done or can be taken, and the button that marks it by hand when the results do not have it. */
+function renderRecord() {
+  const own = state.states[code];
+  const status = statusOf(code);
+  const attempts = own?.attempts ?? [];
+  $("#recordStatus").textContent = own?.marked ? "Done, marked by you"
+    : [status?.text ?? "Mark what you have done to see which courses you can take.", attempts.map(attemptText).join(" · ")].filter(Boolean).join("\n");
+  $("#recordStatusRow").dataset.kind = status?.kind ?? "";
+  $("#recordRow").hidden = attempts.length > 0;
+  $("#recordBtn").textContent = own?.marked ? "Not done" : "I have done it";
+}
+
+async function toggleDone() {
+  try { await send({ type: MESSAGES.markDone, code, done: !state.states[code]?.marked }); }
+  catch { showToast("Could not save. Try again.", "error"); }
+}
+
 /** One row of the lists card: whether the course is in the list, with an Add or Remove button. */
 function renderList(list, describe) {
   const added = LISTS[list].codes().includes(code);
@@ -151,6 +190,8 @@ function render() {
   badge.setAttribute("aria-label", "Course type: " + ORIGIN_LABELS[kind]);
   $("#detailsName").textContent = data.name || "Course Details & Routine";
   renderOverview(data);
+  renderPrograms();
+  renderRecord();
   renderLists();
   renderRoadmapLink();
   renderReport();
@@ -224,6 +265,7 @@ export const details = {
     saved = structuredClone(state.catalog[code] ?? null);
     setEditor(false);
     $("#detailNote").open = restored?.noteOpen ?? false;
+    $("#detailUsedIn").open = false;
     if (!state.catalog[code]) { back(); return; }
     render();
   },
@@ -255,12 +297,13 @@ export function setupDetails() {
   for (const list of ["mine", "draft"]) {
     $(`#${list}Btn`).addEventListener("click", () => (LISTS[list].codes().includes(code) ? requestRemove(code, list) : requestAdd(code, list)));
   }
+  $("#recordBtn").addEventListener("click", toggleDone);
   $("#mineEditBtn").addEventListener("click", () => go("course-edit", { code }));
 
   $("#openRoadmapBtn").addEventListener("click", () => go("roadmap", { code, guessFrom }));
   $("#reportBtn").addEventListener("click", () => {
     const kind = reportKind();
-    const baseline = kind === "update" ? sharedBaseline(code, state.layers.bundled, state.layers.remote) : null;
+    const baseline = kind === "update" ? state.layers.shared[code] : null;
     chrome.tabs.create({ url: reportUrl(buildCourseReport(kind, code, state.catalog[code], baseline)) });
   });
   $("#trashCourseBtn").addEventListener("click", moveToTrash);

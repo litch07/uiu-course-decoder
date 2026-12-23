@@ -1,7 +1,10 @@
 // Settings from storage and the lookups every part of the page script shares.
 import { cleanAliases } from "../shared/catalog.js";
 import { normalizeSection } from "../shared/course-records.js";
-import { pageClass } from "../shared/page-class.js";
+import { cleanExams, examOf } from "../shared/exam-records.js";
+import { eligibility } from "../shared/eligibility.js";
+import { namesSection, pageClass } from "../shared/page-class.js";
+import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
 
 export const PROCESSED_ATTR = "data-cce-done";
 export const ROUTINE_ORIGIN = "https://ucam.uiu.ac.bd";
@@ -17,19 +20,24 @@ export const settings = {
   showExamInfo: false,
   showPrerequisites: false,
   showSectionClassroom: true,
+  markMyCourses: true,
   program: "",
   records: {},
+  exams: cleanExams(),
   calendar: null,
   theme: "system"
 };
 
 let courses = {};
 let aliases = {};
+let academicRecord = cleanAcademicRecord();
+let studied = null; // { states, credits } of My record, worked out when first needed
 let compactIndex = new Map();
 const compact = code => code.replace(/\s+/g, "");
 
 /** Old three-digit codes lead to the course under its current code. A code in the catalog always comes first. */
 function buildIndex() {
+  studied = null;
   compactIndex = new Map([
     ...Object.entries(aliases).filter(([, code]) => Object.hasOwn(courses, code)).map(([old, code]) => [compact(old), code]),
     ...Object.keys(courses).map(code => [compact(code), code])
@@ -44,6 +52,21 @@ export function setCourses(value) {
 export function setAliases(value) {
   aliases = cleanAliases(value);
   buildIndex();
+}
+
+export function setAcademicRecord(record) {
+  academicRecord = record;
+  studied = null;
+}
+
+/** "Done", "You can take it." or what is missing, for UCAM and eLMS while prerequisites are shown. "" without My record. */
+export function recordStatus(course, doc) {
+  if (!settings.showPrerequisites || !hasRecord(academicRecord) || !isClassPage(doc.location)) return "";
+  if (!studied) {
+    const states = courseStates(academicRecord, courses, aliases);
+    studied = { states, credits: completedCredits(states) };
+  }
+  return eligibility(course.key, course, studied.states, studied.credits).text;
 }
 
 export const hasCourses = () => Object.keys(courses).length > 0;
@@ -102,17 +125,20 @@ export function sectionFromSuffix(suffix) {
 
 const SECTION_HEADING = /^sec(?:tion)?\.?$/i;
 
-/** The section in the "Section" column of a table row, or undefined. */
-export function sectionInRow(cell) {
+/** The text of the "Section" column in the row of a table cell, or undefined. */
+function sectionColumn(cell) {
   const row = cell?.closest("tr");
   const table = row?.closest("table");
   for (const heading of [...(table?.rows || [])].slice(0, 3)) {
     if (heading === row || heading.cells.length !== row.cells.length) continue;
     const index = [...heading.cells].findIndex(item => SECTION_HEADING.test(item.textContent.trim()));
-    if (index >= 0) return normalizeSection(row.cells[index].textContent) || undefined;
+    if (index >= 0) return row.cells[index].textContent.trim();
   }
   return undefined;
 }
+
+/** The section in the "Section" column of a table row, or undefined when it holds none or several. */
+export const sectionInRow = cell => normalizeSection(sectionColumn(cell)) || undefined;
 
 /** The student has this course in My courses with a section or class times. */
 export function hasClass(key) {
@@ -125,13 +151,31 @@ export function hasClass(key) {
  * data: the marker's data; cell: the table cell it is in, if any
  */
 export function sectionDetails(data, doc, cell) {
-  const host = doc.location?.hostname;
-  if (!settings.showSectionClassroom || (host !== "ucam.uiu.ac.bd" && host !== "elms.uiu.ac.bd")) return null;
+  const classPage = isClassPage(doc.location);
+  if (!settings.showSectionClassroom || (!classPage && !isPublishedSheet(doc.location))) return null;
   const section = sectionFromSuffix(data.cceSuffix) || sectionFromSuffix(data.cceAliasSuffix) || sectionInRow(cell);
-  return pageClass(settings.records[hasClass(data.cceKey) ? data.cceKey : data.cceAliasKey], section, new Date(), settings.calendar);
+  const own = pageClass(settings.records[hasClass(data.cceKey) ? data.cceKey : data.cceAliasKey], section, new Date(), settings.calendar, savedExam(data));
+  if (classPage || !own) return own;
+  // Exam routine sheets get the exam only. Class times and rooms stay on UCAM and eLMS.
+  return own.exam || own.yourSection ? { ...own, section: "", classes: [], next: "", soon: false, chip: "" } : null;
+}
+
+const savedExam = data => examOf(settings.exams, data.cceKey) ?? examOf(settings.exams, data.cceAliasKey);
+
+/** "section" when the page shows the student's own section of a course, "course" when only the course is known, or "". */
+export function ownCourse(data, cell) {
+  if (!settings.markMyCourses) return "";
+  const record = settings.records[data.cceKey] ?? settings.records[data.cceAliasKey];
+  const exam = savedExam(data);
+  if (!record && !exam) return "";
+  const shown = sectionFromSuffix(data.cceSuffix) || sectionFromSuffix(data.cceAliasSuffix) || sectionColumn(cell);
+  const same = namesSection(shown, record?.section || exam?.section);
+  return same === false ? "" : same ? "section" : "course";
 }
 
 // Page types with special handling.
+/** Pages of UIU itself, the only ones that show class times, rooms and My record. */
+const isClassPage = location => ["ucam.uiu.ac.bd", "elms.uiu.ac.bd"].includes(location?.hostname);
 export const isSheetsHome = location => location?.hostname === "docs.google.com" &&
   /^\/spreadsheets(?:\/u\/\d+)?\/?$/.test(location.pathname);
 export const isPublishedSheet = location => location?.origin === SHEET_ORIGIN &&

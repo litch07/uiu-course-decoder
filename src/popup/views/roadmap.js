@@ -4,6 +4,7 @@ import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { $, creditText, h, plural } from "../dom.js";
 import { go } from "../router.js";
 import { origin, state } from "../store.js";
+import { recordBadge } from "../ui/record-badge.js";
 import { curriculumFor } from "./details.js";
 
 let code = "";
@@ -18,7 +19,8 @@ function courseCard(target, graph, requirement, extra = "") {
     disabled: !course,
     onclick: () => go("details", { code: target, guessFrom })
   },
-    h("span", { class: "road-card-top" }, h("strong", { text: target }), h("span", { class: "road-credits", text: creditText(data?.credits) })),
+    h("span", { class: "road-card-top" }, h("strong", { text: target }), course ? recordBadge(target) : null,
+      h("span", { class: "road-credits", text: creditText(data?.credits) })),
     h("span", { class: "road-card-name", text: data?.name || target }),
     h("span", { class: "road-card-req", text: requirement + extra + (data?.prerequisiteNote ? " · Additional requirements" : "") }));
   return card;
@@ -71,7 +73,7 @@ function render() {
 
   // Notes: the course's own note, plus catalog problems along this roadmap.
   const reachable = new Set([code, ...chain.levels.flatMap(level => level.codes)]);
-  const issues = [...auditCatalog(state.catalog, graph.curriculum), ...overrideIssues(state.layers.bundled, state.layers.remote, state.layers.user)]
+  const issues = [...auditCatalog(state.catalog, graph.curriculum), ...overrideIssues(state.layers.shared, state.layers.user)]
     .filter(issue => reachable.has(issue.code)).map(issue => issue.message);
   const notes = [
     !state.profile.program && graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "",

@@ -40,18 +40,18 @@
 | PHR 1005L | Pharmacognosy & Natural Product Chemistry-I Laboratory | 1 |  |
 | PHR 1006 | Physiology-I | 3 |  |
 | PHR 1007 | Basic Anatomy | 2 |  |
-| PHR 1008 | Oral Assessment- I | 1 | The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
+| PHR 1008 | Oral Assessment- I | 1 | Check this prerequisite with your department. |
 |  | One course from General education, year 1 option | 3 |  |
 
 ### Semester 3 (22 credits)
 
 | Code | Course | Credits | Prerequisites |
 | --- | --- | --- | --- |
-| PHR 2001 | Physical Pharmacy-II | 3 | PHR 1004. The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
+| PHR 2001 | Physical Pharmacy-II | 3 | PHR 1004. Check this prerequisite with your department. |
 | PHR 2001L | Physical Pharmacy-II Laboratory | 1 |  |
-| PHR 2002 | Pharmacognosy & Natural Product Chemistry-II | 3 | PHR 1005. The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
+| PHR 2002 | Pharmacognosy & Natural Product Chemistry-II | 3 | PHR 1005. Check this prerequisite with your department. |
 | PHR 2002L | Pharmacognosy & Natural Product Chemistry-II Laboratory | 1 | PHR 1005L |
-| PHR 2003 | Physiology-II | 3 | PHR 1006. Missing from the theory list on the website; name and credits come from the semester plan. Prerequisite PHR 1006 inferred from the shifted row (see PHR 2001). |
+| PHR 2003 | Physiology-II | 3 | PHR 1006. Check this prerequisite with your department. |
 | PHR 2003L | Physiology-II Laboratory | 1 | PHR 1006L |
 | PHR 2004 | Pharmaceutical Microbiology-I | 3 |  |
 | PHR 2004L | Pharmaceutical Microbiology-I Laboratory | 1 |  |
@@ -147,12 +147,12 @@
 | PHR 1005L | Pharmacognosy & Natural Product Chemistry-I Laboratory | 1 |  |
 | PHR 1006 | Physiology-I | 3 |  |
 | PHR 1007 | Basic Anatomy | 2 |  |
-| PHR 1008 | Oral Assessment- I | 1 | The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
-| PHR 2001 | Physical Pharmacy-II | 3 | PHR 1004. The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
+| PHR 1008 | Oral Assessment- I | 1 | Check this prerequisite with your department. |
+| PHR 2001 | Physical Pharmacy-II | 3 | PHR 1004. Check this prerequisite with your department. |
 | PHR 2001L | Physical Pharmacy-II Laboratory | 1 |  |
-| PHR 2002 | Pharmacognosy & Natural Product Chemistry-II | 3 | PHR 1005. The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department. |
+| PHR 2002 | Pharmacognosy & Natural Product Chemistry-II | 3 | PHR 1005. Check this prerequisite with your department. |
 | PHR 2002L | Pharmacognosy & Natural Product Chemistry-II Laboratory | 1 | PHR 1005L |
-| PHR 2003 | Physiology-II | 3 | PHR 1006. Missing from the theory list on the website; name and credits come from the semester plan. Prerequisite PHR 1006 inferred from the shifted row (see PHR 2001). |
+| PHR 2003 | Physiology-II | 3 | PHR 1006. Check this prerequisite with your department. |
 | PHR 2003L | Physiology-II Laboratory | 1 | PHR 1006L |
 | PHR 2004 | Pharmaceutical Microbiology-I | 3 |  |
 | PHR 2004L | Pharmaceutical Microbiology-I Laboratory | 1 |  |
@@ -225,6 +225,13 @@ GED 1107H is only for students without HSC mathematics. PHR 4014 is non-credit h
 | --- | --- | --- | --- |
 | GED 1107H | Higher Mathematics | 3 | Mandatory only for students without mathematics at HSC level. |
 | PHR 4014 | Hospital Training |  | Non-credit, optional hospital training (one to three months). |
+
+## Remarks on UIU's documents
+
+- PHR 1008: The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department.
+- PHR 2001: The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department.
+- PHR 2002: The website shows these prerequisites shifted by one row (PHR 1008: PHR 1004; PHR 2001: PHR 1005; PHR 2002: PHR 1006) because Physiology-II (PHR 2003) is missing from its theory list. Corrected here; verify with the department.
+- PHR 2003: Missing from the theory list on the website; name and credits come from the semester plan. Prerequisite PHR 1006 inferred from the shifted row (see PHR 2001).
 
 ## To check
 

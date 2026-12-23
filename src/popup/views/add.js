@@ -1,6 +1,6 @@
 // Add courses: one course by form, or many from JSON (pasted or uploaded).
 import { courseCode, isCourseCode, normalizeCourse, parseJson } from "../../shared/catalog.js";
-import { buildCourseReport, reportUrl, sharedBaseline } from "../../shared/report.js";
+import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { importDiff } from "../../shared/review.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, $$, arrowKeys, creditText, h, icon, pickFile, plural } from "../dom.js";
@@ -22,7 +22,7 @@ function message(element, type, text) {
 /* Tabs */
 
 function selectTab(tab, focus = false) {
-  for (const button of $$('.tabs [role="tab"]')) {
+  for (const button of $$('[data-view="add"] [role="tab"]')) {
     const selected = button === tab;
     button.setAttribute("aria-selected", String(selected));
     button.tabIndex = selected ? 0 : -1;
@@ -58,14 +58,26 @@ function invalid(input, text) {
   message($("#singleMsg"), "error", text);
 }
 
+/** A course that is already there is opened, not replaced. Returns false when the code in the form is new. */
+function showExisting() {
+  const code = courseCode($("#newCode").value);
+  const trashed = state.layers.trash.includes(code);
+  if (!trashed && !Object.hasOwn(state.catalog, code)) return false;
+  message($("#singleMsg"), "", trashed ? code + " is in Trash. " : code + " is already in your catalog. ");
+  $("#singleMsg").append(h("button", { type: "button", class: "link-btn", text: trashed ? "Open Trash" : "Open it to edit",
+    onclick: () => trashed ? go("catalog", { trash: true, query: code }) : go("details", { code }) }));
+  return true;
+}
+
 async function addSingle(event) {
   event.preventDefault();
   for (const input of $$("#singleForm .input")) input.removeAttribute("aria-invalid");
+  if (showExisting()) return $("#newCode").focus();
   const rawCode = $("#newCode").value.trim();
   const name = $("#newName").value.trim();
   const rawCredits = $("#newCredits").value.trim();
   const credits = rawCredits ? Number(rawCredits) : null;
-  if (rawCredits && (!Number.isFinite(credits) || credits <= 0)) return invalid($("#newCredits"), "Credits must be a finite positive number.");
+  if (!$("#newCredits").checkValidity() || credits === 0) return invalid($("#newCredits"), "Credits must be between 0.5 and 15, in steps of 0.5.");
   if (!rawCode && !name) return invalid($("#newCode"), "Course code and course title are required.");
   if (!rawCode || !isCourseCode(rawCode)) return invalid($("#newCode"), "Enter the course code, for example CSE 1111.");
   if (!name) return invalid($("#newName"), "Enter the full course name, for example Structured Programming Language.");
@@ -244,13 +256,13 @@ export const add = {
     $("#singleForm").hidden = false;
     $("#singleSuccess").hidden = true;
     selectTab($(params.tab === "import" ? "#tabImport" : "#tabSingle"));
-    setSource(source());
+    setSource(params.tab === "import" ? "file" : source());
   },
   save: () => ({ kept: true })
 };
 
 export function setupAdd() {
-  const tabs = $(".tabs");
+  const tabs = $('[data-view="add"] .tabs');
   tabs.addEventListener("click", event => { const tab = event.target.closest('[role="tab"]'); if (tab) selectTab(tab); });
   arrowKeys(tabs, '[role="tab"]', tab => selectTab(tab));
 
@@ -260,7 +272,9 @@ export function setupAdd() {
     const at = input.selectionStart;
     input.value = input.value.toUpperCase();
     input.setSelectionRange(at, at);
+    message($("#singleMsg"), "", "");
   });
+  $("#newCode").addEventListener("change", showExisting);
   $("#singleClearBtn").addEventListener("click", () => { resetSingle(); $("#newCode").focus(); });
   $("#newMoreToggle").addEventListener("click", () => setMore($("#newMore").hidden));
   for (const radio of $$('input[name="newExamMode"]')) radio.addEventListener("change", syncExamMode);
@@ -279,7 +293,7 @@ export function setupAdd() {
   $("#addedContributeDismiss").addEventListener("click", () => { $("#addedContribute").hidden = true; });
   $("#addedContributeBtn").addEventListener("click", () => {
     const kind = origin(lastAdded) === "custom" ? "addition" : "update";
-    const baseline = kind === "update" ? sharedBaseline(lastAdded, state.layers.bundled, state.layers.remote) : null;
+    const baseline = kind === "update" ? state.layers.shared[lastAdded] : null;
     chrome.tabs.create({ url: reportUrl(buildCourseReport(kind, lastAdded, state.catalog[lastAdded], baseline)) });
   });
 
@@ -306,7 +320,7 @@ export function setupAdd() {
   });
 
   const zone = $("#dropZone");
-  $("#chooseFileBtn").addEventListener("click", () => pickFile($("#fileInput"), "add"));
+  $("#chooseFileBtn").addEventListener("click", () => pickFile($("#fileInput"), "add/import"));
   $("#fileInput").addEventListener("change", event => loadFile(event.target.files[0]));
   zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("is-over"); });
   zone.addEventListener("dragleave", () => zone.classList.remove("is-over"));
