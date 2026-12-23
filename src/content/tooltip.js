@@ -1,10 +1,10 @@
 // The course card shown on hover, focus or tap, including attendance charts and the
 // UCAM exam routine, whose Google Sheet frame hands the card to the UCAM page.
-import { roomLabel } from "../shared/course-records.js";
+import { roomLabel, sectionFromSuffix } from "../shared/course-records.js";
 import { inlineCardDetails, processNode, refreshInlineTitles } from "./decorate.js";
 import {
   ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, recordStatus, resolve,
-  sectionDetails, sectionFromSuffix, sectionInRow, settings
+  sectionDetails, sectionInRow, settings
 } from "./state.js";
 
 const TARGETS = '.cce-tooltip-wrap, .cce-highlight, .cce-inline[data-cce-inline-details="1"]';

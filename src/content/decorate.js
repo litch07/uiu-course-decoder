@@ -1,10 +1,10 @@
 // Finds course codes in page text and wraps them for Highlight, Tooltip or Inline mode.
-import { roomLabel } from "../shared/course-records.js";
+import { roomLabel, SECTION_SUFFIX, sectionFromSuffix } from "../shared/course-records.js";
 import { roomOn } from "../shared/page-class.js";
 import { parseTimeRange, parseWeekday } from "../shared/time.js";
 import {
   INTERACTIVE, PROCESSED_ATTR, codeMatcher, courseDetails, hasCourses, isExamTableCell, isSheetContext,
-  isSheetsEditor, isSheetsHome, ownCourse, resolve, sectionDetails, sectionFromSuffix, settings
+  isSheetsEditor, isSheetsHome, ownCourse, resolve, sectionDetails, settings
 } from "./state.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -14,7 +14,6 @@ const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "
   "KBD", "SAMP", "MATH", "CANVAS", "IFRAME", "OBJECT", "EMBED", "HEAD", "META", "LINK", "TITLE"]);
 /** Labels this script adds beside codes. They are never decorated themselves. */
 const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note, .cce-alerts, .cce-alert-list";
-const SUFFIX = /^\s*\([A-Z0-9]{1,5}\)/i;
 
 export function shouldSkipElement(element) {
   if (!element || element.nodeType !== Node.ELEMENT_NODE) return false;
@@ -260,7 +259,7 @@ function coursePresentations(textNode) {
     // eLMS titles can pair a catalog code with an older code that is not in the catalog.
     const legacyPair = !next && parent.ownerDocument.location?.hostname === "elms.uiu.ac.bd"
       ? original.slice(item.end).match(/^\s*\/\s*([A-Z]{2,5}\s*\d{3,4}[A-Z]?)\s*(\([A-Z0-9]{1,5}\))/i) : null;
-    const aliasSuffix = next ? original.slice(matches[i + 1].end).match(SUFFIX)?.[0]
+    const aliasSuffix = next ? original.slice(matches[i + 1].end).match(SECTION_SUFFIX)?.[0]
       : legacyPair && !resolve(legacyPair[1]) ? legacyPair[2] : undefined;
     const escapedName = normalize(item.course.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const namePresent = new RegExp("(^|[^a-z0-9])" + escapedName + "($|[^a-z0-9])", "i").test(normalize(original));
@@ -385,7 +384,7 @@ export function processTextNode(textNode) {
     const course = resolve(match[0]);
     if (!course) continue;
     replaced = true;
-    const suffix = source.slice(match.index + match[0].length).match(SUFFIX)?.[0];
+    const suffix = source.slice(match.index + match[0].length).match(SECTION_SUFFIX)?.[0];
 
     if (label.truncated) {
       // The visible label is cut short, so the whole label becomes the marker.

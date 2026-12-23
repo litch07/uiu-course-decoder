@@ -1,6 +1,6 @@
 // Settings from storage and the lookups every part of the page script shares.
 import { cleanAliases } from "../shared/catalog.js";
-import { normalizeSection } from "../shared/course-records.js";
+import { normalizeSection, realSection, sectionFromSuffix } from "../shared/course-records.js";
 import { cleanExams, examOf, examText } from "../shared/exam-records.js";
 import { eligibility } from "../shared/eligibility.js";
 import { namesSection, pageClass } from "../shared/page-class.js";
@@ -136,12 +136,6 @@ export function courseDetails(course, data, cell) {
   return details;
 }
 
-/** "(B2)" -> "B2" */
-export function sectionFromSuffix(suffix) {
-  return typeof suffix === "string"
-    ? suffix.trim().match(/^\(([A-Z]{1,2}\d{0,3}|\d{1,5})\)$/i)?.[1].toUpperCase() : undefined;
-}
-
 const SECTION_HEADING = /^sec(?:tion)?\.?$/i;
 
 /** The text of the "Section" column in the row of a table cell, or undefined. */
@@ -188,7 +182,7 @@ export function ownCourse(data, cell) {
   const record = settings.records[data.cceKey] ?? settings.records[data.cceAliasKey];
   const exam = savedExam(data);
   if (!record && !exam) return "";
-  const same = namesSection(shownSection(data, cell), record?.section || exam?.section);
+  const same = namesSection(shownSection(data, cell), realSection(record) || exam?.section);
   return same === false ? "" : same ? "section" : "course";
 }
 

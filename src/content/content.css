@@ -167,10 +167,10 @@ svg .cce-highlight { background: none; }
 .cce-inline-title { font-weight: 600; margin-bottom: 3px; }
 .cce-inline-code { font-weight: 700; }
 .cce-inline-name { font-weight: 500; }
-.cce-inline-section { font-weight: 400; }
+.cce-inline-section { font-weight: 400; white-space: nowrap; }
 .cce-inline-row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 6.6em minmax(0, 1fr);
   gap: 8px;
   font-size: 0.88em;
   line-height: 1.45;

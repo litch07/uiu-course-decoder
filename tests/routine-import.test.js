@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanRecords, splitSection } from "../src/shared/course-records.js";
+import { cleanRecord, cleanRecords, realSection, SECTION_SUFFIX, sectionFromSuffix, splitSection } from "../src/shared/course-records.js";
 import { pdfLines } from "../src/shared/pdf-text.js";
 import { parseRegistration } from "../src/shared/registration-pdf.js";
 import { cleanRoutine, mergeRoutine, parseRoutine } from "../src/shared/routine-import.js";
@@ -14,6 +14,19 @@ test("a section can be a letter, a number or a project group", () => {
   assert.deepEqual(splitSection("262-070-J"), { section: "J", group: "262-070" });
   assert.deepEqual(splitSection(" b2 "), { section: "B2", group: "" });
   assert.deepEqual(splitSection("??"), { section: "", group: "" });
+});
+
+test("the brackets after a code on a page name the section, also of a project course", () => {
+  const after = text => { const [suffix] = text.match(SECTION_SUFFIX) ?? []; return [suffix, sectionFromSuffix(suffix)]; };
+  assert.deepEqual(after(" (263-101-B)"), [" (263-101-B)", "B"]);
+  assert.deepEqual(after(" (e) 08:30"), [" (e)", "E"]);
+  assert.deepEqual(after(" (Lab)"), [" (Lab)", undefined]);
+  assert.deepEqual([" (Networks)", " - (A)", " (A-F)", ""].map(text => after(text)[0]), [undefined, undefined, undefined, undefined]);
+  // The registration PDF prints "X" for a project course, which is not its section.
+  assert.equal(realSection(cleanRecord({ section: "X" })), "");
+  assert.equal(realSection(cleanRecord({ section: "X", group: "263-101" })), "X");
+  assert.equal(realSection(cleanRecord({ section: "X", meetings: [{ day: "Sat", start: 510, end: 590 }] })), "X");
+  assert.equal(realSection(undefined), "");
 });
 
 test("UCAM's class schedule text gives sections, groups and class times", () => {

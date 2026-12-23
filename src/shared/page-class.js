@@ -1,5 +1,5 @@
 // What UCAM and eLMS pages show about one of the student's own courses. Pure functions.
-import { meetingGroups, normalizeSection, recordRooms, roomLabel } from "./course-records.js";
+import { meetingGroups, normalizeSection, realSection, recordRooms, roomLabel } from "./course-records.js";
 import { examLabel } from "./exam-records.js";
 import { dateStamp, formatTimeRange } from "./time.js";
 import { nextClass, nextClassLabel } from "./timetable.js";
@@ -20,7 +20,7 @@ import { nextClass, nextClassLabel } from "./timetable.js";
  *   exam         "Mid-term on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 309" until the exam day is over, or ""
  */
 export function pageClass(record, pageSection = "", now = new Date(), calendar = null, exam = null) {
-  const saved = record?.section || exam?.section || "";
+  const saved = realSection(record) || exam?.section || "";
   const result = { section: pageSection || saved, yourSection: "", classes: [], next: "", soon: false, chip: "", exam: "" };
   if (pageSection && saved && pageSection !== saved) return { ...result, yourSection: saved };
 

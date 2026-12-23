@@ -87,6 +87,11 @@ test("pages: a saved exam is shown as an exam room, only for the student's secti
   assert.equal(pageClass(courses["CSE 3711"], "E", early, calendar, exams.exams[1]).exam, "Wed, 9 Dec, 9:00 – 11:00 AM · Exam room by student ID");
 });
 
+test("pages: a project course from the registration PDF is not taken for another section", () => {
+  assert.equal(pageClass(cleanRecord({ section: "X" }), "J").yourSection, "");
+  assert.equal(pageClass(cleanRecord({ section: "J", group: "262-070" }), "B").yourSection, "J");
+});
+
 test("pages: the section column of an exam routine", () => {
   assert.equal(namesSection("E", "E"), true);
   assert.equal(namesSection("A, B, E", "E"), true);

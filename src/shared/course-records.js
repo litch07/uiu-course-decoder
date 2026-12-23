@@ -25,6 +25,15 @@ export function splitSection(value) {
   return match ? { section: match[2].toUpperCase(), group: match[1] } : { section: normalizeSection(value) ?? "", group: "" };
 }
 
+/** The brackets a page prints after a code: "(E)", or "(262-070-J)" for project courses. */
+export const SECTION_SUFFIX = /^\s*\((?:\d{2,3}-\d{1,4}-)?[A-Z0-9]{1,5}\)/i;
+
+/** "(B2)" -> "B2", "(262-070-J)" -> "J". Undefined when the brackets hold something else, such as "(Lab)". */
+export const sectionFromSuffix = suffix => splitSection(String(suffix ?? "").match(/^\s*\((.*)\)\s*$/)?.[1]).section || undefined;
+
+/** The saved section, or "" for the "X" that the registration PDF prints for every project course. */
+export const realSection = record => record?.section === "X" && !record.group && !record.meetings.length ? "" : record?.section ?? "";
+
 function cleanMeeting(value) {
   const { day, start, end, room } = plainObject(value);
   const timed = Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end <= 24 * 60;
