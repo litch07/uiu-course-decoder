@@ -1,6 +1,6 @@
 // Timetable: a week of classes with holidays, exam weeks and make-up days, and the dates that are coming up.
 // The popup shows one day at a time. In a browser tab the whole week is shown as a grid.
-import { calendarVersion, dayInfo, dayNote, eventDates, isFullCalendar, upcomingEvents } from "../../shared/academic-calendar.js";
+import { calendarMissing, dayInfo, dayNote, eventDates, isFullCalendar, upcomingEvents } from "../../shared/academic-calendar.js";
 import { calendarAudience } from "../../shared/programs.js";
 import { termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from "../../shared/time.js";
@@ -8,6 +8,7 @@ import { classClashes, hasClassTimes, placeLabel, weekOf, withLanes } from "../.
 import { $, h, icon } from "../dom.js";
 import { current, go } from "../router.js";
 import { courseName, itemsOn, state } from "../store.js";
+import { renderChecks } from "../ui/update.js";
 
 const PIXELS_PER_MINUTE = 1.05;
 let day = "";
@@ -96,16 +97,15 @@ function renderGrid(dates) {
 
 function renderDates() {
   const events = upcomingEvents(state.calendar).filter(event => event.kind !== "grades");
-  $("#datesCard").hidden = !events.length;
-  $("#datesVersion").textContent = calendarVersion(state.calendar, state.profile.program);
+  renderChecks();
+  $("#datesHint").hidden = !events.length;
   $("#datesList").replaceChildren(...events.map(event => h("li", {},
     h("span", { class: "date-when", text: eventDates(event) }),
     h("span", { class: "date-what" }, h("strong", { text: event.title }), event.note ? h("span", { text: event.note }) : null))));
 }
 
-const missingCalendar = () => calendarAudience(state.profile.program)
-  ? "UIU's academic calendar for this trimester is not here yet, so holidays and exam weeks are not marked."
-  : "The B.Pharm calendar is not in the extension, so check when classes begin. Holidays and exam weeks are not marked.";
+const missingCalendar = () => calendarMissing(state.calendar, state.profile.program) +
+  (calendarAudience(state.profile.program) ? "" : " Check when classes begin.") + " Holidays and exam weeks are not marked.";
 
 function render() {
   const dates = weekOf(day);

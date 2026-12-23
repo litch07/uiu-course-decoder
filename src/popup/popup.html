@@ -622,6 +622,19 @@
       <p class="hint">Choose what goes into the calendar file. It is made on this device and saved to your downloads.</p>
       <div class="export-parts" id="exportParts"></div>
       <button type="button" class="btn btn-primary" id="exportBtn"><svg class="icon"><use href="#i-download"/></svg>Download calendar file</button>
+      <p class="hint" id="exportReason" role="status" hidden></p>
+      <section class="card dates-card" aria-labelledby="exportCalendarTitle">
+        <h2 id="exportCalendarTitle">Academic calendar</h2>
+        <p class="hint" data-calendar-version></p>
+        <div class="calendar-check" data-calendar-check>
+          <div class="update-row">
+            <span class="hint small" data-check-time role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-accent-soft btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
+          </div>
+          <p class="form-msg error" data-check-error role="alert" hidden></p>
+          <p class="hint">UIU's changes come here by themselves, but not into a file you already added. After a change, download the file again.</p>
+        </div>
+      </section>
       <button type="button" class="link-btn" data-open="calendar-guide">How do I add this to my calendar?</button>
     </div>
   </section>
@@ -727,9 +740,16 @@
       </button>
       <section class="card dates-card" id="datesCard" aria-labelledby="datesTitle">
         <h2 id="datesTitle">Academic calendar</h2>
-        <p class="hint" id="datesVersion"></p>
+        <p class="hint" data-calendar-version></p>
+        <div class="calendar-check" data-calendar-check>
+          <div class="update-row">
+            <span class="hint small" data-check-time role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-accent-soft btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
+          </div>
+          <p class="form-msg error" data-check-error role="alert" hidden></p>
+        </div>
         <ul id="datesList" role="list"></ul>
-        <p class="hint">From UIU's academic calendar. UIU can change dates; its website has the latest.</p>
+        <p class="hint" id="datesHint">From UIU's academic calendar. UIU can change dates; its website has the latest.</p>
       </section>
     </div>
   </section>
@@ -1003,12 +1023,12 @@
       <section class="card settings-card" aria-labelledby="dataTitle">
         <h2 id="dataTitle"><svg class="icon"><use href="#i-sync"/></svg>Course data</h2>
         <p class="hint">New course data and academic calendars are checked and installed automatically. Your own courses and edits stay saved.</p>
-        <p class="hint"><strong>Academic calendar:</strong> <span id="calendarInfo"></span></p>
+        <p class="hint"><strong>Academic calendar:</strong> <span data-calendar-version></span></p>
         <div class="update-row">
-          <span class="hint small" id="updateTime" role="status" aria-live="polite">Not checked yet</span>
-          <button type="button" class="btn btn-accent-soft btn-small" id="updateBtn"><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
+          <span class="hint small" data-check-time role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn-accent-soft btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
         </div>
-        <p class="form-msg error" id="updateError" role="alert" hidden></p>
+        <p class="form-msg error" data-check-error role="alert" hidden></p>
         <div class="result-card has-changes" id="lastUpdate" hidden>
           <div class="result-head"><span class="result-title">Last update</span><span class="result-time" id="lastUpdateTime"></span></div>
           <div class="result-chips" id="lastUpdateCounts"></div>

@@ -146,6 +146,7 @@ test("calendar: says which version is in use, and tells about new and revised on
   assert.equal(calendarVersion(fall), "Fall 2026, undergraduate. Revised by UIU on 24 Oct 2026.");
   assert.equal(calendarVersion({ ...plain, audience: "grad" }, "MBA-211"), "Fall 2026, graduate. UIU's main version, not revised.");
   assert.equal(calendarVersion(pickCalendar({}, "271")), "UIU's calendar for Spring 2027 is not here yet.");
+  assert.equal(calendarVersion(pickCalendar({}, "263"), "", "2027-03-05"), "Fall 2026 is over, so its calendar is no longer here.");
   assert.match(calendarVersion(null, "BPHARM"), /B\.Pharm/);
   assert.throws(() => checkCalendar({ ...fall, revised: "24.10.26" }), /revision date/);
 

@@ -6,6 +6,7 @@ import { $$, h } from "./dom.js";
 import * as router from "./router.js";
 import { load, state, subscribe } from "./store.js";
 import { setupToast } from "./ui/toast.js";
+import { setupChecks } from "./ui/update.js";
 import { add, setupAdd } from "./views/add.js";
 import { advisingSheet, setupAdvisingSheet } from "./views/advising-sheet.js";
 import { calendarExport, setupCalendarExport } from "./views/calendar-export.js";
@@ -96,6 +97,7 @@ async function start() {
   setupAdvisingSheet();
   setupAdd();
   setupSettings();
+  setupChecks();
 
   await load();
   applyTheme(state.theme);

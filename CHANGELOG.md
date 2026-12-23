@@ -21,6 +21,7 @@
 - Your courses show the saved exam date, time, and room in place of the usual day and slot, in **My courses**, on course details, and wherever codes are decoded.
 - Removing a course from **This trimester** warns you about its saved exam, which is removed with it. **Undo** brings both back.
 - **Add to my calendar** makes a calendar file with your classes, exams, and academic dates, with reminders for exams and deadlines. A guide shows how to add it to Google, Apple, Outlook, and Samsung calendars.
+- **Timetable** and **Add to my calendar** show which academic calendar is in use and when it was last checked, with **Check now** to look for a newer one. The current calendars are part of the extension, so they are there right after installing.
 
 ### Your program by trimester
 

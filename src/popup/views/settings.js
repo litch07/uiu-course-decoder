@@ -1,5 +1,4 @@
 // Settings: theme, program, enabled websites, course data and About.
-import { calendarVersion } from "../../shared/academic-calendar.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { hasRecord } from "../../shared/record.js";
@@ -13,26 +12,11 @@ import { save, send, state } from "../store.js";
 import { closeBackup, renderBackup, setupBackup } from "../ui/backup.js";
 import { confirm, review } from "../ui/dialogs.js";
 import { showToast } from "../ui/toast.js";
-import { showUpdate, undoUpdate } from "../ui/update.js";
+import { relativeTime, renderChecks, showUpdate, undoUpdate } from "../ui/update.js";
 
 let siteQuery = "";
 const selectedSites = new Set();
 let resetResult = null;
-let checking = false;
-
-/* Formatting */
-
-export function relativeTime(timestamp) {
-  if (!timestamp) return "Never";
-  const minutes = Math.floor((Date.now() - timestamp) / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return plural(minutes, "min") + " ago";
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return plural(hours, "hour") + " ago";
-  const days = Math.floor(hours / 24);
-  if (days < 30) return plural(days, "day") + " ago";
-  return plural(Math.floor(days / 30), "month") + " ago";
-}
 
 /* Theme */
 
@@ -187,14 +171,10 @@ function row({ label, codes, details }) {
 }
 
 function renderUpdates() {
-  const { checkedAt, error, undone } = state.feed;
-  if (!checking) $("#updateTime").textContent = checkedAt ? (error ? "Last successful check: " : "Last checked: ") + relativeTime(checkedAt).toLowerCase() : "Not checked yet";
-  $("#calendarInfo").textContent = calendarVersion(state.calendar, state.profile.program);
-  $("#updateError").textContent = error;
-  $("#updateError").hidden = !error || checking;
+  renderChecks();
   const last = state.backup;
   $("#lastUpdate").hidden = !last;
-  $("#undoneHint").hidden = !!last || !undone[CATALOG_FILE];
+  $("#undoneHint").hidden = !!last || !state.feed.undone[CATALOG_FILE];
   if (!last) return;
   $("#lastUpdateTime").textContent = relativeTime(last.appliedAt);
   $("#lastUpdateCounts").replaceChildren(...[["add", last.added, "new"], ["update", last.updated, "changed"], ["remove", last.removed, "removed"]]
@@ -217,28 +197,6 @@ function renderReset() {
       revertedCodes.length && { label: "Reverted", codes: revertedCodes, details: revertedDetails }].filter(Boolean),
     onDismiss: () => { resetResult = null; renderReset(); }
   });
-}
-
-async function checkForUpdates() {
-  if (checking) return;
-  checking = true;
-  const button = $("#updateBtn");
-  button.disabled = true;
-  button.classList.add("is-busy");
-  $("#updateTime").textContent = "Checking…";
-  $("#updateError").hidden = true;
-  try {
-    const { changed, calendar } = await send({ type: MESSAGES.checkForUpdates });
-    const news = [changed && "Course data updated: " + plural(changed, "course") + " changed", calendar && "Academic calendar updated"].filter(Boolean);
-    showToast(news.join(". ") || "Your course data and calendar are up to date", "success");
-  } catch {
-    // renderUpdates shows the stored reason.
-  } finally {
-    checking = false;
-    button.disabled = false;
-    button.classList.remove("is-busy");
-    renderUpdates();
-  }
 }
 
 async function reviewReset() {
@@ -307,7 +265,6 @@ export function setupSettings() {
   });
   $("#removeSitesBtn").addEventListener("click", () => selectedSites.size && removeSites([...selectedSites]));
 
-  $("#updateBtn").addEventListener("click", checkForUpdates);
   $("#showUpdateBtn").addEventListener("click", showUpdate);
   $("#undoUpdateBtn").addEventListener("click", undoUpdate);
   $("#resetBtn").addEventListener("click", reviewReset);

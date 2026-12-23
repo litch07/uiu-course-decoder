@@ -123,12 +123,18 @@ export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + fo
 /** "24 Oct 2026" */
 const fullDate = stamp => `${formatDate(stamp).split(", ")[1]} ${stamp.slice(0, 4)}`;
 
-/** Which calendar is in use: "Fall 2026, undergraduate. Revised by UIU on 24 Oct 2026." */
-export function calendarVersion(calendar, program = "") {
+/** Why UIU's calendar of the student's trimester is not here, or "" when it is. */
+export function calendarMissing(calendar, program = "", today = dateStamp()) {
   if (!calendarAudience(program)) return "The B.Pharm calendar is not in the extension.";
-  if (!calendar) return "Nothing for this trimester yet.";
-  if (calendar.outline) return `UIU's calendar for ${termName(calendar.term)} is not here yet.`;
-  return `${termName(calendar.term)}, ${calendar.audience === "grad" ? "graduate" : "undergraduate"}. ` +
+  if (!calendar) return "UIU's calendar for this trimester is not here yet.";
+  if (!calendar.outline) return "";
+  const name = termName(calendar.term);
+  return today > calendar.to ? `${name} is over, so its calendar is no longer here.` : `UIU's calendar for ${name} is not here yet.`;
+}
+
+/** Which calendar is in use: "Fall 2026, undergraduate. Revised by UIU on 24 Oct 2026." */
+export function calendarVersion(calendar, program = "", today = dateStamp()) {
+  return calendarMissing(calendar, program, today) || `${termName(calendar.term)}, ${calendar.audience === "grad" ? "graduate" : "undergraduate"}. ` +
     (calendar.revised ? `Revised by UIU on ${fullDate(calendar.revised)}.` : "UIU's main version, not revised.");
 }
 

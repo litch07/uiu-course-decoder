@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { banner } from "../src/shared/data-feed.js";
-import { testService } from "./helpers.js";
+import { fallCalendar, testService } from "./helpers.js";
 
 const first = "CSE 9100";
 const second = "CSE 9200";
@@ -139,16 +139,16 @@ test("courses and details that were removed online are removed here", async () =
   assert.deepEqual(state.updateNotice.update.mine, [{ code: second, fields: ["prerequisites"] }]);
 });
 
-/** The data list of a package with this catalog. */
-async function packagedList(catalog, updated) {
+/** The data files of a package with this catalog. */
+async function packageWith(catalog, updated, calendars = {}) {
   const { remote } = testService();
-  await remote.publish(catalog, { updated, calendars: { "data/programs.json": {}, "data/offerings.json": {} } });
-  return remote.files["data/meta.json"];
+  await remote.publish(catalog, { updated, calendars: { "data/programs.json": {}, "data/offerings.json": {}, ...calendars } });
+  return remote.files;
 }
 
 test("a newer package replaces older downloads, and an older one does not", async () => {
   const old = { remoteCourses: { [first]: { name: "Version 2 title" } }, programData: { programs: { x: 1 } }, catalogBackup: { remote: {} } };
-  const { updates, service, remote, state } = testService(old, { bundled: linked, packagedList: await packagedList(linked, "2027-01-05") });
+  const { updates, service, remote, state } = testService(old, { bundled: linked, packaged: await packageWith(linked, "2027-01-05") });
   await updates.usePackaged();
   await service.rebuild();
   assert.deepEqual([state.remoteCourses, state.programData, state.catalogBackup], [{}, {}, null]);
@@ -166,9 +166,45 @@ test("a newer package replaces older downloads, and an older one does not", asyn
   assert.deepEqual(await updates.check(), { ok: true, changed: 0 }, "an older list from a cache is left alone");
 });
 
+test("the calendars in the package are there without a download, until newer ones are published", async () => {
+  const fall = fallCalendar();
+  const path = "data/calendar/263-ug.json";
+  const calendars = { [path]: fall, "data/calendar/263-grad.json": { ...fall, audience: "grad" } };
+  const packaged = await packageWith(linked, "2027-01-05", calendars);
+  const { updates, remote, state } = testService({}, { bundled: linked, packaged });
+  await updates.usePackaged();
+  assert.deepEqual(state.academicCalendars, { 263: fall });
+  assert.equal(state.updateNotice, undefined, "the first calendar is not news");
+
+  // What happened before the release: the list on GitHub was older and had no calendars.
+  await remote.publish(linked, { updated: "2027-01-02" });
+  assert.equal((await updates.check()).ok, true);
+  assert.deepEqual(state.academicCalendars, { 263: fall });
+
+  // Installed by an earlier build of the same day, which had no calendars.
+  Object.assign(state, { academicCalendars: {}, dataFeed: { ...state.dataFeed, files: {} } });
+  delete remote.files["data/meta.json"];
+  assert.equal((await updates.check()).ok, false);
+  assert.deepEqual(state.academicCalendars, { 263: fall }, "also while GitHub cannot be reached");
+  state.studentProfile = { program: "MBA-211" };
+  await updates.check();
+  assert.equal(state.academicCalendars["263"].audience, "grad");
+  state.studentProfile = {};
+
+  const revised = { ...fall, revised: "2026-12-30" };
+  await remote.publish(linked, { calendars: { [path]: revised } });
+  await updates.check();
+  await updates.usePackaged();
+  assert.deepEqual(state.academicCalendars, { 263: revised }, "a newer download stays");
+  await remote.publish(linked, { updated: "2027-03-05" });
+  await updates.check();
+  await updates.usePackaged();
+  assert.deepEqual(state.academicCalendars, {}, "a calendar deleted after its trimester does not come back");
+});
+
 test("a version the student undid does not come back with the package", async () => {
   const later = { ...bundled, [first]: { ...bundled[first], credits: 4 } };
-  const setup = testService({}, { bundled: linked, packagedList: await packagedList(linked, "2027-02-01") });
+  const setup = testService({}, { bundled: linked, packaged: await packageWith(linked, "2027-02-01") });
   await setup.remote.publish(later);
   await setup.updates.check();
   await setup.remote.publish(linked, { updated: "2027-01-20" });

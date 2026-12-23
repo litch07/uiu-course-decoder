@@ -6,7 +6,7 @@ import { termName } from "../../shared/term.js";
 import { $, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { courseName, planProgress, state } from "../store.js";
-import { relativeTime } from "./settings.js";
+import { relativeTime } from "../ui/update.js";
 
 const ORDER = ["running", "failed", "withdrawn", "dropped", "other", "done"];
 const NOTES = {

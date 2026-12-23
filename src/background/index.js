@@ -4,7 +4,7 @@ import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-s
 import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { migrate } from "./migrate.js";
 import { listenForClicks, REMINDER_ALARM, runReminder } from "./reminder.js";
-import { banner, CATALOG_FILE, cleanNotice, META_FILE } from "../shared/data-feed.js";
+import { banner, CATALOG_FILE, cleanNotice } from "../shared/data-feed.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
 import { KEYS, LOOKUP_KEY, MESSAGES, OPEN_KEY } from "../shared/storage.js";
@@ -35,7 +35,7 @@ async function fetchBytes(path, version) {
 }
 
 const catalog = createCatalogService({ storage, loadBundled: async () => JSON.parse(await readPackaged(CATALOG_FILE)) });
-const updates = createDataUpdates({ storage, catalog, loadPackagedList: () => readPackaged(META_FILE), fetchBytes });
+const updates = createDataUpdates({ storage, catalog, loadPackaged: readPackaged, fetchBytes });
 
 /** A dot on the toolbar icon while a captured schedule waits for review or the Home banner has something new. */
 async function showBadge() {

@@ -61,7 +61,7 @@ To remove a course, open **Edit → Remove from My courses**. Its section, class
 
 Home shows what is left of today, and a **Tomorrow** card with your first class and room, exams, holidays, and make-up days. Exam weeks and deadlines appear there up to 3 days ahead. **My courses** starts with today’s classes. Select **Timetable** there to see any week. Pick a day at the top, or use the arrows to change the week.
 
-The timetable follows UIU’s academic calendar. Holidays, exam weeks, and suspended classes are marked, and a make-up day shows the classes of the day it replaces, such as Saturday’s classes on a Thursday. When UIU holds that day online, the timetable says that there are no classes on campus, and each class shows **Online** in place of its room. The dates that are coming up are listed below, with the calendar in use: its trimester, and either UIU’s main version or the date of the latest revision. UIU can change dates, so check its website before an important date. Until the calendar of a new trimester is published, the timetable has no holidays or exam weeks, and starts on the first day of classes that UIU has announced.
+The timetable follows UIU’s academic calendar. Holidays, exam weeks, and suspended classes are marked, and a make-up day shows the classes of the day it replaces, such as Saturday’s classes on a Thursday. When UIU holds that day online, the timetable says that there are no classes on campus, and each class shows **Online** in place of its room. The dates that are coming up are listed below, with the calendar in use: its trimester, and either UIU’s main version or the date of the latest revision. New and revised calendars arrive by themselves; **Check now** beside the last check looks for one right away. UIU can change dates, so check its website before an important date. Until the calendar of a new trimester is published, the timetable has no holidays or exam weeks, and starts on the first day of classes that UIU has announced.
 
 Select the button in the corner to open the full week in a browser tab.
 
@@ -246,6 +246,8 @@ The exam slots are the usual ones. The sheet is not a UIU document.
 2. Choose **Classes**, **Exams**, **Academic dates**, or all of them. Classes follow UIU’s academic calendar, so holidays are left out and make-up days are added. Academic dates are the installments, drop and withdrawal deadlines, holidays, and exam weeks.
 3. Select **Download calendar file**. A guide opens with the steps for Google, Apple, Outlook, and Samsung calendars.
 
+A part that cannot be added says what it needs, such as your classes or UIU’s calendar. Below them you see the academic calendar in use, and **Check now** looks for a newer one.
+
 For exams only, you can also select **Add to calendar (.ics)** above your routine on UIU’s exam site.
 
 Exams have reminders 1 day and 2 hours before, deadlines the day before, and exam weeks 15 and 7 days before. Some calendar apps leave out reminders from a file. The file does not update itself: import it into a separate calendar, such as “UIU Fall 2026”, so you can delete that calendar and import a new file after a change.
@@ -322,6 +324,7 @@ In the popup, use `Tab` and `Shift + Tab` to move between controls. Press `Esc` 
 | Holidays are not marked | The calendar of your trimester may not be published yet. It appears by itself after an update. |
 | The UCAM exam routine still shows only codes | Choose **Inline** and reload the routine. If it uses an embedded Google Sheets schedule, check that decoding is enabled for that site too. |
 | Prerequisites don’t match your curriculum | Open **Settings → My program** and choose your program. If it is already correct, check the course’s prerequisite note, then [report the course](CONTRIBUTING.md#report-a-course-error) with the curriculum version. |
+| **Add to my calendar** says that UIU’s calendar is not here | UIU has not published the calendar of your trimester yet, or it has not reached you. Select **Check now** there. The B.Pharm calendar is not included. |
 | One course is missing or incorrect | Search for the code in **Course catalog**. Choose **Settings → Course data → Check now**, edit your local record, or [report the course](CONTRIBUTING.md#report-a-course-error). |
 | No exam times are shown | The catalog holds the usual exam day and slot, not clock times. Select **Open my exam routine** on the **Exams** tab and save your real dates, times, and rooms. |
 | The saved exams say **Over** | Their dates have passed. UIU’s exam site keeps showing the mid-term routine until the final one is out. Save again then. |
