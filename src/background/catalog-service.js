@@ -6,7 +6,7 @@ import {
   mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, sharedCatalog, validateCatalog, validateCourse, withSharedRules
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
-import { cleanExams } from "../shared/exam-records.js";
+import { cleanExams, examsLost } from "../shared/exam-records.js";
 import { changeProfile } from "../shared/programs.js";
 import { cleanAcademicRecord, cleanResults, RECORD_SOURCES } from "../shared/record.js";
 import { changeCount, updateDiff } from "../shared/review.js";
@@ -186,11 +186,21 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true };
   }
 
-  /** Replaces the saved exams, so finals take the place of mid-terms. */
-  async function saveExams({ records }) {
+  /**
+   * Replaces the saved exams, so finals take the place of mid-terms. When a saved exam that is still to come would be lost,
+   * nothing is saved and `lost` names it, see examsLost. Then `missing` says what the student wants: "keep" or "remove".
+   */
+  async function saveExams({ records, missing }) {
     const clean = cleanExams({ ...records, savedAt: now() });
     if (!clean.exams.length) return { ok: false };
-    await storage.set({ [KEYS.examRecords]: clean });
+    const saved = cleanExams((await storage.get(KEYS.examRecords))[KEYS.examRecords]);
+    const { exams, sameSitting } = examsLost(saved, clean, new Date(now()));
+    const keep = missing === "keep" && sameSitting;
+    if (exams.length && !keep && missing !== "remove") {
+      return { ok: false, lost: { exams: exams.map(({ code, date }) => ({ code, date })), sameSitting, kind: saved.kind } };
+    }
+    await storage.set({ [KEYS.examRecords]: keep
+      ? cleanExams({ ...clean, term: clean.term || saved.term, kind: clean.kind || saved.kind, exams: [...clean.exams, ...exams] }) : clean });
     return { ok: true };
   }
 

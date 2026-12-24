@@ -49,7 +49,7 @@ Check the review before you select **Save my classes**. It shows what is new and
 | :---: | :---: |
 | <img src="assets/img/extension/light/import-classes.png" width="260" alt="Import my classes with UCAM, PDF, and Paste" /> | <img src="assets/img/extension/light/import-classes-review.png" width="260" alt="Review listing each course with its section and class times" /> |
 
-UCAM’s Class Routine has no rooms. Load the registration PDF as well, or type them in: select **Edit** on a course to change its section, faculty, class times, rooms, or note.
+UCAM’s Class Routine has no rooms. Load the registration PDF as well, or type them in: select **Edit** on a course to change its section, faculty, class times, rooms, or note. When a class moves to another section, day, or time, its old room is not kept and the review names it, so you never follow a wrong room.
 
 | My courses | Class details |
 | :---: | :---: |
@@ -167,7 +167,7 @@ When a course adds another exam to a day already in your list, the confirmation 
 2. When your exam routine appears, select **Save my exams** above the table.
 3. The extension opens on the **Exams** tab. Each exam shows its date, time, room, and the days left.
 
-The room is picked with the student ID shown on that page. If your ID is in none of the ranges, every room is listed with its range. Your name and ID are not saved. On an exam day, Today and the timetable show your exams and their rooms instead of classes. Save again if UIU changes the routine.
+The room is picked with the student ID shown on that page. If your ID is in none of the ranges, every room is listed with its range. Your name and ID are not saved. On an exam day, Today and the timetable show your exams and their rooms instead of classes. Save again if UIU changes the routine. If an exam you saved is still to come but is not on the page any more, the extension asks whether to keep it.
 
 Exams that are over stay in the list, marked **Over**, until you save the next routine. Saving your final exams replaces the mid-terms. Select **Remove** on one exam, for example after dropping a course, or **Remove all**. When you remove a course from **This trimester**, the confirmation names its saved exam, which is removed with it. **Undo** brings both back.
 

@@ -62,9 +62,13 @@ function placeNote(table, hasResults, hasPlan) {
   table.before(bar);
 }
 
+function removeAlertLists() {
+  for (const box of document.querySelectorAll("." + LIST)) box.remove();
+}
+
 export function removeCourseAlerts() {
   document.getElementById(BAR_ID)?.remove();
-  for (const box of document.querySelectorAll("." + LIST)) box.remove();
+  removeAlertLists();
 }
 
 /** Safe to call again: only what changed is redrawn. */
@@ -72,12 +76,14 @@ export function showCourseAlerts() {
   const offered = findOffered(document);
   const studied = studiedCourses();
   placeNote(offered, !!studied, settings.planned.length > 0);
+  // Hidden alerts read nothing from the lists.
+  if (!settings.courseAlerts) return removeAlertLists();
   const taken = listedCourses(findTaken(document));
   // Course Open Request has no list of taken courses, so exams are compared with Plan next there.
   const codes = isOpenRequest(location.href) ? settings.planned : taken.map(({ code }) => code);
   const picked = codes.map(resolve).filter(Boolean);
   for (const { code, cell } of [...taken, ...listedCourses(offered)]) {
-    const course = settings.courseAlerts ? resolve(code) : null;
+    const course = resolve(code);
     fillCell(cell, course ? courseAlerts(course, picked, studied) : []);
   }
 }

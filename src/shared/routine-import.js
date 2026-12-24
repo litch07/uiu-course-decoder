@@ -83,11 +83,24 @@ export function cleanRoutine(value) {
   return { term: isTerm(value?.term) ? value.term : "", courses };
 }
 
-/** The room typed for a class before: same day and time, else same day, else the course's only room. */
-function knownRoom(record, meeting) {
-  const sameDay = record.meetings.filter(item => item.day === meeting.day);
-  const rooms = recordRooms(record);
-  return (sameDay.find(item => item.start === meeting.start) ?? sameDay[0])?.room || (rooms.length === 1 ? rooms[0] : "");
+const sameClass = (a, b) => a.day === b.day && a.start === b.start;
+/** A room saved without a day or a time, as in version 2, belongs to every class that what is known fits. */
+const openFor = (saved, meeting) => (!saved.day || saved.start === null) &&
+  (!saved.day || saved.day === meeting.day) && (saved.start === null || saved.start === meeting.start);
+
+/** The room saved for a class. One that moved to another day or time gets none, because a wrong room is worse than no room. */
+function knownRoom({ meetings }, meeting) {
+  const exact = meetings.find(item => sameClass(item, meeting))?.room;
+  if (exact) return exact;
+  const open = recordRooms({ meetings: meetings.filter(item => openFor(item, meeting)) });
+  return open.length === 1 ? open[0] : "";
+}
+
+/** The saved rooms that are not kept while a moved class has no room yet, so the student knows what to look up again. */
+function lostRooms(before, after) {
+  if (!after.meetings.some(meeting => !meeting.room && !before.meetings.some(item => !item.room && sameClass(item, meeting)))) return [];
+  const kept = item => after.meetings.some(meeting => meeting.room === item.room && (openFor(item, meeting) || sameClass(item, meeting)));
+  return recordRooms({ meetings: before.meetings.filter(item => !kept(item)) });
 }
 
 /** Joins one imported course with the saved record. What the student typed stays unless the section changed. */
@@ -126,7 +139,7 @@ function differences(before, after) {
 /**
  * Joins a routine with My courses. The same term is updated course by course; another term replaces the list.
  * Returns the new records and what happened to each course:
- * courses [{ code, record, status: "new" | "changed" | "same", changes }], missing codes and `replaces` (the old term).
+ * courses [{ code, record, status: "new" | "changed" | "same", changes, lostRooms }], missing codes and `replaces` (the old term).
  */
 export function mergeRoutine(stored, routine, { source, removeMissing = false, now = 0 }) {
   const records = cleanRecords(stored);
@@ -136,7 +149,8 @@ export function mergeRoutine(stored, routine, { source, removeMissing = false, n
     const saved = base.courses[course.code];
     const record = mergeCourse(saved, course);
     const changes = saved ? differences(saved, record) : [];
-    return { code: course.code, record, status: !saved ? "new" : changes.length ? "changed" : "same", changes };
+    return { code: course.code, record, status: !saved ? "new" : changes.length ? "changed" : "same", changes,
+      lostRooms: saved ? lostRooms(saved, record) : [] };
   });
   const incoming = new Map(courses.map(course => [course.code, course.record]));
   const missing = records.order.filter(code => !incoming.has(code));

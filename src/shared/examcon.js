@@ -3,7 +3,7 @@
 // The student ID in the notice line only picks the exam room and is not returned.
 import { courseCode } from "./catalog.js";
 import { cleanExams } from "./exam-records.js";
-import { cellLines, cellText } from "./page-text.js";
+import { cellLines, cellText, everyRow, headingRows, plainTables } from "./page-text.js";
 import { parseTerm } from "./term.js";
 import { parseTimeRange } from "./time.js";
 
@@ -49,12 +49,13 @@ export function parseExam({ codes, section, title, date, time, room }, { id = ""
   return { code: pickCode(list, mine, catalog), aliases: list, section, title, date, ...parseTimeRange(time), ...pickRoom(room, id) };
 }
 
-const headerRow = table => [...table.rows].findIndex(row => examColumns([...row.cells].map(cellText)));
+const isHeader = row => !!examColumns([...row.cells].map(cellText));
 
-/** The exam routine table, or null while the student is not signed in. */
-export function findExams(doc) {
-  const table = doc.getElementById(TABLE_ID) ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && headerRow(item) >= 0);
-  return table && headerRow(table) >= 0 ? table : null;
+/** The exam routine table, or null while the student is not signed in. Reads only column titles, unless it is passed everyRow. */
+export function findExams(doc, rowsOf = headingRows) {
+  const fits = table => rowsOf(table).some(isHeader);
+  const table = doc.getElementById(TABLE_ID) ?? plainTables(doc).find(fits);
+  return table && fits(table) ? table : null;
 }
 
 /** The innermost element that holds the whole notice line. */
@@ -66,10 +67,10 @@ function findNotice(doc) {
 
 /** { records, skipped } from the page: the exams, and how many rows could not be read. mine and catalog help to name shared exams. */
 export function readExams(doc, options = {}) {
-  const table = findExams(doc);
+  const table = findExams(doc, everyRow);
   if (!table) return { records: cleanExams(), skipped: 0 };
   const { kind, id, term } = findNotice(doc) ?? {};
-  const header = headerRow(table);
+  const header = [...table.rows].findIndex(isHeader);
   const columns = examColumns([...table.rows[header].cells].map(cellText));
   const rows = [...table.rows].slice(header + 1).filter(row => row.cells.length > Math.max(...Object.values(columns)));
   const records = cleanExams({ term, kind, exams: rows.map(row => {

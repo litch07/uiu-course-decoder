@@ -143,6 +143,47 @@ test("a room saved without a day, as in version 2, goes to every class", () => {
   assert.deepEqual(merge(stored, ucam()).records.courses["CSE 1111"].meetings.map(meeting => meeting.room), ["305", "305", "305"]);
 });
 
+/** UCAM's routine after one class of CSE 1111 (Sat, Tue, Wed at 8:30) was changed. */
+const changed = (index, change) => {
+  const routine = ucam();
+  Object.assign(routine.courses[1].meetings[index], change);
+  return routine;
+};
+const withRooms = (...rooms) => {
+  const stored = cleanRecords(merge({}, ucam()).records);
+  stored.courses["CSE 1111"].meetings.forEach((meeting, index) => { meeting.room = rooms[index]; });
+  return stored;
+};
+const roomsAfter = (stored, routine) => {
+  const { records, courses } = merge(stored, routine);
+  return [records.courses["CSE 1111"].meetings.map(({ day, room }) => day + " " + room), courses.find(course => course.code === "CSE 1111").lostRooms];
+};
+
+test("a class that moves to another time or day loses its old room, and the review can name it", () => {
+  const same = withRooms("305", "305", "305");
+  assert.deepEqual(roomsAfter(same, ucam()), [["Sat 305", "Tue 305", "Wed 305"], []]);
+  assert.deepEqual(roomsAfter(same, changed(0, { start: 610, end: 690 })), [["Sat ", "Tue 305", "Wed 305"], ["305"]]);
+  assert.deepEqual(roomsAfter(same, changed(0, { day: "Sun" })), [["Sun ", "Tue 305", "Wed 305"], ["305"]]);
+  assert.deepEqual(roomsAfter(withRooms("305", "306", "0410 (Lab)"), changed(2, { start: 610, end: 690 })), [["Sat 305", "Tue 306", "Wed "], ["0410 (Lab)"]]);
+  assert.deepEqual(roomsAfter(same, changed(0, { start: 610, end: 690, room: "402" })), [["Sat 402", "Tue 305", "Wed 305"], []], "the PDF has the new room");
+  assert.deepEqual(roomsAfter(same, changed(0, { end: 600 })), [["Sat 305", "Tue 305", "Wed 305"], []], "it only ends later");
+});
+
+test("a class that ends for good, or never had a room, is not a lost room", () => {
+  const routine = ucam();
+  routine.courses[1].meetings.pop();
+  assert.deepEqual(roomsAfter(withRooms("305", "", "305"), routine), [["Sat 305", "Tue "], []]);
+  assert.deepEqual(roomsAfter(withRooms("", "305", "305"), changed(0, { start: 610, end: 690 })), [["Sat ", "Tue 305", "Wed 305"], []]);
+});
+
+test("another section names the old rooms, and a room typed for a day without a time goes to that day", () => {
+  const routine = ucam();
+  routine.courses[1].section = "D";
+  assert.deepEqual(roomsAfter(withRooms("305", "305", "0410 (Lab)"), routine)[1], ["305", "0410 (Lab)"]);
+  const typed = { order: ["CSE 1111"], courses: { "CSE 1111": { section: "A", meetings: [{ day: "Tue", room: "701" }] } } };
+  assert.deepEqual(roomsAfter(typed, ucam()), [["Sat ", "Tue 701", "Wed "], []]);
+});
+
 test("missing courses stay or go as the student chooses, and another term replaces the list", () => {
   const stored = { term: "263", order: ["ENG 1011", "CSE 1111"], courses: {} };
   assert.deepEqual(merge(stored, ucam()).records.order, ["ENG 1011", "CSE 1111", "CSE 4000A", "MATH 1151", "CSE 1112"]);

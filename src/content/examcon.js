@@ -2,11 +2,12 @@
 import { calendarFileName, examEvents } from "../shared/calendar-events.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { downloadFile } from "../shared/download.js";
-import { examProgress, examsTitle } from "../shared/exam-records.js";
+import { examKindName, examProgress, examsTitle } from "../shared/exam-records.js";
 import { findExams, readExams } from "../shared/examcon.js";
 import { buildIcs } from "../shared/ics.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 import { termName } from "../shared/term.js";
+import { formatDate } from "../shared/time.js";
 import { NOT_SAVED, placeBar } from "./page-bar.js";
 
 const NONE = "No exam with a date and time was found in this table.";
@@ -21,13 +22,33 @@ async function read() {
 const count = records => [`${records.exams.length} ${examsTitle(records).toLowerCase().replace(/s$/, records.exams.length === 1 ? "" : "s")}`,
   termName(records.term)].filter(Boolean).join(", ");
 
-async function save() {
+/** Asks before exams that are still to come are lost: they are not in this table, or it is the routine of another sitting. */
+function askAbout({ exams, sameSitting, kind }, skipped) {
+  const one = exams.length === 1;
+  const names = exams.map(({ code, date }) => `${code} on ${formatDate(date)}`).join(", ");
+  const remove = { label: one ? "Remove it" : "Remove them", run: () => save("remove") };
+  if (sameSitting) {
+    return {
+      text: [`Not saved yet. You saved ${names} earlier, but ${one ? "it is" : "they are"} not in this table.`,
+        skipped ? `${skipped} ${skipped === 1 ? "row" : "rows"} here had no date or time.` : ""].filter(Boolean).join(" "),
+      choices: [{ label: one ? "Keep it" : "Keep them", run: () => save("keep", exams.map(({ code }) => code).join(", ")) }, remove]
+    };
+  }
+  return {
+    text: `Not saved yet. This is another routine, and ${kind ? `your saved ${examKindName({ kind }).toLowerCase()} exams are` : "exams you saved are"} still to come: ${names}.`,
+    choices: [{ label: "Keep my saved exams", run: async () => "Nothing was changed." }, { ...remove, label: "Replace them" }]
+  };
+}
+
+async function save(missing, kept = "") {
   const { records, skipped } = await read();
   if (!records.exams.length) return NONE;
-  const saved = await chrome.runtime.sendMessage({ type: MESSAGES.saveExams, records });
+  const saved = await chrome.runtime.sendMessage({ type: MESSAGES.saveExams, records, missing });
+  if (saved?.lost) return askAbout(saved.lost, skipped);
   if (!saved?.ok) return NOT_SAVED;
   const { over, text } = examProgress(records);
-  return [`Saved ${count(records)}.`, over ? `${text}.` : "", skipped ? `${skipped} without a date or time ${skipped === 1 ? "was" : "were"} left out.` : "",
+  return [`Saved ${count(records)}.`, kept && `Also kept: ${kept}.`, over ? `${text}.` : "",
+    skipped ? `${skipped} without a date or time ${skipped === 1 ? "was" : "were"} left out.` : "",
     "They are on the Exams tab of My courses."].filter(Boolean).join(" ");
 }
 
@@ -41,7 +62,7 @@ async function download() {
 }
 
 const showButtons = () => placeBar("cce-exams", findExams(document),
-  [{ label: "Save my exams", run: save }, { label: "Add to calendar (.ics)", run: download }], ABOUT);
+  [{ label: "Save my exams", run: () => save() }, { label: "Add to calendar (.ics)", run: download }], ABOUT);
 
 /** The table can arrive after the page, once the student has signed in. */
 export function start() {

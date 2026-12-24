@@ -1,8 +1,10 @@
 // Reads the class schedule from UCAM's Student Home page, the taken courses from its Pre Advising page or the results from
 // its Result History page, after the student asks for it. These pages also show personal details, so only the table and the
 // few labels a feature needs are read, by id.
+// The find functions only say where a table is, for the buttons above it. They look at ids and column titles, never at the rows
+// below, unless they are passed everyRow. Only the read functions do that, after the student's click.
 import { cleanTaken } from "./course-plan.js";
-import { cellText } from "./page-text.js";
+import { cellText, everyRow, headingRows, plainTables } from "./page-text.js";
 import { cleanResults, readAttempts, resultColumns } from "./record.js";
 import { isTerm, parseTerm } from "./term.js";
 import { parseWeekday } from "./time.js";
@@ -33,16 +35,13 @@ const readRows = table => [...table.rows].map(row => ({ title: row.title, cells:
 const looksLikeSchedule = rows => rows.some(({ cells }) => cells.length === 1 && parseWeekday(cells[0])) &&
   rows.some(({ cells }) => COURSE_CELL.test(cells[0] ?? ""));
 
-/** The schedule table: by its id, or the first table that looks like one if UCAM ever renames it. */
-export function findSchedule(doc) {
-  const named = doc.getElementById(TABLE_ID);
-  if (named) return named;
-  return [...doc.querySelectorAll("table")].find(table => !table.querySelector("table") && looksLikeSchedule(readRows(table))) ?? null;
-}
+/** The schedule table by its id. It has no column titles to recognize it by. */
+export const findSchedule = doc => doc.getElementById(TABLE_ID);
 
 /** { status: "ok", term, text, titles }, or { status: "signed-out" | "other-page" | "not-found" }. */
 export function readSchedule(doc) {
-  const table = findSchedule(doc);
+  // If UCAM ever renames the table, the first one that looks like a schedule is used.
+  const table = findSchedule(doc) ?? plainTables(doc).find(item => looksLikeSchedule(readRows(item)));
   if (!table) {
     // Only checks that a login form is there. Its fields are never read.
     if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
@@ -72,15 +71,15 @@ export function advisingColumns(cells) {
 const rowColumns = row => advisingColumns([...row.cells].map(cellText));
 
 /** A list of courses: by its id, or the first table with its header if UCAM ever renames it. */
-function findList(doc, ids, list) {
-  const fits = table => [...table.rows].some(row => rowColumns(row)?.list === list);
-  const table = ids.map(id => doc.getElementById(id)).find(Boolean) ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && fits(item));
+function findList(doc, ids, list, rowsOf) {
+  const fits = table => rowsOf(table).some(row => rowColumns(row)?.list === list);
+  const table = ids.map(id => doc.getElementById(id)).find(Boolean) ?? plainTables(doc).find(fits);
   return table && fits(table) ? table : null;
 }
 
-export const findTaken = doc => findList(doc, [TAKEN_ID], "taken");
+export const findTaken = (doc, rowsOf = headingRows) => findList(doc, [TAKEN_ID], "taken", rowsOf);
 /** The courses to choose from on Pre Advising, or to ask for on Course Open Request. */
-export const findOffered = doc => findList(doc, [OFFERED_ID, OPEN_REQUEST_ID], "offered");
+export const findOffered = doc => findList(doc, [OFFERED_ID, OPEN_REQUEST_ID], "offered", headingRows);
 
 /** The rows under the header of a list: { columns, rows }. */
 function listRows(table) {
@@ -99,7 +98,7 @@ export function listedCourses(table) {
 
 /** { status: "ok", kind: "plan", term, courses }, or { status: "signed-out" | "other-page" | "empty" }. */
 export function readTaken(doc) {
-  const table = findTaken(doc);
+  const table = findTaken(doc, everyRow);
   if (!table) {
     if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
     return { status: isPreAdvising(doc.location?.href) ? "empty" : "other-page" };
@@ -114,18 +113,18 @@ export function readTaken(doc) {
   return taken ? { status: "ok", kind: "plan", ...taken } : { status: "empty" };
 }
 
-const tableCells = table => [...table.rows].map(row => [...row.cells].map(cellText));
-const isResults = table => tableCells(table).some(cells => (resultColumns(cells)?.grade ?? -1) >= 0);
+const tableCells = (table, rowsOf = everyRow) => rowsOf(table).map(row => [...row.cells].map(cellText));
+const isResults = (table, rowsOf) => tableCells(table, rowsOf).some(cells => (resultColumns(cells)?.grade ?? -1) >= 0);
 
 /** The table of results: by its id, or the first table with "Course ID" and "Grade" in its header if UCAM ever renames it. */
-export function findResults(doc) {
-  const table = doc.getElementById(RESULTS_ID) ?? [...doc.querySelectorAll("table")].find(item => !item.querySelector("table") && isResults(item));
-  return table && isResults(table) ? table : null;
+export function findResults(doc, rowsOf = headingRows) {
+  const table = doc.getElementById(RESULTS_ID) ?? plainTables(doc).find(item => isResults(item, rowsOf));
+  return table && isResults(table, rowsOf) ? table : null;
 }
 
 /** { status: "ok", kind: "results", program, batch, degreeCredits, attempts }, or { status: "signed-out" | "other-page" | "empty" }. */
 export function readResults(doc) {
-  const table = findResults(doc);
+  const table = findResults(doc, everyRow);
   if (!table) {
     if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
     return { status: isCourseHistory(doc.location?.href) ? "empty" : "other-page" };

@@ -62,6 +62,29 @@ export function testService(initial = {}, { bundled = {}, packaged = {}, now = (
   return { service, updates, remote, state, writes, send };
 }
 
+/**
+ * A page from a fixture with the few DOM parts the readers use. `read` collects the text of every cell and label that was looked at.
+ */
+export function fakePage(html, href = "https://ucam.uiu.ac.bd/") {
+  const read = [];
+  const text = value => ({ nodeType: 3, nodeName: "#text", get nodeValue() { read.push(value); return value; } });
+  const cell = ([, tag, inner]) => ({ nodeType: 1, nodeName: tag.toUpperCase(), tagName: tag.toUpperCase(), dataset: {},
+    childNodes: inner.split(/(<br>)/).map(part => part === "<br>" ? { nodeType: 1, nodeName: "BR" } : text(part.replace(/<[^>]+>/g, ""))) });
+  const row = ([, attributes, inner]) => ({ title: attributes.match(/title="(.*?)"/)?.[1] ?? "", parentElement: { tagName: "TBODY" },
+    cells: [...inner.matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1>/g)].map(cell) });
+  const tables = [...html.matchAll(/<table([^>]*)>([\s\S]*?)<\/table>/g)].map(([, attributes, inner]) => ({
+    id: attributes.match(/id="(.*?)"/)?.[1] ?? "", querySelector: () => null, rows: [...inner.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map(row) }));
+  const labels = [...html.matchAll(/<(span|p)\b([^>]*)>(.*?)<\/\1>/g)].map(([, , attributes, inner]) =>
+    ({ id: attributes.match(/id="(.*?)"/)?.[1] ?? "", get textContent() { read.push(inner); return inner; } }));
+  return {
+    read,
+    doc: {
+      location: { href }, querySelector: () => null, querySelectorAll: selector => selector === "table" ? tables : labels,
+      getElementById: id => [...tables, ...labels].find(item => item.id === id) ?? null
+    }
+  };
+}
+
 const COLUMNS = { head: 17, code: 89, title: 144, credits: 281, section: 302, day: 322, time: 377, room: 448, amount: 499, discount: 536 };
 const HEADERS = { head: "Head", code: "CourseID", title: "Course Title", credits: "Cr.", section: "Sec.", day: "Day", time: "Time",
   room: "Room", amount: "Amount", discount: "Discount" };

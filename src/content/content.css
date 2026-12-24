@@ -284,6 +284,8 @@ svg .cce-highlight { background: none; }
   cursor: pointer;
 }
 .cce-capture button:hover { background: #973d26; }
+.cce-answers { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.cce-answers:empty { display: none; }
 .cce-capture button:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
 /* The panel above the routine on UIU's exam site. Its first button is the main one. */
 .cce-panel {

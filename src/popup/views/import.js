@@ -71,6 +71,8 @@ function notes({ courses, records, missing, replaces, routine }) {
     unknown.length && [`Not in the course catalog: ${unknown.join(", ")}. ${unknown.length === 1 ? "It is" : "They are"} saved without exam or prerequisite details.`, "warn"],
     ...classClashes(records.courses).map(clash => [clashText(clash), "warn"]),
     ...leaving.map(exam => [`${exam.code} leaves My courses, but its exam is saved: ${examLabel(exam)}. If you dropped it, remove the exam on the Exams tab too.`, "warn"]),
+    ...courses.filter(course => course.lostRooms.length).map(({ code, lostRooms }) =>
+      [`${code}: its section or class time changed, so the old room is not kept: ${lostRooms.join(", ")}. Add the new one after saving.`, "warn"]),
     noTime.length && [`No class time found for ${noTime.join(", ")}.`, "warn"],
     noRoom && ["UCAM's class routine has no rooms. Your registration PDF adds them, or you can type them later.", ""]
   ].filter(Boolean);

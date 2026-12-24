@@ -23,6 +23,8 @@ Nothing is read until you choose one of these:
 | A registration **PDF** | The file is opened on your device. Course codes, titles, sections, credits, class times, rooms, and the trimester are used. Your name, ID, and the fees are not kept, and the file is not saved. |
 | **Paste** | The same details, from the text you paste. The text is not saved. |
 
+To place its buttons, the extension looks for these tables by their name and column titles. It does not read the rows below the titles before you press a button.
+
 A schedule, plan, or results table loaded on a UCAM page is kept on your device until you save or discard it in the review.
 
 ### When you decode selected text

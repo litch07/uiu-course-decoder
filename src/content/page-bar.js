@@ -5,7 +5,8 @@ export const NOT_SAVED = "This was read but could not be saved. Reload UIU Cours
 
 /**
  * Puts the row above `table`. Safe to call again: a row that is still in front of its table stays as it is.
- * buttons: [{ label, run: async () => what to tell the student }]
+ * buttons: [{ label, run: async () => what to tell the student }]. run can also give { text, choices } to ask something: choices
+ * are buttons like these, shown after the text until one is pressed. The first one has the focus, so it is the safe one.
  * about: shown with the extension's name and icon, for sites where nothing else is ours
  */
 export function placeBar(id, table, buttons, about = "") {
@@ -29,19 +30,27 @@ export function placeBar(id, table, buttons, about = "") {
   }
   const status = document.createElement("span");
   status.setAttribute("role", "status");
-  for (const { label, run } of buttons) {
+  const answers = document.createElement("span");
+  answers.className = "cce-answers";
+  const makeButton = ({ label, run }) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
     button.addEventListener("click", async () => {
-      button.disabled = true;
-      let text = "Something went wrong. Try again.";
-      try { text = await run(); } catch { /* the extension was updated or removed */ }
-      status.textContent = chrome.runtime?.id ? text : "Reload this page, then try again.";
-      button.disabled = false;
+      const all = bar.querySelectorAll("button");
+      for (const item of all) item.disabled = true;
+      let result = "Something went wrong. Try again.";
+      try { result = await run(); } catch { /* the extension was updated or removed */ }
+      if (!chrome.runtime?.id) result = "Reload this page, then try again.";
+      status.textContent = result.text ?? result;
+      answers.replaceChildren(...(result.choices ?? []).map(makeButton));
+      for (const item of all) item.disabled = false;
+      // Disabling or removing the pressed button lost the focus.
+      const next = answers.querySelector("button") ?? (button.isConnected ? button : bar.querySelector("button"));
+      if (result.choices || document.activeElement === document.body) next.focus();
     });
-    bar.append(button);
-  }
-  bar.append(status);
+    return button;
+  };
+  bar.append(...buttons.map(makeButton), status, answers);
   table.before(bar);
 }

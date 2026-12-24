@@ -71,6 +71,48 @@ test("saved exams hold no name or student ID", async () => {
   assert.equal(JSON.stringify(state[KEYS.examRecords]), saved, "a page without exams changes nothing");
 });
 
+const ahead = () => new Date(2026, 11, 4, 9).getTime();
+const saver = (saved, now = ahead) => {
+  const { service, state } = testService({ [KEYS.examRecords]: saved }, { now });
+  return { save: (records, missing) => service.handle({ type: MESSAGES.saveExams, records, missing }), codes: () => state[KEYS.examRecords].exams.map(exam => exam.code), state };
+};
+
+test("saving again asks before an exam that is still to come is lost", async () => {
+  const all = readPage({ id: notice.id });
+  const fewer = { ...all, exams: all.exams.slice(1) };
+  const { save, codes } = saver(all);
+  assert.deepEqual(await save(fewer), { ok: false, lost: { exams: [{ code: "CSE 1111", date: "2026-12-05" }], sameSitting: true, kind: "midterm" } });
+  assert.deepEqual(codes(), ["CSE 1111", "PHY 1101", "MATH 1151"], "nothing is saved before the answer");
+  assert.equal((await save(fewer, "keep")).ok, true);
+  assert.deepEqual(codes(), ["CSE 1111", "PHY 1101", "MATH 1151"]);
+  assert.equal((await save(fewer, "remove")).ok, true);
+  assert.deepEqual(codes(), ["PHY 1101", "MATH 1151"]);
+});
+
+test("saving again does not ask when nothing is lost", async () => {
+  const all = readPage({ id: notice.id });
+  const moved = { ...all, exams: all.exams.map(exam => ({ ...exam, date: "2026-12-10", room: "999" })) };
+  assert.equal((await saver(all).save(moved)).ok, true, "a new date or room is an update");
+  const renamed = { ...all, exams: all.exams.map(exam => exam.code === "MATH 1151" ? { ...exam, code: "MATH 183", aliases: [] } : exam) };
+  assert.equal((await saver(all).save(renamed)).ok, true, "the same exam under another of its codes");
+  const later = saver(all, () => new Date(2026, 11, 6, 9).getTime());
+  assert.equal((await later.save({ ...all, exams: all.exams.slice(1) })).ok, true, "an exam that is over may go");
+  assert.equal((await saver({ ...all, kind: "" }).save(all)).ok, true);
+});
+
+test("another sitting replaces exams that are over, and asks while they are still to come", async () => {
+  const midterms = readPage({ id: notice.id });
+  const finals = { ...midterms, kind: "final", exams: midterms.exams.map(exam => ({ ...exam, date: "2027-01-30" })) };
+  const over = saver(midterms, () => new Date(2027, 0, 10).getTime());
+  assert.equal((await over.save(finals)).ok, true);
+  assert.equal(over.state[KEYS.examRecords].kind, "final");
+  // The exam site still shows the old routine.
+  const { ok, lost } = await over.save(midterms);
+  assert.deepEqual([ok, lost.sameSitting, lost.kind, lost.exams.length], [false, false, "final", 3]);
+  assert.equal((await over.save(midterms, "keep")).ok, false, "two sittings are never mixed");
+  assert.equal(over.state[KEYS.examRecords].kind, "final");
+});
+
 test("saved exams stay after the last one and say so", () => {
   const records = readPage({ id: notice.id });
   const at = (day, hour) => examProgress(records, new Date(2026, 11, day, hour));

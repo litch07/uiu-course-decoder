@@ -8,6 +8,14 @@ function readText(node) {
   return [...node.childNodes].map(readText).join("");
 }
 
+export const everyRow = table => [...table.rows];
+/** Only the rows with column titles, so a table can be recognized without reading what is in it. */
+export const headingRows = table => everyRow(table).filter(row => row.parentElement?.tagName === "THEAD" ||
+  row.cells.length > 0 && [...row.cells].every(cell => cell.tagName === "TH"));
+
+/** The tables of a page that hold no other table. */
+export const plainTables = doc => [...doc.querySelectorAll("table")].filter(table => !table.querySelector("table"));
+
 /** The cell's text on one line. */
 export const cellText = cell => readText(cell).replace(/\s+/g, " ").trim();
 

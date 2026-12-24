@@ -78,6 +78,18 @@ export function examOf({ kind, exams }, code) {
   return exam ? { ...exam, kind } : null;
 }
 
+/**
+ * What saving another routine would lose: { exams, sameSitting }.
+ * exams: the saved ones still to come that `next` does not have. A sitting is the mid-terms or finals of one trimester; the
+ * exams of another sitting are all lost, because only one is kept.
+ */
+export function examsLost(saved, next, now = new Date()) {
+  // A page without its notice line does not say which sitting it is, so it is taken for the saved one.
+  const sameSitting = ["term", "kind"].every(name => !saved[name] || !next[name] || saved[name] === next[name]);
+  const found = exam => sameSitting && next.exams.some(item => [exam.code, ...exam.aliases].some(code => isFor(item, code)));
+  return { exams: examsLeft(saved, now).filter(exam => !found(exam)), sameSitting };
+}
+
 /** The records without the exams of some courses. */
 export const withoutExams = (records, codes) => ({ ...records, exams: records.exams.filter(exam => !codes.some(code => isFor(exam, code))) });
 
