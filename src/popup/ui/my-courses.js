@@ -44,10 +44,11 @@ export async function requestAdd(code, list = "mine") {
   if (overlap?.conflicts.length) {
     const { day, slot, conflicts } = overlap;
     const ok = await confirm({
-      title: `Same exam slot as ${joined(conflicts)}`,
+      title: "Same exam slot",
       desc: `The usual exam of ${courseLabel(code, state.catalog)} is on ${examLabel(day, slot)}.`,
       confirmLabel: "Add anyway",
-      exams: conflicts.map(other => ({ name: other, detail: courseName(other), clash: false }))
+      coursesTitle: `Already in ${title}`,
+      courses: conflicts.map(other => ({ code: other, name: courseName(other) }))
     });
     if (!ok) return;
   }

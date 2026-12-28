@@ -107,8 +107,8 @@ export const classEdit = {
     code = params.code;
     const record = state.records.courses[code];
     if (!record) { back(); return; }
-    $("#classCode").textContent = "Edit " + code;
-    $("#className").textContent = courseName(code) || "Not in the course catalog";
+    $("#classTitle").textContent = courseName(code) || "Not in the course catalog";
+    $("#classLine").textContent = code + " · Edit class";
     $("#classSection").value = record.section;
     $("#classFaculty").value = record.faculty;
     $("#classNote").value = record.note;

@@ -1,6 +1,6 @@
 // Confirmation and review dialogs, built on <dialog> (it traps focus and closes on Escape).
 import { describeChanges, normalizeCourse } from "../../shared/catalog.js";
-import { changeCount } from "../../shared/review.js";
+import { changeCount, fieldLabel, sourceParts } from "../../shared/review.js";
 import { $, h, setIcon } from "../dom.js";
 import { isMine, state } from "../store.js";
 
@@ -21,18 +21,19 @@ export function cancelDialog() {
 
 /**
  * Asks before an action. tone "danger" paints the confirm button red.
- * exams: optional [{ name, detail, clash }] list for exam clash warnings.
+ * courses: optional [{ code, name }] the question is about, listed under coursesTitle.
  */
-export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", exams = null, focusConfirm = false }) {
+export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", courses = [], coursesTitle = "", focusConfirm = false }) {
   const dialog = $("#confirmDialog");
   $("#confirmTitle").textContent = title;
   const description = $("#confirmDesc");
   description.replaceChildren(desc, warning ? h("strong", { class: "is-danger", text: " " + warning }) : "");
   description.hidden = !desc && !warning;
-  const list = $("#confirmExamList");
-  list.replaceChildren(...(exams || []).map(exam =>
-    h("li", { class: exam.clash ? "is-clash" : "" }, h("strong", { text: exam.name }), " ", h("span", { text: exam.detail }))));
-  $("#confirmExams").hidden = !exams?.length;
+  $("#confirmCourseList").replaceChildren(...courses.map(({ code, name }) =>
+    h("li", {}, h("strong", { text: name || code }), name ? h("span", { text: code }) : null)));
+  $("#confirmCoursesTitle").textContent = coursesTitle || (courses.length === 1 ? "Course" : "Courses");
+  $("#confirmCoursesTitle").className = coursesTitle ? "" : "sr-only";
+  $("#confirmCourses").hidden = !courses.length;
   const ok = $("#confirmOk");
   ok.textContent = confirmLabel;
   ok.className = "btn " + (tone === "danger" ? "btn-danger" : "btn-primary");
@@ -67,7 +68,7 @@ function renderReview(diff, kind) {
     const heading = h("h3", { text: title, tabindex: "-1" });
     list.append(h("section", { class: "review-section" }, heading, h("div", { class: "rows" }, items.map(card))));
     summary.append(h("button", {
-      type: "button", class: "btn btn-secondary btn-small",
+      type: "button", class: "text-btn",
       text: items.length + " " + (items.length === 1 ? singular : title.toLowerCase()),
       onclick: () => {
         heading.focus({ preventScroll: true });
@@ -76,9 +77,15 @@ function renderReview(diff, kind) {
     }));
   };
   const note = text => h("p", { class: "line", text });
-  const courseCard = (item, showName = true) => {
-    const name = normalizeCourse(item.incoming).name;
-    return h("article", { class: "review-item" }, h("h4", { text: item.code }), showName && name ? h("p", { text: name }) : null);
+  const courseCard = item => {
+    const name = normalizeCourse(state.catalog[item.code]).name || normalizeCourse(item.incoming).name;
+    return h("article", { class: "review-item" }, h("h4", { text: name || item.code }), name ? h("p", { class: "review-code", text: item.code }) : null);
+  };
+  const value = (label, raw) => {
+    const { text, source, url } = sourceParts(raw);
+    return h("div", {}, h("small", { text: label }), h("span", { text }),
+      url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "Source: " + source })
+        : source ? h("span", { class: "review-code", text: "Source: " + source }) : null);
   };
   const impacts = (card, item) => {
     if (kind === "update" && Object.hasOwn(state.layers.user, item.code)) card.append(note("You keep your saved version of this course."));
@@ -90,12 +97,10 @@ function renderReview(diff, kind) {
   };
 
   const updateCard = item => {
-    const card = courseCard(item, !item.changes.some(change => change.field === "Course name"));
+    const card = courseCard(item);
     card.append(h("dl", { class: "review-fields" }, item.changes.map(change => h("div", {},
-      h("dt", { text: change.field }),
-      h("dd", { class: "review-pair" },
-        h("div", {}, h("small", { text: labels[0] }), h("span", { text: change.oldVal })),
-        h("div", {}, h("small", { text: labels[1] }), h("span", { text: change.newVal })))))));
+      h("dt", { text: fieldLabel(change.field) }),
+      h("dd", { class: "review-pair" }, value(labels[0], change.oldVal), value(labels[1], change.newVal))))));
     return impacts(card, item);
   };
   const mine = kind === "update" ? toUpdate.filter(item => isMine(item.code)) : [];
@@ -105,7 +110,7 @@ function renderReview(diff, kind) {
   section("Additions", "addition", toAdd, item => {
     const card = courseCard(item);
     const facts = describeChanges({ name: normalizeCourse(item.incoming).name }, item.incoming);
-    card.append(...(facts.length ? facts.map(fact => note(fact.field + ": " + fact.newVal)) : [note("Only the name")]));
+    card.append(...(facts.length ? facts.map(fact => note(fieldLabel(fact.field) + ": " + sourceParts(fact.newVal).text)) : [note("Only the name")]));
     return impacts(card, item);
   });
   section("Removals", "removal", toRemove, item => {

@@ -12,7 +12,7 @@ import { plannedTerm } from "../../shared/term.js";
 import { joined } from "../../shared/words.js";
 import { $, h, icon, plural } from "../dom.js";
 import { back, go } from "../router.js";
-import { origin, send, state } from "../store.js";
+import { courseName, origin, send, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
 import { courseText } from "../ui/course-copy.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
@@ -163,7 +163,7 @@ function report() {
 
 async function moveToTrash() {
   const target = code;
-  if (!(await confirm({ title: `Move ${target} to Trash?`, desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, under Course data.",
+  if (!(await confirm({ title: "Move to Trash?", courses: [{ code: target, name: courseName(target) }], desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, under Course data.",
     confirmLabel: "Move to Trash", tone: "danger" }))) return;
   try {
     await send({ type: MESSAGES.updateTrash, action: "move", code: target });

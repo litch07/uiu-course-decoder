@@ -35,7 +35,7 @@
 ### Your program by trimester
 
 - **All courses** opens in a browser tab and lists every course from A to Z under a search box. In a wide window, the course you press opens beside the list. Choose a subject, or a program to see its courses by trimester and then its electives. Programs without a published plan are listed by category.
-- **Own courses** has everything that changes it: adding a course, your changes, Trash with a search, import and export, and the last update. An export can hold only the courses offered in a trimester, and an import lets you correct the text of the file first.
+- **Course data** has everything that changes it: adding a course, your changes, Trash with a search, import and export, and the last update. An export can hold only the courses offered in a trimester, and an import lets you correct the text of the file first.
 - **Electives** opens in a browser tab, with a list of majors, concentrations, or tracks and a table of the electives of each: credits, usual exam, if the course is offered, and if you can take it. Eight programs have them: CSE, EEE, BBA, Economics (before Fall 2026), English, MBA, Executive MBA, and M.Sc. in CSE. Programs are grouped by department.
 - The Catalog can show only the courses in the department’s newest list of offered courses, and the course page says whether a course is in it. The **Plan** tab points out a planned course that is not in the list.
 - The course page names the course’s place in your program and the other programs that use it.

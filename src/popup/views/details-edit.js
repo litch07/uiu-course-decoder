@@ -38,13 +38,13 @@ function updateFields() {
 }
 
 /**
- * Shows the form. code: the course, "" for a new one. course: its details so far
+ * Shows the form. code: the course, "" for a new one. course: its details so far. line: what stands below the title
  * save(incoming, saved): stores the course; it calls saved() before it leaves the page. check(): marks what else is wrong and returns true then
  */
-export function openForm({ title, hint, code = "", newCode = "", course, save, check = () => false }) {
+export function openForm({ title, line = "", hint, code = "", newCode = "", course, save, check = () => false }) {
   page = { save, check, isNew: !code };
   $("#detailsTitle").textContent = title;
-  $("#editCode").textContent = code;
+  $("#detailsLine").textContent = line;
   $("#detailsHint").textContent = hint;
   $("#newCodeField").hidden = !!code;
   $("#newCode").value = newCode;
@@ -96,7 +96,7 @@ export const detailsEdit = {
     if (!course) { snapshot = formText(); back(); return; }
     const previous = structuredClone(course); // so a newer change is not overwritten
     openForm({
-      title: "Edit course details", hint: "For mistakes in the course catalog. The change stays on this device.", code, course,
+      title: normalizeCourse(course).name || code, line: code + " · Edit course details", hint: "For mistakes in the course catalog. The change stays on this device.", code, course,
       async save(incoming, saved) {
         await send({ type: MESSAGES.editCourse, code, incoming, previous });
         saved();

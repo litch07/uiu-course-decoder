@@ -2,6 +2,7 @@
 import {
   anyCycle, auditCatalog, catalogRevision, courseCode, cycleText, describeChanges, issueKey, mergeEntry, normalizeCourse, validateCourse
 } from "./catalog.js";
+import { PROGRAM_LABELS } from "./programs.js";
 
 /** What importing `parsed` (a JSON object keyed by course code) would change in `current`. */
 export function importDiff(parsed, current) {
@@ -111,3 +112,18 @@ export const resetResult = ({ count, restoredCodes, revertedCodes, revertedDetai
 export const changeCount = diff =>
   new Set([...(diff.toAdd || []), ...(diff.toUpdate || []), ...(diff.toRemove || []), ...(diff.toRestore || [])]
     .map(item => item.code)).size;
+
+/**
+ * A value of describeChanges as the preview shows it: { text, source, url }. A rule of one curriculum says where it is from.
+ * A web address is named by its website only, and is a link when it is https.
+ */
+export function sourceParts(value) {
+  const [text, from = ""] = String(value).split("\nSource: ");
+  let address = null;
+  try { address = new URL(from); } catch { /* not a web address */ }
+  const web = address?.protocol === "https:" || address?.protocol === "http:";
+  return { text, source: web ? address.hostname : from, url: address?.protocol === "https:" ? address.href : "" };
+}
+
+/** "Prerequisites · BSDS-233" with the name of the program instead of its key. */
+export const fieldLabel = field => field.replace(/ · (.+)$/, (all, key) => Object.hasOwn(PROGRAM_LABELS, key) ? " · " + PROGRAM_LABELS[key] : all);

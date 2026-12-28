@@ -23,8 +23,10 @@ async function restore(codes) {
 
 async function erase(codes) {
   const own = codes.filter(code => !isShared(code)).length;
+  const names = new Map(trashCourses(state.layers).map(({ code, name }) => [code, name]));
   const ok = await confirm({
-    title: codes.length === 1 ? `Delete ${codes[0]} for good?` : `Delete ${named(codes)} for good?`,
+    title: codes.length === 1 ? "Delete this course for good?" : `Delete ${named(codes)} for good?`,
+    courses: codes.map(code => ({ code, name: names.get(code) })),
     desc: !own ? `Your changes to ${codes.length === 1 ? "it" : "them"} are deleted too. Only “Reset my changes” brings ${codes.length === 1 ? "it" : "them"} back.`
       : own === codes.length ? "You added " + (own === 1 ? "this course" : "these courses") + " yourself. This cannot be undone."
       : `You added ${own} of them yourself. This cannot be undone.`,

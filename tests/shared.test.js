@@ -1,3 +1,4 @@
+import { fieldLabel, sourceParts } from "../src/shared/review.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -132,4 +133,14 @@ test("websites have the names students know, and a wider entry is found", () => 
   assert.equal(widerSite("ucam.uiu.ac.bd", ["docs.google.com", "*.uiu.ac.bd"]), "*.uiu.ac.bd");
   assert.equal(widerSite("ucam.uiu.ac.bd", ["*.uiu.ac.bd", "ucam.uiu.ac.bd"]), "", "its own entry comes first");
   assert.equal(widerSite("ucam.uiu.ac.bd", ["docs.google.com"]), "");
+});
+
+test("import preview: where a rule is from is named by its website, and only an https address is a link", () => {
+  assert.deepEqual(sourceParts("CSE 1111\nSource: https://cse.uiu.ac.bd/a/plan.pdf"), { text: "CSE 1111", source: "cse.uiu.ac.bd", url: "https://cse.uiu.ac.bd/a/plan.pdf" });
+  assert.deepEqual(sourceParts("None\nSource: http://example.test/plan"), { text: "None", source: "example.test", url: "" });
+  assert.deepEqual(sourceParts("None\nSource: javascript:alert(1)"), { text: "None", source: "javascript:alert(1)", url: "" });
+  assert.deepEqual(sourceParts("Department handbook"), { text: "Department handbook", source: "", url: "" });
+  assert.equal(fieldLabel("Prerequisites · BSDS-233"), "Prerequisites · B.Sc. in Data Science");
+  assert.equal(fieldLabel("Prerequisites · constructor"), "Prerequisites · constructor");
+  assert.equal(fieldLabel("Course name"), "Course name");
 });
