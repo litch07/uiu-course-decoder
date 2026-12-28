@@ -14,7 +14,7 @@ function render() {
   renderMajor($("#programMajor"));
   const { program: name } = state.profile;
   const chosen = state.programs[name];
-  drawProgramCards($("#programCards"), "h2");
+  drawProgramCards($("#programCards"), "h2", { keep: true });
   $("#programFacts").hidden = $("#programParts").hidden = !chosen;
   if (!chosen) return;
   $("#programFactsList").replaceChildren(...programFacts(chosen, state.offerings[name]).map(([fact, value]) =>

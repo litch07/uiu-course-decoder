@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ALL, choiceCount, electiveChoices, electiveFigures, electiveParts, offered, startChoice } from "../src/shared/electives-page.js";
+import { ALL, choiceCount, electiveChoices, electiveFigures, electiveParts, isListed, offeredNote, startChoice } from "../src/shared/electives-page.js";
 
 const program = {
   majors: { word: "Major", items: { net: "Networks", data: "Data" } },
@@ -60,10 +60,16 @@ test("the top says how many electives are done, and how many can be taken", () =
 
 test("a course runs, does not run, or nothing is known", () => {
   const offering = { term: "271", complete: true, courses: ["A 3"] };
-  assert.deepEqual(offered(offering, "A 3", "271"), { listed: true, text: "Spring 2027" });
-  assert.deepEqual(offered(offering, "A 4", "271"), { listed: false, text: "Not listed" });
-  assert.deepEqual(offered(offering, "A 4", "272"), { listed: null, text: "Not known" });
-  assert.deepEqual(offered(null, "A 4", "271"), { listed: null, text: "Not known" });
+  assert.equal(isListed(offering, "A 3", "271"), true);
+  assert.equal(isListed(offering, "A 4", "271"), false);
+  assert.equal(isListed(offering, "A 4", "272"), null);
+  assert.equal(isListed(null, "A 4", "271"), null);
+  // A full list for the planned trimester says only what it lacks. Otherwise a listed course says so.
+  assert.equal(offeredNote(offering, "A 3", "271"), "");
+  assert.equal(offeredNote({ ...offering, complete: false }, "A 3", "271"), "Offered in Spring 2027");
+  assert.equal(offeredNote(offering, "A 3", "272"), "Offered in Spring 2027");
+  assert.equal(offeredNote(offering, "A 4", "272"), "");
+  assert.equal(offeredNote(null, "A 3", "271"), "");
 });
 
 test("every list of every program has a name of its own and courses", () => {

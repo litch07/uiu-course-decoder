@@ -36,11 +36,11 @@ export function startChoice(choices, category = "") {
   return (fits.find(({ mine }) => mine) ?? fits[0] ?? choices[0])?.key ?? "";
 }
 
-/** Whether a course runs: { text, listed }. listed is null when the newest list cannot tell. term: the trimester that is planned */
-export function offered(offering, code, term) {
-  const listed = offeringStatus(offering, code, term)?.listed ?? null;
-  return { listed, text: listed ? termName(offering.term) : listed === false ? "Not listed" : "Not known" };
-}
+export const isListed = (offering, code, term) => offeringStatus(offering, code, term)?.listed ?? null;
+
+/** What the line of a course says about the list of offered courses. A full list for the planned trimester says only what it lacks, see courseChecks. */
+export const offeredNote = (offering, code, term) =>
+  offering && !(offering.complete && offering.term === term) && isListed(offering, code, term) ? "Offered in " + termName(offering.term) : "";
 
 /**
  * The numbers at the top: [{ value, text }]. With results: how far the student is with each list, and how many courses miss no prerequisite.

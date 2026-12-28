@@ -471,19 +471,15 @@
         <input type="search" id="draftSearch" placeholder="Search a course code or name" aria-label="Search a course to add" autocomplete="off" spellcheck="false">
         <button type="button" class="icon-btn" id="draftSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
-      <div class="page-parts" id="addMore"></div>
-      <div class="card rows table-card" id="draftResults" hidden></div>
-      <section class="card table-card" id="suggestCard" aria-labelledby="suggestTitle">
-        <h2 class="list-head" id="suggestTitle"></h2>
-        <div class="rows" id="suggestRows"></div>
-        <table class="course-table" role="table" aria-labelledby="suggestTitle" id="offeredTable">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">Course</th><th role="columnheader" id="offeredPlace"></th><th role="columnheader">Credits</th><th role="columnheader">Usual exam</th><th role="columnheader" id="offeredChecks">For you</th><th role="columnheader"><span class="sr-only">Add or remove</span></th></tr></thead>
-          <tbody role="rowgroup" id="offeredRows"></tbody>
-        </table>
-        <button type="button" class="row more-row" id="suggestAll"></button>
+      <div class="page-parts plain" id="addMore"></div>
+      <div class="plan-list" id="draftResults" hidden></div>
+      <section class="plan-list" id="suggestCard" aria-labelledby="suggestTitle">
+        <h2 id="suggestTitle"></h2>
+        <ul class="plan-rows" id="suggestRows" role="list"></ul>
+        <button type="button" class="btn btn-secondary btn-small" id="suggestAll"></button>
         <p class="list-note" id="suggestNone"></p>
       </section>
-      <button type="button" class="text-btn" id="planElectives" data-open="electives">Electives by major</button>
+      <button type="button" class="btn btn-secondary" id="planElectives" data-open="electives">Electives by major</button>
       <section class="page-parts" id="planProgram" aria-labelledby="planProgramTitle">
         <div><h2 id="planProgramTitle">Which program are you in?</h2><p class="hint">You then see its courses here and what is offered next.</p></div>
         <div class="program-cards" id="planPrograms"></div>
@@ -561,16 +557,14 @@
       <div class="program-cards" id="electivesProgram"></div>
       <div class="list-panes" id="electivesPanes">
         <div class="list-side">
-          <div class="card pick-list" id="electivesLists" role="group" aria-label="Lists"></div>
+          <div class="pick-list" id="electivesLists" role="group" aria-label="Lists"></div>
           <select id="electivesSelect" class="input" aria-label="List"></select>
-          <div id="electivesResults"></div>
+          <div class="plain" id="electivesResults"></div>
           <p class="hint" id="electivesHint"></p>
         </div>
-        <section class="card table-card" id="electivesCard" aria-labelledby="electivesListTitle">
-          <div class="card-part section-toolbar"><h2 id="electivesListTitle"></h2><span class="meta" id="electivesListCount" role="status"></span></div>
-          <table class="course-table" role="table" aria-labelledby="electivesListTitle" id="electivesTable">
-            <thead role="rowgroup"><tr role="row"><th role="columnheader">Course</th><th role="columnheader">Credits</th><th role="columnheader">Usual exam</th><th role="columnheader" id="electivesOfferedHead">Offered</th><th role="columnheader" id="electivesChecksHead">For you</th><th role="columnheader"><span class="sr-only">Add or remove</span></th></tr></thead>
-          </table>
+        <section class="plan-list" id="electivesCard" aria-labelledby="electivesListTitle">
+          <div class="section-toolbar"><h2 id="electivesListTitle"></h2><span class="meta" id="electivesListCount" role="status"></span></div>
+          <div id="electivesRows"></div>
           <p class="list-note" id="electivesEmpty"></p>
         </section>
         <p class="note" id="electivesNone">Your program has no lists of electives.</p>
@@ -1255,15 +1249,14 @@
     <div class="body has-cols plain grouped">
       <div class="col">
       <section class="card form-card" aria-label="Program and major">
-        <div class="field">
+        <div class="field" id="programField">
           <label class="label" for="programSelect">Program</label>
           <select id="programSelect" class="input" data-program-options data-program-select data-empty-label="Not chosen (guess from the course)" aria-describedby="programHint"></select>
         </div>
-        <select id="programMajor" class="input" data-my-major hidden></select>
         <p class="hint" id="programHint">Your plan, progress, prerequisites and academic calendar follow it.</p>
+        <select id="programMajor" class="input" data-my-major hidden></select>
       </section>
       <div class="program-cards wide-only" id="programCards"></div>
-      <section class="day beside" id="programParts" hidden></section>
       </div>
       <div class="col is-aside beside">
         <section class="card form-card" id="programFacts" aria-labelledby="programFactsTitle" hidden>
@@ -1271,6 +1264,7 @@
           <dl class="about-list" id="programFactsList"></dl>
           <a id="programSource" target="_blank" rel="noopener noreferrer">Open UIU's page</a>
         </section>
+        <section class="day beside" id="programParts" hidden></section>
         <section class="day" aria-labelledby="programUsesTitle">
           <h2 id="programUsesTitle">What follows your program</h2>
           <div class="card rows">

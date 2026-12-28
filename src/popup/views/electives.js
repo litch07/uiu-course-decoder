@@ -1,7 +1,8 @@
-// Electives, a tab of Plan: the lists of the student's program on one side, and the courses of one list as a table on the other. It always opens in a browser tab.
+// Electives, a tab of Plan: the lists of the student's program on one side, and the courses of one list on the other. It always opens in a browser tab.
 import { majorWord } from "../../shared/curriculum.js";
-import { choiceCount, electiveChoices, electiveFigures, electiveParts, offered, startChoice } from "../../shared/electives-page.js";
+import { choiceCount, electiveChoices, electiveFigures, electiveParts, isListed, offeredNote, startChoice } from "../../shared/electives-page.js";
 import { isStarted } from "../../shared/eligibility.js";
+import { usualExamText } from "../../shared/exam-page.js";
 import { hasRecord } from "../../shared/record.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, h, plural } from "../dom.js";
@@ -9,7 +10,7 @@ import { refresh } from "../router.js";
 import { state, statusOf } from "../store.js";
 import { saveMajor } from "../ui/major.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
-import { cell, checkLines, courseCells } from "../ui/plan-rows.js";
+import { checksOf, choiceRow, lineNode } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { noResultsCard, showFigures } from "./wide-cards.js";
 
@@ -25,24 +26,27 @@ const choiceButton = choice => h("button", { type: "button", "aria-pressed": Str
   h("span", { class: "row-copy" }, choice.title, choice.mine ? h("span", { text: "Your " + majorWord(state.programs[state.profile.program]) }) : null),
   h("span", { class: "count", text: String(choiceCount(choice)) }));
 
-/** The columns that would be empty are left out. offering: the list of offered courses; checks: there is something to say about the student */
-function courseTableRow(code, { offering, term, checks }) {
+/** A course of the list. offering: the list of offered courses; checks: there is something to say about the student */
+function electiveRow(code, { offering, term, checks }) {
   const planned = state.draft.includes(code);
-  const run = offered(offering, code, term);
+  const course = state.catalog[code];
   const change = planned ? { text: "Remove", label: `Remove ${code} from My plan`, onclick: () => requestRemove(code, "draft") }
     : { text: "Add to plan", label: `Add to plan: ${code}`, onclick: () => requestAdd(code, "draft") };
-  return h("tr", { role: "row" }, courseCells(code, planned ? h("span", { class: "tag", text: "In my plan" }) : null),
-    offering ? cell("Offered", h("span", { class: run.listed ? "" : "hint", text: run.text })) : null,
-    checks ? cell("For you", h("div", {}, checkLines(code, { unlisted: false }))) : null,
+  return choiceRow(code, {
+    status: [course && usualExamText(course), offeredNote(offering, code, term)],
+    tags: planned ? [h("span", { class: "tag", text: "In my plan" })] : [],
+    // Without results and a plan, only the list of offered courses has something to say.
+    checks: (checks ? checksOf(code) : checksOf(code).filter(({ why }) => why === "list")).map(lineNode),
     // The two buttons share an id, so the focus stays on the row after a press.
-    cell("", isStarted(state.states, code) && !planned ? null
-      : h("button", { type: "button", id: "elective-" + code.replace(" ", "-"), class: "btn btn-secondary btn-small", "aria-label": change.label, text: change.text, onclick: change.onclick })));
+    button: isStarted(state.states, code) && !planned ? null
+      : h("button", { type: "button", id: "elective-" + code.replace(" ", "-"), class: "btn btn-secondary btn-small", "aria-label": change.label, text: change.text, onclick: change.onclick })
+  });
 }
 
 /** One part of the list. A part of a major has its name in a line above its courses. */
-const partBody = ({ title, courses }, columns) => h("tbody", { role: "rowgroup" },
-  title ? h("tr", { role: "row", class: "part-row" }, h("th", { role: "columnheader", colSpan: 4 + !!columns.offering + columns.checks, text: title })) : null,
-  courses.map(code => courseTableRow(code, columns)));
+const partBody = ({ title, courses }, facts) => h("div", { class: "plan-part" },
+  title ? h("h3", { text: title }) : null,
+  h("ul", { class: "plan-rows", role: "list" }, courses.map(code => electiveRow(code, facts))));
 
 /** The checkbox and the button beside the title. */
 function showActions(full = false, chosen = null) {
@@ -77,7 +81,7 @@ function render() {
   $("#electivesSelect").replaceChildren(...choices.map(choice => h("option", { value: choice.key, text: `${choice.title}${choice.mine ? ` (your ${majorWord(program)})` : ""}, ${choiceCount(choice)}` })));
   $("#electivesSelect").value = view.list;
   const known = hasRecord(state.record);
-  const facts = { states: state.states, statusOf, listed: code => offered(offering, code, term).listed };
+  const facts = { states: state.states, statusOf, listed: code => isListed(offering, code, term) };
   showFigures($("#electivesFigures"), electiveFigures(program, choices, facts, { known, major: state.major, offeredIn: full ? term : "" }));
   $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("See what you can take", "Save your results once. Each course then says if you can take it, or what is missing.")]));
   $("#electivesHint").textContent = [
@@ -96,13 +100,10 @@ function render() {
   const [shown, total] = [choiceCount({ parts }), choiceCount(chosen)];
   $("#electivesListTitle").textContent = chosen.title;
   $("#electivesListCount").textContent = shown < total ? `${shown} of ${plural(total, "course")}` : plural(total, "course");
-  $("#electivesTable").hidden = !shown;
   $("#electivesEmpty").hidden = !!shown;
   $("#electivesEmpty").textContent = `No course of this list is offered in ${termName(term)}.`;
-  $("#electivesOfferedHead").hidden = !offering;
   const checks = known || state.draft.length > 0;
-  $("#electivesChecksHead").hidden = !checks;
-  $("#electivesTable").replaceChildren($("#electivesTable").tHead, ...parts.map(part => partBody(part, { offering, term, checks })));
+  $("#electivesRows").replaceChildren(...parts.map(part => partBody(part, { offering, term, checks })));
 }
 
 /** params: { category? }  the part of the program to show */

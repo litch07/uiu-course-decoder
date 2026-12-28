@@ -8,10 +8,9 @@ import { plannedTerm, termName } from "../../shared/term.js";
 import { $, h } from "../dom.js";
 import { go, isPhone } from "../router.js";
 import { state, statusOf } from "../store.js";
-import { courseCopy } from "../ui/course-copy.js";
 import { courseSearch } from "../ui/course-search.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
-import { cell, checkLines, courseCells } from "../ui/plan-rows.js";
+import { checkLines, choiceRow } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { noResultsCard } from "./wide-cards.js";
 
@@ -19,23 +18,24 @@ let search;
 let all = false; // every course of the list is shown
 const SHOWN = 8;
 
+const usualExam = code => usualExamText(state.catalog[code]);
+
+/** A search result or a suggestion. It leaves the list when it is planned. */
 function addableRow(code, query = "") {
-  return h("div", { class: "row add-row" },
-    h("div", { class: "row-copy" },
-      h("button", { type: "button", class: "row-copy", onclick: () => go("course", { code }) }, courseCopy(code, { query })),
-      h("div", { class: "add-checks" }, checkLines(code), h("span", { class: "line", text: usualExamText(state.catalog[code]) }))),
-    h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Add ${code} to My plan`, text: "Add", onclick: () => requestAdd(code, "draft") }));
+  return choiceRow(code, { query, status: [usualExam(code)], checks: checkLines(code),
+    button: h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Add ${code} to My plan`, text: "Add", onclick: () => requestAdd(code, "draft") }) });
 }
 
-/** A course of the program. It stays in the list when it is planned. */
+/** A course of the program. It stays in the list when it is planned. word: what its place in the program is called */
 function offeredRow({ code, place }, word, known) {
   const planned = state.draft.includes(code);
-  return h("tr", { role: "row" }, courseCells(code, planned ? h("span", { class: "tag", text: "In my plan" }) : null, { place: word ? cell(word, place) : null }),
-    known ? cell("For you", h("div", {}, checkLines(code))) : null,
+  return choiceRow(code, { status: [word && place && (place === "Elective" ? place : `${word} ${place}`), usualExam(code)],
+    tags: planned ? [h("span", { class: "tag", text: "In my plan" })] : [],
+    checks: known ? checkLines(code) : [],
     // The two buttons share an id, so the focus stays on the row after a press.
-    cell("", h("button", { type: "button", id: "offered-" + code.replace(" ", "-"), class: "btn btn-secondary btn-small",
+    button: h("button", { type: "button", id: "offered-" + code.replace(" ", "-"), class: "btn btn-secondary btn-small",
       "aria-label": planned ? `Remove ${code} from My plan` : `Add ${code} to My plan`, text: planned ? "Remove" : "Add",
-      onclick: () => planned ? requestRemove(code, "draft") : requestAdd(code, "draft") })));
+      onclick: () => planned ? requestRemove(code, "draft") : requestAdd(code, "draft") }) });
 }
 
 /** The courses of the student's program for a trimester, see courseList. Null without a program. */
@@ -62,13 +62,8 @@ function render() {
 
   $("#addText").textContent = "For " + termName(term);
   $("#suggestTitle").textContent = next ? "You can take next, in your program's order" : list?.title ?? "";
-  $("#suggestRows").replaceChildren(...next ? some.map(code => addableRow(code)) : []);
-  $("#offeredTable").hidden = next || !some.length;
   const word = program?.plan ? termWord(program) : ""; // without a published plan, no trimester is known
-  $("#offeredPlace").hidden = !word;
-  $("#offeredPlace").textContent = word;
-  $("#offeredChecks").hidden = !known;
-  $("#offeredRows").replaceChildren(...next ? [] : some.map(row => offeredRow(row, word, known)));
+  $("#suggestRows").replaceChildren(...some.map(row => next ? addableRow(row) : offeredRow(row, word, known)));
   $("#suggestAll").hidden = some.length === rows.length;
   $("#suggestAll").textContent = `Show all ${rows.length}`;
   const note = !program ? "" : next ? rows.length ? "" : `Nothing to suggest for ${termName(term)}. Search above, or look at the electives.` : list.note;
@@ -98,9 +93,9 @@ export function setupNext() {
   // While searching, the results stand in place of the list.
   search = courseSearch("draft", { row: addableRow, shown: 12, onChange: query => { $("#suggestCard").hidden = !!query.trim() || !state.programs[state.profile.program]; } });
   $("#suggestAll").addEventListener("click", () => {
-    const first = $("#suggestRows").children.length + $("#offeredRows").children.length;
+    const first = $("#suggestRows").children.length;
     all = true;
     render();
-    [...$("#suggestRows").children, ...$("#offeredRows").children][first].querySelector("button").focus();
+    $("#suggestRows").children[first].querySelector("button").focus();
   });
 }

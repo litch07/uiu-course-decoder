@@ -284,8 +284,6 @@ a.tile:hover { text-decoration: none; }
 
 @media (pointer: coarse), (width < 760px) {
   :is(.in-tab, .on-phone) .week-nav > .icon-btn { width: 44px; }
-  :is(.in-tab, .on-phone) .course-table button.row-copy { min-height: 44px; }
-  :is(.in-tab, .on-phone) .add-row button.row-copy { justify-content: center; min-height: 44px; }
   :is(.in-tab, .on-phone) .about-list a { display: block; margin-block: -6px; padding-block: 12px; }
 }
 
@@ -460,6 +458,14 @@ a.tile:hover { text-decoration: none; }
 .plan-status > .line { font-size: var(--text-14); }
 .plan-row > .icon-btn { width: 44px; height: 44px; margin-right: -12px; }
 #planNote { padding-top: 12px; border-top: 1px solid var(--border); }
+/* The lists to add from: a heading, and rows as in My plan */
+.plan-list h2 { font-size: var(--text-15); font-weight: 600; }
+.plan-list > :is(h2, .section-toolbar) { padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.plan-list > .section-toolbar { align-items: baseline; }
+.plan-part h3 { padding: 16px 0 4px; border-bottom: 1px solid var(--border); font-size: var(--text-14); font-weight: 600; }
+.plan-list > .list-note { padding-inline: 0; }
+#suggestAll { margin-top: var(--gap-small); }
+#draftResults > .list-note { border-bottom: 1px solid var(--border); }
 @container (width < 520px) {
   .plan-row { flex-wrap: wrap; gap: 2px 8px; }
   .plan-row > .row-copy { flex: 1 1 0; }
@@ -482,8 +488,6 @@ a.tile:hover { text-decoration: none; }
   .in-tab #views > .drawer > .header { padding-block: 14px; }
 }
 @media (width >= 1180px) { .in-tab #views.with-drawer > [data-view="plan"] { right: 420px; } }
-.add-row { align-items: flex-start; }
-.add-checks { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; }
 #planElectives { align-self: flex-start; }
 
 /* UIU's next weeks: a row for each week */
@@ -500,50 +504,25 @@ a.tile:hover { text-decoration: none; }
 .month .is-today { box-shadow: inset 0 0 0 2px var(--action); }
 .month .is-today > strong { font-weight: 700; color: var(--accent); }
 
-/* The programs to choose from, as cards below each other in columns */
+/* The programs to choose from: a list under each field, in columns where there is room */
 .program-cards { columns: 3 290px; column-gap: var(--col-gap, 16px); }
-.program-cards > .card { break-inside: avoid; margin-bottom: var(--gap); }
-.program-cards > .card > .card-part { padding-block: 10px; }
-.table-card { container-type: inline-size; }
-.course-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--border); }
-.course-table :is(th, td) { padding: 8px var(--pad); text-align: left; }
-.course-table th { font-size: var(--text-12); color: var(--muted); white-space: nowrap; }
-.course-table :is(td, .part-row th) { border-top: 1px solid var(--border); }
-.course-table .part-row th { background: var(--surface-2); color: var(--text); white-space: normal; }
-.course-table .row-copy { width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.course-table button.row-copy:hover strong { text-decoration: underline; }
-.course-table [data-label="Usual exam"], .course-table [data-label="Offered"] { white-space: nowrap; }
-.course-table td:first-child { width: 38%; }
-.course-table [data-label="To check"] { width: 36%; }
-.course-table [data-label="For you"] { width: 28%; }
-#offeredTable :is(td, th):nth-child(-n + 4):not(:first-child) { white-space: nowrap; }
-.course-table td:last-child { width: 1%; padding-left: 0; text-align: right; }
-.course-table .btn { white-space: nowrap; }
-.course-table + .list-note { border-top: 1px solid var(--border); }
-@container (width < 620px) { .course-table :is([data-label="Usual exam"], [data-label="Offered"]) { white-space: normal; } }
-/* Little room: each course is a block with its facts below each other. */
-@container (width < 590px) {
-  .course-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .course-table:not([hidden]), .course-table :is(tbody, td, .part-row th) { display: block; }
-  .course-table tr:not(.part-row) { position: relative; display: block; padding: 8px var(--pad); }
-  .course-table .part-row { display: block; }
-  .course-table .part-row th { border: 0; }
-  .course-table tr + tr, .course-table tbody + tbody { border-top: 1px solid var(--border); }
-  .course-table td, .course-table td:is(:first-child, :last-child, [data-label]) { width: auto; padding: 1px 0; border: 0; }
-  .course-table td:is(:empty, :last-child) { padding: 0; }
-  .course-table td:first-child { padding-right: 32px; }
-  .course-table tr:has(.btn) > td:first-child { padding-right: 104px; }
-  .course-table td[data-label] { display: flex; gap: var(--gap-small); font-size: var(--text-12); }
-  .course-table td[data-label]:empty { display: none; }
-  .course-table td[data-label]::before { content: attr(data-label); flex: none; color: var(--muted); }
-  .course-table td[data-label]:not([data-label="To check"], [data-label="For you"], :empty) { display: inline-flex; margin-right: 16px; }
-  .course-table td:is([data-label="To check"], [data-label="For you"])::before { content: none; }
-  .course-table td:last-child { position: absolute; top: 6px; right: 6px; }
+.program-group { break-inside: avoid; padding-bottom: 24px; }
+.program-group > :is(h2, h3) { padding: 0 8px 6px; border-bottom: 1px solid var(--border); font-size: var(--text-15); font-weight: 600; }
+.program-choice {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px;
+  border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left;
 }
+.program-choice:hover { background: var(--surface-2); }
+.choice-mark { flex: none; width: 16px; height: 16px; border: 2px solid var(--control-border); border-radius: 50%; }
+.program-choice[aria-pressed="true"] { background: var(--accent-tint); }
+.program-choice[aria-pressed="true"] strong { color: var(--accent); }
+.program-choice[aria-pressed="true"] > .choice-mark { border: 5px solid var(--action); }
+:is(.in-tab, .on-phone) .program-choice { min-height: 44px; }
+/* In a wide tab, My program has the list in place of the dropdown. */
+@media (width >= 760px) { .in-tab #programField { display: none; } }
 
 /* A list on one side and its courses on the other: Electives. A narrow window has a dropdown in place of the list. */
 .list-panes, .list-side { display: flex; flex-direction: column; gap: var(--gap); }
-.pick-list { padding: 6px; }
 .pick-list > button {
   display: flex; align-items: center; gap: var(--gap-small); width: 100%; min-height: 40px; padding: 7px 10px;
   border: 0; border-radius: var(--radius); background: none; text-align: left;
@@ -555,8 +534,6 @@ a.tile:hover { text-decoration: none; }
 @media (width >= 1120px) {
   #electivesSelect { display: none; }
   .list-panes { display: grid; grid-template-columns: clamp(220px, 21%, 300px) minmax(0, 1fr); align-items: start; gap: var(--col-gap); }
-  /* The names of the columns stay in sight. The body has the space --top above its first part. */
-  .list-panes .course-table thead th { position: sticky; top: calc(-1 * var(--top)); z-index: 1; background: var(--surface); box-shadow: 0 1px var(--border); }
   .list-side { position: sticky; top: 0; }
 }
 
@@ -630,7 +607,6 @@ a.tile:hover { text-decoration: none; }
 .dot.is-missed::before { content: "!"; }
 
 /* Parts that pages about courses share */
-.more-row { justify-content: center; color: var(--accent); font-size: var(--text-12); font-weight: 600; }
 #electivesResults:empty { display: none; }
 
 /* Edit a class: one card for each class time */

@@ -36,7 +36,8 @@ export function courseSearch(list, { row = null, shown = 5, onChange = () => {} 
     const matches = searchCatalog(state.catalog, query, LISTS[list].codes(), state.aliases);
     const summary = !matches.length ? `No other course found. It may be in ${LISTS[list].title} already.`
       : plural(matches.length, "course") + " found" + (matches.length > shown ? `, the first ${shown} are shown` : "");
-    box.replaceChildren(h("p", { class: "list-note", text: summary }), ...matches.slice(0, shown).map(match => result(match, query)));
+    const rows = matches.slice(0, shown).map(match => result(match, query));
+    box.replaceChildren(h("p", { class: "list-note", text: summary }), ...row ? [h("ul", { class: "plan-rows", role: "list" }, rows)] : rows);
     clearTimeout(timer);
     timer = setTimeout(() => announce(summary), 400);
   }

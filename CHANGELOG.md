@@ -36,7 +36,7 @@
 
 - **All courses** opens in a browser tab and lists every course from A to Z under a search box. In a wide window, the course you press opens beside the list. Choose a subject, or a program to see its courses by trimester and then its electives. Programs without a published plan are listed by category.
 - **Course data** has everything that changes it: adding a course, your changes, Trash with a search, import and export, and the last update. An export can hold only the courses offered in a trimester, and an import lets you correct the text of the file first.
-- **Electives** opens in a browser tab, with a list of majors, concentrations, or tracks and a table of the electives of each: credits, usual exam, if the course is offered, and if you can take it. Eight programs have them: CSE, EEE, BBA, Economics (before Fall 2026), English, MBA, Executive MBA, and M.Sc. in CSE. Programs are grouped by department.
+- **Electives** opens in a browser tab, with a list of majors, concentrations, or tracks and the electives of each with their credits, usual exam, and if you can take them. Eight programs have them: CSE, EEE, BBA, Economics (before Fall 2026), English, MBA, Executive MBA, and M.Sc. in CSE. Programs are grouped by department.
 - The Catalog can show only the courses in the department’s newest list of offered courses, and the course page says whether a course is in it. The **Plan** tab points out a planned course that is not in the list.
 - The course page names the course’s place in your program and the other programs that use it.
 
@@ -45,7 +45,7 @@
 - **Results and progress** opens in a browser tab, saves your results from UCAM’s Result History page and shows what is done, running, failed, withdrawn, or dropped, with your completed credits. Your results stay on your device, and you can delete them under **More**.
 - It shows a card for each trimester of your program with every course, says how many are still to complete up to your current trimester, and counts the electives of your major. You can also tick courses as done by hand on the same page.
 - Search results, the course page, its prerequisite map, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
-- **Plan** opens in a browser tab, with your planned courses in a table and the courses you can take next beside it. It says for each course if you can take it or what stands in the way: the same usual exam slot or day, a missing prerequisite, or not in the department’s list.
+- **Plan** opens in a browser tab, with your planned courses in a list and the courses you can take next beside it. It says for each course if you can take it or what stands in the way: the same usual exam slot or day, a missing prerequisite, or not in the department’s list.
 - **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. Each names the other course first and its code after it. A line above the table counts them, and **Hide** turns them off.
 - **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
 
