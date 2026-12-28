@@ -33,8 +33,9 @@ function render() {
   $("#myCoursesSubtitle").textContent = [termName(term), order.length && creditSummary(order, state.catalog, courses).label].filter(Boolean).join(", ") || "This trimester";
   $("#myCoursesList").replaceChildren(...order.map(code => courseRow(code, noTime)));
   $("#myCoursesEmpty").hidden = order.length > 0;
-  $("#updateTitle").textContent = sources.length ? "Update from UCAM" : "Get my classes from UCAM";
-  $("#updateText").textContent = sources.length && importedAt ? "Saved on " + shortDate(dateStamp(new Date(importedAt))) : "Sections and class times";
+  $("#updateText").textContent = sources.length && importedAt ? `Saved on ${shortDate(dateStamp(new Date(importedAt)))}.` : "";
+  // With no courses, the button below the text does this.
+  $("#updateBtn").hidden = !order.length;
   $("#removeCoursesBtn").hidden = !order.length;
 }
 

@@ -1,7 +1,7 @@
 // All courses: every course from A to Z, with a subject or a program as a filter. It starts the same for every student.
 // It always opens in a browser tab. A wide one shows the chosen course beside the list, see BESIDE in router.js.
 import { courseCode, normalizeCourse } from "../../shared/catalog.js";
-import { catalogText, listTitle, myChanges, programGroups, programNotes, programViews, subjectGroups } from "../../shared/catalog-page.js";
+import { catalogText, listTitle, myChanges, programGroups, programNotes, subjectGroups } from "../../shared/catalog-page.js";
 import { examLabel } from "../../shared/plan.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { plannedTerm, termName } from "../../shared/term.js";
@@ -12,10 +12,12 @@ import { courseText } from "../ui/course-copy.js";
 import { courseFinder } from "../ui/find-courses.js";
 import { drawFolds, openFolds } from "../ui/folds.js";
 import { fillMajors } from "../ui/major.js";
-import { courseRow } from "./course.js";
 import { groupFold } from "./program-list.js";
 
-let view = { program: "", subject: "", major: "", offeredOnly: false };
+/** The student's own lists, which take the place of every course. The values of data-list and keys of state. */
+const LISTS = { mine: "My courses", draft: "My plan" };
+
+let view = { list: "", program: "", subject: "", major: "", offeredOnly: false };
 let finder;
 let chosen = ""; // the course beside the list
 
@@ -37,38 +39,30 @@ function markChosen() {
   }
 }
 
-/** One press on a filter beside the list. It also ends a search, which would hide the list. */
-function pick(filter, { id }) {
-  finder.set("");
-  change({ program: "", subject: "", major: filter.program ? state.major : "", offeredOnly: false, ...filter }, []);
-  $('[data-view="catalog"] > .body').scrollTop = 0;
-  document.getElementById(id).focus(); // the buttons are new
-}
-
-/** What stands beside the list while no course is chosen: the student's program and courses, and every subject. */
-function renderAside() {
-  $("#catalogAside").hidden = !!chosen;
-  if (chosen) return;
-  const rows = codes => codes.filter(code => state.catalog[code]).map(code => courseRow(code, { start: "", open }));
-  $("#asideMine").replaceChildren(...rows(state.mine));
-  $("#asidePlan").replaceChildren(...rows(state.draft));
-  const { program: key } = state.profile;
-  const program = state.programs[key];
-  $("#asideProgram").replaceChildren(...(program ? programViews(key, PROGRAM_LABELS[key], program, state.catalog, { major: state.major, offering: state.offerings[key] }) : []).map(({ title, text, filter }, index) =>
-    h("button", { type: "button", class: "row", id: "programView" + index, "aria-pressed": String(view.program === key && view.offeredOnly === filter.offeredOnly), onclick: event => pick(filter, event.currentTarget) },
-      h("span", { class: "row-copy" }, h("strong", { text: title }), h("span", { text })), icon("chevron-line", "chevron"))));
-  $("#asideSubjects").replaceChildren(...subjectGroups(Object.keys(state.catalog)).map(({ subject, codes }) => {
-    const pressed = !view.program && view.subject === subject;
-    return h("button", { type: "button", id: "subject-" + subject, "aria-pressed": String(pressed), "aria-label": `${subject}, ${plural(codes.length, "course")}`, onclick: event => pick({ subject: pressed ? "" : subject }, event.currentTarget) },
-      h("strong", { text: subject }), h("span", { text: String(codes.length) }));
-  }));
-  for (const box of ["#asideProgram", "#asideMine", "#asidePlan"]) $(box).parentElement.hidden = !$(box).children.length;
-}
-
-/** One subject with its rows. The name stays in sight while its courses go by. */
-const subjectCard = ({ subject, codes }) => h("section", { class: "subject", "aria-label": subject },
-  h("h3", { class: "list-head" }, h("span", { text: subject }), h("span", { class: "count", text: plural(codes.length, "course") })),
+/** A named list of rows. The name stays in sight while its courses go by. */
+const listCard = (title, codes) => h("section", { class: "subject", "aria-label": title },
+  h("h2", { class: "list-head" }, h("span", { text: title }), h("span", { class: "count", text: plural(codes.length, "course") })),
   h("div", { class: "rows" }, codes.map(row)));
+
+const listed = list => state[list].filter(code => state.catalog[code]);
+
+function renderLists() {
+  if (view.list && !listed(view.list).length) view.list = "";
+  for (const button of $$("#catalogLists > button")) {
+    const { list } = button.dataset;
+    button.hidden = !!list && !listed(list).length;
+    if (list === view.list) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
+  $("#catalogLists").hidden = !Object.keys(LISTS).some(list => listed(list).length);
+}
+
+function renderOwn() {
+  const codes = listed(view.list);
+  $("#catalogCount").textContent = listTitle(codes.length);
+  $("#catalogGroups").replaceChildren(listCard(LISTS[view.list], codes));
+  $("#catalogEmpty").hidden = true;
+}
 
 function renderSubjects(groups) {
   $("#catalogSubject").replaceChildren(h("option", { value: "", text: "Every subject" }),
@@ -78,7 +72,7 @@ function renderSubjects(groups) {
   $("#catalogSubject").value = view.subject;
   const shown = groups.filter(({ subject }) => !view.subject || subject === view.subject);
   $("#catalogCount").textContent = listTitle(shown.reduce((sum, { codes }) => sum + codes.length, 0), view);
-  $("#catalogGroups").replaceChildren(...shown.map(subjectCard));
+  $("#catalogGroups").replaceChildren(...shown.map(({ subject, codes }) => listCard(subject, codes)));
   $("#catalogEmpty").hidden = true;
 }
 
@@ -98,23 +92,25 @@ function renderProgram(program, folds) {
 }
 
 function renderBrowse(folds = null) {
-  const program = state.programs[view.program];
+  renderLists();
+  const program = view.list ? undefined : state.programs[view.program];
   const { added, edited } = myChanges(state.layers);
   $("#catalogText").textContent = catalogText(Object.keys(state.catalog), added.length + edited.length);
-  // The top says the number of all courses already.
-  $("#catalogCount").classList.toggle("sr-only", !program && !view.subject);
+  // The top or the head of the list says the number already.
+  $("#catalogCount").classList.toggle("sr-only", !!view.list || (!program && !view.subject));
   const select = $("#catalogProgram");
   for (const option of $$("option", select)) {
     if (option.value) option.textContent = PROGRAM_LABELS[option.value] + (option.value === state.profile.program ? " (my program)" : "");
   }
   select.value = program ? view.program : "";
+  select.hidden = !!view.list;
   fillMajors($("#catalogMajor"), program, view.major);
-  $("#catalogSubject").hidden = !!program;
+  $("#catalogSubject").hidden = !!program || !!view.list;
   $("#catalogNotes").hidden = !program;
   $("#offeredRow").hidden = !program;
-  if (program) renderProgram(program, folds);
+  if (view.list) renderOwn();
+  else if (program) renderProgram(program, folds);
   else renderSubjects(subjectGroups(Object.keys(state.catalog)));
-  renderAside();
   markChosen();
 }
 
@@ -126,10 +122,10 @@ function change(values, folds = null) {
   renderBrowse(folds);
 }
 
-/** params: { program?, subject?, major?, offeredOnly? } */
+/** params: { list?, program?, subject?, major?, offeredOnly? } */
 export const catalog = {
   enter(params, saved) {
-    view = { program: "", subject: "", major: "", offeredOnly: false, ...params };
+    view = { list: "", program: "", subject: "", major: "", offeredOnly: false, ...params };
     chosen = "";
     renderBrowse(saved?.open ?? []);
     finder.set(saved?.query ?? "");
@@ -142,7 +138,6 @@ export const catalog = {
   beside({ code }) {
     const isNew = !chosen;
     chosen = courseCode(code);
-    renderAside();
     markChosen();
     // After a reload, the course can be far down the list.
     const item = isNew && $('#catalogGroups [aria-current]');
@@ -159,4 +154,7 @@ export function setupCatalog() {
   $("#catalogSubject").addEventListener("change", ({ target }) => change({ subject: target.value }));
   $("#catalogMajor").addEventListener("change", ({ target }) => change({ major: target.value }));
   $("#offeredOnly").addEventListener("change", ({ target }) => change({ offeredOnly: target.checked }));
+  for (const button of $$("#catalogLists > button")) {
+    button.addEventListener("click", () => change({ list: button.dataset.list, program: "", subject: "", major: "", offeredOnly: false }, []));
+  }
 }

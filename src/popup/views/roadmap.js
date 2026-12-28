@@ -5,7 +5,6 @@ import { stateLabel } from "../../shared/record.js";
 import { joined, plural } from "../../shared/words.js";
 import { $, h } from "../dom.js";
 import { state } from "../store.js";
-import { courseText } from "../ui/course-copy.js";
 import { courseRow, curriculumFor } from "./course.js";
 
 let code = "";
@@ -33,7 +32,8 @@ function steps(graph, course) {
 function render() {
   const graph = prerequisiteGraph(state.catalog, curriculumFor(guessFrom));
   const course = normalizeCourse(graph.catalog[code]);
-  $("#roadmapCourse").textContent = [code, course.name].filter(Boolean).join(", ");
+  $("#roadmapTitle").textContent = course.name || code;
+  $("#roadmapCourse").textContent = [course.name && code, "Prerequisite roadmap"].filter(Boolean).join(" · ");
   $("#roadmapProgram").textContent = `By the rules of ${PROGRAM_LABELS[graph.curriculum] || graph.curriculum}.`
     + (state.profile.program ? "" : " Choose your program in Settings to see its own rules.");
 
@@ -45,7 +45,10 @@ function render() {
   const unlocks = graph.unlocks(code);
   $("#roadmapParts").replaceChildren(
     ...steps(graph, course),
-    part("This course", "", h("div", { class: "row" }, courseText(code, { lines: [course.prerequisiteNote] }), stateOf(code) ? h("span", { class: "meta", text: stateOf(code) }) : null)),
+    // Its name and code are the title of the page.
+    h("section", { class: "road-here" }, h("div", { class: "row" },
+      h("div", { class: "row-copy" }, h("strong", { text: "This course" }), course.prerequisiteNote ? h("span", { text: course.prerequisiteNote }) : null),
+      stateOf(code) ? h("span", { class: "meta", text: stateOf(code) }) : null)),
     part("After it", unlocks.length ? plural(unlocks.length, "course") : "", ...(unlocks.length ? unlocks.map(target => {
       const others = prerequisiteCodes(graph.catalog[target]).filter(item => item !== code);
       return courseRow(target, { start: guessFrom, state: stateOf(target), note: others.length ? "Also needs " + joined(others) : "" });

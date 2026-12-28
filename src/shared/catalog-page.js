@@ -39,16 +39,6 @@ export function programGroups(program, catalog, { major = "", offering = null, o
   }).filter(group => group.parts.length || (!offeredOnly && (group.picks.length || group.note)));
 }
 
-/** The filters that fit the student's program: [{ title, text, filter }]. label: the name of the program */
-export function programViews(key, label, program, catalog, { major = "", offering = null } = {}) {
-  const count = options => new Set(programGroups(program, catalog, { major, offering, ...options }).flatMap(({ parts }) => parts.flatMap(({ codes }) => codes))).size;
-  const run = offering && count({ offeredOnly: true });
-  return [
-    { title: label, text: `${plural(count({}), "course")}, ${program.plan ? "by trimester" : "by category"}`, filter: { program: key, offeredOnly: false } },
-    run && { title: "Offered in " + termName(offering.term), text: `${plural(run, "course")} of your program`, filter: { program: key, offeredOnly: true } }
-  ].filter(Boolean);
-}
-
 /** What to know about a program and its newest list of offered courses. term: the trimester that is planned now */
 export function programNotes(program, offering, term) {
   return [

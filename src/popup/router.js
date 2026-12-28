@@ -205,7 +205,7 @@ async function show(direction) {
   for (const { section: name } of pages.values()) $(`[data-view="${name}"]`).hidden = !visible.includes($(`[data-view="${name}"]`));
   // The markup of a hidden page loses its place, so it is drawn again.
   for (const name of drawn.keys()) if (section(name).hidden) drawn.delete(name);
-  $("#views").classList.toggle("with-list", (list ?? entry).name === "catalog");
+  $("#views").classList.toggle("with-list", list?.name === "catalog");
   $("#views").classList.toggle("with-drawer", list?.name === "plan");
   markOpen();
   element.classList.remove("is-entering", "is-back");

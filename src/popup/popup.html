@@ -322,30 +322,20 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My courses</h1><p id="myCoursesSubtitle"></p></div>
     </header>
-    <div class="body has-cols">
-      <div class="col">
+    <div class="body plain">
+      <div class="links">
+        <p class="hint" id="updateText"></p>
+        <button type="button" class="text-btn" data-open="add-course">Add course</button>
+        <button type="button" class="text-btn" data-open="add-classes" id="updateBtn">Update from UCAM</button>
+      </div>
       <div class="card rows" id="myCoursesList"></div>
-      <div class="card empty-state" id="myCoursesEmpty">
+      <div class="empty-state" id="myCoursesEmpty">
         <svg class="icon"><use href="#i-calendar"/></svg>
         <strong>No courses yet</strong>
         <p>Get your classes from UCAM, or add a course by hand.</p>
-      </div>
-      </div>
-      <div class="col is-aside">
-      <div class="card rows">
-          <button type="button" class="row" data-open="add-classes">
-            <svg class="icon lead"><use href="#i-import"/></svg>
-            <span class="row-copy"><strong id="updateTitle">Update from UCAM</strong><span id="updateText"></span></span>
-            <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
-          </button>
-          <button type="button" class="row" data-open="add-course">
-            <svg class="icon lead"><use href="#i-plus"/></svg>
-            <span class="row-copy"><strong>Add a course by hand</strong></span>
-            <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
-          </button>
+        <button type="button" class="btn btn-primary" data-open="add-classes">Add my classes</button>
       </div>
       <button type="button" class="text-btn is-danger" id="removeCoursesBtn">Remove all courses</button>
-      </div>
     </div>
   </section>
 
@@ -596,11 +586,6 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="catalogTitle">All courses</h1><p id="catalogText"></p></div>
-      <div class="search-field">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input type="search" id="catalogSearch" placeholder="Search a course code or name" autocomplete="off" spellcheck="false" aria-label="Search a course code or name">
-        <button type="button" class="icon-btn" id="catalogSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
-      </div>
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" data-open="add">Add a course</button>
         <div class="menu">
@@ -614,32 +599,32 @@
           </div>
         </div>
       </div>
+      <div class="search-field">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="catalogSearch" placeholder="Search a course code or name" autocomplete="off" spellcheck="false" aria-label="Search a course code or name">
+        <button type="button" class="icon-btn" id="catalogSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
     </header>
-    <div class="body">
+    <div class="body plain">
       <section class="page-parts" id="catalogFound" aria-label="Search results" hidden></section>
       <section class="page-parts" id="catalogRest" aria-labelledby="catalogCount">
         <div class="filters" role="group" aria-label="Filter">
+          <div class="segmented tabs" id="catalogLists" role="group" aria-label="Show">
+            <button type="button" data-list="">Every course</button>
+            <button type="button" data-list="mine">My courses</button>
+            <button type="button" data-list="draft">My plan</button>
+          </div>
           <select id="catalogProgram" class="input" data-program-options data-empty-label="Every program" aria-label="Program"></select>
           <select id="catalogSubject" class="input" aria-label="Subject"></select>
           <select id="catalogMajor" class="input" hidden></select>
           <label class="check" id="offeredRow"><input type="checkbox" id="offeredOnly"><span id="offeredText"></span></label>
         </div>
-        <h2 class="group-label" id="catalogCount" role="status"></h2>
+        <p class="group-label" id="catalogCount" role="status"></p>
         <div class="hint" id="catalogNotes"></div>
         <div class="page-parts" id="catalogGroups"></div>
         <p class="hint" id="catalogEmpty">No course of this program is in the list.</p>
       </section>
     </div>
-    <aside id="catalogAside" aria-labelledby="asideTitle">
-      <div>
-        <h2 id="asideTitle">Choose a course</h2>
-        <p class="hint">Its exam, what to pass first and what it leads to then stand here.</p>
-      </div>
-      <section aria-labelledby="asideProgramTitle"><h3 class="group-label" id="asideProgramTitle">My program</h3><div class="card rows" id="asideProgram"></div></section>
-      <section aria-labelledby="asideMineTitle"><h3 class="group-label" id="asideMineTitle">My courses</h3><div class="card rows" id="asideMine"></div></section>
-      <section aria-labelledby="asidePlanTitle"><h3 class="group-label" id="asidePlanTitle">My plan</h3><div class="card rows" id="asidePlan"></div></section>
-      <section aria-labelledby="asideSubjectsTitle"><h3 class="group-label" id="asideSubjectsTitle">Subjects</h3><div class="subject-grid" id="asideSubjects"></div></section>
-    </aside>
   </section>
 
   <!-- One course -->
@@ -648,7 +633,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><div class="title-row"><h1 id="courseName">Course</h1><span class="tag" id="courseOrigin"></span></div><p id="courseCode"></p></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain">
       <div class="course-intro">
         <p class="hint" id="coursePlace"></p>
         <p class="hint" id="courseMore"></p>
@@ -749,7 +734,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="roadmapTitle">Roadmap</h1><p id="roadmapCourse"></p></div>
     </header>
-    <div class="body">
+    <div class="body plain">
       <p class="hint" id="roadmapProgram"></p>
       <div class="notes" id="roadmapNotes"></div>
       <div class="page-parts" id="roadmapParts"></div>

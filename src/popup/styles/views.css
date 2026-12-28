@@ -163,40 +163,40 @@ a.tile:hover { text-decoration: none; }
   .in-tab .tiles > .tile:not(.in-menu) ~ .tile:not(.in-menu) { border-top: 1px solid var(--border); }
 }
 
-/* All courses: a card for each subject, which is as wide as the page */
+/* Pages of lists and facts: no boxes, a heading and rows with a line between them */
+.plain :is(.card, .fold, .subject) { border: 0; border-radius: 0; background: none; }
+.plain :is(.card.rows, .card:not(.rows) > .rows, .subject > .rows, .fold > .rows) { border-block: 1px solid var(--border); border-radius: 0; }
+.plain .fold > summary { border-bottom: 1px solid var(--border); }
+.plain .fold > .rows { border-top: 0; }
+.plain .page-parts:has(> .fold) { gap: 0; }
+.plain :is(.card .row, .card-part, .list-note, .row[data-code], .list-head, .fold > summary, .group-label) { padding-inline: 8px; }
+.plain .group-label, .plain .list-head, .plain .card-part > h2 { font-size: var(--text-15); font-weight: 600; color: var(--text); }
+.plain .group-label > span + span { font-size: var(--text-12); font-weight: 400; color: var(--muted); }
+
+/* All courses: what to show, then every subject with its rows */
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-small); }
-.filters > .check { grid-column: 1 / -1; }
-.subject { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
-.subject > .list-head { top: calc(-1 * var(--gap)); border-radius: 11px 11px 0 0; }
-.subject > .rows { border-radius: 0 0 11px 11px; overflow: hidden; }
+.filters > :is(.check, .segmented) { grid-column: 1 / -1; }
+.plain .list-head { top: calc(-1 * var(--gap)); border-bottom: 1px solid var(--border); background: var(--bg); }
+.plain .subject > .rows { border-top: 0; }
 @media (width >= 760px) {
   .in-tab .filters { display: flex; flex-wrap: wrap; align-items: center; }
+  .in-tab .filters > .segmented { flex: 0 1 360px; }
   .in-tab .filters > .input { flex: 1 1 150px; max-width: 280px; }
   .in-tab .filters:has(> .check:not([hidden])) > #catalogProgram { flex-basis: 200px; } /* room for "(my program)" */
-  /* Courses side by side. The lines between them are the top and left edge of each. */
-  .in-tab :is(.subject > .rows, #catalogRest .fold > .rows, #catalogFound > .rows, #homeFound > .rows) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .in-tab :is(.subject > .rows, #catalogRest .fold > .rows, #catalogFound > .rows, #homeFound > .rows) > * { width: auto; margin: -1px 0 0 -1px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
-  .in-tab :is(.fold, .card) > .rows > :is(.list-head, .list-note) { grid-column: 1 / -1; }
+  /* What was found on Home stands side by side. The lines between are the top and left edge of each. */
+  .in-tab #homeFound > .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .in-tab #homeFound > .rows > * { width: auto; margin: -1px 0 0 -1px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 }
+
 /* All courses has its search in the header, so it stays in sight. */
 .header > .search-field { flex: 1 1 100%; order: 2; }
-.in-tab .subject > .list-head { top: calc(-1 * var(--top, var(--gap))); }
-/* The subjects beside the list, one press for each */
-#catalogAside .group-label { margin-bottom: var(--gap-small); }
-.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
-.subject-grid > button { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.subject-grid > button:hover { background: var(--surface-2); }
-.subject-grid span { font-size: var(--text-12); color: var(--muted); }
-:is(.subject-grid > button, #catalogAside .row)[aria-pressed="true"] { border-color: var(--accent-edge); background: var(--accent-tint); color: var(--accent); }
-.subject-grid > [aria-pressed="true"] > span { color: inherit; }
-#catalogAside { display: none; }
+.in-tab .plain .list-head { top: calc(-1 * var(--top, var(--gap))); }
 .side > span { display: block; }
 
-/* A wide tab: the header of the list over both sides, below it the list and the chosen course, which scroll on their own */
+/* A wide tab with a chosen course: the header of the list over both sides, below it the list and the course, which scroll on their own */
 @media (width >= 960px) {
-  .in-tab [data-view="catalog"] > .header > .search-field { flex: 1 1 300px; order: 0; max-width: 520px; }
   .in-tab .with-list {
-    display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--col-gap);
+    display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap);
     --side: max(28px, (100vw - 1160px) / 2); /* 960 px beside the menu of 200 */
     padding-inline: var(--side) calc(var(--side) + var(--scrollbar, 0px));
   }
@@ -205,13 +205,12 @@ a.tile:hover { text-decoration: none; }
   .in-tab .with-list > [data-view="catalog"] > .header { grid-column: 1 / -1; }
   .in-tab .with-list > .view > .header::after { content: none; }
   .in-tab .with-list > [data-view="catalog"] > .body { grid-area: 2 / 1; margin-inline: -6px; padding-inline: 6px; }
-  .in-tab .with-list > [data-view="course"], .in-tab #catalogAside {
+  .in-tab .with-list > [data-view="course"] {
     position: static; grid-area: 2 / 2; min-height: 0; margin-top: var(--top); padding-left: var(--col-gap); border-left: 1px solid var(--border);
   }
   .in-tab .with-list > [data-view="course"] > .header { min-height: 0; padding-block: 0 4px; border: 0; background: none; }
   .in-tab .with-list > [data-view="course"] > .body { margin-inline: -6px; padding: 8px 6px 28px; }
   .in-tab .with-list > [data-view="course"] > .has-cols { grid-template-columns: minmax(0, 1fr); }
-  .in-tab #catalogAside { display: flex; flex-direction: column; gap: var(--gap); padding-bottom: 28px; overflow-y: auto; scrollbar-width: thin; }
 }
 .row[aria-current] { background: var(--accent-tint); }
 .row[aria-current]:not(:disabled):hover { background: var(--accent-tint-hover); }
@@ -562,7 +561,9 @@ a.tile:hover { text-decoration: none; }
 .degree-row > .row-copy { flex: 1; min-width: 0; }
 .degree-row > .side { flex: none; font-weight: 600; }
 /* The name of a course is never cut, also in the title of its page */
-[data-view="course"] .header h1 { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+:is([data-view="course"], [data-view="roadmap"]) .header h1 { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+/* Where the student is in a roadmap */
+.road-here > .row { background: var(--accent-tint); border-block: 1px solid var(--accent-edge); }
 
 /* A sign in each circle, so the colors are not needed to tell them apart */
 .dot {
@@ -639,8 +640,10 @@ a.tile:hover { text-decoration: none; }
   .in-tab #imageCanvas { grid-area: 1 / 2 / span 6; justify-self: center; }
   .in-tab #imageCanvas[data-shape="phone"] { width: auto; max-width: 100%; max-height: calc(100dvh - 124px); }
   .in-tab #imageCanvas[data-shape="wide"] { max-width: 1100px; }
-  /* The way from the first course to the last, from left to right */
-  .in-tab #roadmapParts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: start; gap: var(--gap) var(--col-gap); }
+  /* The steps below each other, the name of each beside its courses */
+  .in-tab #roadmapParts > section { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: start; }
+  .in-tab #roadmapParts > section > .group-label { flex-direction: column; justify-content: flex-start; gap: 0; margin: 0; padding-block: 12px; }
+  .in-tab #roadmapParts > .road-here > .row { grid-column: 2; }
 }
 
 /* Advising sheet */

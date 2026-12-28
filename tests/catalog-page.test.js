@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { catalogText, checkStatus, exportCourses, listTitle, myChanges, programGroups, programNotes, programViews, subjectGroups, timeAgo, trashCourses, updateCounts } from "../src/shared/catalog-page.js";
+import { catalogText, checkStatus, exportCourses, listTitle, myChanges, programGroups, programNotes, subjectGroups, timeAgo, trashCourses, updateCounts } from "../src/shared/catalog-page.js";
 import { programCourses } from "../src/shared/curriculum.js";
 
 const read = path => JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
@@ -31,13 +31,6 @@ test("the title of the list says how many courses it has and which", () => {
 test("the top says how many courses and subjects there are, and how many are the student's", () => {
   assert.equal(catalogText(["A 1", "A 2", "B 9"]), "3 courses in 2 subjects.");
   assert.equal(catalogText(["A 1"], 1), "1 course in 1 subject. 1 is added or changed by you.");
-});
-
-test("the program of the student is one press away, with what is offered of it", () => {
-  assert.deepEqual(programViews("p", "My program", program, catalog, { offering }), [
-    { title: "My program", text: "7 courses, by trimester", filter: { program: "p", offeredOnly: false } },
-    { title: "Offered in Spring 2027", text: "2 courses of your program", filter: { program: "p", offeredOnly: true } }]);
-  assert.deepEqual(programViews("p", "My program", { ...program, plan: undefined }, catalog).map(({ text }) => text), ["7 courses, by category"]);
 });
 
 test("a program shows its trimesters, then what the plan does not place", () => {
