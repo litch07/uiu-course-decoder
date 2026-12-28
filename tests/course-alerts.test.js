@@ -42,3 +42,9 @@ test("alerts: the strip counts a clash once and names what was compared", () => 
   assert.equal(alertSummary({}, { comparesExams: true, hasResults: false }), "No exam clash");
   assert.equal(alertSummary({}, { comparesExams: false, hasResults: false }), "");
 });
+
+test("an alert names a course first and its code after it", () => {
+  const names = { "CSE 3521": "Database Management Systems", "CSE 2215": "Data Structure and Algorithms I" };
+  const lines = courseAlerts(algorithms, taken, studied({}), false, code => names[code] ?? "").map(({ text }) => text);
+  assert.deepEqual(lines, ["Same exam slot as Database Management Systems (CSE 3521)", "Needs Data Structure and Algorithms I (CSE 2215)"]);
+});

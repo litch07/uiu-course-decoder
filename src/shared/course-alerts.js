@@ -10,14 +10,16 @@ const TAKEN_BEFORE = ["failed", "withdrawn", "dropped"];
  * course, taken: { key, examDay, examSlot, prerequisites, prerequisiteNote }; taken are the courses to compare exams with.
  * studied: { states, credits } of the saved results, or null when no results are saved.
  * tagged: a tag beside the title says already that the student takes it now
+ * nameOf(code): the name of a course, or "". A line names a course first and its code after it.
  * kind: "clash" with the other courses in codes, "missing", "after" or "info". No line names a grade.
  */
-export function courseAlerts(course, taken, studied, tagged = false) {
+export function courseAlerts(course, taken, studied, tagged = false, nameOf = () => "") {
   const alerts = [];
+  const named = code => nameOf(code) ? `${nameOf(code)} (${code})` : code;
   const { examDay, examSlot } = course;
   if (examDay && examSlot && examDay !== "In-Class") {
     const codes = [...new Set(taken.filter(other => other.key !== course.key && other.examDay === examDay && other.examSlot === examSlot).map(({ key }) => key))];
-    if (codes.length) alerts.push({ kind: "clash", text: "Same exam slot as " + joined(codes), codes });
+    if (codes.length) alerts.push({ kind: "clash", text: "Same exam slot as " + joined(codes.map(named)), codes });
   }
   if (!studied) return alerts;
   const state = studied.states[course.key]?.state;
@@ -25,8 +27,8 @@ export function courseAlerts(course, taken, studied, tagged = false) {
   if (state === "running") return tagged ? alerts : [...alerts, { kind: "info", text: "Running" }];
   const { needs, running, minimum } = openRequirements(course, studied.states, studied.credits);
   if (needs.length || minimum) {
-    alerts.push({ kind: "missing", text: "Needs " + joined([...needs, ...(minimum ? [`${minimum} completed credits`] : [])]) });
-  } else if (running.length) alerts.push({ kind: "after", text: "After you pass " + joined(running) });
+    alerts.push({ kind: "missing", text: "Needs " + joined([...needs.map(named), ...(minimum ? [`${minimum} completed credits`] : [])]) });
+  } else if (running.length) alerts.push({ kind: "after", text: "After you pass " + joined(running.map(named)) });
   if (TAKEN_BEFORE.includes(state)) alerts.push({ kind: "info", text: "Taken before, not passed" });
   return alerts;
 }

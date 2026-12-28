@@ -119,9 +119,10 @@ export function showCourseAlerts() {
   const codes = isOpenRequest(location.href) ? settings.planned : taken.map(({ code }) => code);
   const picked = codes.map(resolve).filter(Boolean);
   const alerts = {};
+  const nameOf = code => resolve(code)?.name ?? "";
   for (const { code, cell } of [...taken, ...listedCourses(offered)]) {
     const course = resolve(code);
-    const lines = course ? courseAlerts(course, picked, studied, settings.markMyCourses && !!settings.records[course.key]) : [];
+    const lines = course ? courseAlerts(course, picked, studied, settings.markMyCourses && !!settings.records[course.key], nameOf) : [];
     if (course) alerts[course.key] = lines;
     fillCell(cell, lines);
   }

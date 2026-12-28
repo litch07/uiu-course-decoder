@@ -32,7 +32,7 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 
 ### Suggest a new course
 
-1. Open **Own courses** in **All tools** and choose **Add a course**. Enter what you know and save it. The course is now in your own catalog.
+1. Open **Course data** in **All tools** and choose **Add a course**. Enter what you know and save it. The course is now in your own catalog.
 2. On the page of the course, press **Suggest this course**. Add the department or program and name your source in the issue.
 
 Without adding it first, **Suggest a missing course** on the same page opens an empty draft.

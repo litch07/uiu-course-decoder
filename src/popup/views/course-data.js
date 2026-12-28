@@ -1,4 +1,4 @@
-// Course data, which All tools calls Own courses: the last check and update, the student's own changes, files, and suggestions for everyone.
+// Course data: the last check and update, the student's own changes, files, and suggestions for everyone.
 import { myChanges, timeAgo, updateCounts } from "../../shared/catalog-page.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
@@ -58,19 +58,14 @@ async function resetChanges() {
   $("#resetResult").scrollIntoView();
 }
 
-/** The page has the name of the row that opens it: Course data in Settings, Own courses in All tools. */
-const page = title => ({
+export const courseData = {
   enter(params, saved) {
-    $("#dataTitle").textContent = title;
     result = saved?.result ?? null;
     render(saved?.open ?? []);
   },
   save: () => ({ open: [...openFolds($("#resetFolds")), ...openFolds($("#mineFolds"))], result }),
   refresh: () => render()
-});
-
-export const courseData = page("Course data");
-export const editCourses = page("Own courses");
+};
 
 export function setupCourseData() {
   $("#showUpdateBtn").addEventListener("click", showUpdate);

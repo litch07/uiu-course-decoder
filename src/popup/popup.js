@@ -18,7 +18,7 @@ import { advisingSheet, setupAdvisingSheet } from "./views/advising-sheet.js";
 import { calendarExport, setupCalendarExport } from "./views/calendar-export.js";
 import { calendarGuide, setupCalendarGuide } from "./views/calendar-guide.js";
 import { catalog, setupCatalog } from "./views/catalog.js";
-import { courseData, editCourses, setupCourseData } from "./views/course-data.js";
+import { courseData, setupCourseData } from "./views/course-data.js";
 import { exportPage, importCourses, setupCourseFiles } from "./views/course-files.js";
 import { classEdit, setupClassEdit } from "./views/class-edit.js";
 import { course, setupCourse } from "./views/course.js";
@@ -57,8 +57,8 @@ const PAGES = [
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
   ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
   ["course", course, "home"], ["details-edit", detailsEdit, "course"], ["roadmap", roadmap, "course"],
-  ["edit-courses", editCourses, "tools", "course-data"], ["add", add, "edit-courses", "details-edit"], ["trash", trash, "edit-courses"],
-  ["import-courses", importCourses, "edit-courses"], ["export-courses", exportPage, "edit-courses"],
+  ["add", add, "course-data", "details-edit"], ["trash", trash, "course-data"],
+  ["import-courses", importCourses, "course-data"], ["export-courses", exportPage, "course-data"],
   ["settings", settings, "home"], ["web-pages", webPages, "tools"], ["program", program, "settings"],
   ["course-data", courseData, "settings"], ["backup", backup, "settings"]
 ];

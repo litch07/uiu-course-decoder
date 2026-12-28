@@ -40,6 +40,8 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link inside a sentence is told apart by more than its color. */
+.hint a { text-decoration: underline; }
 code, pre { font-family: var(--mono); }
 input[type="checkbox"], input[type="radio"] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--action); }
 [hidden] { display: none !important; }

@@ -163,7 +163,7 @@ function report() {
 
 async function moveToTrash() {
   const target = code;
-  if (!(await confirm({ title: `Move ${target} to Trash?`, desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, under Own courses.",
+  if (!(await confirm({ title: `Move ${target} to Trash?`, desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, under Course data.",
     confirmLabel: "Move to Trash", tone: "danger" }))) return;
   try {
     await send({ type: MESSAGES.updateTrash, action: "move", code: target });

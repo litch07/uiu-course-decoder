@@ -36,8 +36,6 @@
 <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></symbol>
 <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4M16 3v4M4 10h16M8 14h3m-3 3h6" /><rect x="4" y="5" width="16" height="16" rx="2" /></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" /></symbol>
-<symbol id="i-trash-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" /></symbol>
-<symbol id="i-search-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></symbol>
 <symbol id="i-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></symbol>
 <symbol id="i-add" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /></symbol>
@@ -212,7 +210,7 @@
         <h2 class="group-label">Courses</h2>
         <div class="tiles">
           <button type="button" class="tile in-menu" data-open="catalog"><svg class="icon lead"><use href="#i-catalog"/></svg><span>All courses<small>Every course UIU offers</small></span><svg class="icon trail"><use href="#i-external"/></svg></button>
-          <button type="button" class="tile" data-open="edit-courses"><svg class="icon lead"><use href="#i-plus"/></svg><span>Own courses<small>Courses you added or edited</small></span></button>
+          <button type="button" class="tile" data-open="course-data"><svg class="icon lead"><use href="#i-data"/></svg><span>Course data<small>Updates, your changes and files</small></span></button>
         </div>
       </section>
       <section aria-label="Extension">
@@ -592,7 +590,7 @@
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="catalogMenu"><span>More</span><svg class="icon"><use href="#i-expand"/></svg><svg class="icon phone-only"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="catalogMenu" hidden>
             <button type="button" class="row phone-only" data-open="add">Add a course</button>
-            <button type="button" class="row" data-open="edit-courses">Own courses</button>
+            <button type="button" class="row" data-open="course-data">Course data</button>
             <button type="button" class="row" data-open="import-courses">Import courses</button>
             <button type="button" class="row" data-open="export-courses">Export courses</button>
             <button type="button" class="row" data-open="trash">Trash</button>
@@ -1147,7 +1145,7 @@
       <div class="header-text"><h1>Website settings</h1></div>
       <button type="button" class="icon-btn" data-info="web-pages" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
       <section aria-labelledby="alsoTitle">
         <h2 class="group-label" id="alsoTitle">Also show on web pages</h2>
@@ -1161,8 +1159,8 @@
       </section>
       </div>
       <div class="col">
-      <section class="card form-card" aria-labelledby="sitesTitle">
-        <div class="section-toolbar"><h2 id="sitesTitle">Websites</h2><span class="count" id="sitesCount"></span></div>
+      <section class="page-parts" aria-labelledby="sitesTitle">
+        <h2 class="group-label" id="sitesTitle"><span>Websites</span><span class="count" id="sitesCount"></span></h2>
         <form class="field" id="siteForm" novalidate>
           <label class="label" for="siteInput">Add a website</label>
           <div class="site-add-row">
@@ -1171,14 +1169,10 @@
           </div>
         </form>
         <div class="search-field" id="siteSearchRow" hidden>
-          <svg class="icon"><use href="#i-search-fill"/></svg>
+          <svg class="icon"><use href="#i-search"/></svg>
           <input type="search" id="siteSearch" placeholder="Find a website…" aria-label="Find a website in the list">
         </div>
-        <div class="section-toolbar" id="siteToolbar" hidden>
-          <label class="check"><input type="checkbox" id="siteSelectAll"><span id="siteSelectAllText">Select all</span></label>
-          <button type="button" class="btn btn-secondary btn-small" id="removeSitesBtn" disabled><svg class="icon"><use href="#i-trash-fill"/></svg><span>Remove selected</span></button>
-        </div>
-        <div class="rows" id="siteList"></div>
+        <div class="card rows" id="siteList"></div>
         <p class="hint" id="sitePatternHint">To include subdomains, use <code>*.uiu.ac.bd</code>.</p>
       </section>
       </div>
@@ -1191,8 +1185,10 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Settings</h1></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
+      <section aria-labelledby="generalTitle">
+      <h2 class="group-label" id="generalTitle">General</h2>
       <div class="card rows">
           <button type="button" class="row" data-open="program">
             <svg class="icon lead"><use href="#i-cap"/></svg>
@@ -1221,6 +1217,9 @@
             </div>
           </div>
       </div>
+      </section>
+      <section aria-labelledby="ownDataTitle">
+      <h2 class="group-label" id="ownDataTitle">Your data</h2>
       <div class="card rows">
           <button type="button" class="row" data-open="course-data">
             <svg class="icon lead"><use href="#i-data"/></svg>
@@ -1233,8 +1232,11 @@
             <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
           </button>
       </div>
+      </section>
       </div>
       <div class="col">
+      <section aria-labelledby="helpTitle">
+      <h2 class="group-label" id="helpTitle">Help</h2>
       <div class="card rows">
         <a class="row" data-guide-link="index" target="_blank" rel="noopener noreferrer">
           <svg class="icon lead"><use href="#i-about"/></svg>
@@ -1242,8 +1244,9 @@
           <svg class="icon trail"><use href="#i-external"/></svg>
         </a>
       </div>
-      <section class="card form-card" aria-labelledby="aboutTitle">
-        <h2 id="aboutTitle">About</h2>
+      </section>
+      <section aria-labelledby="aboutTitle">
+        <h2 class="group-label" id="aboutTitle">About</h2>
         <dl class="about-list">
           <div><dt>Version</dt><dd id="version"></dd></div>
           <div><dt>Developer</dt><dd><a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer">Sadid Ahmed ↗</a></dd></div>
@@ -1296,12 +1299,14 @@
   <section class="view" data-view="course-data" aria-labelledby="dataTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="dataTitle"></h1></div>
+      <div class="header-text"><h1 id="dataTitle">Course data</h1></div>
       <button type="button" class="icon-btn" data-info="catalog" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
-      <section class="card form-card" aria-label="Updates">
+      <section aria-labelledby="updatesTitle">
+      <h2 class="group-label" id="updatesTitle">Updates</h2>
+      <div class="card form-card">
         <div class="section-toolbar">
           <div class="row-copy" role="status"><strong data-check-title></strong><span data-check-detail></span></div>
           <button type="button" class="btn btn-secondary btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
@@ -1316,6 +1321,7 @@
           </div>
         </div>
         <p class="hint" id="undoneHint" hidden>You undid the last update. The next one installs as usual. Check now gets this one again.</p>
+      </div>
       </section>
       <section class="page-parts" id="resetResult" aria-labelledby="resetTitle" hidden>
         <div class="note is-success">
@@ -1325,6 +1331,7 @@
         </div>
         <div class="page-parts" id="resetFolds"></div>
       </section>
+      <section aria-labelledby="mineTitle">
       <h2 class="group-label" id="mineTitle" tabindex="-1">My changes</h2>
       <div class="card rows" role="group" aria-labelledby="mineTitle">
         <button type="button" class="row" data-open="add">
@@ -1345,8 +1352,10 @@
       </div>
       <div class="page-parts" id="mineFolds"></div>
       <p class="hint">To edit a course, open it in the catalog and press Edit details at the end of its page.</p>
+      </section>
       </div>
       <div class="col">
+      <section aria-labelledby="filesTitle">
       <h2 class="group-label" id="filesTitle">Files with courses</h2>
       <div class="card rows" role="group" aria-labelledby="filesTitle">
         <button type="button" class="row" data-open="import-courses">
@@ -1360,6 +1369,8 @@
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
       </div>
+      </section>
+      <section aria-labelledby="everyoneTitle">
       <h2 class="group-label" id="everyoneTitle">For everyone</h2>
       <div class="card rows" role="group" aria-labelledby="everyoneTitle">
         <button type="button" class="row" data-contribute="correction">
@@ -1374,6 +1385,7 @@
         </button>
       </div>
       <p class="hint">Both open a draft on GitHub, where you need an account. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">How it works</a></p>
+      </section>
       </div>
     </div>
   </section>

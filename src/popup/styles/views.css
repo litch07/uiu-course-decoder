@@ -173,6 +173,16 @@ a.tile:hover { text-decoration: none; }
 .plain .group-label, .plain .list-head, .plain .card-part > h2 { font-size: var(--text-15); font-weight: 600; color: var(--text); }
 .plain .group-label > span + span { font-size: var(--text-12); font-weight: 400; color: var(--muted); }
 
+.plain .form-card { padding: 12px 8px; border-block: 1px solid var(--border); }
+.plain .about-list { border-block: 1px solid var(--border); }
+.plain .about-list > div { padding-inline: 8px; }
+
+/* Settings and the pages below it: named groups, 24 px apart. What stands free lines up with the rows. */
+.body.grouped, .in-tab .grouped .col { gap: 24px; }
+.grouped .col > section.page-parts > .group-label { margin-bottom: calc(var(--gap-small) - var(--gap)); }
+.grouped :is(.about-list, #mineFolds, .col > section > .hint) { margin-top: var(--gap-small); }
+.grouped .col > section > :is(.hint, form, #siteSearchRow) { padding-inline: 8px; }
+
 /* All courses: what to show, then every subject with its rows */
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-small); }
 .filters > :is(.check, .segmented) { grid-column: 1 / -1; }
@@ -252,7 +262,7 @@ a.tile:hover { text-decoration: none; }
   :is(.in-tab, .on-phone) .week-nav > .icon-btn { width: 44px; }
   :is(.in-tab, .on-phone) .course-table button.row-copy { min-height: 44px; }
   :is(.in-tab, .on-phone) .add-row button.row-copy { justify-content: center; min-height: 44px; }
-  :is(.in-tab, .on-phone) .about-list a { display: block; margin-block: -6px; padding-block: 11px; }
+  :is(.in-tab, .on-phone) .about-list a { display: block; margin-block: -6px; padding-block: 12px; }
 }
 
 /* On a phone the seven days have the whole width, below the dates of the week and its arrows. */
@@ -621,7 +631,7 @@ a.tile:hover { text-decoration: none; }
 :is(.in-tab, .on-phone) .row:has(> .segmented) > .row-copy { min-width: max-content; }
 .row > .segmented > button { padding-inline: clamp(5px, 100vw - 335px, 10px); }
 .site-add-row { display: flex; gap: var(--gap-small); }
-#siteList .row .check { flex: 1; min-width: 0; }
+#siteList .row-copy { overflow-wrap: anywhere; }
 .about-list > div { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); padding-block: 6px; }
 .about-list > div + div { border-top: 1px solid var(--border); }
 .about-list dt { color: var(--muted); }

@@ -1,5 +1,6 @@
 /* Styles for decorated course codes and the course card on enabled websites.
-   Every class starts with cce- so host pages are not affected. */
+   Every class starts with cce- so host pages are not affected.
+   Colors are the ones of the extension (src/popup/styles/tokens.css), and no text is under 12px. */
 
 /* The three display modes for codes: Highlight, Tooltip and Inline. They add no width, so the columns of a page stay as they are. */
 :is(.cce-highlight, .cce-tooltip-wrap, .cce-inline) { cursor: help; }
@@ -21,7 +22,7 @@ svg .cce-highlight { background: none; box-shadow: none; }
 /* Names, rooms and exams that Inline adds: a quieter shade of the color the page uses there. */
 :is(.cce-inline-name, .cce-exam-names, .cce-class-note) {
   color: color-mix(in srgb, currentColor 85%, transparent);
-  font-size: .9em;
+  font-size: max(12px, .9em);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -38,8 +39,8 @@ svg .cce-highlight { background: none; box-shadow: none; }
   margin-inline: 8px 4px;
   padding: 0 6px;
   border-radius: 5px;
-  background: #e3f3f1;
-  color: #0b635b;
+  background: #f7e7df;
+  color: #97452f;
   font: 600 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   letter-spacing: normal;
   text-decoration: none;
@@ -56,14 +57,14 @@ svg .cce-highlight { background: none; box-shadow: none; }
   all: initial;
   /* The card follows the theme chosen in the popup; "system" follows the device. */
   color-scheme: light dark;
-  --cce-tip-bg: light-dark(#fffefa, #282828);
+  --cce-tip-bg: light-dark(#fffefa, #1f1f1f);
   --cce-tip-text: light-dark(#24221e, #efefef);
   --cce-tip-muted: light-dark(#68645a, #b7b7b7);
-  --cce-tip-border: light-dark(#e3dfd4, #434343);
+  --cce-tip-border: light-dark(#e3dfd4, #363636);
   --cce-tip-accent: light-dark(#97452f, #dc8966);
-  --cce-status-remaining: light-dark(#245cb8, #9fc2ff);
-  --cce-status-absent: light-dark(#b4233a, #ffadb5);
-  --cce-status-present: light-dark(#16744b, #8dd8b0);
+  --cce-status-remaining: light-dark(#7d4710, #f4d59c);
+  --cce-status-absent: light-dark(#b52b28, #f1a2a9);
+  --cce-status-present: light-dark(#076b4b, #8bc9a8);
   visibility: hidden;
   opacity: 0;
   position: fixed;
@@ -133,17 +134,18 @@ svg .cce-highlight { background: none; box-shadow: none; }
   all: unset;
   display: inline-block;
   box-sizing: border-box;
-  min-height: 24px;
-  margin: 0 -4px;
-  padding: 0 4px;
-  line-height: 24px;
+  min-height: 32px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 6px;
+  line-height: 32px;
   color: var(--cce-tip-accent);
   font-weight: 600;
   text-decoration: underline dotted;
   text-underline-offset: .2em;
   cursor: copy;
 }
-.cce-room:hover { text-decoration-style: solid; }
+.cce-room:hover { text-decoration-style: solid; background: light-dark(#f7e7df, #302621); }
 .cce-room:focus-visible, .cce-tooltip-content:focus-visible { outline: 2px solid var(--cce-tip-accent); outline-offset: -2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .cce-global-tooltip.cce-visible { animation: none; }
@@ -191,8 +193,8 @@ svg .cce-highlight { background: none; box-shadow: none; }
 .cce-strip[aria-busy] { cursor: progress; }
 .cce-strip-icon { flex: none; display: inline-flex; width: 20px; height: 20px; }
 .cce-strip-icon img { width: 20px; height: 20px; margin: 0; border: 0; }
-.cce-strip[data-kind="done"] .cce-strip-icon { color: #1e7a46; }
-.cce-strip[data-kind="warning"] .cce-strip-icon { color: #9a5b13; }
+.cce-strip[data-kind="done"] .cce-strip-icon { color: #076b4b; }
+.cce-strip[data-kind="warning"] .cce-strip-icon { color: #7d4710; }
 .cce-sign { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cce-strip-text { flex: 1 1 240px; min-width: 0; padding: 3px 0; overflow-wrap: anywhere; color: #24221e; }
 .cce-strip-text strong { color: inherit; font-weight: 600; }
@@ -204,9 +206,9 @@ svg .cce-highlight { background: none; box-shadow: none; }
   width: auto;
   min-width: 0;
   height: auto;
-  min-height: 28px;
+  min-height: 36px;
   margin: 0;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
@@ -223,16 +225,22 @@ svg .cce-highlight { background: none; box-shadow: none; }
 .cce-strip-button.is-main { background: #a8492c; color: #fffefa; }
 .cce-strip-button.is-main:hover { background: #973d26; color: #fffefa; }
 .cce-strip-button:focus-visible { outline: 2px solid #a8492c; outline-offset: 1px; }
-.cce-strip-button.is-info { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; }
-.cce-strip-button.is-info span { width: 17px; height: 17px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 11px/14px Georgia, serif; text-align: center; }
-.cce-strip-more { flex: 1 1 100%; padding: 6px 0 4px; border-top: 1px solid #ece8dd; color: #5d594f; }
+.cce-strip-button.is-info { display: inline-flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
+.cce-strip-button.is-info span { width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/17px Georgia, serif; text-align: center; }
+.cce-strip-more { flex: 1 1 100%; padding: 6px 0 4px; border-top: 1px solid #e3dfd4; color: #68645a; }
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) {
+  .cce-room { min-height: 44px; line-height: 44px; }
+  .cce-strip-button { min-height: 44px; }
+  .cce-strip-button.is-info { width: 44px; }
+}
 /* One short line under a course title. Red is only for an exam clash or a missing course. */
 .cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; }
 .cce-alert {
   display: flex;
   align-items: flex-start;
   gap: 5px;
-  color: #5d594f;
+  color: #68645a;
   font: 400 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   text-align: left;
   text-transform: none;

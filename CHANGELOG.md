@@ -46,7 +46,7 @@
 - It shows a card for each trimester of your program with every course, says how many are still to complete up to your current trimester, and counts the electives of your major. You can also tick courses as done by hand on the same page.
 - Search results, the course page, the roadmap, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
 - **Plan** opens in a browser tab, with your planned courses in a table and the courses you can take next beside it. It says for each course if you can take it or what stands in the way: the same usual exam slot or day, a missing prerequisite, or not in the department’s list.
-- **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. A line above the table counts them, and **Hide** turns them off.
+- **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. Each names the other course first and its code after it. A line above the table counts them, and **Hide** turns them off.
 - **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
 
 ### Backup
@@ -56,8 +56,9 @@
 ### One look for every page
 
 - Buttons, fields, rows, tags, and messages in the popup now look and work the same on every page, in light, dark, high contrast, and the compact size.
-- **Home** says whether course codes are decoded on the website you have open. **Website settings** holds what else is shown there and your list of websites.
-- **Settings** is short now. My program, Course data, and Backup and restore have pages of their own.
+- **Home** says whether course codes are decoded on the website you have open. **Website settings** holds what else is shown there and your list of websites, each with a **Remove** button.
+- **Settings** is short now, with its rows under General, Your data, Help, and About. My program, Course data, and Backup and restore have pages of their own. **Course data** has that one name in Settings, in All tools, and in the catalog’s menu.
+- What the extension adds to UCAM and the exam site uses its own colors, with buttons and rooms that are easier to press.
 - A new install shows exam details and prerequisites on websites from the start. Your own choices stay when you update.
 - A wrong entry in a form is explained under its field. A failed data check says that your data still works and offers **Try again**.
 
