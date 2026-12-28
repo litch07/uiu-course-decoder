@@ -90,7 +90,7 @@ function chosen(category, states, planned, major, fixed) {
 }
 
 /**
- * The whole degree as cards: [{ title, credits, note, items }], the trimesters first, then what the plan does not place, and at the end
+ * The whole degree as cards: [{ term, title, credits, note, items }], the trimesters first (term: 1, 2, ...), then what the plan does not place, and at the end
  * courses of the results that stand nowhere else. A program without a published plan has a card for each category.
  * item: see courseItem, or { category, text } for a place that is still to fill from a list
  */
@@ -103,7 +103,7 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
     const places = new Map(program.categories.filter(({ choose }) => choose).map(category => [category.name, chosen(category, states, planned, major, fixed)]));
     const sections = programSections(program, catalog, major);
     plan.forEach((entries, index) => cards.push({
-      title: sections[index].title, credits: plural(sections[index].credits, "credit"), note: "",
+      term: index + 1, title: sections[index].title, credits: plural(sections[index].credits, "credit"), note: "",
       items: entries.flatMap(entry => {
         if (entry[0] !== "@") return [item(entry)];
         const category = entry.slice(1);
@@ -126,7 +126,13 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
   return cards.filter(({ items }) => items.length);
 }
 
-/** How far one card of degreeCards is, in its closed line: { kind, text }. kind: as the state of a course. known: there are results */
+/** The parts of a card's courses that are done, running and not passed, for its bar: { done, running, missed }, each 0 to 1. */
+export function cardShares({ items }) {
+  const share = wanted => items.filter(({ state }) => state === wanted).length / items.length;
+  return { done: share("done"), running: share("running"), missed: share("missed") };
+}
+
+/** How far one card of degreeCards is, in words: { kind, text }. kind: as the state of a course. known: there are results */
 export function cardProgress({ credits, items }, known) {
   if (!known) return { kind: "open", text: credits || plural(items.length, "course") };
   const count = wanted => items.filter(({ state }) => state === wanted).length;

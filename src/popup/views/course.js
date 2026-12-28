@@ -45,7 +45,6 @@ function renderIntro(course) {
   const offering = place ? state.offerings[program] : null;
   const offered = offeringStatus(offering, code, plannedTerm(state.plan.term));
   const old = Object.keys(state.aliases).filter(alias => state.aliases[alias] === code);
-  $("#courseName").textContent = course.name || "Name not listed";
   $("#coursePlace").textContent = placeLine(course.credits, place, PROGRAM_LABELS[program]);
   $("#courseMore").textContent = [offered && offered.text + ".", offered?.note && offered.note + ".", place && listedElsewhere(state.programs[program], offering, code),
     old.length && `Old code: ${joined(old)}.`].filter(Boolean).join(" ");
@@ -144,7 +143,8 @@ const REPORTS = { custom: ["addition", "Suggest this course"], edited: ["update"
 
 function render() {
   const course = normalizeCourse(state.catalog[code]);
-  $("#courseCode").textContent = code;
+  $("#courseName").textContent = course.name || code;
+  $("#courseCode").textContent = course.name ? code : "Name not listed";
   $("#courseOrigin").textContent = ORIGIN_TAGS[origin(code)];
   renderIntro(course);
   renderClass();

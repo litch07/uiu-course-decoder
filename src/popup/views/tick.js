@@ -3,7 +3,7 @@ import { programGroups } from "../../shared/catalog-page.js";
 import { stateLabel } from "../../shared/record.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, h } from "../dom.js";
-import { courseName, send, state } from "../store.js";
+import { send, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
 import { drawFolds } from "../ui/folds.js";
 import { showToast } from "../ui/toast.js";
@@ -20,7 +20,7 @@ function tickBox(code) {
 }
 
 /** A course in a trimester. */
-export const tickItem = code => h("label", { class: "degree-row" }, tickBox(code), h("strong", { text: code }), h("span", { class: "cut", text: courseName(code) }));
+export const tickItem = code => h("label", { class: "degree-row" }, tickBox(code), courseText(code));
 
 function row(code) {
   const own = state.states[code];

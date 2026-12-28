@@ -229,7 +229,6 @@ a.tile:hover { text-decoration: none; }
 @media (width >= 760px) { .in-tab .date-when { max-width: none; } }
 
 @media (pointer: coarse), (width < 760px) {
-  :is(.in-tab, .on-phone) .degree-row { min-height: 44px; }
   :is(.in-tab, .on-phone) .week-nav > .icon-btn { width: 44px; }
   :is(.in-tab, .on-phone) .course-table button.row-copy { min-height: 44px; }
   :is(.in-tab, .on-phone) .add-row button.row-copy { justify-content: center; min-height: 44px; }
@@ -302,7 +301,6 @@ a.tile:hover { text-decoration: none; }
 
 /* Course page */
 .course-intro { display: flex; flex-direction: column; gap: 2px; }
-.course-intro h2 { font-size: var(--text-16); overflow-wrap: anywhere; }
 .course-intro p:empty { display: none; }
 #classCard > .card-part { padding-block: 8px; }
 .side { flex: none; max-width: 50%; font-size: var(--text-12); color: var(--muted); text-align: right; overflow-wrap: anywhere; }
@@ -343,12 +341,12 @@ a.tile:hover { text-decoration: none; }
 /* Their titles and the line below may take two lines. */
 .in-tab :is([data-view="plan"], [data-view="results"]) > .header > .header-text > * { white-space: normal; }
 
-/* Plan and its Electives tab: one column of at most 960 px, as on Home */
-:is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="plan-add"]) > .header { border: 0; background: none; }
+/* Plan, its Electives tab and Results: one column of at most 960 px, as on Home */
+:is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="results"], [data-view="plan-add"]) > .header { border: 0; background: none; }
 @media (width >= 760px) {
-  .in-tab :is([data-view="plan"], [data-view="electives"]) > :is(.header, .body) { padding-inline: max(28px, (100% - 960px) / 2); }
-  .in-tab :is([data-view="plan"], [data-view="electives"]) > .header { padding-block: 28px 12px; }
-  .in-tab :is([data-view="plan"], [data-view="electives"]) > .body { gap: 24px; padding-top: 12px; }
+  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > :is(.header, .body) { padding-inline: max(28px, (100% - 960px) / 2); }
+  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .header { padding-block: 28px 12px; }
+  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .body { gap: 24px; padding-top: 12px; }
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
 .plan-tabs > button { font-size: var(--text-14); }
@@ -487,47 +485,62 @@ a.tile:hover { text-decoration: none; }
   .list-side { position: sticky; top: 0; }
 }
 
-/* On a phone, every trimester of Results is a line that opens. */
+/* Results: the credits and a bar with a part for each trimester, below them the courses of one trimester */
+.progress-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; container-type: inline-size; }
+.progress-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
+.progress-head strong { font-size: var(--text-20); }
+.progress-head span { color: var(--muted); white-space: nowrap; }
+.progress-head > .icon-btn { flex: none; margin: -6px -8px -6px 0; }
+#creditNotes:not([hidden]) { display: block; }
+#degreeTabs { display: flex; flex-direction: column; gap: 8px; }
+.term-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+@container (width < 560px) { .term-bar { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container (width < 290px) { .term-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.term-tab, .term-chip { border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }
+.term-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 6px 4px 4px; font-size: var(--text-12); color: var(--muted); }
+.term-tab:hover, .term-chip:hover { background: var(--surface-2); }
+.term-meter { display: flex; align-self: stretch; height: 8px; overflow: hidden; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.term-meter > .is-done { background: var(--success); }
+/* Stripes, so a running course is not taken for a red one */
+.term-meter > .is-running { background: repeating-linear-gradient(135deg, var(--action) 0 3px, var(--accent-tint) 3px 5px); }
+.term-meter > .is-missed { background: var(--danger); }
+.term-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.term-more:empty { display: none; }
+.term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); }
+:is(.term-tab, .term-chip)[aria-selected="true"] { border-color: var(--action); background: var(--accent-tint); color: var(--accent); font-weight: 700; }
+.term-chip[aria-selected="true"] > .meta { color: inherit; }
+.degree-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--edge); }
+.degree-bar:not(:has(> :not([hidden]))) { display: none; }
+.degree-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--text-12); color: var(--muted); }
+.degree-key span { display: flex; align-items: center; gap: 6px; }
+#resultsMajorRow { margin-left: auto; }
+.progress-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--border); list-style: none; }
+.progress-facts:not(:has(> li)) { display: none; }
+.progress-facts strong { margin-right: 6px; }
+.progress-facts span { color: var(--muted); }
+.progress-facts .is-warning :is(strong, span) { color: var(--warning); }
 @media (width < 760px) {
-  .degree-cards:has(> .fold) { display: block; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
-  .degree-cards > .fold { border: 0; border-radius: 0; background: none; }
-  .degree-cards > .fold + .fold { border-top: 1px solid var(--border); }
-  .degree-cards > .fold[open] > summary { border-bottom: 0; }
-  .degree-cards > .fold > .rows > ul { padding: 0 calc(var(--pad) - 4px) 8px; }
-  :is(.in-tab, .on-phone) .degree-bar { display: contents; }
-  :is(.in-tab, .on-phone) #resultsMajorRow .input { max-width: none; }
-  :is(.in-tab, .on-phone) .degree-key { order: 1; margin-left: 0; }
+  .progress-card { padding: 12px; }
+  :is(.in-tab, .on-phone) #resultsMajorRow, :is(.in-tab, .on-phone) #resultsMajorRow .input { width: 100%; max-width: none; }
+}
+@media (pointer: coarse), (width < 760px) {
+  :is(.in-tab, .on-phone) .term-chip { min-height: 44px; }
+  /* The card cuts off what is outside it, so the row of its text button is as high as the finger needs */
+  :is(.in-tab, .on-phone) [data-view="course"] .card > .section-toolbar { min-height: 44px; }
 }
 
-/* Results: the credits with the numbers beside them, then a card for each trimester */
-.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; padding: 12px 16px; }
-.summary-credits { flex: 1 1 340px; }
-.summary-credits strong { font-size: var(--text-20); }
-:is(.in-tab, .on-phone) .summary { border-radius: 0; background: none; }
-:is(.in-tab, .on-phone) .summary .bar { background: var(--surface); }
-@media (width < 760px) { .summary > * { flex: 1 1 100%; } }
-#creditNotes:not([hidden]) { display: block; }
-.summary .bar { display: flex; height: 8px; margin-block: 8px 6px; border-radius: 4px; }
-#creditDone { background: var(--success); }
-.degree-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
-.degree-bar:not(:has(> :not([hidden]))) { display: none; }
-.degree-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-left: auto; font-size: var(--text-12); color: var(--muted); }
-.degree-key span { display: flex; align-items: center; gap: 6px; }
-.degree-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(min(236px, 100%), 22%), 1fr)); gap: 10px; }
-.degree-cards:empty { display: none; }
-.degree-card { padding: 8px 10px 7px; }
-.degree-card h2 { font-size: var(--text-14); }
-.degree-card > .hint { margin-top: 2px; }
-.degree-card ul { margin: 4px -4px 0; }
-.degree-row {
-  display: flex; align-items: center; gap: 7px; width: 100%; min-height: 24px; padding: 0 4px;
-  border: 0; border-radius: var(--radius-tag); background: none; font-size: var(--text-12); text-align: left;
-}
+.degree-list { margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
+.degree-list > li + li { border-top: 1px solid var(--border); }
+.term-panel > .hint { margin-top: 4px; }
+.degree-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 4px; border: 0; background: none; text-align: left; }
 :is(button, label).degree-row { cursor: pointer; }
 :is(button, label).degree-row:hover { background: var(--surface-2); }
 .degree-row:focus-visible { outline-offset: -2px; }
-.degree-row > strong { flex: none; }
-.degree-row > .cut { flex: 1; color: var(--muted); }
+.degree-row > .row-copy { flex: 1; min-width: 0; }
+.degree-row > .side { flex: none; font-weight: 600; }
+/* The name of a course is never cut, also in the title of its page */
+[data-view="course"] .header h1 { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+
 /* A sign in each circle, so the colors are not needed to tell them apart */
 .dot {
   display: grid; place-items: center; flex: none; width: 15px; height: 15px; border: 1.5px solid var(--control-border); border-radius: 50%;
@@ -543,8 +556,6 @@ a.tile:hover { text-decoration: none; }
 
 /* Parts that pages about courses share */
 .more-row { justify-content: center; color: var(--accent); font-size: var(--text-12); font-weight: 600; }
-.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--action); }
 #electivesResults:empty { display: none; }
 
 /* Edit a class: one card for each class time */
@@ -619,7 +630,8 @@ a.tile:hover { text-decoration: none; }
 .sheet-table :is(th, td) { padding: 6px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
 .sheet-table :is(thead, tfoot) :is(th, td) { background: var(--surface-2); font-weight: 600; }
 .sheet-table tr { break-inside: avoid; }
-.sheet-table .sheet-code { font-weight: 600; }
+.sheet-table td > strong { display: block; font-weight: 600; }
+.sheet-table .sheet-code { display: block; color: var(--muted); }
 .sheet-table :is(.sheet-credits, thead th:last-child) { text-align: right; }
 @media print {
   @page { margin: 14mm; }
@@ -639,9 +651,12 @@ a.tile:hover { text-decoration: none; }
   .week-day:is([data-mark="class"], [data-mark="exam"], [data-mark="off"]) i { background: CanvasText; }
   .week-day[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .sample.is-highlight > span { outline: 1px solid; }
-  .bar { outline: 1px solid; }
-  .bar > i { forced-color-adjust: none; background: Highlight; }
-  #creditRunning { background: GrayText; }
+  .term-meter { outline: 1px solid; }
+  .term-meter > i { forced-color-adjust: none; }
+  .term-meter > .is-done { background: CanvasText; }
+  .term-meter > .is-running { background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 5px); }
+  .term-meter > .is-missed { background: Highlight; }
+  :is(.term-tab, .term-chip)[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   #side > [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
   .in-tab .band, .in-tab .header { border-image: none !important; }
   .dot.is-running { forced-color-adjust: none; border-color: CanvasText; background: linear-gradient(90deg, CanvasText 50%, transparent 50%); }

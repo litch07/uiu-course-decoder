@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cleanPrograms } from "../src/shared/curriculum.js";
-import { cardProgress, creditCard, currentCard, degreeCards, resultFigures } from "../src/shared/progress-page.js";
+import { cardProgress, cardShares, creditCard, currentCard, degreeCards, resultFigures } from "../src/shared/progress-page.js";
 import { cleanAcademicRecord } from "../src/shared/record.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
@@ -103,7 +103,7 @@ test("every program shows every course once, from the first day to the last", ()
   }
 });
 
-test("on a phone, the line of a trimester says how far it is", () => {
+test("the line of a trimester says how far it is", () => {
   const card = (...states) => ({ credits: "9 credits", items: states.map(state => ({ state })) });
   assert.deepEqual(cardProgress(card("done", "done"), true), { kind: "done", text: "complete" });
   assert.deepEqual(cardProgress(card("done", "running", "open"), true), { kind: "running", text: "1 of 3 done" });
@@ -113,11 +113,18 @@ test("on a phone, the line of a trimester says how far it is", () => {
   assert.deepEqual(cardProgress({ credits: "", items: [{ state: "open" }] }, false), { kind: "open", text: "1 course" });
 });
 
-test("on a phone, Results opens the trimester with the running courses, else the one reached", () => {
+test("Results opens the trimester with the running courses, else the one reached", () => {
   const cards = [["done"], ["running", "open"], ["running", "running"], ["open"]].map(states => ({ items: states.map(state => ({ state })) }));
   assert.equal(currentCard(cards, 1), 2);
   const idle = cards.map(() => ({ items: [{ state: "open" }] }));
   assert.equal(currentCard(idle, 3), 2);
   assert.equal(currentCard(idle, 9), 3);
   assert.equal(currentCard(idle), 0);
+});
+
+test("a part of the degree bar has a share for what is done, running and not passed", () => {
+  const items = ["done", "running", "missed", "planned", "open"].map(state => ({ state }));
+  assert.deepEqual(cardShares({ items }), { done: 0.2, running: 0.2, missed: 0.2 });
+  assert.deepEqual(degreeCards(program, {}, {}).map(card => card.term).slice(0, 2), [1, 2]);
+  assert.equal(degreeCards(program, {}, {}).at(-1).term, undefined);
 });

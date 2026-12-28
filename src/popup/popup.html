@@ -517,28 +517,35 @@
       <div class="header-text"><h1 id="resultsTitle">Results and progress</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Tick courses</button>
-        <button type="button" class="btn btn-primary" id="resultsUpdate" data-open="update-results">Update from UCAM</button>
+        <button type="button" class="btn btn-secondary" id="resultsUpdate" data-open="update-results">Update from UCAM</button>
         <button type="button" class="btn btn-primary" id="resultsSave">Save my results</button>
-        <div class="menu">
-          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="resultsMenu"><span>More</span><svg class="icon"><use href="#i-expand"/></svg><svg class="icon phone-only"><use href="#i-more"/></svg></button>
+        <div class="menu is-dots">
+          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="resultsMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="resultsMenu" hidden>
             <button type="button" class="row phone-only" id="resultsUpdateRow" data-open="update-results">Update from UCAM</button>
             <button type="button" class="row phone-only" id="tickRow" data-tick-courses>Tick courses</button>
             <button type="button" class="row" data-open="results-paste">Paste my results</button>
-            <button type="button" class="row" data-info="results">How this page works</button>
             <button type="button" class="row is-danger" id="resultsDelete">Delete my results</button>
           </div>
         </div>
       </div>
     </header>
     <div class="body">
-      <section class="card summary band" id="resultsSummary" aria-label="Credits">
-        <div class="summary-credits" id="resultsCredits">
+      <section class="card progress-card" id="resultsSummary" aria-label="Progress">
+        <div class="progress-head">
           <p><strong id="creditTitle"></strong> <span id="creditMore"></span></p>
-          <div class="bar" id="creditBar" aria-hidden="true"><i id="creditDone"></i><i id="creditRunning"></i></div>
-          <p class="hint" id="creditText"></p>
+          <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
         </div>
-        <ul class="figures" id="resultsFigures" role="list"></ul>
+        <p class="hint" id="creditText"></p>
+        <div id="degreeTabs" role="tablist" aria-label="Trimesters">
+          <div class="term-bar" id="degreeTerms" role="presentation"></div>
+          <div class="term-more" id="degreeMore" role="presentation"></div>
+        </div>
+        <div class="degree-bar">
+          <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Done</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>In my plan</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Open</span></p>
+          <div id="resultsMajorRow"><select id="resultsMajor" class="input" data-my-major></select></div>
+        </div>
+        <ul class="progress-facts" id="resultsFigures" role="list"></ul>
       </section>
       <button type="button" class="btn btn-primary phone-only" id="resultsSavePhone">Save my results</button>
       <button type="button" class="btn btn-secondary phone-only" id="tickPhone" data-tick-courses></button>
@@ -546,11 +553,7 @@
       <p class="note" id="tickHint">Tick what you have done. Each tick is saved at once. Courses from your UCAM results cannot be changed here.</p>
       <div class="note is-warning" id="creditNotes"></div>
       <div class="program-cards" id="resultsProgram"></div>
-      <div class="degree-bar">
-        <div id="resultsMajorRow"><select id="resultsMajor" class="input" data-my-major></select></div>
-        <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Done</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>In my plan</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Open</span></p>
-      </div>
-      <div class="degree-cards" id="degreeCards"></div>
+      <section class="term-panel" id="degreeCards" role="tabpanel"></section>
       <section class="page-parts" id="tickLists" aria-labelledby="tickListsTitle" hidden>
         <h2 id="tickListsTitle">Electives and other lists</h2>
         <div class="page-parts" id="tickFolds"></div>
@@ -647,14 +650,13 @@
   </section>
 
   <!-- One course -->
-  <section class="view" data-view="course" aria-labelledby="courseCode" hidden>
+  <section class="view" data-view="course" aria-labelledby="courseName" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><div class="title-row"><h1 id="courseCode">Course</h1><span class="tag" id="courseOrigin"></span></div></div>
+      <div class="header-text"><div class="title-row"><h1 id="courseName">Course</h1><span class="tag" id="courseOrigin"></span></div><p id="courseCode"></p></div>
     </header>
     <div class="body has-cols">
       <div class="course-intro">
-        <h2 id="courseName"></h2>
         <p class="hint" id="coursePlace"></p>
         <p class="hint" id="courseMore"></p>
       </div>

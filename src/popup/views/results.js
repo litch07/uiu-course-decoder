@@ -1,16 +1,16 @@
-// Results and progress: the credits, and the whole degree on one page. It always opens in a browser tab.
+// Results and progress: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
 import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { cardProgress, creditCard, currentCard, degreeCards, resultFigures } from "../../shared/progress-page.js";
+import { cardProgress, cardShares, creditCard, currentCard, degreeCards, resultFigures } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
 import { dateStamp, shortDate } from "../../shared/time.js";
 import { joined } from "../../shared/words.js";
 import { $, $$, h } from "../dom.js";
 import { go, isPhone } from "../router.js";
-import { courseName, reached, save, state } from "../store.js";
+import { reached, save, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
+import { courseText } from "../ui/course-copy.js";
 import { renderMajor } from "../ui/major.js";
-import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { showToast } from "../ui/toast.js";
 import { startSaving } from "./from-ucam.js";
@@ -18,62 +18,93 @@ import { drawTickLists, keepTicked, tickItem } from "./tick.js";
 import { showFigures } from "./wide-cards.js";
 
 let ticking = false; // the circles are boxes to tick
-let shown = ""; // what the closed trimesters of a phone were drawn for
+let chosen = ""; // the title of the trimester or list that is open
 
 const dot = kind => h("i", { class: "dot is-" + kind, "aria-hidden": "true" });
 
+/** One course or one place to fill from a list: its name on top, below it the code, the credits and how it stands, the grade at the end. */
 function itemNode({ code, state: kind, label, grade, detail, category, text }) {
   if (!code) {
-    return h("li", {}, h("button", { type: "button", class: "degree-row", onclick: () => go("electives", { category }) }, dot("open"), h("span", { class: "cut", text, title: text })));
+    return h("li", {}, h("button", { type: "button", class: "degree-row", onclick: () => go("electives", { category }) },
+      dot("open"), h("span", { class: "row-copy" }, h("strong", { text }), h("span", { text: "Not chosen yet" }))));
   }
   const known = !!state.catalog[code];
   if (ticking && known) return h("li", {}, tickItem(code));
-  const name = courseName(code);
-  return h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: [name, detail || label].filter(Boolean).join("\n"), ...(known ? { type: "button", onclick: () => go("course", { code }) } : {}) },
-    dot(kind), h("strong", { text: code }), h("span", { class: "cut", text: name }), h("span", { class: "sr-only", text: `, ${label}` }), grade ? h("span", { class: "meta", text: grade }) : null));
+  return h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: detail || null, ...(known ? { type: "button", onclick: () => go("course", { code }) } : {}) },
+    dot(kind), courseText(code, { status: [label] }), grade ? h("span", { class: "side", text: grade }) : null));
 }
 
-const cardNode = ({ title, credits, note, items }) => h("section", { class: "card degree-card", "aria-label": title },
-  h("div", { class: "section-toolbar" }, h("h2", { text: title }), credits ? h("span", { class: "meta", text: credits }) : null),
-  note ? h("p", { class: "hint", text: note }) : null, h("ul", {}, items.map(itemNode)));
-
-/** The degree on a phone: a closed line for each trimester, and only the current one open. saved: the open ones of an earlier visit, or null */
-function drawTrimesters(cards, known, saved) {
-  const box = $("#degreeCards");
-  const about = [state.profile.program, known].join();
-  if (shown !== about) box.replaceChildren(); // other results: the current trimester is another one
-  shown = about;
-  const current = currentCard(cards, reached());
-  drawFolds(box, cards.map((card, index) => {
-    const { kind, text } = cardProgress(card, known);
-    const line = fold(card.title, card.title, text, card.note && h("p", { class: "list-note", text: card.note }), h("ul", {}, card.items.map(itemNode)));
-    $("summary", line).prepend(dot(kind));
-    line.open = index === current;
-    return line;
-  }), saved);
+/** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
+function degreeTab(card, index, known) {
+  const { text } = cardProgress(card, known);
+  const selected = card.title === chosen;
+  const share = cardShares(card);
+  return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip",
+    "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": `${card.title}, ${text}`,
+    title: `${card.title}: ${text}`, onclick: () => choose(card.title) },
+    card.term ? [h("span", { class: "term-meter", "aria-hidden": "true" }, Object.entries(share).map(([kind, part]) => h("i", { class: "is-" + kind, style: `width: ${part * 100}%` }))),
+      h("span", { text: card.term })]
+      : [h("span", { text: card.title }), h("span", { class: "meta", text })]);
 }
 
-/** The coloured top: the credits and what is still open, or without results what the program asks for. */
+/** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */
+function renderDegree(program, known) {
+  const cards = degreeCards(program, state.states, state.catalog, { major: state.major, planned: state.draft });
+  if (!cards.some(({ title }) => title === chosen)) chosen = cards[currentCard(cards, reached())]?.title ?? "";
+  const tabs = cards.map((card, index) => degreeTab(card, index, known));
+  const terms = tabs.filter((tab, index) => cards[index].term);
+  $("#degreeTabs").hidden = cards.length < 2;
+  $("#degreeTerms").hidden = !terms.length;
+  $("#degreeTerms").replaceChildren(...terms);
+  $("#degreeMore").replaceChildren(...tabs.filter((tab, index) => !cards[index].term));
+
+  const at = cards.findIndex(({ title }) => title === chosen);
+  const card = cards[at];
+  const panel = $("#degreeCards");
+  panel.hidden = !card;
+  if (!card) return panel.replaceChildren();
+  if (cards.length < 2) panel.removeAttribute("aria-labelledby");
+  else panel.setAttribute("aria-labelledby", "degree-tab-" + at);
+  const facts = [card.credits, known && cardProgress(card, known).text].filter(Boolean).join(" · ");
+  panel.replaceChildren(h("div", { class: "section-toolbar" }, h("h2", { text: card.title }), facts ? h("span", { class: "meta", text: facts }) : null),
+    ...(card.note ? [h("p", { class: "hint", text: card.note })] : []), h("ul", { class: "degree-list" }, card.items.map(itemNode)));
+}
+
+/** The tabs are drawn again, so the focus is put back on the one that is chosen. */
+function choose(title) {
+  const inTabs = $("#degreeTabs").contains(document.activeElement);
+  chosen = title;
+  render();
+  if (inTabs) $('#degreeTabs [aria-selected="true"]').focus();
+}
+
+/** The arrow keys walk along the tabs, as in every row of tabs. */
+function moveTab(event) {
+  const tabs = $$("[role=tab]", $("#degreeTabs"));
+  const at = tabs.indexOf(event.target);
+  const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
+  if (at < 0 || next === undefined) return;
+  event.preventDefault();
+  tabs[(next + tabs.length) % tabs.length].click();
+}
+
+/** The summary: the credits and what is still open, or without results what the program asks for. */
 function renderSummary(program, known) {
   const { record, states } = state;
-  const { title, done, running, more, text, note } = creditCard({ record, states, completed: state.completed, program });
+  const { title, more, text, note } = creditCard({ record, states, completed: state.completed, program });
   $("#resultsSummary").hidden = !known && !program;
-  $("#resultsCredits").hidden = !known;
   showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count: reached(), major: state.major }) : []);
-  $("#creditTitle").textContent = title;
-  $("#creditMore").textContent = more;
-  $("#creditBar").hidden = done === null;
-  $("#creditDone").style.width = `${(done ?? 0) * 100}%`;
-  $("#creditRunning").style.width = `${(running ?? 0) * 100}%`;
-  $("#creditText").textContent = text;
+  $("#creditTitle").textContent = known ? title : "Your degree";
+  $("#creditMore").textContent = known ? more : "";
+  $("#creditText").textContent = known ? text : "";
+  $("#creditText").hidden = !known || !text;
   const elsewhere = runningElsewhere(record, states, state.records);
   const notes = [note, elsewhere.length && `UCAM lists ${joined(elsewhere)} as running, but My courses does not have ${elsewhere.length === 1 ? "it" : "them"}.`].filter(Boolean);
   $("#creditNotes").hidden = !known || !notes.length;
   $("#creditNotes").replaceChildren(...notes.map(line => h("p", { text: line })));
 }
 
-/** saved: the open trimesters of an earlier visit */
-function render(saved = null) {
+function render() {
   const phone = isPhone();
   const { record, profile } = state;
   const program = state.programs[profile.program];
@@ -103,9 +134,7 @@ function render(saved = null) {
   $("#degreeKey").hidden = ticking || !program;
   renderSummary(program, filled);
   keepTicked(() => {
-    const cards = degreeCards(program, state.states, state.catalog, { major: state.major, planned: state.draft });
-    if (phone) drawTrimesters(cards, filled, saved);
-    else $("#degreeCards").replaceChildren(...cards.map(cardNode));
+    renderDegree(program, filled);
     $("#tickLists").hidden = !ticking;
     if (ticking) drawTickLists($("#tickFolds"), program);
     else $("#tickFolds").replaceChildren();
@@ -127,9 +156,10 @@ function setTicking(value) {
 export const results = {
   enter(params, saved) {
     ticking = saved?.ticking ?? false;
-    render(saved?.open ?? null);
+    chosen = saved?.chosen ?? "";
+    render();
   },
-  save: () => ({ ticking, open: isPhone() ? openFolds($("#degreeCards")) : null }),
+  save: () => ({ ticking, chosen }),
   refresh: () => render(),
   escape() {
     if (!ticking) return false;
@@ -141,5 +171,6 @@ export const results = {
 export function setupResults() {
   for (const button of $$("#resultsSave, #resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
   $("#resultsDelete").addEventListener("click", deleteResults);
+  $("#degreeTabs").addEventListener("keydown", moveTab);
   for (const button of $$("[data-tick-courses]")) button.addEventListener("click", () => setTicking(!ticking));
 }

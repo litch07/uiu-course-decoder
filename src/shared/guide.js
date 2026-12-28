@@ -23,8 +23,8 @@ export const GUIDE = {
     "The plan is only for you. You register in UCAM.",
     "Red at the top means two courses have the same usual exam day and slot, amber that one day has more than one exam. What you can take next comes from your saved results; your department decides."] },
   results: { title: "Results and progress", text: [
-    "Your results are compared with the newest plan UIU published for your program. The plan of your batch can differ.",
-    "Failed, withdrawn and dropped courses count as not done. Your results stay on this device."] },
+    "Each passed, waived or ticked course counts once. Failed, withdrawn and dropped ones do not. No GPA or CGPA is calculated or read; UCAM shows them.",
+    "The plan is UIU's newest for your program. Your batch's plan can differ."] },
   "web-pages": { title: "Website settings", text: [
     "On the websites in your list, point at a course code or press it to see its card. A phone or tablet needs a tap.",
     "The buttons on UCAM and on UIU's exam site are not part of these switches. They read a page only when you press them."] },
