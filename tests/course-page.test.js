@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classTimes, examInfo, facultyText, needs, nextCourses, placeLine, resultRows, sectionText, standing } from "../src/shared/course-page.js";
+import { classTimes, examInfo, facultyText, mapSteps, mapSummary, needs, nextCourses, placeLine, resultRows, sectionText, standing } from "../src/shared/course-page.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { sameDayText } from "../src/shared/plan.js";
 import { joined, plural } from "../src/shared/words.js";
@@ -59,7 +59,17 @@ test("the courses to pass first have a state only when results are saved", () =>
     { rows: [{ code: "CSE 1111", state: "Done" }, { code: "CSE 1112", state: "Not done" }], notes: ["At least 85 completed credits. You have 40."] });
   assert.deepEqual(needs({ prerequisites: ["None"] }).notes, ["No other course."]);
   assert.match(needs({}).notes[0], /Check with your department/);
-  assert.deepEqual(nextCourses(["A 1", "A 2", "A 3", "A 4"], new Set(["A 4"])), ["A 4", "A 1", "A 2"]);
+  assert.deepEqual(nextCourses(["A 1", "A 2", "A 3", "A 4"], new Set(["A 4"])), ["A 4", "A 1", "A 2", "A 3"]);
+});
+
+test("the prerequisite map goes in steps and marks an earlier course that is needed directly too", () => {
+  const needed = { "A 2": ["A 1"], "A 3": ["A 2"] };
+  const steps = mapSteps([{ codes: ["A 1"] }, { codes: ["A 2"] }, { codes: ["A 3"] }], ["A 1", "A 3"], code => needed[code] ?? []);
+  assert.deepEqual(steps.map(step => [step.title, step.rows[0].note]), [["Step 1", "This course needs it too"], ["Step 2", "Needs A 1"], ["Step 3", "Needs A 2"]]);
+  assert.equal(mapSteps([{ codes: ["A 1"] }], ["A 1"], () => [])[0].title, "", "one step has no number");
+  assert.equal(mapSteps([{ codes: ["A 1", "A 2"], unresolved: true }], [], () => [])[0].title, "These courses need each other");
+  assert.equal(mapSummary(1, 0, 0), "1 course before it, 0 after it.");
+  assert.equal(mapSummary(4, 3, 1), "4 courses before it, 3 after it. 1 still to pass first.");
 });
 
 test("a course on the same usual exam day is named after adding", () => {

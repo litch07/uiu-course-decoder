@@ -21,7 +21,7 @@ function renderList() {
   const visible = sites.filter(entry => entry.includes(query.toLowerCase()));
   $("#siteList").replaceChildren(...(visible.length ? visible.map(entry => h("div", { class: "row", tabIndex: -1, dataset: { site: entry } },
     h("span", { class: "row-copy", text: entry }),
-    h("button", { type: "button", class: "text-btn is-danger", text: "Remove", "aria-label": "Remove " + entry, onclick: () => removeSite(entry) })))
+    h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", text: "Remove", "aria-label": "Remove " + entry, onclick: () => removeSite(entry) })))
     : sites.length ? [h("p", { class: "list-note", text: "No websites match your search." })] : []));
 }
 

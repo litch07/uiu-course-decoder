@@ -247,9 +247,9 @@
           <div class="week-strip" id="weekStrip" role="group" aria-label="Days of this week"></div>
           <strong id="weekTitle" aria-live="polite"></strong>
           <button type="button" class="icon-btn" id="weekNext" title="Later week" aria-label="Later week"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="text-btn" id="weekToday">Back to today</button>
+          <button type="button" class="btn btn-secondary btn-small" id="weekToday">Back to today</button>
         </div>
-        <button type="button" class="text-btn" id="dayToday">Back to today</button>
+        <button type="button" class="btn btn-secondary btn-small" id="dayToday">Back to today</button>
         <div class="page-parts" id="weekDays"></div>
         <div class="week-grid" id="weekGrid"></div>
       </div>
@@ -322,8 +322,8 @@
     <div class="body plain">
       <div class="links">
         <p class="hint" id="updateText"></p>
-        <button type="button" class="text-btn" data-open="add-course">Add course</button>
-        <button type="button" class="text-btn" data-open="add-classes" id="updateBtn">Update from UCAM</button>
+        <button type="button" class="btn btn-secondary btn-small" data-open="add-course">Add course</button>
+        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" id="updateBtn">Update from UCAM</button>
       </div>
       <div class="card rows" id="myCoursesList"></div>
       <div class="empty-state" id="myCoursesEmpty">
@@ -332,7 +332,7 @@
         <p>Get your classes from UCAM, or add a course by hand.</p>
         <button type="button" class="btn btn-primary" data-open="add-classes">Add my classes</button>
       </div>
-      <button type="button" class="text-btn is-danger" id="removeCoursesBtn">Remove all courses</button>
+      <button type="button" class="btn btn-secondary btn-small is-danger" id="removeCoursesBtn">Remove all courses</button>
     </div>
   </section>
 
@@ -362,7 +362,7 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
-      <button type="button" class="text-btn" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
+      <button type="button" class="btn btn-secondary btn-small" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
       <button type="button" class="icon-btn" data-info="exams" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
     <div class="body has-cols">
@@ -374,7 +374,7 @@
         <div class="page-parts" id="examSite">
           <button type="button" class="btn btn-primary" data-save-exams>Save my exams</button>
           <p class="hint" id="examsLoadText"></p>
-          <button type="button" class="text-btn" id="examSiteBtn">Open the exam site<svg class="icon"><use href="#i-external"/></svg></button>
+          <button type="button" class="btn btn-secondary btn-small" id="examSiteBtn">Open the exam site<svg class="icon"><use href="#i-external"/></svg></button>
         </div>
         <div class="rows" id="usualCard"></div>
       </section>
@@ -383,7 +383,7 @@
         <div class="rows" id="examsOverRows"></div>
       </details>
       <p class="hint" id="examUpdateText"></p>
-      <button type="button" class="text-btn is-danger" id="removeExamsBtn">Remove all saved exams</button>
+      <button type="button" class="btn btn-secondary btn-small is-danger" id="removeExamsBtn">Remove all saved exams</button>
       <div class="empty-state" id="examsEmpty">
         <svg class="icon"><use href="#i-exams"/></svg>
         <strong>No exams yet</strong>
@@ -434,7 +434,7 @@
       </nav>
       <div class="note" id="planRegistered" hidden>
         <p id="planRegisteredText"></p>
-        <button type="button" class="text-btn" id="planClearBtn">Clear plan</button>
+        <button type="button" class="btn btn-secondary btn-small is-danger" id="planClearBtn">Clear plan</button>
       </div>
       <section class="exam-banner" id="planExams" aria-labelledby="planExamsTitle">
         <h2 id="planExamsTitle"></h2>
@@ -637,14 +637,14 @@
       </div>
       <div class="col">
       <section class="card rows" id="classCard" aria-labelledby="classCardTitle">
-        <div class="card-part section-toolbar"><h2 id="classCardTitle">My class</h2><button type="button" class="text-btn" id="classEditBtn" aria-label="Edit my class">Edit</button></div>
+        <div class="card-part section-toolbar"><h2 id="classCardTitle">My class</h2><button type="button" class="btn btn-secondary btn-small" id="classEditBtn" aria-label="Edit my class">Edit</button></div>
         <div class="rows" id="classRows"></div>
       </section>
       <div class="card rows" id="standingRows"></div>
       <div class="course-actions" id="courseActions">
         <button type="button" class="btn" id="planAddBtn">Add to my plan</button>
-        <button type="button" class="text-btn" id="mineAddBtn">Add to this trimester</button>
-        <button type="button" class="text-btn" id="doneBtn">I have done it</button>
+        <button type="button" class="btn btn-secondary" id="mineAddBtn">Add to this trimester</button>
+        <button type="button" class="btn btn-secondary" id="doneBtn">I have done it</button>
       </div>
       <section id="courseResults" aria-labelledby="courseResultsTitle">
         <h2 class="group-label" id="courseResultsTitle">My result</h2>
@@ -656,18 +656,20 @@
       </section>
       </div>
       <div class="col">
-      <section aria-labelledby="needsTitle">
-        <h2 class="group-label" id="needsTitle">You need to pass first</h2>
-        <div class="card rows" id="needsRows"></div>
-      </section>
-      <section aria-labelledby="unlocksTitle">
-        <h2 class="group-label" id="unlocksTitle">It opens the way to</h2>
-        <div class="card rows">
-          <div class="rows" id="unlockRows"></div>
-          <button type="button" class="row" id="roadmapRow">
-            <span class="row-copy"><strong>See the whole roadmap</strong><span id="roadmapCounts"></span></span>
-            <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
-          </button>
+      <section class="course-map" aria-label="Prerequisite map">
+        <button type="button" class="btn btn-secondary" id="mapBtn" aria-expanded="false" aria-controls="courseMap"><span id="mapBtnText">View prerequisite map</span><svg class="icon"><use href="#i-expand"/></svg></button>
+        <p class="hint" id="mapSummary"></p>
+        <div class="course-map-body" id="courseMap" hidden>
+          <div class="notes" id="mapWarnings"></div>
+          <details class="fold" id="mapBefore">
+            <summary>Prerequisites<span class="count" id="mapBeforeCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
+            <div class="rows" id="needsRows"></div>
+          </details>
+          <details class="fold" id="mapAfter">
+            <summary>Next courses<span class="count" id="mapAfterCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
+            <div class="rows" id="unlockRows"></div>
+          </details>
+          <p class="hint" id="mapProgram"></p>
         </div>
       </section>
       <details class="fold" id="usedIn">
@@ -675,10 +677,10 @@
         <div class="rows" id="usedInList"></div>
       </details>
       </div>
-      <div class="buttons">
-        <button type="button" class="text-btn" id="detailsEditBtn">Edit details</button>
-        <button type="button" class="text-btn" id="reportBtn" title="Opens a form on GitHub. You send it yourself."><span id="reportText"></span><svg class="icon"><use href="#i-external"/></svg></button>
-        <button type="button" class="text-btn is-danger" id="trashCourseBtn">Move to Trash</button>
+      <div class="buttons course-tools">
+        <button type="button" class="btn btn-secondary" id="detailsEditBtn">Edit details</button>
+        <button type="button" class="btn btn-secondary" id="reportBtn" title="Opens a form on GitHub. You send it yourself."><span id="reportText"></span><svg class="icon"><use href="#i-external"/></svg></button>
+        <button type="button" class="btn btn-secondary is-danger" id="trashCourseBtn">Move to Trash</button>
       </div>
     </div>
   </section>
@@ -726,18 +728,6 @@
     </footer>
   </section>
 
-  <section class="view" data-view="roadmap" aria-labelledby="roadmapTitle" hidden>
-    <header class="header">
-      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="roadmapTitle">Roadmap</h1><p id="roadmapCourse"></p></div>
-    </header>
-    <div class="body plain">
-      <p class="hint" id="roadmapProgram"></p>
-      <div class="notes" id="roadmapNotes"></div>
-      <div class="page-parts" id="roadmapParts"></div>
-    </div>
-  </section>
-
   <!-- Trash, and files with courses -->
   <section class="view is-form" data-view="trash" aria-labelledby="trashTitle" hidden>
     <header class="header">
@@ -757,7 +747,7 @@
         <p class="hint" id="trashNone" hidden></p>
         <div class="buttons" id="trashAll">
           <button type="button" class="btn btn-secondary btn-small" id="restoreAllBtn">Restore all</button>
-          <button type="button" class="text-btn is-danger" id="emptyTrashBtn">Empty Trash</button>
+          <button type="button" class="btn btn-secondary btn-small is-danger" id="emptyTrashBtn">Empty Trash</button>
         </div>
       </div>
       <div class="card empty-state" id="trashEmpty">
@@ -976,11 +966,11 @@
         </div>
         <p class="hint" id="classGroup" hidden></p>
         <div class="meeting-rows" id="meetingRows"></div>
-        <button type="button" class="text-btn" id="addMeetingBtn">Add a class time</button>
+        <button type="button" class="btn btn-secondary btn-small" id="addMeetingBtn">Add a class time</button>
         <div class="field"><label class="label" for="classNote">Note</label><input class="input" id="classNote" maxlength="60" placeholder="For example bring a laptop" autocomplete="off"></div>
         <p class="note is-error" id="classMsg" role="alert" hidden></p>
       </form>
-      <button type="button" class="text-btn is-danger" id="classRemoveBtn">Remove from my courses</button>
+      <button type="button" class="btn btn-secondary btn-small is-danger" id="classRemoveBtn">Remove from my courses</button>
     </div>
     <footer class="footer actions">
       <button type="button" class="btn btn-secondary" data-back>Cancel</button>
@@ -999,7 +989,7 @@
       <div class="note is-warning" id="ucamOff" hidden>
         <div class="note-copy">
           <p>The extension is off on UCAM, so its buttons do not show there.</p>
-          <button type="button" class="text-btn" id="ucamOnBtn">Turn on for UCAM</button>
+          <button type="button" class="btn btn-secondary btn-small" id="ucamOnBtn">Turn on for UCAM</button>
         </div>
       </div>
       <div class="col">
@@ -1314,8 +1304,8 @@
         <div class="part" id="lastUpdate" hidden>
           <p id="lastUpdateText"></p>
           <div class="buttons">
-            <button type="button" class="text-btn" id="showUpdateBtn">See what changed</button>
-            <button type="button" class="text-btn" id="undoUpdateBtn">Undo</button>
+            <button type="button" class="btn btn-secondary btn-small" id="showUpdateBtn">See what changed</button>
+            <button type="button" class="btn btn-secondary btn-small" id="undoUpdateBtn">Undo</button>
           </div>
         </div>
         <p class="hint" id="undoneHint" hidden>You undid the last update. The next one installs as usual. Check now gets this one again.</p>

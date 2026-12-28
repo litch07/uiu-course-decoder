@@ -43,7 +43,7 @@ function row({ code, name }) {
   return h("div", { class: "row" },
     courseText(code, { name, missing: "Name not listed" }),
     h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Restore ${code}`, text: "Restore", onclick: () => restore([code]) }),
-    h("button", { type: "button", class: "text-btn is-danger", "aria-label": `Delete ${code} for good`, text: "Delete", onclick: () => erase([code]) }));
+    h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", "aria-label": `Delete ${code} for good`, text: "Delete", onclick: () => erase([code]) }));
 }
 
 function render() {

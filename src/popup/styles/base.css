@@ -111,7 +111,7 @@ h1:focus, h2[tabindex="-1"]:focus { outline: none; }
   .in-tab .header h1 { font-size: var(--text-22); font-weight: 700; }
   .in-tab .header .header-text > p { font-size: var(--text-14); }
   .in-tab .body { padding-block: var(--top) 28px; }
-  .in-tab :is(.body, .col, .is-form .fields) > .btn { align-self: flex-start; min-width: 200px; }
+  .in-tab :is(.body, .col, .is-form .fields) > .btn:not(.btn-small) { align-self: flex-start; min-width: 200px; }
   /* A form is easier to fill in when it is not wider than this. With columns, something stands beside it. */
   .in-tab .is-form > .body:not(.has-cols) > * { max-width: 680px; }
   .in-tab .footer.actions { justify-content: flex-start; padding-block: 12px; }

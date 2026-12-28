@@ -21,7 +21,7 @@ function drawButtons() {
   for (const button of $$("[data-save-exams]")) {
     button.disabled = loader.busy();
     // Signing in comes first then. Its button stands with the steps.
-    if (button.matches(".btn")) button.className = "btn " + (loader.waits() ? "btn-secondary" : "btn-primary");
+    if (button.matches(".btn:not(.btn-small)")) button.className = "btn " + (loader.waits() ? "btn-secondary" : "btn-primary");
   }
 }
 
@@ -39,7 +39,7 @@ function examItem(item) {
     more ? h("div", { class: "exam-more" },
       ...(rooms.length ? ["Find your room by your student ID:", ...rooms] : []).map(text => h("p", { class: "line", text })),
       stray ? h("p", { class: "line is-warning", text: "Not in your courses. Remove it if you dropped it." }) : null,
-      stray || !known ? h("button", { type: "button", class: "text-btn is-danger", "aria-label": "Remove the saved exam of " + code, text: "Remove", onclick: () => removeExam(code) }) : null) : null);
+      stray || !known ? h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", "aria-label": "Remove the saved exam of " + code, text: "Remove", onclick: () => removeExam(code) }) : null) : null);
 }
 
 const dayCard = ({ title, when, tag, clashes, items }) => h("section", { class: "day", "aria-label": title },

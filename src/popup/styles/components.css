@@ -70,6 +70,10 @@ a.btn:hover { text-decoration: none; }
 .btn:disabled { border-color: var(--border); background: var(--surface-2); color: var(--muted); }
 .btn-small { flex: none; min-height: var(--control-small); padding: 3px 10px; font-size: var(--text-12); }
 .btn-small .icon { width: 14px; height: 14px; }
+/* A button that takes something away: red words and edge, filled only in the question that follows */
+.btn-secondary.is-danger:not(:disabled) { border-color: color-mix(in srgb, var(--danger) 55%, var(--surface)); color: var(--danger); }
+.btn-secondary.is-danger:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-tint); }
+:is(.body, .col, section, .form-card, .part, .card-part, .field) > .btn-small { align-self: flex-start; }
 
 .text-btn {
   display: inline-flex; align-items: center; gap: 4px; flex: none;
@@ -101,6 +105,7 @@ a.btn:hover { text-decoration: none; }
 
 @media (pointer: coarse), (width < 760px) {
   :is(.in-tab, .on-phone) .icon-btn { width: 44px; height: 44px; }
+  :is(.in-tab, .on-phone) .btn-small { min-width: 44px; }
   :is(.in-tab, .on-phone) .segmented > :is(button, label) { min-height: 44px; }
   :is(.in-tab, .on-phone) .check { padding-block: 12px; }
   /* A text button looks the same, but a finger can hit the space around it too. */

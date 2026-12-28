@@ -156,7 +156,7 @@ export async function review(diff, kind, apply, onEdit = null) {
   setIcon(confirmButton.querySelector("svg"), kind === "update" ? "restore" : "check");
   const cancel = dialog.querySelector(".modal-actions .btn-secondary");
   cancel.textContent = count && kind !== "update" ? "Cancel" : "Close";
-  if (onEdit) $("#reviewSummary").append(h("button", { type: "submit", value: "edit", class: "text-btn", text: "Edit the text" }));
+  if (onEdit) $("#reviewSummary").append(h("button", { type: "submit", value: "edit", class: "btn btn-secondary btn-small", text: "Edit the text" }));
   const message = $("#reviewMsg");
   message.hidden = true;
   $("#reviewList").scrollTop = 0;

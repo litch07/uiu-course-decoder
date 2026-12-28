@@ -41,7 +41,7 @@ function meetingRow({ day = "", start = null, end = null, room = "" } = {}) {
     labelled("Starts", h("input", { class: "input", type: "time", "data-field": "start" }), toInput(start)),
     labelled("Ends", h("input", { class: "input", type: "time", "data-field": "end" }), toInput(end)),
     labelled("Room", h("input", { class: "input", "data-field": "room", maxlength: MAX_TEXT, placeholder: "For example 328", autocomplete: "off" }), room),
-    h("button", { type: "button", class: "text-btn is-danger", "aria-label": "Remove this class time", text: "Remove",
+    h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", "aria-label": "Remove this class time", text: "Remove",
       onclick: () => { row.remove(); $("#addMeetingBtn").focus(); } }));
   return row;
 }

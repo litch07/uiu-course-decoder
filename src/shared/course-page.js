@@ -97,6 +97,24 @@ export function needs(course, states = null, credits = 0) {
   return { rows, notes: [note ? sentence + own : rows.length ? "" : prerequisites.length ? "No other course." : "The catalog lists none. Check with your department."].filter(Boolean) };
 }
 
-/** Up to `limit` of the courses that need this one, those of the student's program first. */
-export const nextCourses = (codes, inProgram = new Set(), limit = 3) =>
-  [...codes].sort((a, b) => inProgram.has(b) - inProgram.has(a)).slice(0, limit);
+/** The courses that need this one, those of the student's program first. */
+export const nextCourses = (codes, inProgram = new Set()) => [...codes].sort((a, b) => inProgram.has(b) - inProgram.has(a));
+
+/**
+ * The steps of the prerequisite map: [{ title, unresolved, rows: [{ code, note }] }], the courses to pass first in order.
+ * stages: from the prerequisite graph. direct: the courses this one needs itself. ownNeeds: code -> what that course needs.
+ */
+export const mapSteps = (stages, direct, ownNeeds) => stages.map(({ codes, unresolved }, index) => ({
+  title: unresolved ? "These courses need each other" : stages.length > 1 ? `Step ${index + 1}` : "",
+  unresolved: !!unresolved,
+  rows: codes.map(code => {
+    const own = ownNeeds(code);
+    // The last step is all needed by this course itself; an earlier one says so where it is.
+    const also = index < stages.length - 1 && direct.includes(code) ? "This course needs it too" : "";
+    return { code, note: [own.length ? "Needs " + joined(own) : "", also].filter(Boolean).join(". ") };
+  })
+}));
+
+/** What the map holds, in one line. missing: how many of the courses this one needs itself are not passed. */
+export const mapSummary = (before, after, missing) =>
+  `${plural(before, "course")} before it, ${after} after it.` + (missing ? ` ${missing} still to pass first.` : "");

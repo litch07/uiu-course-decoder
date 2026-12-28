@@ -1,11 +1,10 @@
 // The course page: everything about one course in one place, in the same order everywhere.
-import { courseCode, normalizeCourse, prerequisiteGraph } from "../../shared/catalog.js";
-import { classTimes, examInfo, facultyText, needs, nextCourses, placeLine, resultRows, sectionText, standing } from "../../shared/course-page.js";
-import { coursePlace, listedElsewhere, offeringStatus, programCourses, usedIn } from "../../shared/curriculum.js";
+import { courseCode, normalizeCourse } from "../../shared/catalog.js";
+import { classTimes, examInfo, facultyText, placeLine, resultRows, sectionText, standing } from "../../shared/course-page.js";
+import { coursePlace, listedElsewhere, offeringStatus, usedIn } from "../../shared/curriculum.js";
 import { examOf } from "../../shared/exam-records.js";
 import { examNotice } from "../../shared/plan.js";
 import { guessProgram, PROGRAM_LABELS } from "../../shared/programs.js";
-import { hasRecord } from "../../shared/record.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { plannedTerm } from "../../shared/term.js";
@@ -18,6 +17,7 @@ import { courseText } from "../ui/course-copy.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { removeExam } from "../ui/saved-exams.js";
 import { showToast } from "../ui/toast.js";
+import { renderMap } from "./roadmap.js";
 
 export const ORIGIN_TAGS = { custom: "Added by me", edited: "Edited by me", catalog: "" };
 
@@ -27,7 +27,7 @@ let guessFrom = "";
 /** The program whose prerequisites are shown: My program, or a guess from the course where the student started. */
 export const curriculumFor = start => state.profile.program || guessProgram(start);
 
-const textButton = (text, onclick, danger = false) => h("button", { type: "button", class: "text-btn" + (danger ? " is-danger" : ""), text, onclick });
+const smallButton = (text, onclick, danger = false) => h("button", { type: "button", class: "btn btn-secondary btn-small" + (danger ? " is-danger" : ""), text, onclick });
 
 /** A course with its state, which opens its own page. One that is not in the catalog only says so. */
 export function courseRow(target, { note = "", start = guessFrom, state: word = "", open = params => go("course", params) } = {}) {
@@ -58,11 +58,11 @@ function renderClass() {
   if (!record) return;
   const times = classTimes(record).map(({ when, room, missing }) => h("div", { class: "row" },
     h("div", { class: "row-copy" }, h("strong", { text: when }), h("span", { text: room || "No room yet" })),
-    missing < 0 ? null : textButton("Add room", () => editClass({ room: missing }))));
+    missing < 0 ? null : smallButton("Add room", () => editClass({ room: missing }))));
   const [section, faculty] = [sectionText(record), facultyText(record)];
   $("#classRows").replaceChildren(...[
     ...times,
-    !times.length && !record.group && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("strong", { text: "No class time yet" })), textButton("Add class time", () => editClass({ time: true }))),
+    !times.length && !record.group && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("strong", { text: "No class time yet" })), smallButton("Add class time", () => editClass({ time: true }))),
     (section || faculty) && h("div", { class: "row" }, h("strong", { class: "row-copy", text: section || faculty }), section && faculty ? h("span", { class: "side", text: faculty }) : null),
     record.note && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("span", { text: "Note" }), h("p", { text: record.note })))
   ].filter(Boolean));
@@ -77,8 +77,8 @@ async function mark(done) {
 }
 
 const LINE_BUTTONS = {
-  plan: () => textButton("Remove from my plan", () => requestRemove(code, "draft"), true),
-  marked: () => textButton("Undo mark", () => mark(false)),
+  plan: () => smallButton("Remove from my plan", () => requestRemove(code, "draft"), true),
+  marked: () => smallButton("Undo mark", () => mark(false)),
   result: () => null
 };
 
@@ -107,24 +107,14 @@ function renderExam(course) {
     ...(rooms.length ? [h("div", { class: "row" }, h("div", { class: "row-copy" }, h("span", { text: "Find your room by your student ID:" }), rooms.map(line => h("p", { text: line }))))] : []),
     // A saved date and room say more than the usual day.
     ...(notice && !(saved && room) ? [h("p", { class: "list-note " + (notice.kind === "danger" ? "is-danger" : "is-warning"), text: notice.text })] : []),
-    ...(saved ? [h("div", { class: "row" }, textButton("Remove the saved exam", () => removeExam(code), true))] : []));
+    ...(saved ? [h("div", { class: "row" }, smallButton("Remove the saved exam", () => removeExam(code), true))] : []));
 }
 
 /* ---------- Other courses ---------- */
 
-function renderCourses() {
-  const graph = prerequisiteGraph(state.catalog, curriculumFor(guessFrom));
-  const known = hasRecord(state.record);
-  const { rows, notes } = needs(graph.catalog[code], known ? state.states : null, state.completed);
-  $("#needsRows").replaceChildren(...rows.map(row => courseRow(row.code, { state: row.state })), ...notes.map(text => h("p", { class: "list-note", text })));
-
-  const unlocks = graph.unlocks(code);
-  const program = state.programs[state.profile.program];
-  $("#unlockRows").replaceChildren(...nextCourses(unlocks, program ? programCourses(program, state.major) : new Set()).map(target => courseRow(target)),
-    ...(unlocks.length ? [] : [h("p", { class: "list-note", text: "No later course needs it." })]));
-  const before = graph.chain(code).levels.reduce((sum, level) => sum + level.codes.length, 0);
-  $("#roadmapRow").hidden = !before && !unlocks.length;
-  $("#roadmapCounts").textContent = `${plural(before, "course")} before it, ${unlocks.length} after it`;
+function toggleMap() {
+  $("#courseMap").hidden = !$("#courseMap").hidden;
+  renderMap(code, guessFrom);
 }
 
 function renderUsedIn() {
@@ -151,7 +141,7 @@ function render() {
   renderStanding();
   renderResults();
   renderExam(course);
-  renderCourses();
+  renderMap(code, guessFrom);
   renderUsedIn();
   $("#reportText").textContent = REPORTS[origin(code)][1];
 }
@@ -184,9 +174,12 @@ export const course = {
     guessFrom = params.guessFrom || code;
     if (!state.catalog[code]) { back(); return; }
     $("#usedIn").open = restored?.usedIn ?? false;
+    $("#courseMap").hidden = !restored?.map;
+    $("#mapBefore").open = restored?.before ?? true;
+    $("#mapAfter").open = restored?.after ?? false;
     render();
   },
-  save: () => ({ usedIn: $("#usedIn").open }),
+  save: () => ({ usedIn: $("#usedIn").open, map: !$("#courseMap").hidden, before: $("#mapBefore").open, after: $("#mapAfter").open }),
   refresh() { if (state.catalog[code]) render(); }
 };
 
@@ -195,7 +188,7 @@ export function setupCourse() {
   $("#planAddBtn").addEventListener("click", () => requestAdd(code, "draft"));
   $("#mineAddBtn").addEventListener("click", () => requestAdd(code, "mine"));
   $("#doneBtn").addEventListener("click", () => mark(true));
-  $("#roadmapRow").addEventListener("click", () => go("roadmap", { code, guessFrom }));
+  $("#mapBtn").addEventListener("click", toggleMap);
   $("#detailsEditBtn").addEventListener("click", () => go("details-edit", { code }));
   $("#reportBtn").addEventListener("click", report);
   $("#trashCourseBtn").addEventListener("click", moveToTrash);

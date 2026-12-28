@@ -34,7 +34,6 @@ import { plan, setupPlan } from "./views/plan.js";
 import { program, setupProgram } from "./views/program.js";
 import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
 import { results, setupResults } from "./views/results.js";
-import { roadmap } from "./views/roadmap.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
 import { setupTimetableImage, timetableImage } from "./views/timetable-image.js";
 import { setupToday, today } from "./views/today.js";
@@ -56,7 +55,7 @@ const PAGES = [
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
   ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
-  ["course", course, "home"], ["details-edit", detailsEdit, "course"], ["roadmap", roadmap, "course"],
+  ["course", course, "home"], ["details-edit", detailsEdit, "course"],
   ["add", add, "course-data", "details-edit"], ["trash", trash, "course-data"],
   ["import-courses", importCourses, "course-data"], ["export-courses", exportPage, "course-data"],
   ["settings", settings, "home"], ["web-pages", webPages, "tools"], ["program", program, "settings"],
