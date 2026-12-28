@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changeCount, importDiff, resetPlan, updateDiff } from "../src/shared/review.js";
+import { changeCount, importDiff, resetPlan, resetResult, updateDiff } from "../src/shared/review.js";
 
 const current = {
   "CSE 1111": { name: "Structured Programming", examDay: "Day 4", examSlot: "T2", prerequisites: ["None"], credits: 3 },
@@ -24,7 +24,7 @@ test("sorts an import into added, updated and unchanged courses", () => {
   assert.equal(update.incoming.name, "Data Structures and Algorithms I");
   assert.deepEqual(update.incoming.prerequisites, ["CSE 1111"], "a name-only entry keeps the existing details");
   assert.deepEqual(update.incoming.prerequisiteVariants, current["CSE 2215"].prerequisiteVariants);
-  assert.deepEqual(update.changes.map(change => change.field), ["Course title"]);
+  assert.deepEqual(update.changes.map(change => change.field), ["Course name"]);
   assert.equal(changeCount(diff), 2);
 });
 
@@ -74,8 +74,12 @@ test("a reset undoes edits to shared courses and restores removed ones", () => {
   const plan = resetPlan(layers);
   assert.deepEqual(plan.revertedCodes, ["CSE 1111"]);
   assert.deepEqual(plan.restoredCodes, ["CSE 2215"]);
-  assert.deepEqual(plan.revertedDetails, { "CSE 1111": ["Exam routine"] });
+  assert.deepEqual(plan.revertedDetails, { "CSE 1111": ["Usual exam"] });
   assert.equal(plan.count, 2);
   assert.equal(changeCount(plan.diff), 2);
   assert.equal(typeof plan.revision, "string");
+  assert.deepEqual(resetResult(plan), { count: 2, groups: [
+    { key: "reverted", title: "Edits undone", courses: [{ code: "CSE 1111", note: "Changed back: Usual exam" }] },
+    { key: "restored", title: "Back in the catalog", courses: [{ code: "CSE 2215", note: "" }] }] });
+  assert.deepEqual(resetResult({ ...plan, restoredCodes: [] }).groups.map(({ key }) => key), ["reverted"], "an empty group is left out");
 });

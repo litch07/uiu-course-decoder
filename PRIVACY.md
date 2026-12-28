@@ -6,9 +6,9 @@ UIU Course Code Decoder works in your browser. It has no analytics or advertisin
 
 On an enabled website, the decoder matches page text against course codes in your catalog. It skips form fields and editable text. On UCAM’s attendance chart, it reads chart labels and counts to display them alongside course details.
 
-For the course alerts on UCAM’s Pre Advising and Course Open Request pages, it reads the course codes in the tables of offered, taken, and requestable courses, and shows exam clashes and missing prerequisites. Nothing from this is saved. **Hide alerts** on those pages turns it off.
+For the course alerts on UCAM’s Pre Advising and Course Open Request pages, it reads the course codes in the tables of offered, taken, and requestable courses, and shows exam clashes and missing prerequisites. Nothing from this is saved. If your results are not saved yet, it also reads the address of UCAM’s own menu link to Result History, to link to it. **Hide** beside the alerts turns them off.
 
-The extension never reads or fills in your UCAM ID or password, and never signs in for you. It opens no UIU page in the background.
+The extension never reads or fills in your UCAM ID or password, and never signs in for you. It opens a UIU page by itself only after you press a save button in the extension, as described [below](#when-the-extension-opens-a-uiu-page).
 
 ### When you load your classes
 
@@ -16,16 +16,29 @@ Nothing is read until you choose one of these:
 
 | You choose | What is read |
 | --- | --- |
-| **Load from UCAM**, or **Load into UIU Course Decoder** on the UCAM home page | The Class Routine table and the name of the current trimester. Your name, ID, contact details, bills, and results on that page are not used or kept. |
-| **Load from UCAM** in Plan next, or **Load into UIU Course Decoder** on UCAM’s Pre Advising page | The codes, titles, and credits in the Taken Courses table, and the name of the registration trimester. Your name, ID, grades, CGPA, and everything else on that page are not used or kept. No button on the page is pressed. |
-| **Load from UCAM** in My record, or **Load results into UIU Course Decoder** on UCAM’s Result History page | The results table and, if there is one, the waived courses table: trimester, code, title, credits, grade, and status. Also your program, batch, and degree credits. Your name, ID, photo, grade points, and CGPA are not kept. |
-| **Save my exams** or **Add to calendar (.ics)** on UIU’s exam site | The exam routine table and the line above it, which names the exam and trimester. Your student ID in that line is used only to pick your room. Your name and ID are not saved and are not in the calendar file. The sign-in form is never read or filled. |
+| **Save my classes** in the extension, or the same button or **Update** on the UCAM home page | The Class Routine table and the name of the current trimester. Your name, ID, contact details, bills, and results on that page are not used or kept. |
+| **Save my plan** in the extension, or the same button or **Update** on UCAM’s Pre Advising page | The codes, titles, and credits in the Taken Courses table, and the name of the registration trimester. Your name, ID, grades, CGPA, and everything else on that page are not used or kept. No button on the page is pressed. |
+| **Save my results** in the extension, or the same button or **Update** on UCAM’s Result History page | The results table and, if there is one, the waived courses table: trimester, code, title, credits, grade, and status. Also your program, batch, and degree credits. Your name, ID, photo, grade points, and CGPA are not kept. |
+| **Save my exams** or **Update** on the page **My exams**, or **Save my exams**, **Update**, or **Add to calendar** on UIU’s exam site | The exam routine table and the line above it, which names the exam and trimester. Your student ID in that line is used only to pick your room. Your name and ID are not saved and are not in the calendar file. The sign-in form is never read or filled. |
 | A registration **PDF** | The file is opened on your device. Course codes, titles, sections, credits, class times, rooms, and the trimester are used. Your name, ID, and the fees are not kept, and the file is not saved. |
 | **Paste** | The same details, from the text you paste. The text is not saved. |
 
 To place its buttons, the extension looks for these tables by their name and column titles. It does not read the rows below the titles before you press a button.
 
-A schedule, plan, or results table loaded on a UCAM page is kept on your device until you save or discard it in the review.
+If a save needs a closer look, **Review** keeps what was read from the page on your device until you save or discard it in the review.
+
+For **Undo**, the browser keeps what your last save replaced until you close the browser. No website can read it.
+
+### When the extension opens a UIU page
+
+This happens only after you press **Save my classes**, **Save my plan**, **Save my results**, or **Save my exams** in the extension, or **Update** on the page **My exams**. It never happens on a schedule or by itself.
+
+1. The extension looks at your open tabs of UCAM, or of the exam site. If one shows the right page, it reads the table listed above there. On any other UCAM page, it only takes the address of UCAM’s own menu link to the right page, and checks whether the page is a sign-in form.
+2. If the right page is not open, the extension opens it in a new tab behind the one you are looking at. Without a UCAM tab, it opens UCAM’s first page and follows the menu link from there. Your own tabs stay on their pages.
+3. It reads the table there and closes that tab again. This also finishes if you close the popup in the meantime.
+4. If UIU asks for a sign-in, nothing is read or saved. The tab stays open, and the extension tells you to sign in there yourself and which button to press afterwards. If the page is too slow, its tab stays open too.
+
+For UIU, this is a normal visit to its page with the sign-in your browser already has. The extension adds nothing to the request. What it reads stays on your device.
 
 ### When you decode selected text
 
@@ -35,18 +48,18 @@ A schedule, plan, or results table loaded on a UCAM page is kept on your device 
 
 | Data | How it is used |
 | --- | --- |
-| Display mode, appearance, enabled websites, whether course alerts show on UCAM, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
+| Display mode, appearance, enabled websites, websites whose access message you closed, whether course alerts show on UCAM, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
 | My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
-| Plan next: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
-| My record: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you ticked as done | Shows what you have done, what is missing, and which courses you can take. Deleted when you select **Settings → Forget my record**. |
-| Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as over, until you save the next routine or remove them on the **Exams** tab. Removing a course from **This trimester** removes its saved exam too. |
+| My plan: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
+| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you ticked as done | Shows what you have done, what is missing, and which courses you can take. Deleted when you select **More**, then **Delete my results** on **Results and progress**. |
+| Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as over, until you save the next routine or remove them in **My exams**. Removing a course from **My courses** removes its saved exam too. |
 | Evening reminder: on or off, its time, and the day it was last shown | Shows one notification a day about tomorrow. |
 | Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
 | Downloaded course data, program and offering lists, academic calendars, update status, and the catalog before the last update | Keeps course data current and lets you undo an update. |
 
-Turn off **My section & rooms** and **Mark my courses** before sharing your screen if you want those details hidden on websites.
+Turn off **My section and rooms** and **My courses** under **Website settings** before sharing your screen if you want those details hidden on websites.
 
-Marks and details are written into the page you are looking at, so that website’s own code could read them. On Google Sheets and other websites you enabled, these are the marks on your courses and your saved exam dates, times, and rooms. Turn off **Exam day & slot** on Home to leave the exams out on course cards. Class times and class rooms are only written on UCAM and eLMS. The line saying whether you have done, failed, or can take a course is also only written there, and never includes a grade. Turn off **Prerequisites** on Home to hide it on course cards, and select **Hide marks** to hide it on Pre Advising.
+Tags and details are written into the page you are looking at, so that website’s own code could read them. On Google Sheets and other websites you enabled, these are the tags on your courses and your saved exam dates, times, and rooms. Turn off **Exam details** in **Website settings** to leave the exams out on course cards. Class times and class rooms are only written on UCAM and eLMS. The line saying whether you have done, failed, or can take a course is also only written there, and never includes a grade. Turn off **Prerequisites** in **Website settings** to hide it on course cards, and select **Hide** beside the course alerts to hide it on Pre Advising.
 
 ## GitHub requests
 
@@ -55,7 +68,7 @@ Marks and details are written into the page you are looking at, so that website�
 | Automatic update check, when the browser starts and every 12 hours, or **Check now** | Downloads a public list of files from `raw.githubusercontent.com`, and then the course catalog, the program and offering lists, or an academic calendar if they changed. The request carries none of your data. As with any download, GitHub sees your IP address. The calendar file it asks for is the undergraduate or the graduate one, depending on your program. |
 | Open a **GitHub issue draft** | Opens GitHub with the course code, title, and relevant catalog details or proposed changes in the URL. GitHub receives those draft details when the page opens. You decide whether to submit the issue. |
 
-**Open my exam routine** opens UIU’s exam site in a new tab. The extension passes nothing to it.
+**Open the exam site** and **Open UCAM** open these websites in a new tab. The extension passes nothing to them.
 
 A **timetable image** is made on your device and saved to your downloads. It shows your courses, sections, times, and rooms.
 
@@ -75,17 +88,17 @@ Before sharing an issue, export, or screenshot, remove any student information y
 | `alarms` | Checks for new course data every 12 hours, and starts the evening reminder if you turned it on. |
 | `notifications` (optional) | Shows the evening reminder. Asked for only when you turn it on. |
 | `contextMenus` | Adds **Decode course code** to the right-click menu for selected text. |
-| `tabs` and `activeTab` | Identifies the current site, finds an open UCAM page when you choose **Load from UCAM**, and provides access when you choose to decode the active tab. |
-| `scripting` | Runs the decoder on sites you enable. |
-| UIU domains and `docs.google.com` | Supports UCAM, eLMS, and routines displayed in Google Sheets or embedded in UCAM. |
+| `tabs` and `activeTab` | Identifies the current site, finds or opens the UCAM or exam site page when you press a save button in the extension, and provides access when you choose to decode the active tab. |
+| `scripting` | Runs the decoder on sites you enable, and reads the UIU page you asked to save. |
+| UIU domains and `docs.google.com` | Supports UCAM, eLMS, UIU’s exam site, and routines displayed in Google Sheets or embedded in UCAM. |
 | `raw.githubusercontent.com` | Downloads shared course data. |
-| Optional website access | Lets you grant access to additional sites through **Settings → Enabled websites**. Review or revoke that access in your browser’s extension settings. |
+| Optional website access | Lets you grant access to additional sites through **Settings → Website settings**. Review or revoke that access in your browser’s extension settings. |
 
 ## Remove saved data
 
-- Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all** on the This trimester or Plan next tab clears that list.
-- **Forget my record** in Settings deletes your results and the courses you ticked as done.
-- **Reset catalog changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
+- Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all courses** in My courses and **Remove all planned courses** in Plan clear those lists.
+- **Delete my results** under **More** on **Results and progress** deletes your results and the courses you ticked as done.
+- **Reset my changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.
 
 ## Project website

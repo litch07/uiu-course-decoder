@@ -1,232 +1,173 @@
-// Home and the first-run welcome page.
-import { searchCatalog } from "../../shared/catalog.js";
+// Home, the first page. In the popup of a computer: search, the website in the open tab with its switch and the display mode, and the student at a glance.
+// In a browser tab and on a phone, home-wide.js draws the day, and the websites open from one line at the end.
 import { banner } from "../../shared/data-feed.js";
-import { creditSummary, examClashes, homeExamSummary, sameDayExams } from "../../shared/plan.js";
-import { isHostEnabled, originPattern } from "../../shared/sites.js";
+import { homeLine, homeRows, siteCard } from "../../shared/home.js";
+import { PROGRAM_LABELS } from "../../shared/programs.js";
+import { hasRecord } from "../../shared/record.js";
+import { originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
-import { $, $$, announce, h, plural } from "../dom.js";
-import { go } from "../router.js";
-import { formatDate } from "../../shared/time.js";
-import { comingUp, save, send, state, tomorrow } from "../store.js";
-import { recordBadge } from "../ui/record-badge.js";
-import { showToast } from "../ui/toast.js";
+import { isTabPage } from "../../shared/tab-pages.js";
+import { $, $$, h, icon } from "../dom.js";
+import { current, go, inTab, isPage, refresh } from "../router.js";
+import { dayData, save, send, state } from "../store.js";
+import { courseFinder } from "../ui/find-courses.js";
+import { showLine } from "../ui/line.js";
+import { checkSite, coveredBy, site, sitesWithoutAccess, switchSite } from "../ui/site.js";
 import { showUpdate } from "../ui/update.js";
-import { courseRow } from "./catalog.js";
+import { startSaving } from "./from-ucam.js";
+import { courseOf, renderPage } from "./home-wide.js";
+import { closeDayLine, dayLine } from "./today.js";
+import { renderStart, setupStart } from "./welcome.js";
 
-const MODE_HINTS = {
-  highlight: "Marks course codes with a colored background.",
-  tooltip: "Shows details when you hover or tap a course code.",
-  inline: "Shows course names alongside their codes."
+let finder;
+
+/* ---------- The one line ---------- */
+
+let blocked = []; // websites the browser gives no access to
+let lost = []; // those of them whose line was not closed
+
+async function readAccess() {
+  const missing = await sitesWithoutAccess();
+  // A closed line comes back when access is lost again later.
+  const dismissed = state.accessDismissed.filter(entry => missing.includes(entry));
+  if (dismissed.length < state.accessDismissed.length) save({ [KEYS.accessDismissed]: dismissed });
+  lost = missing.filter(entry => !dismissed.includes(entry));
+  blocked = missing;
+  renderLine();
+}
+
+/** Reads again which websites work and shows it. refresh() keeps the focus where it was. */
+async function readSites() {
+  await Promise.all([readAccess(), checkSite()]);
+  if (current()?.name === "home") refresh(new Set());
+}
+
+const answer = action => send({ type: MESSAGES.answerBanner, action }).catch(() => {});
+
+/** What the button of a line does, and how it is closed. */
+const KINDS = {
+  access: {
+    async run() {
+      await chrome.permissions.request({ origins: lost.map(originPattern) }).catch(() => false);
+      await readSites();
+    },
+    close: () => save({ [KEYS.accessDismissed]: [...state.accessDismissed, ...lost] }).then(readAccess)
+  },
+  waiting: { run: ({ view }) => go(view), close: () => save({ [KEYS.pendingImport]: null }) },
+  news: {
+    async run() {
+      const { kind } = banner(state.notice);
+      if (kind === "mine") await showUpdate();
+      // Undo in the dialog already cleared the message.
+      if (kind !== "mine" || state.notice.update) await answer("dismiss");
+      if (kind === "calendar") go("dates");
+    },
+    close: () => answer("dismiss")
+  },
+  // What Today says in the popup: a wide tab has no page Today.
+  day: { run: ({ view }) => go(view), close: closeDayLine }
 };
 
-let tab = { id: null, host: "" };
-
-async function readTab() {
-  const [active] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
-  let host = "";
-  try {
-    const url = new URL(active?.url || "");
-    if (url.protocol === "http:" || url.protocol === "https:") host = url.hostname;
-  } catch { /* not a web page */ }
-  tab = { id: active?.id ?? null, host };
+function renderLine() {
+  const news = banner(state.notice);
+  const line = homeLine({ lost, waiting: isTabPage("review-" + state.capture?.kind) ? state.capture.kind : "", news })
+    ?? (isPage() && dayLine() ? { kind: "day", ...dayLine() } : null);
+  // Without the copy from before the update, there is nothing to compare with.
+  if (line?.kind === "news" && news.kind === "mine" && !state.backup) line.button = "";
+  showLine("home", line, () => KINDS[line.kind].run(line), () => KINDS[line.kind].close(line));
+  if (line?.kind === "news" && news.unseen) answer("seen");
 }
 
-/** True when the current site is in the list and its host permission is granted. */
-async function siteEnabled() {
-  if (!tab.host || !isHostEnabled(tab.host, state.sites)) return false;
-  const patterns = [originPattern(tab.host), ...state.sites.filter(site => isHostEnabled(tab.host, [site])).map(originPattern)];
-  for (const origins of patterns) {
-    if (await chrome.permissions.contains({ origins: [origins] }).catch(() => false)) return true;
-  }
-  return false;
-}
+/* ---------- The website ---------- */
 
-async function renderSite() {
+function renderSite() {
+  const { title, name, text, on, locked, wider } = siteCard({ ...site, wider: coveredBy(), sites: state.sites });
+  $("#siteTitle").textContent = title;
+  $("#siteName").textContent = name;
+  $("#siteStatus").textContent = text;
+  $("#siteSwitch").hidden = !site.host;
   const toggle = $("#siteToggle");
-  $("#currentSite").textContent = tab.host || "Decoding unavailable on this page";
-  toggle.setAttribute("aria-label", tab.host ? "Enable course decoding on " + tab.host : "Course decoding unavailable on this page");
-  const enabled = await siteEnabled();
-  toggle.checked = enabled;
-  toggle.disabled = !tab.host;
-  $("#statusDot").classList.toggle("is-on", enabled);
-  $("#statusText").textContent = !tab.host ? "Open a website to enable decoding." : enabled ? "Enabled on this website" : "Disabled on this website";
-  $("#statusText").style.color = enabled ? "var(--success)" : "";
-}
-
-async function toggleSite(event) {
-  const toggle = event.target;
-  if (!tab.host) { toggle.checked = false; return; }
-  // An entry such as *.uiu.ac.bd covers more than this website, so it is only changed in Settings.
-  const wider = state.sites.find(site => site !== tab.host && isHostEnabled(tab.host, [site]));
-  if (!toggle.checked && wider) {
-    toggle.checked = true;
-    return showToast(`${tab.host} is on because ${wider} is in your enabled websites.`, "info", { label: "Open Settings", run: () => go("settings") });
-  }
-  if (toggle.checked) {
-    // Ask first: the permission prompt needs the click that started it.
-    const granted = await chrome.permissions.request({ origins: [originPattern(tab.host)] }).catch(() => false);
-    if (!granted) { toggle.checked = false; return renderSite(); }
-    if (!state.sites.includes(tab.host)) await save({ [KEYS.allowedSites]: [...state.sites, tab.host] });
-    if (tab.id != null) await chrome.runtime.sendMessage({ type: MESSAGES.enableTab, tabId: tab.id }).catch(() => {});
-  } else {
-    await save({ [KEYS.allowedSites]: state.sites.filter(site => site !== tab.host) });
-  }
-  await renderSite();
-}
-
-const answerBanner = action => send({ type: MESSAGES.answerBanner, action }).catch(() => {});
-
-function renderBanner() {
-  const shown = banner(state.notice);
-  const box = $("#homeBanner");
-  box.hidden = !shown;
-  if (!shown) return;
-  box.classList.toggle("is-mine", shown.kind === "mine" || shown.kind === "calendar");
-  $("#bannerText").textContent = shown.text;
-  $("#bannerDetails").hidden = shown.kind === "announcement" || (shown.kind !== "calendar" && !state.backup);
-  if (shown.unseen) answerBanner("seen");
-}
-
-async function openBannerDetails() {
-  if (banner(state.notice)?.kind === "calendar") {
-    await answerBanner("dismiss");
-    return go("timetable");
-  }
-  await showUpdate();
-  // Undo in the dialog already cleared the message.
-  if (state.notice.update) await answerBanner("dismiss");
-}
-
-function renderPlanCard() {
-  const count = state.mine.length;
-  const credits = creditSummary(state.mine, state.catalog, state.records.courses);
-  $("#homePlanCount").textContent = String(count);
-  $("#homePlanCredits").textContent = count ? credits.label : "Add your classes and exams";
-  $("#homePlanHint").textContent = count ? plural(count, "course") + " selected" : "This trimester";
-  // What comes tomorrow is on the Tomorrow card.
-  const next = [comingUp()].find(item => item?.days === 0);
-  $("#homeNextClass").hidden = !next;
-  $("#homeNextClass").textContent = next?.text ?? "";
-  const summary = homeExamSummary(examClashes(state.mine, state.catalog), sameDayExams(state.mine, state.catalog));
-  for (const [id, part] of [["#homeClashBadge", summary.conflicts], ["#homeSameDayBadge", summary.sameDay]]) {
-    const badge = $(id);
-    badge.hidden = !part;
-    badge.textContent = part?.label || "";
-    badge.title = part?.full || "";
-  }
-  $("#homeExamSummary").hidden = !summary.conflicts && !summary.sameDay;
-}
-
-function renderTomorrow() {
-  const brief = tomorrow();
-  const card = $("#homeTomorrow");
-  card.hidden = !brief;
-  if (!brief) return;
-  const checkRooms = !state.exams.exams.length && brief.lines.some(({ kind }) => kind === "exam-week");
-  card.onclick = () => checkRooms ? go("courses", { tab: "exams" }) : go("timetable", { date: brief.date });
-  $("#homeTomorrowTitle").textContent = "Tomorrow, " + formatDate(brief.date);
-  $("#homeTomorrowLines").replaceChildren(...brief.lines.map(({ kind, text }) => h("span", { class: "tomorrow-line is-" + kind, text })));
-}
-
-function renderDisplay() {
+  toggle.checked = on;
+  toggle.disabled = locked || !site.host;
+  toggle.setAttribute("aria-label", "Decode course codes on " + name);
+  $("#siteWider").hidden = !wider;
+  $("#siteWiderText").textContent = "Part of " + wider;
   for (const radio of $$('input[name="mode"]')) radio.checked = radio.value === state.mode;
-  $("#displayModeHint").textContent = MODE_HINTS[state.mode];
-  for (const input of $$("[data-setting]")) input.checked = state[input.dataset.setting];
+  $("#modeSample").className = "sample is-" + state.mode;
 }
 
-/* ---------- Search ---------- */
-
-const RESULTS = 6;
-
-/** Results take the place of the cards while there is something in the search box. */
-function renderSearch() {
-  const query = $("#homeSearch").value.trim();
-  $("#homeSearchClear").hidden = !query;
-  $("#homeMain").hidden = !!query;
-  $("#homeResults").hidden = !query;
-  if (!query) { $("#homeResults").replaceChildren(); return; }
-  const matches = searchCatalog(state.catalog, query, [], state.aliases);
-  const summary = matches.length ? plural(matches.length, "matching course") : "No matching courses";
-  $("#homeResults").replaceChildren(
-    h("p", { class: "suggestions-summary", text: matches.length ? summary : `No course matches "${query}". Check the code, or search by name.` }),
-    ...matches.slice(0, RESULTS).map(([code, course]) => courseRow(code, course, query, [recordBadge(code)])),
-    ...(matches.length > RESULTS
-      ? [h("button", { type: "button", class: "btn btn-secondary btn-small", text: "Show all in the catalog", onclick: () => go("catalog", { query }) })] : []));
-  clearTimeout(renderSearch.timer);
-  renderSearch.timer = setTimeout(() => announce(summary), 400);
+async function toggleSite({ target }) {
+  const allowed = await switchSite(target.checked);
+  await checkSite();
+  renderSite();
+  if (!allowed) $("#siteStatus").textContent = "The browser did not allow it";
 }
 
-function setSearch(query) {
-  $("#homeSearch").value = query;
-  renderSearch();
+/* ---------- The student ---------- */
+
+const ICONS = { program: "cap", today: "calendar", results: "success" };
+
+function renderRows() {
+  const { profile, major, programs, record, records, states, completed } = state;
+  const program = programs[profile.program];
+  const rows = homeRows({
+    program: PROGRAM_LABELS[profile.program], major: program?.majors?.items[major], batch: record.batch || profile.batch, term: records.term,
+    data: dayData(), course: courseOf, results: { record, states, completed, program }
+  });
+  $("#homeRows").replaceChildren(...rows.map(({ view, title, text, place, when }) => h("button", { type: "button", class: "row", dataset: { open: view } },
+    icon(ICONS[view], "lead"),
+    h("span", { class: "row-copy" }, h("strong", { text: title }), h("span", { text })),
+    place ? h("span", { class: "row-end" }, h("strong", { text: place }), h("span", { text: when })) : icon(isTabPage(view) ? "external" : "chevron-line", "chevron"))));
 }
 
 function render() {
-  if ($("#homeSearch").value) renderSearch();
-  $("#courseCount").textContent = Object.keys(state.catalog).length.toLocaleString();
-  renderBanner();
-  renderTomorrow();
-  renderPlanCard();
-  renderDisplay();
+  renderLine();
+  const start = renderStart();
+  renderSite();
+  // The rows about the student would only say that nothing is saved yet.
+  $("#homeRows").hidden = start && !hasRecord(state.record);
+  if (isPage()) renderPage({ lost: blocked, changed: readSites, start });
+  else renderRows();
+  finder.render();
 }
 
+/** params: { query } to search at once */
 export const home = {
-  async enter(params, saved) {
-    setSearch(saved?.query ?? params.query ?? "");
+  enter(params, saved) {
+    finder.set(saved?.query ?? params.query ?? "");
     render();
-    // Ready to type, for example after opening the popup with the keyboard shortcut.
-    $("#homeSearch").focus({ preventScroll: true });
-    await readTab();
-    await renderSite();
+    readSites();
   },
-  save: () => ({ query: $("#homeSearch").value }),
+  save: () => ({ query: finder.query() }),
   refresh(keys) {
     render();
-    if (keys.has(KEYS.allowedSites)) renderSite();
+    if (keys.has(KEYS.allowedSites)) readSites();
   },
-  escape() {
-    if (!$("#homeSearch").value) return false;
-    setSearch("");
-    return true;
-  }
+  escape: () => finder.escape(),
+  focus: ({ query }) => query && $("#homeSearch")
 };
 
-export const welcome = {
-  enter() {
-    $("#welcomeProgramSelect").value = state.profile.program;
-  },
-  refresh() {
-    $("#welcomeProgramSelect").value = state.profile.program;
-  }
-};
-
-async function leaveWelcome(thenCatalog) {
-  await save({ [KEYS.welcomeDismissed]: true });
-  await go("home", {}, { root: true });
-  if (thenCatalog) await go("catalog");
+/** Outside the popup of a computer, the search stands beside the title and the websites open like a menu, see ui/menu.js. */
+function setupPage() {
+  $('[data-view="home"] > .header').append($("#homeSearch").parentElement);
+  $("#siteRow").hidden = inTab(); // the website of the open tab: a tab of the extension has none
+  $("#homeDecode").classList.add("menu");
+  const panel = $("#homeSite");
+  panel.classList.add("menu-list");
+  panel.hidden = true;
+  $("#siteTitle").classList.add("sr-only");
+  // The display mode stands first, and the way to the settings last.
+  $(".rows", panel).prepend($(".card-part", panel));
+  panel.append($(".section-toolbar", panel));
 }
 
 export function setupHome() {
-  $("#homeSearch").addEventListener("input", renderSearch);
-  $("#homeSearch").addEventListener("keydown", event => {
-    const first = $("#homeResults .course-row");
-    if (event.key === "Enter" && first) { event.preventDefault(); first.click(); }
-  });
-  $("#homeSearchClear").addEventListener("click", () => { setSearch(""); $("#homeSearch").focus(); });
-  $("#openCatalogBtn").addEventListener("click", () => go("catalog"));
-  $("#homePlanCard").addEventListener("click", () => go("courses"));
-  $("#bannerDetails").addEventListener("click", openBannerDetails);
-  $("#bannerClose").addEventListener("click", () => answerBanner("dismiss"));
+  if (isPage()) setupPage();
+  finder = courseFinder("home");
+  setupStart();
+  $("#homeSaveBtn").addEventListener("click", () => startSaving("classes"));
   $("#siteToggle").addEventListener("change", toggleSite);
-  for (const radio of $$('input[name="mode"]')) {
-    radio.addEventListener("change", () => {
-      $("#displayModeHint").textContent = MODE_HINTS[radio.value];
-      save({ [KEYS.mode]: radio.value });
-    });
-  }
-  for (const input of $$("[data-setting]")) {
-    input.addEventListener("change", () => save({ [KEYS[input.dataset.setting]]: input.checked }));
-  }
-  $("#welcomeHomeBtn").addEventListener("click", () => leaveWelcome(false));
-  $("#welcomeCatalogBtn").addEventListener("click", () => leaveWelcome(true));
+  // The entry that covers this website covers others too, so it is changed in the list, where it stands with them.
+  $("#siteWider").addEventListener("click", () => go("web-pages", { site: coveredBy() }));
+  for (const radio of $$('input[name="mode"]')) radio.addEventListener("change", () => save({ [KEYS.mode]: radio.value }));
 }

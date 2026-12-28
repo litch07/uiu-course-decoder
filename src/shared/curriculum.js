@@ -85,8 +85,8 @@ export const majorPlan = (program, major = "") => (program.plan ?? []).map(items
 
 /**
  * The program as a list to show: its trimesters, then what the plan does not place; or its categories when there is no plan.
- * [{ title, category, credits, choose, note, fold, courses: [code], picks: [{ category, text }], groups: [{ major, name, note, courses }] }]
- * fold: a list to pick from, shown closed. picks: places in a trimester that are filled from another list.
+ * [{ title, category, credits, choose, note, courses: [code], picks: [{ category, count, text }], groups: [{ major, name, note, courses }] }]
+ * picks: places in a trimester that are filled from another list.
  */
 export function programSections(program, courses, major = "") {
   const plan = majorPlan(program, major);
@@ -95,7 +95,7 @@ export function programSections(program, courses, major = "") {
     const picks = new Map();
     for (const item of items) if (item[0] === "@") picks.set(item.slice(1), (picks.get(item.slice(1)) ?? 0) + 1);
     return { title: `${termWord(program)} ${index + 1}`, credits: trimesterCredits(program, index, courses), courses: items.filter(item => item[0] !== "@"),
-      picks: [...picks].map(([category, count]) => ({ category, text: pickText(category, program, count) })), groups: [], fold: false };
+      picks: [...picks].map(([category, count]) => ({ category, count, text: pickText(category, program, count) })), groups: [] };
   });
   const rest = program.categories.map(category => {
     const choice = isChoice(category);
@@ -107,7 +107,7 @@ export function programSections(program, courses, major = "") {
     if (own && !category.choose && placed.has(groups.find(group => group.major).courses[0])) return null;
     return { title: category.name + (partly ? ", not in the plan" : own ? ": " + program.majors.items[major] : ""), category: category.name, credits: partly ? null : category.credits ?? null, choose: category.choose ?? null,
       note: [category.after && capital(category.after), category.note].filter(Boolean).join(". "),
-      courses: left(category.courses ?? []), picks: [], groups, fold: choice && plan.length > 0 };
+      courses: left(category.courses ?? []), picks: [], groups };
   }).filter(section => section && (section.courses.length || section.groups.length || (section.note && !plan.length)));
   return [...trimesters, ...rest];
 }

@@ -3,8 +3,8 @@ import test from "node:test";
 import {
   cleanAliases, codeInText, courseCode, describeChanges, findCode, parseJson, prerequisiteGraph, searchCatalog
 } from "../src/shared/catalog.js";
-import { creditSummary, examClashes, examLabel, examNotice, examOverlap, homeExamSummary, sameDayExams } from "../src/shared/plan.js";
-import { hostFromOrigin, isHostEnabled, normalizeSiteInput, originPattern, sitePatterns } from "../src/shared/sites.js";
+import { creditSummary, examClashes, examLabel, examNotice, examOverlap, sameDayExams } from "../src/shared/plan.js";
+import { hostFromOrigin, isHostEnabled, normalizeSiteInput, originPattern, siteName, sitePatterns, widerSite } from "../src/shared/sites.js";
 import { buildCourseReport } from "../src/shared/report.js";
 
 test("describes changed fields with explicit labels for cleared values", () => {
@@ -13,7 +13,7 @@ test("describes changed fields with explicit labels for cleared values", () => {
     { name: "Programming Lab", examDay: "In-Class", prerequisites: ["None"] }
   ), [
     { field: "Credits", oldVal: "1", newVal: "Not listed" },
-    { field: "Exam routine", oldVal: "Day 4 · T2", newVal: "In-class / lab viva" },
+    { field: "Usual exam", oldVal: "Day 4 · T2", newVal: "In-class / lab viva" },
     { field: "Prerequisites", oldVal: "CSE 1111", newVal: "No prerequisites" }
   ]);
 });
@@ -69,8 +69,8 @@ test("finds same-day exams, clashes and credits", () => {
   const plan = ["A 1", "A 2", "A 3"];
   assert.deepEqual(sameDayExams(plan, catalog)[0].count, 3);
   assert.deepEqual(examClashes(plan, catalog), [{ day: "Day 1", slot: "T1", courses: ["A 1", "A 2"] }]);
-  assert.equal(creditSummary(plan, catalog).label, "4.5 known credits · 1 missing");
-  assert.equal(homeExamSummary(examClashes(plan, catalog), sameDayExams(plan, catalog)).conflicts.label, "Exam clash: Day 1 (T1)");
+  assert.equal(creditSummary(plan, catalog).label, "4.5 credits, 1 not listed");
+  assert.equal(creditSummary(["A 1"], { "A 1": { name: "One", credits: 3 } }).label, "3 credits");
 });
 
 test("the same day and slot is a clash, another or a missing slot is only the same day", () => {
@@ -87,7 +87,7 @@ test("the same day and slot is a clash, another or a missing slot is only the sa
   assert.equal(examLabel("Day 5", "T3"), "Day 5, Slot T3");
   assert.equal(examLabel("Day 5", ""), "Day 5");
   assert.deepEqual(examNotice("A 1", ["A 2", "A 3"], catalog),
-    { kind: "danger", text: "Exam clash on Day 5, Slot T3 with Two (A 2). Replace one of them in My courses, then check again." });
+    { kind: "danger", text: "Same exam slot as Two (A 2): Day 5, Slot T3." });
   assert.deepEqual(examNotice("A 1", ["A 3", "A 4"], catalog),
     { kind: "warning", text: "You have 3 exams on Day 5. Other exams: Three (A 3): Slot T4; Four (A 4): Slot not listed." });
 });
@@ -125,4 +125,11 @@ test("old three-digit codes lead to the course under its current code", () => {
   assert.deepEqual(found("csi2"), ["CSE 2215"]);
   assert.deepEqual(found("CSE 489"), ["CSE 489"]);
   assert.deepEqual(found("csi"), []);
+});
+
+test("websites have the names students know, and a wider entry is found", () => {
+  assert.deepEqual(["ucam.uiu.ac.bd", "elms.uiu.ac.bd", "docs.google.com", "example.com"].map(siteName), ["UCAM", "eLMS", "Google Sheets", "example.com"]);
+  assert.equal(widerSite("ucam.uiu.ac.bd", ["docs.google.com", "*.uiu.ac.bd"]), "*.uiu.ac.bd");
+  assert.equal(widerSite("ucam.uiu.ac.bd", ["*.uiu.ac.bd", "ucam.uiu.ac.bd"]), "", "its own entry comes first");
+  assert.equal(widerSite("ucam.uiu.ac.bd", ["docs.google.com"]), "");
 });

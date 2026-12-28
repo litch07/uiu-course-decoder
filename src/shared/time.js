@@ -62,5 +62,15 @@ export const daysBetween = (from, to) => Math.round((utcDate(to) - utcDate(from)
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** "2026-12-16" -> "16 Dec" */
+export const shortDate = stamp => `${Number(stamp.slice(8))} ${MONTHS[Number(stamp.slice(5, 7)) - 1]}`;
+
+const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "22 December" */
+export const longDate = stamp => `${Number(stamp.slice(8))} ${LONG_MONTHS[Number(stamp.slice(5, 7)) - 1]}`;
+
 /** "2026-12-16" -> "Wed, 16 Dec" */
-export const formatDate = stamp => `${weekdayOf(stamp)}, ${Number(stamp.slice(8))} ${MONTHS[Number(stamp.slice(5, 7)) - 1]}`;
+export const formatDate = stamp => `${weekdayOf(stamp)}, ${shortDate(stamp)}`;
+
+/** "2 h 10 min" */
+export const duration = minutes => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(" ");

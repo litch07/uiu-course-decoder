@@ -1,44 +1,56 @@
 /* Styles for decorated course codes and the course card on enabled websites.
    Every class starts with cce- so host pages are not affected. */
 
-.cce-tooltip-wrap {
-  position: relative;
-  display: inline;
-  cursor: help;
-  border-bottom: 1px dotted #b96a30;
-  color: inherit;
-}
+/* The three display modes for codes: Highlight, Tooltip and Inline. They add no width, so the columns of a page stay as they are. */
+:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline) { cursor: help; }
+:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline):focus-visible { outline: 2px solid #a8492c; outline-offset: 3px; border-radius: 2px; }
 .cce-highlight {
-  position: relative;
-  display: inline;
-  cursor: help;
-  background-color: rgba(217, 119, 6, 0.16);
-  color: inherit;
-  padding: 0;
-  border-radius: 3px;
-  font: inherit;
-  letter-spacing: inherit;
+  border-radius: 2px;
+  background: rgba(217, 119, 6, .14);
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, .14);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.cce-highlight:hover, .cce-highlight:focus-visible { background-color: rgba(217, 119, 6, 0.24); }
-svg .cce-highlight { background: none; }
-.cce-tooltip-wrap:hover, .cce-tooltip-wrap:focus-visible {
-  border-bottom-style: solid;
+.cce-highlight:is(:hover, :focus-visible) { background: rgba(217, 119, 6, .22); box-shadow: 0 0 0 2px rgba(217, 119, 6, .22); }
+svg .cce-highlight { background: none; box-shadow: none; }
+.cce-tooltip-wrap, .cce-inline-code, .cce-inline[data-cce-split-code] {
+  text-decoration: underline dotted #b96a30 1px;
+  text-underline-offset: .22em;
 }
-.cce-tooltip-wrap:focus-visible, .cce-highlight:focus-visible {
-  outline: 2px solid #bc713d;
-  outline-offset: 3px;
-  border-radius: 2px;
+.cce-tooltip-wrap:is(:hover, :focus-visible), .cce-inline:is(:hover, :focus-visible) .cce-inline-code { text-decoration-style: solid; }
+/* Names, rooms and exams that Inline adds: a quieter shade of the color the page uses there. */
+:is(.cce-inline-name, .cce-exam-names, .cce-class-note) {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+  font-size: .9em;
+  font-weight: 400;
+  line-height: 1.35;
 }
-/* The student's own courses: teal, and with an outline beside their own section, so color is not the only sign. */
-.cce-highlight.cce-mine { background-color: rgba(13, 148, 136, 0.22); }
-.cce-highlight.cce-mine:is(:hover, :focus-visible) { background-color: rgba(13, 148, 136, 0.32); }
-.cce-tooltip-wrap.cce-mine { border-bottom: 2px solid #0d9488; }
-.cce-inline.cce-mine .cce-inline-code, .cce-inline.cce-mine[data-cce-split-code] { background-color: rgba(13, 148, 136, 0.22); border-radius: 3px; }
-:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline[data-cce-split-code]).cce-my-section, .cce-inline.cce-my-section .cce-inline-code {
-  box-shadow: 0 0 0 2px #0d9488;
-  border-radius: 3px;
+[data-cce-name="under"] .cce-inline-name { display: block; }
+.cce-inline-section { white-space: nowrap; }
+/* They take the width of their cell, so columns stay as wide as they were. */
+:is(td, th) :is(.cce-inline-name, .cce-exam-names, .cce-class-note) { display: block; contain: inline-size; }
+:is(td, th) .cce-inline-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(td, th) .cce-inline-name.cce-narrow { display: none; }
+:is(td, th) :is(.cce-exam-names, .cce-class-note) { white-space: pre-line; overflow-wrap: anywhere; }
+/* On the student's own courses, in lists that also hold others. */
+.cce-tag {
+  display: inline-block;
+  margin-inline: 8px 4px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #e3f3f1;
+  color: #0b635b;
+  font: 600 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+/* High contrast themes take the colors away. */
+@media (forced-colors: active) {
+  .cce-highlight { text-decoration: underline dotted; }
+  .cce-tag { outline: 1px solid; }
 }
 .cce-global-tooltip {
   all: initial;
@@ -47,7 +59,7 @@ svg .cce-highlight { background: none; }
   --cce-tip-bg: light-dark(#fffefa, #282828);
   --cce-tip-text: light-dark(#24221e, #efefef);
   --cce-tip-muted: light-dark(#68645a, #b7b7b7);
-  --cce-tip-border: light-dark(#e3dfd4, #363636);
+  --cce-tip-border: light-dark(#e3dfd4, #434343);
   --cce-tip-accent: light-dark(#97452f, #dc8966);
   --cce-status-remaining: light-dark(#245cb8, #9fc2ff);
   --cce-status-absent: light-dark(#b4233a, #ffadb5);
@@ -57,14 +69,13 @@ svg .cce-highlight { background: none; }
   position: fixed;
   z-index: 2147483647;
   box-sizing: border-box;
-  width: max-content;
-  max-width: min(300px, calc(100vw - 24px));
-  padding: 12px 14px;
+  width: 304px;
+  max-width: calc(100vw - 24px);
   border: 1px solid var(--cce-tip-border);
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--cce-tip-bg);
   color: var(--cce-tip-text);
-  font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   text-align: left;
   overflow-wrap: anywhere;
   box-shadow: 0 3px 8px #0000000d, 0 8px 24px #00000014;
@@ -101,230 +112,138 @@ svg .cce-highlight { background: none; }
   border-left: 1px solid var(--cce-tip-border);
   border-top: 1px solid var(--cce-tip-border);
 }
-.cce-tooltip-content { display: grid; gap: 9px; }
-.cce-tooltip-name { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--cce-tip-text); }
-.cce-tooltip-details { display: grid; gap: 6px; }
+.cce-tooltip-content { outline: none; scrollbar-width: thin; scrollbar-color: var(--cce-tip-border) var(--cce-tip-bg); }
+.cce-tooltip-head { padding: 12px 14px 10px; }
+.cce-tooltip-name { font-weight: 600; text-wrap: balance; }
+.cce-tooltip-code { font-size: 12px; color: var(--cce-tip-muted); }
 .cce-detail-row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.5;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--cce-tip-border);
 }
-.cce-detail-label { font-weight: 500; color: var(--cce-tip-accent); }
-.cce-detail-text { min-width: 0; font-weight: 400; color: var(--cce-tip-muted); overflow-wrap: anywhere; }
+.cce-detail-row:last-child { padding-bottom: 11px; }
+.cce-detail-label { font-size: 12px; line-height: 20px; color: var(--cce-tip-muted); }
+.cce-detail-text { display: grid; gap: 6px; min-width: 0; }
+.cce-detail-item { display: flex; justify-content: space-between; gap: 10px; }
+.cce-detail-item > span { flex: none; max-width: 60%; text-align: right; }
+.cce-detail-sub { font-size: 12px; color: var(--cce-tip-muted); }
 .cce-room {
   all: unset;
-  color: var(--cce-tip-text);
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 24px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  line-height: 24px;
+  color: var(--cce-tip-accent);
   font-weight: 600;
   text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
+  text-underline-offset: .2em;
   cursor: copy;
 }
-.cce-room:hover { color: var(--cce-tip-accent); }
+.cce-room:hover { text-decoration-style: solid; }
+.cce-room:focus-visible, .cce-tooltip-content:focus-visible { outline: 2px solid var(--cce-tip-accent); outline-offset: -2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .cce-global-tooltip.cce-visible { animation: none; }
 }
-.cce-chart-popup { width: 300px; }
 .cce-chart-popup .cce-tooltip-content { overflow-y: auto; }
-.cce-chart-popup .cce-tooltip-content, .cce-chart-history {
-  scrollbar-width: thin;
-  scrollbar-color: var(--cce-tip-border) var(--cce-tip-bg);
-}
-.cce-tooltip-code { font-size: 11px; color: var(--cce-tip-muted); }
 .cce-chart-history {
   display: grid;
   gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
+  padding: 9px 14px 11px;
   border-top: 1px solid var(--cce-tip-border);
   overflow-y: auto;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cce-tip-border) var(--cce-tip-bg);
 }
 .cce-chart-history-row { display: flex; justify-content: space-between; gap: 16px; color: var(--cce-tip-text); }
 .cce-chart-history-row strong { font-weight: 600; white-space: nowrap; color: inherit; }
 .cce-chart-history-row[data-status="remaining"] { color: var(--cce-status-remaining); }
 .cce-chart-history-row[data-status="absent"] { color: var(--cce-status-absent); }
 .cce-chart-history-row[data-status="present"] { color: var(--cce-status-present); }
-.cce-inline {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-  max-width: 100%;
-  min-width: 0;
-  vertical-align: top;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-}
-.cce-inline:has(.cce-inline-row) {
+/* The strip above a table of UIU: saving on UCAM and the exam site, and the course alerts. Colors are set on every part,
+   because the styles of the page reach it too. */
+.cce-strip {
   box-sizing: border-box;
-  border-left: 2px solid #94a3b880;
-  padding-left: 9px;
-}
-.cce-inline-title { font-weight: 600; margin-bottom: 3px; }
-.cce-inline-code { font-weight: 700; }
-.cce-inline-name { font-weight: 500; }
-.cce-inline-section { font-weight: 400; white-space: nowrap; }
-.cce-inline-row {
-  display: grid;
-  grid-template-columns: 6.6em minmax(0, 1fr);
-  gap: 8px;
-  font-size: 0.88em;
-  line-height: 1.45;
-}
-.cce-inline-label { font-weight: 500; }
-.cce-inline-value { min-width: 0; font-weight: 400; white-space: pre-line; }
-.cce-inline[data-cce-alias="1"] { display: inline; vertical-align: baseline; }
-.cce-inline[data-cce-alias="1"] .cce-inline-title { display: inline; margin: 0; }
-.cce-inline[data-cce-compact="1"] {
-  display: inline-flex;
-  flex-direction: row;
-  vertical-align: baseline;
-  line-height: inherit;
-  max-height: 100%;
-  overflow: hidden;
-  white-space: nowrap !important;
-}
-.cce-inline[data-cce-compact="1"] .cce-inline-title {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   max-width: 100%;
-  margin-bottom: 0;
-  white-space: nowrap;
-}
-.cce-inline[data-cce-compact="1"] :is(.cce-inline-code, .cce-inline-section) { flex-shrink: 0; }
-.cce-inline[data-cce-compact="1"] .cce-inline-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cce-inline[data-cce-class-routine] { padding-block: 4px; }
-.cce-inline[data-cce-class-routine] .cce-inline-title { margin-bottom: 0; }
-.cce-inline[data-cce-exam-table] .cce-inline-code {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.15em;
-}
-.cce-inline[data-cce-inline-details="1"] { cursor: help; }
-.cce-inline[data-cce-inline-details="1"]:focus-visible { outline: 2px solid #bc713d; outline-offset: 2px; }
-.cce-inline[data-cce-table-inline] {
-  position: relative;
-  display: inline;
-  overflow: visible;
-  white-space: inherit !important;
-  overflow-wrap: inherit;
-}
-.cce-inline[data-cce-table-inline] :is(.cce-inline-title, .cce-inline-code, .cce-inline-section) {
-  display: inline;
-  font: inherit;
-  white-space: inherit;
-}
-.cce-inline[data-cce-table-inline] > .cce-inline-name {
-  display: none;
-  position: absolute;
-  inset-inline-start: 100%;
-  top: 0;
-  margin-inline-start: 4px;
-  line-height: normal;
-}
-.cce-exam-names {
-  display: block;
-  /* Names can wrap and grow the row without changing column widths. */
-  contain: inline-size;
-  margin-block-start: 3px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  font-size: 0.92em;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.cce-class-note {
-  display: block;
-  /* Takes the width of the cell, so columns stay as wide as they were. */
-  contain: inline-size;
-  overflow-wrap: anywhere;
-  font-size: 0.88em;
-  font-weight: 600;
-  line-height: 1.35;
-}
-@media (hover: none) and (pointer: coarse) {
-  .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) {
-    display: inline;
-    overflow: visible;
-    white-space: normal !important;
-    overflow-wrap: anywhere;
-  }
-  .cce-inline[data-cce-compact="1"]:not([data-cce-exam-table]) .cce-inline-title,
-  .cce-inline[data-cce-compact="1"] .cce-inline-name {
-    display: inline;
-    white-space: normal;
-  }
-  .cce-inline[data-cce-compact="1"] .cce-inline-code { white-space: nowrap; }
-  .cce-inline[data-cce-table-inline] > .cce-inline-name {
-    display: inline !important;
-    position: static;
-  }
-}
-/* Button beside the class routine on UCAM's Student Home page. */
-.cce-capture { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 8px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-.cce-capture button {
-  padding: 5px 11px;
-  border: 1px solid #a8492c;
-  border-radius: 6px;
-  background: #a8492c;
-  color: #fff8f2;
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-}
-.cce-capture button:hover { background: #973d26; }
-.cce-answers { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-.cce-answers:empty { display: none; }
-.cce-capture button:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
-/* The panel above the routine on UIU's exam site. Its first button is the main one. */
-.cce-panel {
-  gap: 8px 10px;
-  margin: 10px 0 12px;
-  padding: 11px 13px;
+  margin: 8px 0;
+  padding: 6px 8px 6px 12px;
   border: 1px solid #e3dfd4;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fffefa;
   color: #24221e;
+  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: normal;
   text-align: left;
-}
-.cce-panel img { flex: none; width: 34px; height: 34px; }
-.cce-panel div { flex: 1 1 260px; color: #68645a; }
-.cce-panel strong { display: block; color: #24221e; font-size: 14px; font-weight: 700; }
-.cce-panel button { min-height: 34px; padding: 6px 14px; border-radius: 8px; font-size: 13px; }
-.cce-panel button + button { background: #fffefa; color: #97452f; border-color: #dcc3b8; }
-.cce-panel button + button:hover { background: #f7e7df; }
-.cce-panel button:disabled { opacity: .6; cursor: default; }
-.cce-panel [role="status"] { flex: 1 1 100%; padding-top: 8px; border-top: 1px solid #ece8dd; color: #24221e; font-weight: 600; }
-.cce-panel [role="status"]:empty { display: none; }
-/* Course alerts on UCAM. */
-.cce-alerts button { border-color: #a8492c; background: #fffefa; color: #97452f; }
-.cce-alerts button:hover { background: #f7e7df; }
-/* UCAM keeps the text of Course Open Request on one line. */
-.cce-alerts span { flex: 1 1 260px; white-space: normal; }
-.cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px; }
-.cce-alert {
-  padding: 2px 7px;
-  border: 1px solid #d6d0c2;
-  border-radius: 5px;
-  background: #f4f2ec;
-  color: #4d493f;
-  font: 600 11.5px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  text-align: left;
+  text-transform: none;
   white-space: normal;
 }
-.cce-alert:is([data-kind="clash"], [data-kind="locked"]) { border-color: #e6c3bf; background: #fcf0ef; color: #b52b28; }
-.cce-alert[data-kind="after"] { border-color: #ebd2a4; background: #fbf2e2; color: #7d4710; }
+.cce-strip:focus { outline: none; }
+.cce-strip:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
+.cce-strip[aria-busy] { cursor: progress; }
+.cce-strip-icon { flex: none; display: inline-flex; width: 20px; height: 20px; }
+.cce-strip-icon img { width: 20px; height: 20px; margin: 0; border: 0; }
+.cce-strip[data-kind="done"] .cce-strip-icon { color: #1e7a46; }
+.cce-strip[data-kind="warning"] .cce-strip-icon { color: #9a5b13; }
+.cce-sign { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cce-strip-text { flex: 1 1 240px; min-width: 0; padding: 3px 0; overflow-wrap: anywhere; color: #24221e; }
+.cce-strip-text strong { color: inherit; font-weight: 600; }
+.cce-strip-text a,
+.cce-strip-more a { color: #97452f; text-decoration: underline; text-underline-offset: 2px; }
+.cce-strip-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.cce-strip-button {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 28px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: #97452f;
+  font: 600 14px/18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cce-strip-button:hover { background: #f7e7df; color: #97452f; }
+.cce-strip-button.is-main { background: #a8492c; color: #fffefa; }
+.cce-strip-button.is-main:hover { background: #973d26; color: #fffefa; }
+.cce-strip-button:focus-visible { outline: 2px solid #a8492c; outline-offset: 1px; }
+.cce-strip-button.is-info { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; }
+.cce-strip-button.is-info span { width: 17px; height: 17px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 11px/14px Georgia, serif; text-align: center; }
+.cce-strip-more { flex: 1 1 100%; padding: 6px 0 4px; border-top: 1px solid #ece8dd; color: #5d594f; }
+/* One short line under a course title. Red is only for an exam clash or a missing course. */
+.cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; }
+.cce-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: #5d594f;
+  font: 400 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.cce-alert .cce-sign { flex: none; width: 13px; height: 13px; margin-top: 2px; stroke-width: 2.2; }
+.cce-alert:is([data-kind="clash"], [data-kind="missing"]) { color: #b52b28; }
+.cce-alert[data-kind="after"] { color: #7d4710; }
+@media (forced-colors: active) {
+  .cce-strip-button.is-main { border-color: ButtonText; }
+}
 /* Highcharts supplies native attendance data; only the HTML card adds course details. */
 [data-cce-course-chart] .highcharts-tooltip:has([data-cce-key]) { visibility: hidden !important; pointer-events: none; }
 [data-cce-course-chart] .highcharts-point { cursor: pointer; }

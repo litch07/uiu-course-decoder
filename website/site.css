@@ -18,7 +18,7 @@
   --shadow: 0 14px 36px rgb(65 44 28 / 0.13);
   --title-font: Georgia, "Times New Roman", serif;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --gutter: clamp(1rem, 3.25vw, 3.5rem);
+  --gutter: clamp(1rem, 3.25vw, 4rem);
 }
 
 :root[data-theme="dark"] {
@@ -46,6 +46,13 @@
 
 html {
   scroll-padding-top: 6rem;
+}
+
+/* On a very large screen, everything grows, so the page still fills it. */
+@media (min-width: 137rem) {
+  html {
+    font-size: 125%;
+  }
 }
 
 body {
@@ -93,7 +100,7 @@ button {
 }
 
 .container {
-  width: min(88rem, 100% - 2 * var(--gutter));
+  width: min(100rem, 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
@@ -237,25 +244,27 @@ nav a:hover {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   align-items: center;
-  gap: clamp(1.5rem, 3.6vw, 3.75rem);
-  padding-block: calc(clamp(1.1rem, 2.05vw, 2.5rem) - 10px) clamp(2.35rem, 4vw, 4rem);
+  gap: clamp(1.75rem, 3.4vw, 4.5rem);
+  padding-block: clamp(1.5rem, 2.6vw, 3.25rem) clamp(2rem, 3.6vw, 4rem);
 }
 
 h1,
 h2 {
   font-family: var(--title-font);
   font-weight: 400;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.85rem, 4.65vw, 4.75rem);
-  line-height: 1.02;
+  font-size: clamp(2.5rem, 4.1vw, 4.35rem);
+  line-height: 1.04;
   letter-spacing: -0.052em;
 }
 
 h1 span {
+  display: block;
   color: var(--accent);
 }
 
@@ -308,14 +317,26 @@ h1 span {
   background: var(--accent-soft);
 }
 
-.hero-note,
-figcaption {
+.hero-facts {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.9rem 0 0;
+  padding: 1.3rem 0 0;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.875rem;
+  list-style: none;
 }
 
-.hero-note {
-  margin-top: 1.05rem;
+.hero-facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-facts li::before {
+  content: "✓";
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .hero-stage {
@@ -323,6 +344,7 @@ figcaption {
   border-radius: 1.2rem;
   background: var(--surface);
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .demo-header {
@@ -344,10 +366,6 @@ figcaption {
   margin: 0;
 }
 
-figcaption {
-  margin-top: 0.85rem;
-}
-
 .section {
   padding-block: clamp(2.4rem, 4.6vw, 4.4rem);
 }
@@ -367,24 +385,16 @@ h3 {
   line-height: 1.3;
 }
 
-.section p,
-.feature-list dd {
+.section p {
   color: var(--muted);
 }
 
-.plan-layout,
 .help-layout,
 .install-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: clamp(1.5rem, 3.8vw, 3.5rem);
 }
 
-.plan-layout {
-  align-items: center;
-}
-
-.plan-copy>p,
 .install-intro>p,
 .privacy-note>p {
   max-width: 56ch;
@@ -424,7 +434,6 @@ h3 {
 }
 
 .mode-description {
-  min-height: 4.05rem;
   padding: 0.75rem clamp(0.8rem, 2vw, 1.2rem);
   color: var(--muted);
   font-size: 0.9rem;
@@ -438,103 +447,113 @@ h3 {
 }
 
 .mode-preview {
-  padding: clamp(0.65rem, 2.1vw, 1.4rem);
   border-block: 1px solid var(--line);
-  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
+  background: #f3f4f6;
 }
 
+/* The page of UCAM fills the frame, and the extension lies over it as it does in a browser. */
 .mode-screens {
-  display: grid;
-  width: min(100%, 34rem);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(0.6rem, 2vw, 1.25rem);
-  margin-inline: auto;
+  position: relative;
 }
 
-.mode-screens a {
-  min-width: 0;
-  border-radius: 0.65rem;
-}
-
-.mode-screens img {
+.mode-screens img:first-child {
   width: 100%;
+}
+
+.mode-screens img + img {
+  position: absolute;
+  top: 0;
+  right: 1.6%;
+  width: 35.5%;
   border: 1px solid var(--image-edge);
-  border-radius: inherit;
-  background: var(--surface);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  border-top: 0;
+  border-radius: 0 0 0.7rem 0.7rem;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.24);
 }
 
-.mode-screens a:hover img {
-  border-color: var(--accent);
-}
-
-.plan-section {
+.features-section {
   border-block: 1px solid var(--line);
   background: var(--feature);
 }
 
-.plan-layout {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  grid-template-areas: "preview copy";
+.section-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.75rem clamp(1.5rem, 3.8vw, 3.5rem);
 }
 
-.plan-copy {
-  grid-area: copy;
+.features {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 1.5vw, 1.5rem);
+  margin-top: clamp(1.4rem, 2.4vw, 2.4rem);
 }
 
-.plan-figure {
-  grid-area: preview;
-  padding: clamp(0.8rem, 2.7vw, 1.65rem);
+/* A feature: its words, then its picture down to the edge of the card */
+.feature {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 5;
+  height: clamp(27rem, 38vw, 39rem);
   border: 1px solid var(--image-edge);
   border-radius: 1.2rem;
   background: var(--surface);
+  overflow: hidden;
 }
 
-.feature-list {
-  margin-top: 1.55rem;
+.feature.is-wide {
+  grid-column: span 7;
 }
 
-.feature-list>div {
-  padding-block: 0.65rem;
+.feature-text {
+  padding: clamp(1.1rem, 1.8vw, 1.75rem);
+}
+
+.feature-text h3 {
+  font-size: 1.3rem;
+}
+
+.feature-text p {
+  max-width: 62ch;
+  margin-top: 0.4rem;
+}
+
+.feature-text .text-link {
+  margin-top: 0.7rem;
+}
+
+.feature-picture {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(1.1rem, 1.8vw, 1.75rem) clamp(1.1rem, 1.8vw, 1.75rem) 0;
   border-top: 1px solid var(--line);
+  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
+  overflow: hidden;
 }
 
-.feature-list dt {
-  font-weight: 700;
-}
-
-.feature-list dd {
-  margin-top: 0.18rem;
-}
-
-.plan-screens {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(0.65rem, 1.8vw, 1.1rem);
-}
-
-.plan-screens img {
-  width: min(47%, 14rem);
+.feature-picture img {
+  width: 100%;
   border: 1px solid var(--image-edge);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem 0.75rem 0 0;
   box-shadow: var(--shadow);
 }
 
-.plan-screens img:nth-child(2) {
-  margin-top: 1rem;
+.feature:not(.is-wide) img {
+  max-width: 24rem;
+  margin-inline: auto;
 }
 
-.plan-figure figcaption {
-  text-align: center;
+.picture-note {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
 }
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.4rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 1.5vw, 1.5rem);
+  margin-top: clamp(1rem, 1.5vw, 1.5rem);
 }
 
 .tool-card {
@@ -555,13 +574,9 @@ h3 {
   margin-top: auto;
 }
 
-.install-section {
-  padding-top: 0;
-}
-
 .install-layout {
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: start;
+  align-items: center;
   row-gap: 1.25rem;
   padding: clamp(1rem, 3.2vw, 2.35rem);
   border: 1px solid var(--image-edge);
@@ -610,7 +625,7 @@ h3 {
 }
 
 .mobile-install-note {
-  margin-top: 0.75rem;
+  margin-bottom: 1rem;
   font-size: 0.9rem;
 }
 
@@ -877,37 +892,31 @@ code {
 }
 
 @media (max-width: 65rem) {
-  .hero {
-    gap: 1.7rem;
-  }
-
   .tool-grid {
-    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 60rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 50rem) {
 
-  .hero,
-  .plan-layout,
+  .section-intro,
   .help-layout,
   .install-layout,
   .manual-guide {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .plan-layout {
-    grid-template-areas: "copy" "preview";
-  }
-
-  .hero-stage,
-  .plan-figure {
-    width: min(100%, 37rem);
-    margin-inline: auto;
-  }
-
-  .hero {
-    padding-top: calc(1.4rem - 10px);
+  .feature.is-wide,
+  .feature {
+    grid-column: 1 / -1;
+    height: auto;
+    max-height: 34rem;
   }
 
   h1 {
@@ -918,6 +927,26 @@ code {
     grid-template-columns: 1fr;
   }
 
+}
+
+/* A finger can hit the space around a link too. */
+@media (pointer: coarse) {
+  .text-link {
+    position: relative;
+  }
+
+  .text-link::after {
+    content: "";
+    position: absolute;
+    inset: -0.6rem -0.4rem;
+  }
+}
+
+/* A phone held sideways: the header moves away with the page, so there is room to read. */
+@media (max-height: 30rem) {
+  .site-header {
+    position: static;
+  }
 }
 
 @media (max-width: 34rem) {
@@ -943,11 +972,44 @@ code {
   }
 
   .hero {
-    padding-top: calc(1rem - 10px);
+    padding-top: 1.75rem;
   }
 
   .hero-copy>p:first-of-type {
     margin-top: 1.05rem;
+  }
+
+  .hero-actions .button {
+    flex: 1 1 100%;
+  }
+
+  .hero-facts {
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+  }
+
+  .demo-header {
+    display: grid;
+    justify-content: stretch;
+    gap: 0.6rem;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
+  /* Only the routine, so its text is large enough to read. The cards below show the extension. */
+  .mode-screens img:first-child {
+    height: auto;
+    aspect-ratio: 510 / 520;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .mode-screens img + img {
+    display: none;
   }
 
   .hero h1 {
@@ -970,10 +1032,6 @@ code {
 
   .mode-tabs button {
     padding-inline: 0.6rem;
-  }
-
-  .mode-description {
-    min-height: 4.6rem;
   }
 
   .support-options {
@@ -1013,10 +1071,6 @@ code {
   .hero-actions,
   .hero-stage {
     animation-delay: 65ms;
-  }
-
-  .hero-note {
-    animation-delay: 90ms;
   }
 
   .reveal {
@@ -1101,5 +1155,14 @@ code {
   .button:hover,
   .store-link:hover {
     transform: translateY(-2px);
+  }
+}
+
+/* High contrast removes background colors, so what is selected gets an outline. */
+@media (forced-colors: active) {
+  :is(.site-header nav, .manual-toc nav) a[aria-current]:not(:focus-visible),
+  .mode-tabs button[aria-selected="true"]:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

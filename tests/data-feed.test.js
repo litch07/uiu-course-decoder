@@ -41,21 +41,25 @@ test("lists only changes that affect the student's courses and program", () => {
   assert.deepEqual(changesForYou(["CSE 1"], before, after), [{ code: "CSE 1", fields: ["prerequisites"] }]);
 });
 
-test("shows changes to the student's courses first, then the announcement, then other updates", () => {
+test("shows the calendar first, then the student's courses, then the announcement, one at a time", () => {
   const announcement = { id: "a", text: "Hello", until: "2027-02-01", seen: false, dismissed: false };
   const day = "2027-02-01";
-  let notice = addUpdate({ update: null, announcement }, { changed: 12, mine: [{ code: "CSE 1", fields: ["prerequisites", "credits"] }] });
-  assert.deepEqual(banner(notice, day), { kind: "mine", text: "CSE 1: prerequisites and credits changed.", unseen: true });
-  notice = answerBanner(notice, "seen", day);
-  assert.equal(banner(notice, day).unseen, false);
+  const calendar = [{ term: "263", isNew: false, revised: "", titles: ["Final Exam", "Victory Day", "Classes Begin"] }];
+  let notice = addUpdate({ update: null, announcement }, { changed: 12, mine: [{ code: "CSE 1", fields: ["prerequisites", "credits"] }], calendar });
+  assert.deepEqual(banner(notice, day), { kind: "calendar", unseen: true,
+    text: "The Fall 2026 academic calendar changed: Final Exam, Victory Day and 1 more." });
+  notice = answerBanner(answerBanner(notice, "seen", day), "dismiss", day);
+  assert.deepEqual(banner(notice, day), { kind: "mine", text: "CSE 1: prerequisites and credits changed.", unseen: false });
   notice = answerBanner(notice, "dismiss", day);
   assert.deepEqual(banner(notice, day), { kind: "announcement", text: "Hello", unseen: true });
-  notice = addUpdate(notice, { changed: 1, mine: [] });
-  assert.equal(banner(notice, day).kind, "announcement");
-  assert.deepEqual(banner(notice, "2027-02-02"), { kind: "general", text: "Course catalog updated: 1 course changed.", unseen: true }, "announcements expire");
-  notice = answerBanner(notice, "dismiss", day);
-  assert.equal(banner(notice, day).kind, "general");
+  assert.equal(banner(notice, "2027-02-02"), null, "announcements expire");
   assert.equal(banner(answerBanner(notice, "dismiss", day), day), null);
+});
+
+test("an update that changes nothing of the student's gives no message", () => {
+  const notice = addUpdate(cleanNotice(), { changed: 12 });
+  assert.equal(banner(notice), null);
+  assert.equal(answerBanner(notice, "dismiss"), notice);
 });
 
 test("keeps unread changes to the student's courses when another update arrives", () => {
@@ -64,15 +68,6 @@ test("keeps unread changes to the student's courses when another update arrives"
   notice = addUpdate(notice, { changed: 3, mine: [{ code: "CSE 2", fields: ["removed"] }, ...mine(["CSE 3", "CSE 4", "CSE 5"])] });
   assert.deepEqual(notice.update.mine[1], { code: "CSE 2", fields: ["credits", "removed"] });
   assert.equal(banner(notice).text, "5 of your courses changed: CSE 1, CSE 2, CSE 3 and 2 more.");
-});
-
-test("shows calendar changes with the student's courses, or on their own", () => {
-  let notice = addUpdate(cleanNotice(), { calendar: [{ term: "263", isNew: false, revised: "", titles: ["Final Exam", "Victory Day", "Classes Begin"] }] });
-  assert.deepEqual(banner(notice), { kind: "calendar", text: "The Fall 2026 academic calendar changed: Final Exam, Victory Day and 1 more.", unseen: true });
-  notice = addUpdate(answerBanner(notice, "seen"), { changed: 4, mine: [{ code: "CSE 1", fields: ["credits"] }] });
-  assert.equal(banner(notice).kind, "mine");
-  assert.match(banner(notice).text, /^CSE 1: credits changed\. The Fall 2026 academic calendar changed: Final Exam/);
-  assert.equal(banner(answerBanner(notice, "dismiss")), null);
 });
 
 test("cleans broken stored status", () => {

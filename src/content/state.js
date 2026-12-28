@@ -1,8 +1,9 @@
 // Settings from storage and the lookups every part of the page script shares.
 import { cleanAliases } from "../shared/catalog.js";
 import { normalizeSection, realSection, sectionFromSuffix } from "../shared/course-records.js";
-import { cleanExams, examOf, examText } from "../shared/exam-records.js";
-import { eligibility } from "../shared/eligibility.js";
+import { courseCard } from "../shared/course-card.js";
+import { cleanExams, examOf } from "../shared/exam-records.js";
+import { creditMinimum, eligibility } from "../shared/eligibility.js";
 import { namesSection, pageClass } from "../shared/page-class.js";
 import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
 
@@ -22,7 +23,7 @@ export const settings = {
   showSectionClassroom: true,
   markMyCourses: true,
   courseAlerts: true,
-  planned: [], // codes in Plan next
+  planned: [], // codes in My plan
   program: "",
   records: {},
   exams: cleanExams(),
@@ -33,7 +34,7 @@ export const settings = {
 let courses = {};
 let aliases = {};
 let academicRecord = cleanAcademicRecord();
-let studied = null; // { states, credits } of My record, worked out when first needed
+let studied = null; // { states, credits } of the saved results, worked out when first needed
 let compactIndex = new Map();
 const compact = code => code.replace(/\s+/g, "");
 
@@ -61,7 +62,7 @@ export function setAcademicRecord(record) {
   studied = null;
 }
 
-/** What My record says: { states, credits }, or null when it is empty. */
+/** What the saved results say: { states, credits }, or null when it is empty. */
 export function studiedCourses() {
   if (!hasRecord(academicRecord)) return null;
   if (!studied) {
@@ -69,12 +70,6 @@ export function studiedCourses() {
     studied = { states, credits: completedCredits(states) };
   }
   return studied;
-}
-
-/** "Done", "You can take it." or what is missing, for UCAM and eLMS while prerequisites are shown. "" without My record. */
-export function recordStatus(course, doc) {
-  const record = settings.showPrerequisites && isClassPage(doc.location) ? studiedCourses() : null;
-  return record ? eligibility(course.key, course, record.states, record.credits).text : "";
 }
 
 export const hasCourses = () => Object.keys(courses).length > 0;
@@ -107,33 +102,6 @@ const savedExam = data => examOf(settings.exams, data.cceKey) ?? examOf(settings
 function usualExam({ examDay, examSlot }) {
   if (examDay.trim().toLowerCase() === "in-class") return "In-Class Evaluation";
   return [examDay, examSlot && "Slot " + examSlot].filter(Boolean).join(", ");
-}
-
-/**
- * What the card and Inline mode show for a course, depending on the popup toggles. A saved exam takes the place of the usual day
- * and slot, unless the page shows another section of the course.
- * data: the marker's data; cell: the table cell it is in, if any
- */
-export function courseDetails(course, data, cell) {
-  const details = { name: course.name, credits: course.credits || null, exam: null, prereq: null };
-  if (settings.showExamInfo) {
-    const exam = savedExam(data);
-    const own = exam && namesSection(shownSection(data, cell), exam.section) !== false;
-    details.exam = examText(usualExam(course), own ? exam : null) || "Schedule Pending / TBA";
-  }
-  if (settings.showPrerequisites) {
-    const codes = course.prerequisites.filter(code => code.toLowerCase() !== "none");
-    const none = course.prerequisites.length === 1 && course.prerequisites[0].toLowerCase() === "none";
-    const named = codes.map(code => {
-      const found = resolve(code);
-      return found?.name ? found.name + " (" + code + ")" : code;
-    }).join(", ");
-    const note = course.prerequisiteNote;
-    details.inlinePrereq = codes.join(", ") + (note ? (codes.length ? " · " : "") + note : "");
-    const text = note ? (named ? named + " (" + note + ")" : note) : named;
-    details.prereq = none ? "No prerequisites" : text || "Prerequisites not listed";
-  }
-  return details;
 }
 
 const SECTION_HEADING = /^sec(?:tion)?\.?$/i;
@@ -173,21 +141,67 @@ export function sectionDetails(data, doc, cell) {
   const own = pageClass(settings.records[hasClass(data.cceKey) ? data.cceKey : data.cceAliasKey], section, new Date(), settings.calendar, savedExam(data));
   if (classPage || !own) return own;
   // Exam routine sheets get the exam only. Class times and rooms stay on UCAM and eLMS.
-  return own.exam || own.yourSection ? { ...own, section: "", classes: [], next: "", soon: false, chip: "" } : null;
+  return own.exam || own.yourSection ? { ...own, section: "", classes: [], next: null } : null;
 }
 
-/** "section" when the page shows the student's own section of a course, "course" when only the course is known, or "". */
+/**
+ * "section" when the page shows the student's own section of a course, "course" when the page shows no section, or "".
+ * Another section, or one that can't be compared, is not theirs as far as anyone can tell.
+ */
 export function ownCourse(data, cell) {
-  if (!settings.markMyCourses) return "";
   const record = settings.records[data.cceKey] ?? settings.records[data.cceAliasKey];
   const exam = savedExam(data);
   if (!record && !exam) return "";
-  const same = namesSection(shownSection(data, cell), realSection(record) || exam?.section);
-  return same === false ? "" : same ? "section" : "course";
+  const shown = shownSection(data, cell);
+  return !shown ? "course" : namesSection(shown, realSection(record) || exam?.section) ? "section" : "";
+}
+
+/** The student has this course in My courses. */
+export const isRunning = data => !!(settings.records[data.cceKey] ?? settings.records[data.cceAliasKey]);
+
+/** "You can take it.", "Done" or what is missing. "" where the card already says it: in the class times or in the list of needed courses. */
+function statusText(course, data, record) {
+  const { kind, text } = eligibility(course.key, course, record.states, record.credits);
+  if (isRunning(data) && kind !== "done") return "";
+  const listed = kind === "locked" && !record.states[course.key] && creditMinimum(course.prerequisiteNote) === null;
+  return listed ? "" : text;
+}
+
+/** What a course needs, with what the saved results say about each on UIU's pages. */
+function courseNeeds(course, record) {
+  const codes = course.prerequisites.filter(code => code.toLowerCase() !== "none");
+  return {
+    courses: codes.map(code => {
+      const found = resolve(code);
+      const state = record?.states[found?.key ?? code]?.state;
+      return { code, name: found?.name ?? "", credits: found?.credits, state: !record ? "" : state === "done" || state === "running" ? state : "not done" };
+    }),
+    none: codes.length < course.prerequisites.length, note: course.prerequisiteNote
+  };
+}
+
+/**
+ * The course card, depending on the popup switches. data: the marker's data; cell: the table cell it is in, if any.
+ * A saved exam takes the place of the usual day and slot, unless the page shows another section of the course.
+ */
+export function cardOf(course, data, doc, cell) {
+  const own = sectionDetails(data, doc, cell);
+  const saved = savedExam(data);
+  const exam = own?.exam ?? (saved && namesSection(shownSection(data, cell), saved.section) !== false ? saved : null);
+  // The results stay on UIU's own pages.
+  const record = settings.showPrerequisites && isClassPage(doc.location) ? studiedCourses() : null;
+  return courseCard({
+    course, own,
+    oldCode: data.cceOld ? data.cceMatch : "",
+    usual: settings.showExamInfo ? usualExam(course) : null,
+    exam: settings.showExamInfo ? exam : null,
+    needs: settings.showPrerequisites ? courseNeeds(course, record) : null,
+    status: record ? statusText(course, data, record) : ""
+  });
 }
 
 // Page types with special handling.
-/** Pages of UIU itself, the only ones that show class times, rooms and My record. */
+/** Pages of UIU itself, the only ones that show class times, rooms and results. */
 const isClassPage = location => ["ucam.uiu.ac.bd", "elms.uiu.ac.bd"].includes(location?.hostname);
 export const isSheetsHome = location => location?.hostname === "docs.google.com" &&
   /^\/spreadsheets(?:\/u\/\d+)?\/?$/.test(location.pathname);

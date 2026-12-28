@@ -2,9 +2,15 @@
 import { codeInText } from "../shared/catalog.js";
 import { PROGRAM_GROUPS } from "../shared/programs.js";
 import { KEYS, LOOKUP_KEY, OPEN_KEY } from "../shared/storage.js";
-import { $$, h } from "./dom.js";
+import { isTabPage } from "../shared/tab-pages.js";
+import { $, $$, h, icon } from "./dom.js";
 import * as router from "./router.js";
 import { load, state, subscribe } from "./store.js";
+import { backup, setupBackup } from "./ui/backup.js";
+import { setupHome, home } from "./views/home.js";
+import { setupInfo } from "./ui/info.js";
+import { setupMenus } from "./ui/menu.js";
+import { readSite, checkSite } from "./ui/site.js";
 import { setupToast } from "./ui/toast.js";
 import { setupChecks } from "./ui/update.js";
 import { add, setupAdd } from "./views/add.js";
@@ -12,19 +18,53 @@ import { advisingSheet, setupAdvisingSheet } from "./views/advising-sheet.js";
 import { calendarExport, setupCalendarExport } from "./views/calendar-export.js";
 import { calendarGuide, setupCalendarGuide } from "./views/calendar-guide.js";
 import { catalog, setupCatalog } from "./views/catalog.js";
-import { courseEdit, setupCourseEdit } from "./views/course-edit.js";
-import { courses, setupCourses } from "./views/courses.js";
-import { details, setupDetails } from "./views/details.js";
-import { home, setupHome, welcome } from "./views/home.js";
-import { importView, setupImport } from "./views/import.js";
-import { progress, setupProgress } from "./views/progress.js";
-import { planImport, setupPlanImport } from "./views/plan-import.js";
-import { record, setupRecord } from "./views/record.js";
-import { recordImport, setupRecordImport } from "./views/record-import.js";
+import { courseData, editCourses, setupCourseData } from "./views/course-data.js";
+import { exportPage, importCourses, setupCourseFiles } from "./views/course-files.js";
+import { classEdit, setupClassEdit } from "./views/class-edit.js";
+import { course, setupCourse } from "./views/course.js";
+import { dates } from "./views/dates.js";
+import { detailsEdit, setupDetailsEdit } from "./views/details-edit.js";
+import { electives, setupElectives } from "./views/electives.js";
+import { exams, setupExams } from "./views/exams.js";
+import { addClasses, setupFromUcam, updatePlan, updateResults } from "./views/from-ucam.js";
+import { addCourse, myCourses, setupMyCourses } from "./views/my-courses.js";
+import { classesPaste, classesPdf, resultsPaste, setupOtherWays } from "./views/other-ways.js";
+import { plan, setupPlan } from "./views/plan.js";
+import { program, setupProgram } from "./views/program.js";
+import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
+import { results, setupResults } from "./views/results.js";
 import { roadmap } from "./views/roadmap.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
 import { setupTimetableImage, timetableImage } from "./views/timetable-image.js";
-import { setupTimetable, timetable } from "./views/timetable.js";
+import { setupToday, today } from "./views/today.js";
+import { setupTrash, trash } from "./views/trash.js";
+import { setupWebPages, webPages } from "./views/web-pages.js";
+import { setupWeek, week } from "./views/week.js";
+
+/**
+ * Every page with the one above it, where Back leads when it is opened from outside. The three tabs have none; Plan and Results are tabs on a phone.
+ * The last item is the data-view of the markup when pages share it.
+ */
+const PAGES = [
+  ["home", home], ["today", today], ["tools", { enter() {} }],
+  ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
+  ["my-courses", myCourses, "week"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
+  ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
+  ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "week"], ["timetable-image", timetableImage, "tools"],
+  ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
+  ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
+  ["electives", electives, "plan"],
+  ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
+  ["course", course, "home"], ["details-edit", detailsEdit, "course"], ["roadmap", roadmap, "course"],
+  ["edit-courses", editCourses, "tools", "course-data"], ["add", add, "edit-courses", "details-edit"], ["trash", trash, "edit-courses"],
+  ["import-courses", importCourses, "edit-courses"], ["export-courses", exportPage, "edit-courses"],
+  ["settings", settings, "home"], ["web-pages", webPages, "tools"], ["program", program, "settings"],
+  ["course-data", courseData, "settings"], ["backup", backup, "settings"]
+];
+
+const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles,
+  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupOtherWays, setupPlan, setupProgram,
+  setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {
   for (const select of $$("[data-program-options]")) {
@@ -38,12 +78,28 @@ function buildSelects() {
   }
 }
 
+/** Every page leads to Settings from the same place in its header. A wide tab has it in the menu. */
+function addSettingsButtons() {
+  for (const header of $$(".view:not([data-view='settings']) > .header")) {
+    // A phone has it in the menu of the page, when the page has one.
+    const menu = $(".menu-list", header);
+    if (menu) menu.insertBefore(h("button", { type: "button", class: "row to-settings phone-only", dataset: { open: "settings" }, text: "Settings" }), $(".is-danger", menu));
+    header.append(h("button", { type: "button", class: "icon-btn to-settings", title: "Settings", "aria-label": "Settings", dataset: { open: "settings" } }, icon("gear")));
+  }
+}
+
 function setupNavigation() {
   document.addEventListener("click", event => {
     const target = event.target.closest("[data-open], [data-back]");
     if (!target) return;
     if (target.matches("[data-back]")) router.back();
+    else if (target.closest("#side")) router.open(target.dataset.open);
+    else if (target.matches(".to-settings")) router.goOnce("settings");
     else router.go(target.dataset.open);
+  });
+  $("#tabs").addEventListener("click", event => {
+    const tab = event.target.closest("[data-tab]")?.dataset.tab;
+    if (tab) router.go(tab);
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
@@ -60,67 +116,57 @@ async function take(key) {
   return text?.trim() ?? "";
 }
 
+/** The page to start on: the one that was asked for, the course that was looked up, a review that waits, or Home. */
+async function openFirst() {
+  const { name: view, params } = router.pageOf(location.hash.slice(1) || await take(OPEN_KEY));
+  const lookup = await take(LOOKUP_KEY); // text picked with "Decode course code" on a page
+  if (lookup) {
+    const code = codeInText(lookup, state.catalog, state.aliases);
+    return code ? router.open("course", { code }) : router.open("home", { query: lookup });
+  }
+  if (view) return router.open(view, view === "calendar-guide" ? { downloaded: true } : params);
+  // A review that needs a tab is offered on Home, so the popup does not open tabs by itself.
+  const waiting = state.capture && "review-" + (state.capture.kind ?? "classes");
+  if (waiting && !isTabPage(waiting)) return router.open(waiting);
+  return router.open("home");
+}
+
+/** Keeps Next and the day right while the popup or a tab stays open. */
+function followClock() {
+  const refresh = () => { if (!document.hidden && ["home", "today", "week"].includes(router.current()?.name)) router.refresh(new Set()); };
+  setInterval(refresh, 30000);
+  document.addEventListener("visibilitychange", refresh);
+}
+
+/** The width of a scrollbar, for the headers of a browser tab, which stand above the part that scrolls. */
+function measureScrollbar() {
+  const box = h("div", { style: "position:fixed;visibility:hidden;width:50px;overflow-y:scroll;scrollbar-width:thin" });
+  document.body.append(box);
+  document.documentElement.style.setProperty("--scrollbar", box.offsetWidth - box.clientWidth + "px");
+  box.remove();
+}
+
 async function start() {
+  measureScrollbar();
   buildSelects();
   setupToast();
+  addSettingsButtons();
   setupNavigation();
-  router.register("welcome", welcome);
-  router.register("home", home);
-  router.register("catalog", catalog);
-  router.register("details", details);
-  router.register("roadmap", roadmap);
-  router.register("add", add);
-  router.register("courses", courses);
-  router.register("course-edit", courseEdit);
-  router.register("timetable", timetable);
-  router.register("timetable-image", timetableImage);
-  router.register("calendar-export", calendarExport);
-  router.register("calendar-guide", calendarGuide);
-  router.register("import", importView);
-  router.register("plan-import", planImport);
-  router.register("record", record);
-  router.register("progress", progress);
-  router.register("record-import", recordImport);
-  router.register("advising-sheet", advisingSheet);
-  router.register("settings", settings);
-  setupHome();
-  setupCatalog();
-  setupDetails();
-  setupCourses();
-  setupCourseEdit();
-  setupTimetable();
-  setupTimetableImage();
-  setupCalendarExport();
-  setupCalendarGuide();
-  setupImport();
-  setupPlanImport();
-  setupRecord();
-  setupProgress();
-  setupRecordImport();
-  setupAdvisingSheet();
-  setupAdd();
-  setupSettings();
+  for (const [name, view, parent, section] of PAGES) router.register(name, view, { parent, section });
+  for (const setup of SETUPS) setup();
   setupChecks();
+  setupInfo();
+  setupMenus();
 
   await load();
   applyTheme(state.theme);
   subscribe(keys => {
     if (keys.has(KEYS.theme)) applyTheme(state.theme);
+    if (keys.has(KEYS.allowedSites)) checkSite();
     router.refresh(keys);
   });
-  const [view, tab] = (location.hash.slice(1) || await take(OPEN_KEY)).split("/"); // "#import/pdf"
-  const lookup = await take(LOOKUP_KEY); // text picked with "Decode course code" on a page
-  const code = codeInText(lookup, state.catalog, state.aliases);
-  await router.go(state.welcomeDismissed || view || lookup ? "home" : "welcome", { query: code ? "" : lookup }, { root: true });
-  if (code) await router.go("details", { code });
-  else if (router.has(view)) await router.go(view, view === "calendar-guide" ? { downloaded: true } : tab ? { tab } : {});
-  else if (state.capture?.kind === "plan") {
-    await router.go("courses", { tab: "draft" });
-    await router.go("plan-import");
-  } else if (state.capture?.kind === "results") {
-    await router.go("record");
-    await router.go("record-import");
-  } else if (state.capture) await router.go("import", { tab: "ucam" });
+  await Promise.all([openFirst(), readSite()]);
+  followClock();
 }
 
 start();

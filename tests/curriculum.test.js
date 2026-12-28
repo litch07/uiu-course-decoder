@@ -15,10 +15,10 @@ const program = {
 
 test("shows trimesters first, then electives and what the plan leaves out", () => {
   const [one, two, core, electives] = programSections(program, courses);
-  assert.deepEqual([one.title, one.credits, one.courses, one.picks], ["Trimester 1", 9, ["A 1"], [{ category: "Electives", text: "2 courses from Electives" }]]);
+  assert.deepEqual([one.title, one.credits, one.courses, one.picks], ["Trimester 1", 9, ["A 1"], [{ category: "Electives", count: 2, text: "2 courses from Electives" }]]);
   assert.deepEqual([two.title, two.credits], ["Trimester 2", 1]);
-  assert.deepEqual([core.title, core.courses, core.fold], ["Core, not in the plan", ["A 5"], false]);
-  assert.deepEqual([electives.title, electives.choose, electives.fold], ["Electives", 2, true]);
+  assert.deepEqual([core.title, core.courses], ["Core, not in the plan", ["A 5"]]);
+  assert.deepEqual([electives.title, electives.choose], ["Electives", 2]);
   assert.deepEqual([...programCourses(program)].sort(), ["A 1", "A 2", "A 3", "A 4", "A 5"]);
   assert.equal(pickText("Electives", program), "One course from Electives");
   assert.equal(pickText("Core", program), "One group from Core");
@@ -26,7 +26,7 @@ test("shows trimesters first, then electives and what the plan leaves out", () =
 
 test("shows categories when no plan is published", () => {
   const sections = programSections({ categories: program.categories }, courses);
-  assert.deepEqual(sections.map(({ title, fold }) => [title, fold]), [["Core", false], ["Electives", false]]);
+  assert.deepEqual(sections.map(({ title }) => title), ["Core", "Electives"]);
 });
 
 test("names the place of a course", () => {

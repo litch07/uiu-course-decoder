@@ -205,10 +205,10 @@ test("the background worker imports a routine and can put the old list back", as
   const routine = { ...ucam(), term: "271" };
   assert.equal((await send({ type: "IMPORT_ROUTINE", routine, source: "elsewhere" })).ok, false);
   assert.equal((await send({ type: "IMPORT_ROUTINE", routine: { courses: [] }, source: "pdf" })).ok, false);
-  const { ok, previous } = await send({ type: "IMPORT_ROUTINE", routine, source: "ucam" });
+  const { ok, undo } = await send({ type: "IMPORT_ROUTINE", routine, source: "ucam" });
   assert.equal(ok, true);
   assert.deepEqual([state.courseRecords.term, state.courseRecords.importedAt, state.courseRecords.order.length], ["271", 1000, 4]);
-  await send({ type: "RESTORE_COURSE_RECORDS", records: previous });
+  await send({ type: "UNDO_SAVE", id: undo });
   assert.deepEqual([state.courseRecords.term, state.courseRecords.order], ["263", ["ENG 1011"]]);
 });
 

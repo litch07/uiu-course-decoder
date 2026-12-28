@@ -10,6 +10,16 @@ const LOOK_AHEAD = 21;
 const timedMeetings = courses => Object.entries(courses).flatMap(([code, { section, meetings }]) => meetings
   .filter(meeting => meeting.day && meeting.start !== null).map(meeting => ({ code, section, ...meeting })));
 
+/** Courses that should have a class time and have none. Projects have none. */
+export const withoutClassTime = courses => Object.keys(courses)
+  .filter(code => !courses[code].group && courses[code].section !== "X" && !courses[code].meetings.some(({ day, start }) => day && start !== null));
+
+/** "CSE 3711 and MATH 1151 overlap on Sat, Tue." for one of classClashes. */
+export const clashText = ({ codes, days }) => `${codes.join(" and ")} overlap on ${days.join(", ")}.`;
+
+/** "Sat, Tue", or "" without class times. */
+export const meetingDays = ({ meetings }) => [...new Set(meetings.map(({ day }) => day).filter(Boolean))].join(", ");
+
 /** At least one class time is known. */
 export const hasClassTimes = courses => timedMeetings(courses).length > 0;
 
@@ -39,10 +49,10 @@ export function nextClass(courses, now = new Date(), calendar = null) {
 /** "Online", "Room 328", or "" while the room is not known. */
 export const placeLabel = ({ online, room }) => online ? "Online" : room ? roomLabel(room) : "";
 
-/** "Today, 1:51 PM · Room 328" */
-export function nextClassLabel(item) {
+/** "Today, 1:51 PM" */
+export function nextClassTime(item) {
   const day = item.days === 0 ? "Today" : item.days === 1 ? "Tomorrow" : item.days < 7 ? weekdayOf(item.date) : formatDate(item.date);
-  return [day + ", " + formatTime(item.start), placeLabel(item)].filter(Boolean).join(" · ");
+  return day + ", " + formatTime(item.start);
 }
 
 /** The seven dates of the week a date is in, from Saturday to Friday. */

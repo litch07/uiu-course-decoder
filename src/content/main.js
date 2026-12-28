@@ -12,9 +12,10 @@ import {
   isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
 } from "./decorate.js";
 import { removeCourseAlerts, showCourseAlerts } from "./course-alerts.js";
+import { refreshStrips } from "./page-bar.js";
 import { hasCourses, setAcademicRecord, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
-import { addCaptureButton, removeCaptureButton } from "./ucam-capture.js";
+import { removeSaveStrip, showSaveStrip } from "./ucam-capture.js";
 
 const frameDocuments = new Map();
 const queued = new Set();
@@ -179,14 +180,6 @@ function stopObserver() {
   queued.clear();
 }
 
-/** "Today" and "Next class" go out of date on a page that stays open. */
-let shownAt = Date.now();
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !observer || settings.mode !== "inline" || Date.now() - shownAt < 10 * 60_000) return;
-  shownAt = Date.now();
-  refreshAll();
-});
-
 /* ---------- Settings ---------- */
 
 function applySettings(data) {
@@ -235,6 +228,7 @@ const hasAlerts = () => isPreAdvising(location.href) || isOpenRequest(location.h
 
 async function onStorageChange(changes, area) {
   if (area !== "local" || !chrome.runtime?.id) return;
+  refreshStrips();
   for (const doc of documents()) doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
   const value = key => changes[key]?.newValue;
   let redecorate = false;
@@ -272,12 +266,12 @@ async function onStorageChange(changes, area) {
   else if (refresh) refreshAll();
 }
 
-/** The Load button on the UCAM pages that have one, and the course alerts where courses are picked. */
+/** The strip on the UCAM pages with something to save, and the course alerts where courses are picked. */
 function showPageTools() {
   const page = isUcamHome(location.href) ? "classes" : isPreAdvising(location.href) ? "plan" : isCourseHistory(location.href) ? "results" : "";
   const shown = settings.enabled && window === window.top;
-  if (shown && page) addCaptureButton(page);
-  else removeCaptureButton();
+  if (shown && page) showSaveStrip(page);
+  else removeSaveStrip();
   if (shown && hasAlerts() && hasCourses()) showCourseAlerts();
   else removeCourseAlerts();
 }

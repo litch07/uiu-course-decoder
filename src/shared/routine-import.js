@@ -73,6 +73,23 @@ export function parseRoutine(text, { term = "", titles = {} } = {}) {
   return { term: parseTerm(term) || parseTerm(value), courses };
 }
 
+/**
+ * How many rows of a captured schedule name a course or a time that the routine does not have, so a row that UCAM writes in
+ * another way is noticed. text: from readSchedule, one row on each line
+ */
+export function missedRows(text, routine) {
+  const times = new Set(routine.courses.flatMap(({ code, meetings }) => meetings.map(({ day, start }) => [code, day, start].join())));
+  let day = "";
+  return text.split("\n").filter(line => {
+    const code = line.match(new RegExp(CODE, "i"))?.[1];
+    const range = line.match(new RegExp(RANGE, "i"));
+    if (!code && !range) { day = parseWeekday(line.match(new RegExp(DAY, "i"))?.[0]) || day; return false; }
+    // Projects stand above the first day and have no time.
+    if (code && !range && !day) return !routine.courses.some(course => course.code === courseCode(code));
+    return !code || !range || !times.has([courseCode(code), day, parseTime(range[1])].join());
+  }).length;
+}
+
 /** A routine from a message, with only usable values. */
 export function cleanRoutine(value) {
   const courses = (Array.isArray(value?.courses) ? value.courses : []).filter(course => isCourseCode(course?.code))

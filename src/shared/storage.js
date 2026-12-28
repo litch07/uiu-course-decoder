@@ -11,7 +11,7 @@ export const KEYS = Object.freeze({
   catalogBackup: "catalogBackup",         // the shared catalog before the last update, for Undo
   programData: "programData",             // downloaded programs and offerings, see curriculum.js
   academicCalendars: "academicCalendars", // downloaded calendars by term, see academic-calendar.js
-  updateNotice: "updateNotice",           // what the Home banner shows, see data-feed.js
+  updateNotice: "updateNotice",           // the message on Home, see data-feed.js
   mode: "mode",                           // "highlight" | "tooltip" | "inline"
   allowedSites: "allowedSites",
   showExamInfo: "showExamInfo",
@@ -20,21 +20,26 @@ export const KEYS = Object.freeze({
   markMyCourses: "markMyCourses",
   courseAlerts: "courseAlerts",         // alerts on UCAM's course selection pages, on unless false
   eveningReminder: "eveningReminder",     // { on, time, shownOn }, see tomorrow.js
+  accessDismissed: "accessDismissed",     // websites without access whose message the student closed
+  closedLines: "closedLines",             // lines on Today the student closed, see today.js
   theme: "themePreference",               // "system" | "light" | "dark"
   courseRecords: "courseRecords",         // My courses, see course-records.js
-  draftCourses: "draftCourses",           // the plan for the next trimester, see course-plan.js
+  draftCourses: "draftCourses",           // My plan, see course-plan.js
   academicRecord: "academicRecord",       // results and courses marked as done, see record.js
   examRecords: "examRecords",             // exams saved from UIU's exam site, see exam-records.js
-  pendingImport: "pendingImport",         // classes, taken courses or results captured on UCAM, waiting for review
+  pendingImport: "pendingImport",         // what a UCAM page showed, kept for the review page
   studentProfile: "studentProfile",       // { program, batch }
-  welcomeDismissed: "welcomeDismissed",
+  welcomeDismissed: "welcomeDismissed",   // the card of the first visit on Home was closed
   migratedFrom: "migratedFrom"            // set by migrate.js
 });
 
 /** Text picked with "Decode course code", kept in chrome.storage.session until the popup reads it. */
 export const LOOKUP_KEY = "lookup";
-/** The view the popup opens with, such as "courses/exams", kept the same way. */
+/** The view the popup opens with, such as "exams", kept the same way. */
 export const OPEN_KEY = "open";
+
+/** What the last save of each kind replaced, for Undo, see catalog-service.js. Also in chrome.storage.session, which no page can read. */
+export const UNDO_KEY = "undo";
 
 export const DISPLAY_MODES = ["highlight", "tooltip", "inline"];
 
@@ -47,12 +52,16 @@ export const MESSAGES = Object.freeze({
   removeRecords: "REMOVE_COURSE_RECORDS",
   saveRecord: "SAVE_COURSE_RECORD",
   importRoutine: "IMPORT_ROUTINE",
-  restoreRecords: "RESTORE_COURSE_RECORDS",
-  saveCapture: "SAVE_CAPTURE",
-  saveExams: "SAVE_EXAMS",
+  savePlan: "SAVE_PLAN",
   saveResults: "SAVE_RESULTS",
+  savePage: "SAVE_PAGE",
+  loadPage: "LOAD_PAGE",
+  saveCapture: "SAVE_CAPTURE",
+  undoSave: "UNDO_SAVE",
+  canUndo: "CAN_UNDO",
   markDone: "MARK_DONE",
   restoreBackup: "RESTORE_BACKUP",
+  openView: "OPEN_VIEW",
   openCalendarGuide: "OPEN_CALENDAR_GUIDE",
   checkForUpdates: "CHECK_FOR_UPDATES",
   undoUpdate: "UNDO_UPDATE",

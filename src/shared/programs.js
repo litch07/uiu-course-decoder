@@ -25,9 +25,24 @@ export const PROGRAM_GROUPS = [
   ["Pharmacy", [["BPHARM", "Bachelor of Pharmacy"]]],
   ["Biotechnology and Genetic Engineering", [["BGE", "B.Sc. in Biotechnology and Genetic Engineering"]]]
 ];
+/** The departments by field, to choose a program from: [title, [department]]. */
+const FIELDS = [
+  ["Computer Science, Data Science", ["Computer Science and Engineering", "Data Science"]],
+  ["Economics", ["Economics"]],
+  ["Business", ["Business Administration"]],
+  ["Life Sciences", ["Pharmacy", "Biotechnology and Genetic Engineering"]],
+  ["Engineering", ["Electrical and Electronic Engineering", "Civil Engineering"]],
+  ["Humanities, Social Sciences", ["Environment and Development Studies", "Media Studies and Journalism", "English"]]
+];
 const GRADUATE = ["MSCSE", "MBA-211", "EMBA-211", "MIHRM-211", "MSECO", "MDS"];
 
 export const PROGRAM_LABELS = Object.fromEntries(PROGRAM_GROUPS.flatMap(([, programs]) => programs));
+
+/** The programs to choose from: [{ title, programs: [{ key, label, credits }] }]. programs: from cleanPrograms; credits: null when UIU gives none */
+export const programFields = programs => FIELDS.map(([title, departments]) => ({
+  title, programs: PROGRAM_GROUPS.filter(([name]) => departments.includes(name)).flatMap(([, list]) => list)
+    .map(([key, label]) => ({ key, label, credits: programs[key]?.credits ?? null }))
+}));
 
 export const isProgram = value => typeof value === "string" && Object.hasOwn(PROGRAM_LABELS, value);
 

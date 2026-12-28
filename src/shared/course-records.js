@@ -5,7 +5,7 @@
 // meeting: { day, start, end, room }  day is "" and the times are null while they are not known
 import { courseCode, isCourseCode, uniqueCodes } from "./catalog.js";
 import { isTerm } from "./term.js";
-import { formatTimeRange, WEEKDAYS } from "./time.js";
+import { WEEKDAYS } from "./time.js";
 
 export const MAX_TEXT = 60;
 const MAX_TITLE = 120;
@@ -123,10 +123,6 @@ export const recordRooms = record => [...new Set((record?.meetings || []).map(me
 
 /** "604" -> "Room 604". Names such as "Lab 2" stay as they are. */
 export const roomLabel = room => /^(?:room|lab)\b/i.test(room) ? room : "Room " + room;
-
-/** One line for each class time: "Sat, Tue · 1:51 – 3:10 PM · Room 328". */
-export const meetingLines = record => meetingGroups(record).map(({ days, start, end, room }) =>
-  [days.join(", "), start !== null && formatTimeRange(start, end), room && roomLabel(room)].filter(Boolean).join(" · "));
 
 /** "Section A · Room 604", or "" when neither is known. */
 export function recordLabel(record) {

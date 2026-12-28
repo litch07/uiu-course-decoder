@@ -1,4 +1,4 @@
-// Plan next: the courses a student wants to take next trimester. Pure functions.
+// My plan: the courses a student wants to take next trimester. Pure functions.
 //
 // { term, order: [code], courses: { code: { title, credits, taken } } }
 // term is "" until the plan was loaded from UCAM. taken: the course is picked on UCAM's Pre Advising page.

@@ -9,8 +9,9 @@ import { cleanResults, readAttempts, resultColumns } from "./record.js";
 import { isTerm, parseTerm } from "./term.js";
 import { parseWeekday } from "./time.js";
 
-export const UCAM_PATTERN = "*://ucam.uiu.ac.bd/*";
-export const UCAM_HOME = "https://ucam.uiu.ac.bd/";
+export const UCAM_HOST = "ucam.uiu.ac.bd";
+export const UCAM_PATTERN = `*://${UCAM_HOST}/*`;
+export const UCAM_HOME = `https://${UCAM_HOST}/`;
 
 const TABLE_ID = "ctl00_MainContainer_Class_Schedule";
 const TERM_ID = "ctl00_lblCurrent";
@@ -30,6 +31,12 @@ export const isPreAdvising = url => isUcam(url) && /\/PreAdvising\.aspx$/i.test(
 export const isOpenRequest = url => isUcam(url) && /\/CourseOpenRequestStudent\.aspx$/i.test(new URL(url).pathname);
 export const isCourseHistory = url => isUcam(url) && /\/StudentCourseHistory\.aspx$/i.test(new URL(url).pathname);
 
+/** Only says whether a sign-in form is there. Its fields are never read. */
+export const hasSignIn = doc => !!doc.querySelector('input[type="password"]');
+
+/** The address of UCAM's own menu link to a page, or "". isPage: one of the functions above */
+export const menuLink = (doc, isPage) => [...doc.querySelectorAll("a[href]")].map(({ href }) => href).find(isPage) ?? "";
+
 const readRows = table => [...table.rows].map(row => ({ title: row.title, cells: [...row.cells].map(cellText) }));
 
 const looksLikeSchedule = rows => rows.some(({ cells }) => cells.length === 1 && parseWeekday(cells[0])) &&
@@ -43,8 +50,7 @@ export function readSchedule(doc) {
   // If UCAM ever renames the table, the first one that looks like a schedule is used.
   const table = findSchedule(doc) ?? plainTables(doc).find(item => looksLikeSchedule(readRows(item)));
   if (!table) {
-    // Only checks that a login form is there. Its fields are never read.
-    if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
+    if (hasSignIn(doc)) return { status: "signed-out" };
     return { status: isUcamHome(doc.location?.href) ? "not-found" : "other-page" };
   }
   const rows = readRows(table);
@@ -100,7 +106,7 @@ export function listedCourses(table) {
 export function readTaken(doc) {
   const table = findTaken(doc, everyRow);
   if (!table) {
-    if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
+    if (hasSignIn(doc)) return { status: "signed-out" };
     return { status: isPreAdvising(doc.location?.href) ? "empty" : "other-page" };
   }
   const { columns, rows } = listRows(table);
@@ -126,7 +132,7 @@ export function findResults(doc, rowsOf = headingRows) {
 export function readResults(doc) {
   const table = findResults(doc, everyRow);
   if (!table) {
-    if (doc.querySelector('input[type="password"]')) return { status: "signed-out" };
+    if (hasSignIn(doc)) return { status: "signed-out" };
     return { status: isCourseHistory(doc.location?.href) ? "empty" : "other-page" };
   }
   const label = name => doc.getElementById(LABEL_IDS[name])?.textContent.trim() ?? "";

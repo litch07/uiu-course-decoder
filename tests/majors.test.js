@@ -4,14 +4,18 @@ import test from "node:test";
 import { buildAll } from "../scripts/catalog-files.js";
 import { cleanPrograms, coursePlace, majorOf, majorPlan, programCourses, programSections, shownGroups } from "../src/shared/curriculum.js";
 import { electiveLists, electiveProgress, missingCourses, reachedTrimesters, suggestedCourses } from "../src/shared/eligibility.js";
-import { calendarAudience, changeProfile, cleanProfile, PROGRAM_GROUPS, PROGRAM_LABELS } from "../src/shared/programs.js";
+import { calendarAudience, changeProfile, cleanProfile, programFields, PROGRAM_GROUPS, PROGRAM_LABELS } from "../src/shared/programs.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
 const programs = cleanPrograms(file("data/programs.json"));
 const done = (...codes) => Object.fromEntries(codes.flat().map(code => [code, { state: "done" }]));
 const group = (key, category, major, name) => programs[key].categories.find(item => item.name === category).groups
   .find(item => item.major === major && item.name === name).courses;
-const progress = (key, states, major) => electiveProgress(programs[key], states, major).map(({ part, ...line }) => line);
+/** The lines of the categories that have majors. */
+const progress = (key, states, major) => {
+  const other = programs[key].categories.filter(item => !item.groups?.some(({ major: id }) => id)).map(({ name }) => name);
+  return electiveProgress(programs[key], states, major).filter(({ label }) => !other.includes(label)).map(({ part, ...line }) => line);
+};
 /** Everything the plan names, so that only electives can be missing. */
 const planned = key => programs[key].plan.flat().filter(item => item[0] !== "@");
 const missing = (key, major, ...codes) => missingCourses(programs[key], done(planned(key), ...codes), 12, major);
@@ -69,11 +73,20 @@ test("programs with a broken major are left out", () => {
 });
 
 test("elective lists: one for the chosen major, or one for each", () => {
-  assert.deepEqual(electiveLists(program, "net"), [{ title: "Electives", own: true, courses: ["N 1", "B 1"] }, { title: "Any track", own: false, courses: ["X 1"] }]);
+  assert.deepEqual(electiveLists(program, "net"), [{ category: "Electives", title: "Electives", own: true, courses: ["N 1", "B 1"] },
+    { category: "Electives", title: "Any track", own: false, courses: ["X 1"] }]);
   assert.deepEqual(electiveLists(program).map(({ title, own }) => [title, own]), [["Networks", false], ["Data", false], ["Any track", false]]);
-  assert.deepEqual(electiveLists(programs["EEE-231"], "power").map(({ title }) => title), ["Elective I", "Elective II with lab", "Added by the 2027 elective notice"]);
-  assert.deepEqual(electiveLists(programs["BBA-231"], "finance").map(({ title }) => title), ["Major, compulsory", "Major, electives"]);
-  assert.equal(electiveLists(programs["BBA-231"]).length, 10);
+  assert.deepEqual(electiveLists(programs["EEE-231"], "power").map(({ title }) => title), ["Elective I", "Elective II with lab", "Added by the 2027 elective notice", "General education, optional", "Internship or industrial training"]);
+  assert.deepEqual(electiveLists(programs["BBA-231"], "finance").map(({ title }) => title), ["Major, compulsory", "Major, electives", "GED electives",
+    "Second major or minor in Economics: Second major", "Second major or minor in Economics: Minor"]);
+  assert.equal(electiveLists(programs["BBA-231"]).filter(({ category }) => category === "Major").length, 10);
+});
+
+test("a program without majors has its lists to choose from too", () => {
+  assert.deepEqual(electiveLists(programs["BSDS-233"]).map(({ category, title, own }) => [category === title, own]), Array(4).fill([true, false]));
+  assert.equal(electiveLists(programs["CE-251"]).filter(({ category }) => category === "Electives")[0].title, "Electives: Structural Engineering");
+  const optional = programs["BSDS-233"].categories.find(({ name }) => name === "Humanities, optional").courses;
+  assert.deepEqual(electiveProgress(programs["BSDS-233"], done(optional.slice(0, 5)))[0], { label: "Humanities, optional", taken: 3, needed: 3, part: false });
 });
 
 test("CSE: four of five electives from the major", () => {
@@ -83,7 +96,7 @@ test("CSE: four of five electives from the major", () => {
   assert.deepEqual(progress("BSCSE-current", states, "software"),
     [{ label: "Electives", taken: 2, needed: 5 }, { label: "Software Engineering", taken: 1, needed: 4 }], "only one place is free for another area");
   assert.deepEqual(progress("BSCSE-current", states), [{ label: "Electives", taken: 4, needed: 5 }]);
-  assert.deepEqual(electiveProgress(programs["BSCSE-current"], states, "software").map(({ part }) => part), [false, true]);
+  assert.deepEqual(electiveProgress(programs["BSCSE-current"], states, "software").map(({ part }) => part), [false, false, true]);
   assert.equal(picksOf(missing("BSCSE-current", "software", software.slice(0, 1), network.slice(0, 3)), "Electives"), 3);
   assert.equal(picksOf(missing("BSCSE-current", "", software.slice(0, 1), network.slice(0, 3)), "Electives"), 1);
   assert.equal(picksOf(missing("BSCSE-current", "software", software.slice(0, 5)), "Electives"), 0, "all five from the major");
@@ -143,6 +156,9 @@ test("eight programs have majors, and every program stands under one department"
   assert.deepEqual(Object.keys(programs).filter(key => programs[key].majors).sort(),
     ["BBA-231", "BSCSE-current", "BSECO-231", "EEE-231", "EMBA-211", "ENG", "MBA-211", "MSCSE"]);
   assert.equal(PROGRAM_GROUPS.flatMap(([, list]) => list).length, 19);
+  const cards = programFields({ BGE: {}, "MBA-211": { credits: 60 } }).flatMap(({ programs }) => programs);
+  assert.deepEqual(cards.map(({ key }) => key).sort(), Object.keys(PROGRAM_LABELS).sort(), "every program is on one card");
+  assert.deepEqual([cards.find(({ key }) => key === "MBA-211").credits, cards.find(({ key }) => key === "BGE").credits], [60, null]);
   assert.equal(Object.keys(PROGRAM_LABELS).length, 19);
   assert.deepEqual(["MSCSE", "MDS", "BSCSE-current", "BPHARM"].map(calendarAudience), ["grad", "grad", "ug", ""]);
 });

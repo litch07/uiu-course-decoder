@@ -22,14 +22,14 @@ export function reminderMessage(stored, today = dateStamp()) {
   return brief && !brief.quiet ? { title: "Tomorrow, " + formatDate(brief.date), message: brief.lines.map(({ text }) => text).join("\n") } : null;
 }
 
-const openTimetable = id => {
+const openClasses = id => {
   if (id !== NOTIFICATION) return;
   chrome.notifications.clear(id);
-  chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#timetable") });
+  openInTab("week");
 };
 
 /** The notifications API is only there once the student allowed it. */
-export const listenForClicks = () => chrome.notifications?.onClicked.addListener(openTimetable);
+export const listenForClicks = () => chrome.notifications?.onClicked.addListener(openClasses);
 
 /** Shows today's reminder if its time has come, and sets the alarm for the next one. */
 export async function runReminder(storage, now = new Date()) {

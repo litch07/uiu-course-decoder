@@ -4,7 +4,8 @@ import { downloadFile } from "../../shared/download.js";
 import { termName } from "../../shared/term.js";
 import { formatTime } from "../../shared/time.js";
 import { IMAGE_SHAPES, imageLayout } from "../../shared/timetable-image.js";
-import { $, $$ } from "../dom.js";
+import { withoutClassTime } from "../../shared/timetable.js";
+import { $, $$, plural } from "../dom.js";
 import { courseName, state } from "../store.js";
 
 const FONT = '"Segoe UI", system-ui, sans-serif';
@@ -56,6 +57,9 @@ function draw() {
   const size = IMAGE_SHAPES[shape];
   const theme = THEMES[picked("imageTheme")];
   const layout = imageLayout(state.records.courses, size);
+  const left = withoutClassTime(state.records.courses).length;
+  $("#imageHint").textContent = [shape === "phone" && "The space at the top is for the lock screen clock.",
+    left && `${plural(left, "course")} without a class time ${left === 1 ? "is" : "are"} not in it.`].filter(Boolean).join(" ");
   $("#imageEmpty").hidden = !!layout;
   $("#imageReady").hidden = !layout;
   if (!layout) return;

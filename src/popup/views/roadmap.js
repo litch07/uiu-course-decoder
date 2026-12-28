@@ -1,108 +1,62 @@
-// Course roadmap: prerequisite stages, notes, and the courses this one unlocks.
-import { auditCatalog, courseCode, normalizeCourse, ORIGIN_LABELS, overrideIssues, prerequisiteCodes, prerequisiteGraph } from "../../shared/catalog.js";
+// The roadmap of a course: the courses before it in order, the course, and the courses after it.
+import { auditCatalog, courseCode, normalizeCourse, overrideIssues, prerequisiteCodes, prerequisiteGraph } from "../../shared/catalog.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { $, creditText, h, plural } from "../dom.js";
-import { go } from "../router.js";
-import { origin, state } from "../store.js";
-import { recordBadge } from "../ui/record-badge.js";
-import { curriculumFor } from "./details.js";
+import { stateLabel } from "../../shared/record.js";
+import { joined, plural } from "../../shared/words.js";
+import { $, h } from "../dom.js";
+import { state } from "../store.js";
+import { courseText } from "../ui/course-copy.js";
+import { courseRow, curriculumFor } from "./course.js";
 
 let code = "";
 let guessFrom = "";
 
-function courseCard(target, graph, requirement, extra = "") {
-  const course = graph.catalog[target];
-  const data = course ? normalizeCourse(course) : null;
-  const card = h("button", {
-    type: "button", class: "road-card" + (course ? "" : " is-missing"), dataset: { code: target },
-    title: course ? target + " — " + (data.name || "Course details") : target + " — not in catalog",
-    disabled: !course,
-    onclick: () => go("details", { code: target, guessFrom })
-  },
-    h("span", { class: "road-card-top" }, h("strong", { text: target }), course ? recordBadge(target) : null,
-      h("span", { class: "road-credits", text: creditText(data?.credits) })),
-    h("span", { class: "road-card-name", text: data?.name || target }),
-    h("span", { class: "road-card-req", text: requirement + extra + (data?.prerequisiteNote ? " · Additional requirements" : "") }));
-  return card;
-}
+const stateOf = target => state.states[target] ? stateLabel(state.states[target]) : "";
 
-function emptyBlock(title, text) {
-  return h("div", { class: "road-empty" }, h("strong", { text: title }), h("p", { text }));
+const part = (title, info, ...rows) => h("section", {},
+  h("h2", { class: "group-label" }, h("span", { text: title }), info ? h("span", { text: info }) : null), h("div", { class: "card rows" }, ...rows));
+
+/** The courses to pass first, in steps. Each step needs only courses of the steps above it. */
+function steps(graph, course) {
+  const list = graph.stages(code);
+  if (!list.length) {
+    return [part("Before it", "", h("p", { class: "list-note", text: course.prerequisites[0] === "None" ? "No other course." : "The catalog lists none. Check with your department." }))];
+  }
+  return list.map(({ codes, unresolved }, index) => part(unresolved ? "These courses need each other" : `Step ${index + 1}`, plural(codes.length, "course"),
+    unresolved ? h("p", { class: "list-note is-warning", text: "So they have no order. Check them with your department before you plan." }) : null,
+    ...codes.map(target => {
+      const own = graph.catalog[target] ? prerequisiteCodes(graph.catalog[target]) : [];
+      return courseRow(target, { start: guessFrom, state: stateOf(target), note: own.length ? "Needs " + joined(own) : "" });
+    })));
 }
 
 function render() {
-  const curriculum = curriculumFor(guessFrom);
-  const graph = prerequisiteGraph(state.catalog, curriculum);
-  const data = normalizeCourse(graph.catalog[code]);
-  const kind = origin(code);
-  const badge = $("#roadmapOrigin");
-  badge.className = "origin-badge " + kind;
-  badge.textContent = ORIGIN_LABELS[kind];
-  badge.setAttribute("aria-label", "Course type: " + ORIGIN_LABELS[kind]);
-  $("#anchorCode").textContent = code;
-  $("#anchorCredits").textContent = creditText(data.credits);
-  $("#anchorName").textContent = data.name || code;
+  const graph = prerequisiteGraph(state.catalog, curriculumFor(guessFrom));
+  const course = normalizeCourse(graph.catalog[code]);
+  $("#roadmapCourse").textContent = [code, course.name].filter(Boolean).join(", ");
+  $("#roadmapProgram").textContent = `By the rules of ${PROGRAM_LABELS[graph.curriculum] || graph.curriculum}.`
+    + (state.profile.program ? "" : " Choose your program in Settings to see its own rules.");
 
-  const program = $("#roadmapProgram");
-  program.replaceChildren("Prerequisites shown for: ", h("strong", { text: PROGRAM_LABELS[graph.curriculum] || graph.curriculum }),
-    state.profile.program ? "" : " (guessed; set My program in Settings)");
-  program.hidden = false;
-
-  // Stages
-  const chain = graph.chain(code);
-  const total = chain.levels.reduce((sum, level) => sum + level.codes.length, 0);
-  $("#stagesCount").textContent = String(total);
-  const stagesBody = $("#stagesBody");
-  if (!total && !chain.directCodes.length) {
-    stagesBody.replaceChildren(emptyBlock(data.prerequisites[0] === "None" ? "No prerequisites" : "Prerequisites not listed",
-      "Check any additional enrollment requirements below."));
-  } else {
-    stagesBody.replaceChildren(...graph.stages(code).map((stage, index) => h("section", { class: "stage" + (stage.unresolved ? " is-cycle" : "") },
-      h("h3", { class: "stage-title" },
-        stage.unresolved ? "Review dependency cycle" : "Stage " + (index + 1) + (index === 0 ? " · Foundation" : " · Next requirements"),
-        h("span", { text: plural(stage.codes.length, "course") })),
-      stage.unresolved ? h("p", { class: "road-card-req", text: "A circular requirement prevents ordering these courses. Review their requirements before planning." }) : null,
-      stage.codes.map(target => {
-        const course = graph.catalog[target];
-        const requires = course ? prerequisiteCodes(course) : [];
-        const requirement = !course ? "Not in catalog · requirements unknown"
-          : requires.length ? "Requires: " + requires.join(" + ") : "Prerequisites not listed";
-        return courseCard(target, graph, requirement, chain.directCodes.includes(target) ? " · Required for " + code : "");
-      }))));
-  }
-
-  // Notes: the course's own note, plus catalog problems along this roadmap.
-  const reachable = new Set([code, ...chain.levels.flatMap(level => level.codes)]);
+  const reachable = new Set([code, ...graph.chain(code).levels.flatMap(level => level.codes)]);
   const issues = [...auditCatalog(state.catalog, graph.curriculum), ...overrideIssues(state.layers.shared, state.layers.user)]
     .filter(issue => reachable.has(issue.code)).map(issue => issue.message);
-  const notes = [
-    !state.profile.program && graph.curriculum === "BSDS-233" && !code.startsWith("DS ") ? "Roadmap uses the BSDS 233 curriculum." : "",
-    data.prerequisiteNote, ...new Set(issues)
-  ].filter(Boolean);
-  $("#notesFold").hidden = !notes.length;
-  $("#notesBody").replaceChildren(...notes.map(note => h("p", { text: note })));
+  $("#roadmapNotes").replaceChildren(...[...new Set(issues)].map(text => h("p", { class: "note is-warning", text })));
 
-  // Unlocks
   const unlocks = graph.unlocks(code);
-  $("#unlocksCount").textContent = String(unlocks.length);
-  $("#unlocksBody").replaceChildren(...(unlocks.length
-    ? unlocks.map(target => courseCard(target, graph, "Requires: " + prerequisiteCodes(graph.catalog[target]).join(" + ")))
-    : [emptyBlock("No next courses listed", "No courses in this catalog list this course as a prerequisite.")]));
+  $("#roadmapParts").replaceChildren(
+    ...steps(graph, course),
+    part("This course", "", h("div", { class: "row" }, courseText(code, { lines: [course.prerequisiteNote] }), stateOf(code) ? h("span", { class: "meta", text: stateOf(code) }) : null)),
+    part("After it", unlocks.length ? plural(unlocks.length, "course") : "", ...(unlocks.length ? unlocks.map(target => {
+      const others = prerequisiteCodes(graph.catalog[target]).filter(item => item !== code);
+      return courseRow(target, { start: guessFrom, state: stateOf(target), note: others.length ? "Also needs " + joined(others) : "" });
+    }) : [h("p", { class: "list-note", text: "No later course needs it." })])));
 }
 
 export const roadmap = {
-  enter(params, restored) {
+  enter(params) {
     code = courseCode(params.code);
     guessFrom = params.guessFrom || code;
-    $("#stagesFold").open = restored?.stages ?? true;
-    $("#unlocksFold").open = restored?.unlocks ?? true;
-    $("#notesFold").open = restored?.notes ?? false;
     render();
-    if (restored?.focus) $(`.road-card[data-code="${restored.focus}"]`)?.focus({ preventScroll: true });
   },
-  save: () => ({
-    stages: $("#stagesFold").open, unlocks: $("#unlocksFold").open, notes: $("#notesFold").open,
-    focus: document.activeElement?.closest?.(".road-card")?.dataset.code
-  }),
   refresh() { if (state.catalog[code]) render(); }
 };

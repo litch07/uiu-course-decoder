@@ -1,4 +1,4 @@
-/* Page frame, typography and view layout. */
+/* Page frame, text and view layout. */
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -9,28 +9,39 @@ html, body {
   background: var(--bg);
 }
 
-/* A view opened in a browser tab, see boot.js. */
-html.in-tab { width: auto; height: 100dvh; }
-.in-tab body { width: min(480px, 100vw); height: 100dvh; margin: 0 auto; border-inline: 1px solid var(--border); }
+/* A page opened in a browser tab, see boot.js. It fills the window. From 760 px a menu on the left takes the place of the three tabs. */
+html:is(.in-tab, .on-phone) { width: auto; height: 100dvh; }
+:is(.in-tab, .on-phone) body { width: auto; height: 100dvh; }
+@media (width >= 760px) { .in-tab body { flex-direction: row; } }
+#side { display: none; }
 
 /* Narrow side panels and short windows get the space they have. */
 @media (280px <= width < 360px) { html, body { width: 100vw; } }
 @media (320px <= height < 500px) { html, body { height: 100dvh; } }
 
 body {
-  font: 12px/1.4 var(--font);
+  display: flex; flex-direction: column;
+  font: var(--text-14)/1.4 var(--font);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
-h1, h2, h3, h4, p, dl, dd, ul, figure { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, ul, ol, pre, fieldset { margin: 0; }
 ul { padding: 0; list-style: none; }
+fieldset { min-width: 0; padding: 0; border: 0; }
+h1, h2, h3, h4, strong, th { font-weight: 600; }
+h1 { font-size: var(--text-16); line-height: 1.25; }
+h2 { font-size: var(--text-15); line-height: 1.3; }
+h3 { font-size: var(--text-14); }
+h4 { font-size: var(--text-12); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-code { font-family: var(--mono); }
+code, pre { font-family: var(--mono); }
+input[type="checkbox"], input[type="radio"] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--action); }
 [hidden] { display: none !important; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -43,7 +54,7 @@ code { font-family: var(--mono); }
 .icon { width: 16px; height: 16px; flex: none; }
 
 /* Views: one visible at a time, each with a fixed header and a scrolling body. */
-#views { height: 100%; position: relative; }
+#views { flex: 1; min-width: 0; min-height: 0; position: relative; }
 .view {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
@@ -55,50 +66,193 @@ code { font-family: var(--mono); }
 @keyframes view-back { from { opacity: 0; transform: translateX(-14px); } }
 
 .header {
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px;
+  display: flex; align-items: center; gap: var(--gap-small);
+  min-height: 48px; padding: 4px 8px 4px var(--edge);
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   flex: none;
 }
+.header:has(> [data-back]) { padding-left: 8px; }
 .header-text { flex: 1; min-width: 0; }
-.header h1 {
-  font-size: .95rem; line-height: 1.2; font-weight: 700; letter-spacing: .01em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.header-text > p {
-  margin-top: 2px; font-size: .92em; font-weight: 500; color: var(--muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.header-actions { display: flex; align-items: center; gap: 4px; }
-.header-logo {
-  display: grid; place-items: center; width: 34px; height: 34px;
-  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
-}
-.title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.header h1, .header-text > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-text > p { font-size: var(--text-12); line-height: 1.3; color: var(--muted); }
+.header-text > p:empty { display: none; }
+h1:focus, h2[tabindex="-1"]:focus { outline: none; }
 
 .body {
   flex: 1; min-height: 0;
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 10px 14px 12px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+  display: flex; flex-direction: column; gap: var(--gap);
+  padding: var(--gap) var(--edge) var(--edge);
+  overflow-y: auto; scrollbar-width: thin;
 }
-.body > * { flex-shrink: 0; }
+:is(.body, .col) > * { flex-shrink: 0; }
+
+/* The parts of a page stand below each other. In a wide tab, a page with columns puts them side by side. */
+.col { display: contents; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small); order: 1; } /* below the title and the settings button in a narrow tab */
+.header:has(> .header-actions) { flex-wrap: wrap; padding-block: 8px; }
+.header:has(> .header-actions) > .header-text { flex-basis: 200px; }
+@media (width >= 760px) {
+  .in-tab { --gap: 16px; --col-gap: 24px; --top: 20px; }
+  .in-tab .to-settings { display: none; }
+  /* Every page starts at the same place. On a very wide screen it stays in the middle. */
+  .in-tab .view > :is(.header, .body, .footer) { padding-inline: max(28px, (100% - 1500px) / 2); }
+  .in-tab .body { scrollbar-gutter: stable; }
+  /* The header ends where the page below it does. popup.js measures the scrollbar. */
+  .in-tab .header::after { content: ""; order: 9; flex: none; width: var(--scrollbar, 0px); margin-left: calc(-1 * var(--gap-small)); }
+  /* The coloured top. The title stays, the numbers in .band scroll away with the page. */
+  .in-tab .header { min-height: 68px; padding-block: 14px; border-bottom-color: var(--accent-edge); background: var(--accent-tint); }
+  .in-tab .header > img { display: none; }
+  .in-tab .is-main > .header > [data-back] { display: none; }
+  .in-tab .header > [data-back] { margin-left: -8px; }
+  .in-tab .header h1 { font-size: var(--text-22); font-weight: 700; }
+  .in-tab .header .header-text > p { font-size: var(--text-14); }
+  .in-tab .body { padding-block: var(--top) 28px; }
+  .in-tab :is(.body, .col, .is-form .fields) > .btn { align-self: flex-start; min-width: 200px; }
+  /* A form is easier to fill in when it is not wider than this. With columns, something stands beside it. */
+  .in-tab .is-form > .body:not(.has-cols) > * { max-width: 680px; }
+  .in-tab .footer.actions { justify-content: flex-start; padding-block: 12px; }
+  .in-tab .footer.actions > .btn { flex: 0 0 160px; }
+}
+@media (width >= 960px) {
+  .in-tab .has-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; align-items: start; gap: var(--gap) var(--col-gap); }
+  .in-tab .has-cols:has(> .is-aside) { grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); }
+  .in-tab .has-cols > .is-aside { order: 1; }
+  .in-tab .has-cols > :not(.col) { grid-column: 1 / -1; }
+  .in-tab .col { display: flex; flex-direction: column; gap: var(--gap); }
+  .in-tab .col > .group-label { margin-bottom: -8px; }
+  /* What the button shows stands beside the form already. */
+  .in-tab .view:has(.beside [id$="About"], .beside [data-about], [data-about].beside:not([hidden] *)) > .header > [data-info] { display: none; }
+}
+/* Parts that only a wide tab has room for */
+@media (width < 960px) { .beside { display: none !important; } }
+html:not(.in-tab) .beside { display: none !important; }
+@media (width < 760px) { .wide-only { display: none !important; } }
+html:not(.in-tab) .wide-only { display: none !important; }
+/* Parts for every place but the popup of a computer, and parts only for a phone or a tab as narrow as one */
+html:not(.in-tab, .on-phone) :is(.page-only, .phone-only) { display: none !important; }
+@media (width >= 760px) { .phone-only { display: none !important; } }
+/* Parts for the popup of a computer only */
+:is(.in-tab, .on-phone) .popup-only { display: none !important; }
+
+/* For a finger: every control is at least 44 px high. The popup of a computer keeps its size. */
+@media (pointer: coarse), (width < 760px) {
+  :is(.in-tab, .on-phone) { --row: 54px; --control: 44px; --control-small: 44px; --bar: 58px; }
+  :is(.in-tab, .on-phone) #side > button { min-height: 44px; }
+  /* The buttons below a title fit into one line on a phone. */
+  :is(.in-tab, .on-phone) .header-actions > .btn { padding-inline: 9px; white-space: nowrap; }
+}
+@media (pointer: coarse) and (height < 440px) { :is(.in-tab, .on-phone) { --bar: 48px; } }
 
 .footer {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  min-height: 30px; padding: 4px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gap-small);
+  min-height: 32px; padding: 4px var(--edge);
   border-top: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   flex: none;
 }
+.footer.actions { min-height: var(--bar); padding-block: 7px; }
+.footer.actions > .btn { flex: 1; }
 
-.hint { font-size: 11px; line-height: 1.5; color: var(--muted); }
-.hint.small { font-size: 10px; }
-.muted { color: var(--muted); }
-.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.eyebrow.muted { color: var(--muted); }
+/* The three tabs. The open one has a line, a colored icon and a bold name. */
+#tabs {
+  display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; flex: none;
+  height: var(--bar); border-top: 1px solid var(--border); background: var(--surface);
+}
+#tabs button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: var(--gap-small);
+  padding: 2px; border: 0; background: none; color: var(--muted);
+}
+#tabs .icon { width: 20px; height: 20px; }
+#tabs button:hover { background: var(--surface-2); color: var(--text); }
+#tabs button:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
+#tabs [aria-current] { color: var(--accent); font-weight: 600; }
+#tabs [aria-current]::before { content: ""; position: absolute; top: -1px; width: 72px; height: 3px; border-radius: 0 0 3px 3px; background: var(--action); }
+/* While something waits to be saved or cancelled, those buttons take the place of the tabs. On a phone they stand above them, when it has the height. */
+html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not([hidden])) #tabs { display: none; }
+@media (height < 440px) { body:has(.view:not([hidden]) > .footer.actions:not([hidden])) #tabs { display: none; } }
+
+/* A phone, or a tab as narrow as one: the coloured top, five tabs with the name below the icon, and one menu for rare actions */
+@media (width < 760px) {
+  :is(.in-tab, .on-phone) { --bar: 60px; }
+  :is(.in-tab, .on-phone) .header { min-height: 56px; padding-block: 8px; border-bottom-color: var(--accent-edge); background: var(--accent-tint); }
+  :is(.in-tab, .on-phone) .header > img { display: none; }
+  :is(.in-tab, .on-phone) .header h1 { font-size: var(--text-22); font-weight: 700; }
+  :is(.in-tab, .on-phone) .header :is(h1, .header-text > p) { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+  :is(.in-tab, .on-phone) .header > .header-text { flex-basis: 0; }
+  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header { padding-left: var(--edge); }
+  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header > [data-back] { display: none; }
+  :is(.in-tab, .on-phone) .header:has(.menu) > .to-settings, :is(.in-tab, .on-phone) .header:has(.menu) > .header-actions > .btn { display: none; }
+  :is(.in-tab, .on-phone) .header:has(.menu) > .header-actions { order: 0; }
+  /* Without a menu, what stands beside the title in a wide tab gets a line of its own, as wide as the page below. */
+  :is(.in-tab, .on-phone) .header:not(:has(.menu)) > .header-actions, :is(.in-tab, .on-phone) .header > .search-field { flex: 1 1 100%; margin-inline: calc(var(--edge) - 8px); }
+  :is(.in-tab, .on-phone) .header .menu > .btn { width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: none; }
+  :is(.in-tab, .on-phone) .menu > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  :is(.in-tab, .on-phone) .menu > .btn > .icon:not(.phone-only) { display: none; }
+  :is(.in-tab, .on-phone) .menu > .btn > .icon { width: 20px; height: 20px; margin: 0; }
+  :is(.in-tab, .on-phone) #tabs button { flex-direction: column; gap: 2px; font-size: var(--text-12); }
+  :is(.in-tab, .on-phone) #tabs .icon { box-sizing: content-box; padding: 3px 16px; border-radius: 13px; }
+  :is(.in-tab, .on-phone) #tabs [aria-current]::before { content: none; }
+  :is(.in-tab, .on-phone) #tabs [aria-current] .icon { background: var(--accent-tint); }
+}
+/* The menu beside the pages in a wide tab */
+@media (width >= 760px) {
+  .in-tab #tabs { display: none; }
+  .in-tab #side {
+    display: flex; flex-direction: column; gap: 4px; flex: none; width: 200px; padding: 20px 12px 16px;
+    border-right: 1px solid var(--border); background: var(--surface-2); overflow-y: auto;
+  }
+}
+#side > button {
+  display: flex; align-items: center; gap: 12px; flex: none; min-height: 40px; padding: 0 12px;
+  border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left;
+}
+#side > button:hover { background: var(--press); }
+#side > :focus-visible { outline-offset: -2px; }
+#side > [aria-current], #side > [aria-current]:hover { background: var(--accent-tint-hover); color: var(--accent); font-weight: 600; }
+#side .icon { width: 18px; height: 18px; }
+.side-name { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 4px 10px; }
+#side > .side-end { margin-top: auto; }
+
+/* The part of the coloured top that scrolls with the page. Its colour goes on to both edges of the page. */
+:is(.in-tab, .on-phone) .band { margin-top: calc(-1 * var(--top)); padding: 4px 0 18px; border-style: solid; border-width: 0; border-image: linear-gradient(var(--accent-tint) calc(100% - 1px), var(--accent-edge) 0) fill 0 / 0 / 0 100vw; }
+:is(.in-tab, .on-phone) .view:has(:not([hidden]) > .band:not([hidden])) > .header { border-bottom-color: transparent; }
+/* The numbers of a page */
+.figures { display: flex; flex-wrap: wrap; row-gap: 12px; }
+/* The line stands behind each number, so a number that moves to the next line starts at the edge. */
+.figures > li:not(:last-child) { margin-right: clamp(12px, 2vw, 26px); padding-right: clamp(12px, 2vw, 26px); border-right: 1px solid var(--accent-edge); }
+.figures strong { display: block; font-size: var(--text-20); line-height: 1.2; }
+.figures span { display: block; max-width: 28ch; color: var(--muted); }
+.figures .is-warning :is(strong, span) { color: var(--warning); }
+/* A phone has two or three numbers in a row. */
+@media (width < 760px) {
+  .figures:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 0; }
+  .figures:not([hidden]):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .figures:not([hidden]):has(> :only-child) { grid-template-columns: 1fr; }
+  .figures > li, .figures > li:not(:last-child) { min-width: 0; margin: 0; padding: 0 8px 0 0; border: 0; }
+  .figures:has(> :nth-child(3):last-child) > li + li, .figures:not(:has(> :nth-child(3):last-child)) > li:nth-child(even) { padding-left: 10px; border-left: 1px solid var(--accent-edge); }
+  .figures strong { font-size: var(--text-16); }
+  .figures span { font-size: var(--text-12); overflow-wrap: break-word; }
+}
+
+/* Second lines and short texts */
+.hint, .meta, .line, .count { font-size: var(--text-12); font-weight: 400; color: var(--muted); }
+.line { display: block; overflow-wrap: anywhere; }
+.line strong { color: var(--text); }
+.meta { white-space: nowrap; }
+.count { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-label {
+  display: flex; justify-content: space-between; gap: var(--gap-small);
+  font-size: var(--text-12); font-weight: 600; color: var(--muted);
+}
+.page-parts { display: flex; flex-direction: column; gap: var(--gap); }
+.page-parts:empty { display: none; }
+section:not(.page-parts) > .group-label:has(+ .card) { margin-bottom: var(--gap-small); }
+.is-warning { color: var(--warning); }
+.is-danger { color: var(--danger); }
+.is-success { color: var(--success); }
+.line:is(.is-warning, .is-danger, .is-success) { font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }

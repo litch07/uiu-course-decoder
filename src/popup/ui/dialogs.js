@@ -12,6 +12,13 @@ export function openDialog(dialog, focus) {
   return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue || "cancel"), { once: true }));
 }
 
+/** Closes the open dialog as Escape does. Returns false when there is none. */
+export function cancelDialog() {
+  const dialog = $("dialog[open]");
+  if (dialog?.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close("cancel");
+  return !!dialog;
+}
+
 /**
  * Asks before an action. tone "danger" paints the confirm button red.
  * exams: optional [{ name, detail, clash }] list for exam clash warnings.
@@ -20,7 +27,7 @@ export async function confirm({ title, desc = "", warning = "", confirmLabel = "
   const dialog = $("#confirmDialog");
   $("#confirmTitle").textContent = title;
   const description = $("#confirmDesc");
-  description.replaceChildren(desc, warning ? h("strong", { class: "dialog-warning", text: " " + warning }) : "");
+  description.replaceChildren(desc, warning ? h("strong", { class: "is-danger", text: " " + warning }) : "");
   description.hidden = !desc && !warning;
   const list = $("#confirmExamList");
   list.replaceChildren(...(exams || []).map(exam =>
@@ -34,11 +41,15 @@ export async function confirm({ title, desc = "", warning = "", confirmLabel = "
   return (await openDialog(dialog, focusConfirm ? ok : cancel)) === "confirm";
 }
 
+/** Asks before a form with changes is left. */
+export const confirmLeave = () => confirm({ title: "Discard your changes?", desc: "They are not saved yet.",
+  confirmLabel: "Discard", cancelLabel: "Keep editing", tone: "danger" });
+
 const REVIEW_TEXT = {
-  import: ["Review JSON import", "Import adds new courses and updates matching course codes.", ["In your catalog", "From JSON"]],
+  import: ["Review the courses", "Nothing is saved yet. A course you have already gets the details of the file.", ["Now", "In the file"]],
   update: ["What the last update changed", "Your own courses and edits were kept.", ["Before", "Now"]],
-  reset: ["Review catalog reset", "Restore removed catalog courses and revert edits to shared courses. Courses you added stay in your catalog.",
-    ["Your saved edit", "Catalog default"]]
+  reset: ["Reset my changes?", "Courses you edited or removed get the shared version back. Courses you added stay.",
+    ["Your version", "Shared version"]]
 };
 
 function renderReview(diff, kind) {
@@ -51,12 +62,12 @@ function renderReview(diff, kind) {
   const hidden = new Set([...state.layers.trash, ...state.layers.deleted]);
   const restoring = new Set(toRestore.map(item => item.code));
 
-  const section = (title, singular, tone, items, card) => {
+  const section = (title, singular, items, card) => {
     if (!items.length) return;
     const heading = h("h3", { text: title, tabindex: "-1" });
-    list.append(h("section", { class: "review-section" }, heading, items.map(card)));
+    list.append(h("section", { class: "review-section" }, heading, h("div", { class: "rows" }, items.map(card))));
     summary.append(h("button", {
-      type: "button", class: "review-count " + tone,
+      type: "button", class: "btn btn-secondary btn-small",
       text: items.length + " " + (items.length === 1 ? singular : title.toLowerCase()),
       onclick: () => {
         heading.focus({ preventScroll: true });
@@ -64,10 +75,10 @@ function renderReview(diff, kind) {
       }
     }));
   };
-  const note = text => h("p", { class: "review-note", text });
-  const courseCard = (item, tone, showName = true) => {
+  const note = text => h("p", { class: "line", text });
+  const courseCard = (item, showName = true) => {
     const name = normalizeCourse(item.incoming).name;
-    return h("article", { class: "review-card " + tone }, h("h4", { text: item.code }), showName && name ? h("p", { text: name }) : null);
+    return h("article", { class: "review-item" }, h("h4", { text: item.code }), showName && name ? h("p", { text: name }) : null);
   };
   const impacts = (card, item) => {
     if (kind === "update" && Object.hasOwn(state.layers.user, item.code)) card.append(note("You keep your saved version of this course."));
@@ -79,7 +90,7 @@ function renderReview(diff, kind) {
   };
 
   const updateCard = item => {
-    const card = courseCard(item, "update", !item.changes.some(change => change.field === "Course title"));
+    const card = courseCard(item, !item.changes.some(change => change.field === "Course name"));
     card.append(h("dl", { class: "review-fields" }, item.changes.map(change => h("div", {},
       h("dt", { text: change.field }),
       h("dd", { class: "review-pair" },
@@ -88,44 +99,44 @@ function renderReview(diff, kind) {
     return impacts(card, item);
   };
   const mine = kind === "update" ? toUpdate.filter(item => isMine(item.code)) : [];
-  section("In My courses", "in My courses", "update", mine, updateCard);
-  section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update", "update",
+  section("In My courses", "in My courses", mine, updateCard);
+  section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update",
     toUpdate.filter(item => !mine.includes(item)), updateCard);
-  section("Additions", "addition", "add", toAdd, item => {
-    const card = courseCard(item, "add");
+  section("Additions", "addition", toAdd, item => {
+    const card = courseCard(item);
     const facts = describeChanges({ name: normalizeCourse(item.incoming).name }, item.incoming);
-    card.append(...(facts.length ? facts.map(fact => note(fact.field + " · " + fact.newVal)) : [note("Course title only")]));
+    card.append(...(facts.length ? facts.map(fact => note(fact.field + ": " + fact.newVal)) : [note("Only the name")]));
     return impacts(card, item);
   });
-  section("Removals", "removal", "remove", toRemove, item => {
-    const card = courseCard(item, "remove");
+  section("Removals", "removal", toRemove, item => {
+    const card = courseCard(item);
     card.append(note("The update removed this course from the shared catalog."));
     return impacts(card, item);
   });
   const edits = new Set(toUpdate.map(item => item.code));
-  section("Courses to restore", "course to restore", "add", toRestore, item => {
-    const card = courseCard(item, "add");
+  section("Courses to restore", "course to restore", toRestore, item => {
+    const card = courseCard(item);
     card.append(note(edits.has(item.code) ? "This course returns with the default details shown under Edits to reset."
       : "This course will return to your catalog."));
     return card;
   });
-  section(diff.blocked ? "Issues to fix" : "Skipped entries", diff.blocked ? "issue to fix" : "skipped entry", "issue", errors, item =>
-    h("article", { class: "review-card issue" }, h("h4", { text: item.code || "Unrecognized course code" }), note(item.reason)));
-  section("Warnings", "warning", "warn", warnings, item => h("article", { class: "review-card warn" }, note(item.message)));
+  section(diff.blocked ? "Issues to fix" : "Skipped entries", diff.blocked ? "issue to fix" : "skipped entry", errors, item =>
+    h("article", { class: "review-item" }, h("h4", { text: item.code || "Unrecognized course code" }), note(item.reason)));
+  section("Warnings", "warning", warnings, item => h("article", { class: "review-item" }, note(item.message)));
 
-  if (kind === "import" && unchanged.length) summary.append(h("span", { class: "review-count", text: unchanged.length + " unchanged" }));
+  if (kind === "import" && unchanged.length) summary.append(h("span", { class: "meta", text: unchanged.length + " unchanged" }));
   const count = changeCount(diff);
   if (!count) {
-    list.prepend(h("div", { class: "review-card" }, h("h4", { text: "No changes to apply" }),
+    list.prepend(h("div", { class: "review-item" }, h("h4", { text: "No changes to apply" }),
       note(diff.blocked ? "Correct the prerequisite issues below, then try importing again."
-        : errors.length ? "Correct the skipped entries in your JSON, then try again."
-        : unchanged.length ? "These courses already match your catalog." : "Add course entries to your JSON to import them.")));
+        : errors.length ? "Correct the skipped courses, then try again."
+        : unchanged.length ? "The catalog has these courses with the same details." : "The file has no courses.")));
   }
   return count;
 }
 
-/** Shows a change review; `apply()` runs on confirm and may throw to show an error in the dialog. */
-export async function review(diff, kind, apply) {
+/** Shows a change review; `apply()` runs on confirm and may throw to show an error in the dialog. onEdit: runs after “Edit the text”, which is there only with it */
+export async function review(diff, kind, apply, onEdit = null) {
   const dialog = $("#reviewDialog");
   const [title, description] = REVIEW_TEXT[kind];
   $("#reviewTitle").textContent = title;
@@ -133,20 +144,20 @@ export async function review(diff, kind, apply) {
   const count = renderReview(diff, kind);
   const confirmButton = $("#reviewConfirm");
   const label = confirmButton.querySelector("span");
-  const idle = { import: "Apply " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes" }[kind];
+  const idle = { import: "Save " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes" }[kind];
   label.textContent = idle;
   confirmButton.hidden = !count;
   confirmButton.disabled = false;
-  confirmButton.className = "btn " + (kind === "update" ? "btn-danger-soft" : "btn-primary");
   setIcon(confirmButton.querySelector("svg"), kind === "update" ? "restore" : "check");
   const cancel = dialog.querySelector(".modal-actions .btn-secondary");
   cancel.textContent = count && kind !== "update" ? "Cancel" : "Close";
+  if (onEdit) $("#reviewSummary").append(h("button", { type: "submit", value: "edit", class: "text-btn", text: "Edit the text" }));
   const message = $("#reviewMsg");
   message.hidden = true;
   $("#reviewList").scrollTop = 0;
 
   let busy = false;
-  const closers = [...dialog.querySelectorAll('button[value="cancel"]')];
+  const closers = [...dialog.querySelectorAll('button[type="submit"]')];
   const blockClose = event => { if (busy) event.preventDefault(); };
   dialog.addEventListener("cancel", blockClose);
   const onConfirm = async () => {
@@ -154,7 +165,7 @@ export async function review(diff, kind, apply) {
     closers.forEach(button => { button.disabled = true; });
     confirmButton.disabled = true;
     confirmButton.setAttribute("aria-busy", "true");
-    label.textContent = { import: "Applying…", update: "Undoing…", reset: "Resetting…" }[kind];
+    label.textContent = { import: "Saving…", update: "Undoing…", reset: "Resetting…" }[kind];
     message.hidden = true;
     try {
       await apply();
@@ -162,7 +173,7 @@ export async function review(diff, kind, apply) {
       dialog.close("confirm");
     } catch (error) {
       message.textContent = error.message || "Something went wrong. Try again.";
-      message.className = "form-msg error";
+      message.className = "note is-error";
       message.hidden = false;
     } finally {
       busy = false;
@@ -176,5 +187,6 @@ export async function review(diff, kind, apply) {
   const result = await openDialog(dialog, $("#reviewTitle"));
   confirmButton.removeEventListener("click", onConfirm);
   dialog.removeEventListener("cancel", blockClose);
+  if (result === "edit") onEdit();
   return result === "confirm";
 }

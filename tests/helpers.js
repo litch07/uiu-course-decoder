@@ -52,14 +52,15 @@ export function testRemote() {
 }
 
 /** The catalog and update services on in-memory storage. packaged: the data files shipped with the extension, by path. */
-export function testService(initial = {}, { bundled = {}, packaged = {}, now = () => 1000 } = {}) {
+export function testService(initial = {}, { bundled = {}, packaged = {}, aliases = {}, now = () => 1000 } = {}) {
   const { storage, state, writes } = testStorage(initial);
   const remote = testRemote();
   const files = { "data/meta.json": JSON.stringify({ schema: 1, updated: "2026-01-01", term: "263", files: {} }), ...packaged };
-  const service = createCatalogService({ storage, loadBundled: async () => structuredClone(bundled), now, log: {} });
+  const session = testStorage();
+  const service = createCatalogService({ storage, session: session.storage, loadBundled: async () => structuredClone(bundled), loadAliases: async () => aliases, now, log: {} });
   const updates = createDataUpdates({ storage, catalog: service, loadPackaged: async path => files[path], fetchBytes: remote.fetchBytes, now, log: {} });
   const send = message => [service, updates].find(item => item.handles(message.type)).handle(message);
-  return { service, updates, remote, state, writes, send };
+  return { service, updates, remote, state, session: session.state, writes, send };
 }
 
 /**

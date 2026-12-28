@@ -1,12 +1,10 @@
 // Whether a student can take a course, which courses of the plan are still missing, and what to take next. Pure functions.
 // `states` comes from courseStates in record.js, `credits` are the credits the student has completed.
 import { normalizeCourse, prerequisiteCodes } from "./catalog.js";
-import { categoryCourses, groupName, majorPlan, shownGroups } from "./curriculum.js";
+import { categoryCourses, groupName, isChoice, majorPlan, shownGroups } from "./curriculum.js";
 import { stateLabel } from "./record.js";
 import { shiftTerm } from "./term.js";
-
-/** "CSE 1110, CSE 1112 and CSE 2215" */
-const joined = codes => codes.length < 2 ? codes.join("") : codes.slice(0, -1).join(", ") + " and " + codes.at(-1);
+import { joined } from "./words.js";
 
 /** "MINIMUM 85 credits" -> 85. Other notes give null. */
 export function creditMinimum(note) {
@@ -14,55 +12,57 @@ export function creditMinimum(note) {
   return match && /credit/i.test(note) ? Number(match[1]) : null;
 }
 
+/** The catalog has a note about this course that the credit rule does not cover, so the student has to read it. */
+function hasOtherRules(course) {
+  const note = normalizeCourse(course).prerequisiteNote;
+  return !!note && !(creditMinimum(note) !== null && /^(?:minimum|at least)\b[^.;]*\.?$/i.test(note));
+}
+
+/** What a course still asks for: { needs, running }, courses by code, and `minimum` completed credits when there are too few. */
+export function openRequirements(course, states, credits) {
+  const open = prerequisiteCodes(course).filter(item => states[item]?.state !== "done");
+  const running = open.filter(item => states[item]?.state === "running");
+  const minimum = creditMinimum(normalizeCourse(course).prerequisiteNote);
+  return { needs: open.filter(item => !running.includes(item)), running, minimum: minimum !== null && credits < minimum ? minimum : 0 };
+}
+
 /**
  * course: a catalog record with the prerequisites of the student's program.
- * { kind, label, text }, where kind is
+ * { kind, text }, where kind is
  *   "done", "running"
  *   "open"     every listed prerequisite is done
  *   "after"    only running courses are left
  *   "locked"   something is missing
  *   "unknown"  the catalog lists no prerequisites
+ * and `more` says that the catalog has a note to read
  */
 export function eligibility(code, course, states, credits) {
   const own = states[code];
-  if (own?.state === "done" || own?.state === "running") return { kind: own.state, label: stateLabel(own), text: stateLabel(own) };
+  if (own?.state === "done" || own?.state === "running") return { kind: own.state, text: stateLabel(own) };
 
   const { prerequisites, prerequisiteNote } = normalizeCourse(course);
-  const open = prerequisiteCodes(course).filter(item => states[item]?.state !== "done");
-  const running = open.filter(item => states[item]?.state === "running");
-  const needs = open.filter(item => !running.includes(item));
+  const { needs, running, minimum: short } = openRequirements(course, states, credits);
   const minimum = creditMinimum(prerequisiteNote);
-  const short = minimum !== null && credits < minimum;
   const again = own ? { failed: "Failed before. ", withdrawn: "Withdrawn before. ", dropped: "Dropped before. " }[own.state] ?? "" : "";
-  // A note that is nothing but the credit rule was checked here.
-  const checked = minimum !== null && /^(?:minimum|at least)\b[^.;]*\.?$/i.test(prerequisiteNote);
-  const more = prerequisiteNote && !checked ? " Check its additional requirements too." : "";
-  const result = (kind, label, text) => ({ kind, label, text: again + text });
+  const more = hasOtherRules(course) ? " Check its additional requirements too." : "";
+  const result = (kind, text) => ({ kind, text: again + text, more: !!more });
 
   if (needs.length || short) {
     const parts = [needs.length && "Needs " + joined(needs), short && `${needs.length ? "needs" : "Needs"} ${minimum} completed credits, you have ${credits}`].filter(Boolean);
-    return result("locked", needs.length ? "Needs " + needs[0] + (needs.length > 1 ? " +" + (needs.length - 1) : "") : `Needs ${minimum} credits`, parts.join("; ") + "." + more);
+    return result("locked", parts.join("; ") + "." + more);
   }
-  if (running.length) return result("after", "After " + running[0] + (running.length > 1 ? " +" + (running.length - 1) : ""), `You can take it after you pass ${joined(running)}.` + more);
+  if (running.length) return result("after", `You can take it after you pass ${joined(running)}.` + more);
   if (!prerequisites.length && minimum === null) {
-    return result("unknown", "", more ? "The catalog lists no prerequisite courses, but it has additional requirements. Check them first."
+    return result("unknown", more ? "The catalog lists no prerequisite courses, but it has additional requirements. Check them first."
       : "The catalog lists no prerequisites. Check with your department.");
   }
-  return result("open", "Can take", "You can take it." + more);
+  return result("open", "You can take it." + more);
 }
 
 /** A catalog record with the prerequisites of one program. */
 export function forProgram(course, program) {
   const variant = course?.prerequisiteVariants?.[program];
   return Array.isArray(variant?.prerequisites) ? { ...course, prerequisites: variant.prerequisites } : course;
-}
-
-/** What a course list shows beside a course: a failed, withdrawn or dropped course says so before anything else. */
-export function courseMark(code, course, states, credits) {
-  const own = states[code];
-  if (own) return { kind: own.state, label: stateLabel(own) };
-  const { kind, label } = eligibility(code, course, states, credits);
-  return label ? { kind, label } : null;
 }
 
 /** Trimesters from `first` to `last`, both counted. */
@@ -72,7 +72,8 @@ function countTerms(first, last) {
   return count;
 }
 
-const started = (states, code) => ["done", "running"].includes(states[code]?.state);
+/** The course is done or running. */
+export const isStarted = (states, code) => ["done", "running"].includes(states[code]?.state);
 
 /**
  * How many trimesters of the plan a student has reached by `term`: counted from the batch, or, without one and for programs
@@ -83,21 +84,21 @@ export function reachedTrimesters(program, states, batch, term, major = "") {
   if (batch && !program.termName && batch <= term) return Math.min(countTerms(batch, term), plan.length);
   return plan.findLastIndex(items => {
     const codes = items.filter(item => item[0] !== "@");
-    return codes.length > 0 && codes.filter(code => started(states, code)).length * 2 >= codes.length;
+    return codes.length > 0 && codes.filter(code => isStarted(states, code)).length * 2 >= codes.length;
   }) + 1;
 }
 
 /** How many of these courses are done or running. Where a course is taken with its lab, both together count as one. */
-function countStarted(category, codes, states) {
-  if (!category.withLab) return codes.filter(code => started(states, code)).length;
-  return codes.filter((code, index) => index % 2 === 0 && started(states, code) && started(states, codes[index + 1])).length;
+export function countStarted(category, codes, states) {
+  if (!category.withLab) return codes.filter(code => isStarted(states, code)).length;
+  return codes.filter((code, index) => index % 2 === 0 && isStarted(states, code) && isStarted(states, codes[index + 1])).length;
 }
 
 /**
  * What counts toward a category to choose from: { taken, parts: [{ group, needs, taken }] }.
  * A major needs a number of courses from its own groups (parts). Courses from other groups only fill the places left over.
  */
-function choiceProgress(category, states, major) {
+export function choiceProgress(category, states, major) {
   const parts = (category.groups ?? []).filter(group => major && group.major === major).map(group => {
     const needs = group.needs ?? category.majorNeeds ?? 0;
     return { group, needs, taken: Math.min(needs, countStarted(category, group.courses, states)) };
@@ -107,12 +108,14 @@ function choiceProgress(category, states, major) {
   return { taken: own + Math.min(free, countStarted(category, categoryCourses(category), states) - own), parts };
 }
 
+const hasMajorGroups = category => category.groups?.some(group => group.major) ?? false;
+
 /**
- * How far a student is with the electives of a program that has majors: [{ label, taken, needed, part }].
+ * How far a student is with the lists to choose from: [{ label, taken, needed, part }].
  * needed is null when UIU gives no number. part: what the line before must have from the major.
  */
 export function electiveProgress(program, states, major = "") {
-  return program.categories.filter(category => category.groups?.some(group => group.major)).flatMap(category => {
+  return program.categories.filter(category => category.choose || hasMajorGroups(category)).flatMap(category => {
     if (category.choose) {
       const { taken, parts } = choiceProgress(category, states, major);
       // A part that is the whole category would say the same twice.
@@ -128,18 +131,22 @@ export function electiveProgress(program, states, major = "") {
 }
 
 /**
- * The electives of a program that has majors, as lists to choose from: [{ title, own, courses }].
- * With a major its own lists come first (own), one for each category or part. Without one, each major is a list. Groups for everyone come last.
+ * The electives of a program as lists to choose from: [{ category, title, own, courses }].
+ * With a major its own lists come first (own), one for each category or part. Without one, each major is a list. Lists for everyone come last.
  */
 export function electiveLists(program, major = "") {
   const lists = new Map();
-  const add = (title, own, courses) => lists.set(title, { title, own, courses: [...new Set([...(lists.get(title)?.courses ?? []), ...courses])] });
-  const groups = program.categories.filter(category => category.groups?.some(group => group.major))
-    .flatMap(category => shownGroups(category, major).map(group => ({ category, group })));
+  const add = (category, title, own, courses) => lists.set(title, { category: category.name, title, own, courses: [...new Set([...(lists.get(title)?.courses ?? []), ...courses])] });
+  const choices = program.categories.filter(isChoice);
+  const groups = choices.filter(hasMajorGroups).flatMap(category => shownGroups(category, major).map(group => ({ category, group })));
   for (const { category, group } of groups.filter(item => item.group.major)) {
-    add(major ? [category.name, group.name?.toLowerCase()].filter(Boolean).join(", ") : program.majors.items[group.major], !!major, group.courses);
+    add(category, major ? [category.name, group.name?.toLowerCase()].filter(Boolean).join(", ") : program.majors.items[group.major], !!major, group.courses);
   }
-  for (const { group } of groups.filter(item => !item.group.major)) add(group.name, false, group.courses);
+  for (const { category, group } of groups.filter(item => !item.group.major)) add(category, group.name, false, group.courses);
+  for (const category of choices.filter(item => !hasMajorGroups(item))) {
+    if (category.courses) add(category, category.name, false, category.courses);
+    for (const group of category.groups ?? []) add(category, `${category.name}: ${group.name}`, false, group.courses);
+  }
   return [...lists.values()];
 }
 
@@ -159,20 +166,20 @@ export function missingCourses(program, states, count, major = "") {
     const { taken, parts } = choiceProgress(category, states, major);
     // Once every place of the category is due, the courses a major asks for by name are known.
     const named = needed < category.choose ? []
-      : parts.filter(({ group, needs }) => needs === group.courses.length).flatMap(({ group }) => group.courses.filter(code => !started(states, code)));
+      : parts.filter(({ group, needs }) => needs === group.courses.length).flatMap(({ group }) => group.courses.filter(code => !isStarted(states, code)));
     compulsory.push(...named);
     const left = needed - taken - named.length;
     return left > 0 ? [{ category: name, count: left }] : [];
   });
-  return { courses: [...new Set([...items.filter(item => item[0] !== "@" && !started(states, item)), ...compulsory])], picks };
+  return { courses: [...new Set([...items.filter(item => item[0] !== "@" && !isStarted(states, item)), ...compulsory])], picks };
 }
 
 /**
  * Courses to take next, in the order of the plan: not done, running or planned, without an unclear grade, and with no missing prerequisite.
  * offered: the codes in the department's list for that trimester, or null. statusOf(code) gives the eligibility.
  */
-export function suggestedCourses(program, states, { planned = [], offered = null, statusOf, limit = 6, major = "" }) {
-  return [...new Set(majorPlan(program, major).flat())].filter(code => code[0] !== "@" && !started(states, code) && states[code]?.state !== "other" &&
+export function suggestedCourses(program, states, { planned = [], offered = null, statusOf, limit = Infinity, major = "" }) {
+  return [...new Set(majorPlan(program, major).flat())].filter(code => code[0] !== "@" && !isStarted(states, code) && states[code]?.state !== "other" &&
     !planned.includes(code) &&
     (!offered || offered.includes(code)) && ["open", "after", "unknown"].includes(statusOf(code).kind)).slice(0, limit);
 }

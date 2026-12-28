@@ -39,7 +39,7 @@ export function setIcon(svg, name) {
   svg?.querySelector("use")?.setAttribute("href", "#i-" + name);
 }
 
-export const plural = (count, one, many = one + "s") => count + " " + (count === 1 ? one : many);
+export { plural } from "../shared/words.js";
 
 /**
  * Text with the search match wrapped in <mark>. Course codes match without spaces
@@ -65,7 +65,7 @@ export function highlight(text, query, { compact = false } = {}) {
   }
   let cursor = 0;
   for (const [start, end] of ranges) {
-    fragment.append(text.slice(cursor, start), h("mark", { class: "search-match", text: text.slice(start, end) }));
+    fragment.append(text.slice(cursor, start), h("mark", { text: text.slice(start, end) }));
     cursor = end;
   }
   fragment.append(text.slice(cursor));
@@ -80,14 +80,18 @@ export function announce(text) {
   requestAnimationFrame(() => { region.textContent = text; });
 }
 
-/** "3.0 Cr", or the fallback when credits are not listed. */
-export const creditText = (credits, fallback = "Credits unlisted") => credits ? credits.toFixed(1) + " Cr" : fallback;
-
-/** Opens a file dialog. Firefox closes the popup when that happens, so there the view opens in a tab first. view: "import/pdf" */
+/** Opens a file dialog. Firefox closes the popup when that happens, so there the view opens in a tab first. view: "classes-pdf" */
 export function pickFile(input, view) {
   const popup = !document.documentElement.classList.contains("in-tab");
   if (popup && location.protocol === "moz-extension:") chrome.tabs.create({ url: location.pathname + "#" + view });
   else input.click();
+}
+
+/** Takes a file that is dropped on `zone`. */
+export function dropFile(zone, onFile) {
+  for (const type of ["dragenter", "dragover"]) zone.addEventListener(type, event => { event.preventDefault(); zone.classList.add("is-over"); });
+  for (const type of ["dragleave", "drop"]) zone.addEventListener(type, () => zone.classList.remove("is-over"));
+  zone.addEventListener("drop", event => { event.preventDefault(); onFile(event.dataTransfer.files[0]); });
 }
 
 /** Moves focus between sibling options with the arrow keys (radio groups, tabs, filters). */

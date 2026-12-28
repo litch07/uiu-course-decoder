@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { cleanPlan, mergeTaken } from "../src/shared/course-plan.js";
+import { cleanRecords } from "../src/shared/course-records.js";
+import { cleanExams } from "../src/shared/exam-records.js";
+import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
+import { mergeRoutine } from "../src/shared/routine-import.js";
+import { classesReview, planReview, resultsReview } from "../src/shared/save-review.js";
+import { testService } from "./helpers.js";
+
+const at = (day, start, end, room = "") => ({ day, start, end, room });
+const catalog = {
+  "CSE 1111": { name: "One", credits: 3, examDay: "Day 4", examSlot: "T2" }, "CSE 1112": { name: "Two", credits: 1, examDay: "In-Class" },
+  "CSE 2213": { name: "Three", credits: 3, examDay: "Day 4", examSlot: "T2" }
+};
+const none = cleanExams(null);
+const exams = cleanExams({ exams: [{ code: "CSE 1112", kind: "final", date: "2027-01-25", start: 540, end: 660, room: "402" }] });
+const saved = cleanRecords({ term: "263", importedAt: 1, order: ["CSE 1111", "CSE 1112"],
+  courses: { "CSE 1111": { section: "A", meetings: [at("Sat", 510, 590, "305")] }, "CSE 1112": { section: "A", meetings: [at("Tue", 510, 590, "306")] } } });
+const course = (code, section, ...meetings) => ({ code, title: "", section, group: "", credits: null, meetings });
+const titles = review => review.groups.map(({ title, rows }) => [title, rows.map(({ code }) => code).join()]);
+const texts = review => review.notes.map(({ text }) => text).join(" ");
+
+const review = (routine, { removeMissing = false, before = saved, kept = exams } = {}) =>
+  classesReview({ result: mergeRoutine(before, routine, { source: "pdf", removeMissing }), saved: before, catalog, exams: kept, removeMissing }, "2026-12-24");
+
+test("the first classes are one open list without a choice", () => {
+  const first = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590, "305"))] }, { before: cleanRecords(null), kept: none });
+  assert.deepEqual([titles(first), first.choice, first.summary, first.notes], [[["Your classes", "CSE 1111"]], null, "1 course found", []]);
+  assert.deepEqual(first.groups[0].rows[0].lines, ["Sat, 8:30 AM to 9:50 AM, Room 305"]);
+});
+
+test("the classes review says what changes, and nothing leaves without the tick", () => {
+  const routine = { term: "263", courses: [course("CSE 1111", "B", at("Sun", 600, 680)), course("CSE 2213", "C", at("Sun", 630, 710, "401")), course("XYZ 9999", "A")] };
+  const result = review(routine);
+  assert.deepEqual(titles(result), [["New", "CSE 2213,XYZ 9999"], ["Changed", "CSE 1111"], ["Not in this routine", "CSE 1112"]]);
+  assert.equal(result.groups[1].rows[0].lines.at(-1), "Before: Section A; Sat, 8:30 AM to 9:50 AM, Room 305");
+  for (const part of [/No class time was found for XYZ 9999/, /CSE 1111 and CSE 2213 overlap on Sun\./, /old room is not kept: 305/, /XYZ 9999 is not in the course catalog/]) assert.match(texts(result), part);
+  assert.deepEqual([result.choice, result.groups[2].rows[0].state], [{ text: "Remove what is not in this routine: CSE 1112", on: false }, "Stays"]);
+  const removing = review(routine, { removeMissing: true }).groups[2].rows[0];
+  assert.equal(removing.state, "Removed");
+  assert.match(removing.lines[0], /saved exam is removed too/);
+});
+
+test("another trimester replaces the classes, and exams ahead stay", () => {
+  const next = review({ term: "271", courses: [course("CSE 2213", "C", at("Sun", 630, 710, "401"))] });
+  assert.match(texts(next), /replaces your Fall 2026 classes with Spring 2027.*saved exams of CSE 1112 stay/);
+  assert.equal(next.choice, null);
+});
+
+test("a routine without changes says so", () => {
+  const same = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590, "305")), course("CSE 1112", "A", at("Tue", 510, 590, "306"))] });
+  assert.match(texts(same), /^Nothing changed/);
+  assert.deepEqual(same.groups.map(({ title, closed }) => [title, closed]), [["No change", true]]);
+});
+
+test("the plan review names courses not taken in UCAM and exam clashes", () => {
+  const plan = cleanPlan({ term: "271", order: ["CSE 1111", "CSE 1112"], courses: {} });
+  const show = removeMissing => planReview({ result: mergeTaken(plan, { term: "271", courses: [{ code: "CSE 1111" }, { code: "CSE 2213" }] }, { removeMissing }), saved: plan, catalog, removeMissing });
+  const kept = show(false);
+  assert.deepEqual(titles(kept), [["New", "CSE 2213"], ["Not taken in UCAM", "CSE 1112"], ["Already in your plan", "CSE 1111"]]);
+  assert.match(kept.summary, /^Spring 2027, 3 courses, 7 credits/);
+  assert.match(texts(kept), /CSE 1111 and CSE 2213 have the same exam slot: Day 4, Slot T2/);
+  assert.match(show(true).summary, /^Spring 2027, 2 courses, 6 credits/);
+});
+
+test("the results review warns before results are lost", () => {
+  const states = (...attempts) => courseStates(cleanAcademicRecord({ attempts: attempts.map(([term, code, grade]) => ({ term, code, title: "", credits: 3, grade, status: "" })) }), catalog);
+  const before = states(["251", "CSE 1111", "F"], ["251", "CSE 1112", "A"]);
+  const first = resultsReview({ states: before, saved: {}, catalog });
+  assert.deepEqual(titles(first), [["Failed", "CSE 1111"], ["Done", "CSE 1112"]]);
+  const next = resultsReview({ states: states(["251", "CSE 1111", "F"], ["252", "CSE 1111", "B"]), saved: before, catalog, profile: { text: "Set", on: true } });
+  assert.deepEqual(titles(next), [["New or changed", "CSE 1111"], ["Not in these results", "CSE 1112"]]);
+  assert.match(texts(next), /CSE 1112 is not in these results\. Saving removes it/);
+  assert.deepEqual(next.choice, { text: "Set", on: true });
+  assert.match(texts(resultsReview({ states: before, saved: before, catalog })), /^Nothing changed/);
+});
+
+test("a course that leaves with a routine takes its saved exam along, and Undo brings both back", async () => {
+  const routine = { term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590, "305"))] };
+  const { send, state } = testService({ courseRecords: saved, examRecords: exams });
+  await send({ type: "IMPORT_ROUTINE", routine, source: "pdf", removeMissing: false });
+  assert.deepEqual([state.courseRecords.order.length, state.examRecords.exams.length], [2, 1]);
+  const { undo } = await send({ type: "IMPORT_ROUTINE", routine, source: "pdf", removeMissing: true });
+  assert.deepEqual([state.courseRecords.order, state.examRecords.exams], [["CSE 1111"], []]);
+  await send({ type: "UNDO_SAVE", id: undo });
+  assert.deepEqual([state.courseRecords.order.length, state.examRecords.exams[0].code], [2, "CSE 1112"]);
+});
+
+test("a new trimester keeps the saved exams", async () => {
+  const { send, state } = testService({ courseRecords: saved, examRecords: exams });
+  await send({ type: "IMPORT_ROUTINE", routine: { term: "271", courses: [course("CSE 2213", "C")] }, source: "pdf", removeMissing: true });
+  assert.deepEqual([state.courseRecords.term, state.examRecords.exams.length], ["271", 1]);
+});

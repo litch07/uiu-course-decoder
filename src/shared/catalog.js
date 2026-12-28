@@ -308,9 +308,9 @@ export function describeChanges(before, after) {
   const next = normalizeCourse(after);
   const changes = [];
   const add = (field, oldVal, newVal) => { if (oldVal !== newVal) changes.push({ field, oldVal, newVal }); };
-  add("Course title", old.name, next.name);
+  add("Course name", old.name, next.name);
   add("Credits", String(old.credits ?? "Not listed"), String(next.credits ?? "Not listed"));
-  add("Exam routine", routineText(old), routineText(next));
+  add("Usual exam", routineText(old), routineText(next));
   add("Prerequisites", prerequisiteText(old.prerequisites), prerequisiteText(next.prerequisites));
   add("Prerequisite note", old.prerequisiteNote || "None", next.prerequisiteNote || "None");
   const variants = value => new Map(JSON.parse(variantSignature(value)).map(([name, codes, source]) =>
@@ -408,8 +408,6 @@ export function parseJson(text) {
 
 /** "custom" (added here), "edited" (catalog course changed here) or "catalog". */
 export const courseOrigin = (code, { shared, user }) => !Object.hasOwn(user, code) ? "catalog" : Object.hasOwn(shared, code) ? "edited" : "custom";
-
-export const ORIGIN_LABELS = { custom: "Custom", edited: "Edited", catalog: "Catalog" };
 
 /** Reads data/aliases.json: old three-digit codes and the codes that replaced them. */
 export const cleanAliases = value => Object.fromEntries(Object.entries(value?.codes ?? {})

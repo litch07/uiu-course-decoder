@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readCalendarText, revisionDate } from "../scripts/calendar-text.js";
 import {
-  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, dayInfo, dayNote, eventDates, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
+  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, datesAhead, dayInfo, dayNote, eventDates, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
 } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { pageClass } from "../src/shared/page-class.js";
-import { classClashes, classesOn, nextClass, nextClassLabel, weekOf, withLanes } from "../src/shared/timetable.js";
+import { classClashes, classesOn, nextClass, nextClassTime, placeLabel, weekOf, withLanes } from "../src/shared/timetable.js";
 import { fallCalendar, fixture, testService } from "./helpers.js";
 
 const fall = fallCalendar();
@@ -74,13 +74,16 @@ test("calendar: exam weeks, suspended days and days outside the trimester have n
 });
 
 test("timetable: the next class skips holidays and exams, and says when it is online", () => {
-  const label = (month, day, hour) => nextClassLabel(nextClass(courses, new Date(2026, month - 1, day, hour), fall));
+  const label = (month, day, hour) => {
+    const next = nextClass(courses, new Date(2026, month - 1, day, hour), fall);
+    return [nextClassTime(next), placeLabel(next)].filter(Boolean).join(" · ");
+  };
   assert.equal(label(12, 15, 20), "Thu, 8:30 AM · Online");
   assert.equal(label(12, 30, 20), "Tomorrow, 1:51 PM · Online");
   assert.equal(label(12, 4, 9), "Sun, 13 Dec, 8:30 AM · Room 501", "the first class after the mid-terms");
   assert.equal(nextClass(courses, new Date(2027, 1, 3), fall), null);
   const page = pageClass(courses["CSE 3711"], "", new Date(2026, 11, 30, 20), fall);
-  assert.equal(page.chip, "E · Online");
+  assert.deepEqual(page.next, { when: "Tomorrow, 1:51 PM", room: "", online: true });
 });
 
 test("timetable: weeks, overlapping classes and their columns", () => {
@@ -111,6 +114,7 @@ test("calendar: picks the student's trimester, lists what is ahead and finds cha
   assert.equal(pickCalendar({ 263: fall }, "", "", "2027-02-05"), fall, "over until the next trimester begins");
   assert.equal(pickCalendar({ 263: fall }, "", "", "2027-02-09"), null);
   assert.deepEqual(upcomingEvents(fall, "2027-01-31").map(event => event.kind), ["final", "grades", "next-term"]);
+  assert.deepEqual(datesAhead(fall, "2027-01-31").map(event => event.kind), ["final", "next-term"]);
   assert.equal(eventDates(fall.events.find(event => event.kind === "midterm")), "Sat, 5 Dec – Sat, 12 Dec");
 
   const moved = { ...fall, events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };

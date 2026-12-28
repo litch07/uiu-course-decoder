@@ -1,11 +1,9 @@
 // Adding and removing courses in the two lists: this trimester's courses and the plan for the next one.
-import { normalizeCourse } from "../../shared/catalog.js";
 import { addToPlan, removeFromPlan } from "../../shared/course-plan.js";
-import { recordLabel } from "../../shared/course-records.js";
-import { examLabel as savedExamLabel, examOf, withoutExams } from "../../shared/exam-records.js";
-import { courseLabel, examLabel, examOverlap, slotText } from "../../shared/plan.js";
+import { examOf, withoutExams } from "../../shared/exam-records.js";
+import { courseLabel, examLabel, examOverlap, sameDayText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
-import { plural } from "../dom.js";
+import { joined, plural } from "../../shared/words.js";
 import { courseName, save, send, state } from "../store.js";
 import { confirm } from "./dialogs.js";
 import { showToast } from "./toast.js";
@@ -19,7 +17,7 @@ export const LISTS = {
     remove: async codes => (await send({ type: MESSAGES.removeRecords, codes })).removed
   },
   draft: {
-    title: "your plan",
+    title: "My plan",
     codes: () => state.draft,
     add: entries => save({ [KEYS.draftCourses]: addToPlan(state.plan, entries) }),
     remove: async codes => {
@@ -38,79 +36,62 @@ async function update(change) {
   finally { pending = false; }
 }
 
-/** Adds a course, asking first when its exam is on the same day as another one in the list. */
+/** Adds a course. One in the same usual exam slot asks first; one on the same day only says so afterwards. */
 export async function requestAdd(code, list = "mine") {
-  const { codes, add, title } = LISTS[list];
+  const { codes, add, remove, title } = LISTS[list];
   if (pending || !state.catalog[code] || codes().includes(code)) return;
   const overlap = examOverlap(code, codes(), state.catalog);
-  if (overlap) {
-    const { day, slot, others, conflicts } = overlap;
-    const label = courseLabel(code, state.catalog);
-    const ordered = [...conflicts, ...others.filter(other => !conflicts.includes(other))];
+  if (overlap?.conflicts.length) {
+    const { day, slot, conflicts } = overlap;
     const ok = await confirm({
-      title: conflicts.length ? `Exam clash on ${day}` : `${others.length + 1} exams on ${day}`,
-      desc: slot ? `${label} has its exam on ${examLabel(day, slot)}.` : `The catalog lists ${day} for ${label} without a slot.`,
+      title: `Same exam slot as ${joined(conflicts)}`,
+      desc: `The usual exam of ${courseLabel(code, state.catalog)} is on ${examLabel(day, slot)}.`,
       confirmLabel: "Add anyway",
-      exams: ordered.map(other => {
-        const clash = conflicts.includes(other);
-        return { name: courseLabel(other, state.catalog), clash,
-          detail: slotText(normalizeCourse(state.catalog[other]).examSlot) + (clash ? " · Same slot" : "") };
-      })
+      exams: conflicts.map(other => ({ name: other, detail: courseName(other), clash: false }))
     });
     if (!ok) return;
   }
   try {
     await update(() => add([{ code }]));
-    showToast(`Added ${code} to ${title}`, "success");
+    showToast([`Added ${code} to ${title}.`, !overlap?.conflicts.length && sameDayText(overlap)].filter(Boolean).join(" "), "success", {
+      label: "Undo",
+      run: () => update(() => remove([code])).catch(() => showToast("Could not undo. Try again.", "error"))
+    });
   } catch {
-    showToast(`Could not update ${title}. Try again.`, "error");
+    showToast(`Could not change ${title}. Try again.`, "error");
   }
 }
 
-/** What the student should know before a course leaves This trimester: its class details and saved exams go too. */
-function removalWarning(targets, details, exams) {
-  if (targets.length > 1) {
-    const parts = [details.length && "class details of " + plural(details.length, "course"), exams.length && plural(exams.length, "saved exam")];
-    const text = parts.filter(Boolean).join(" and ");
-    return text && text[0].toUpperCase() + text.slice(1) + " are removed too.";
-  }
-  return [details.length && `Its class details (${details[0]}) are removed too.`,
-    exams.length && `It has a saved exam, which is removed too: ${savedExamLabel(exams[0])}.`].filter(Boolean).join(" ");
-}
-
-/** Removes one course (or all, when code is empty), with Undo. Asks first when saved class details or an exam would go too. */
+/** Removes one course at once, or all of them after a question, when code is empty. Class details and saved exams go too, and Undo brings them back. */
 export async function requestRemove(code = "", list = "mine") {
   const { codes, add, remove, title } = LISTS[list];
   if (pending || !codes().length || (code && !codes().includes(code))) return;
   const targets = code ? [code] : codes();
-  const details = list === "mine" ? targets.map(item => recordLabel(state.records.courses[item])).filter(Boolean) : [];
-  const exams = list === "mine" ? targets.map(item => examOf(state.exams, item)).filter(Boolean) : [];
-  if (!code || details.length || exams.length) {
-    const ok = await confirm({
-      title: code ? `Remove ${code} from ${title}?` : `Remove all courses from ${title}?`,
-      desc: code ? `This removes ${courseName(code) || "this course"} from ${title}.` : `This removes ${plural(targets.length, "course")} from ${title}.`,
-      warning: removalWarning(targets, details, exams),
-      confirmLabel: code ? "Remove course" : "Remove all", tone: "danger"
-    });
-    if (!ok) return;
-  }
-  let removed;
   const examsBefore = state.exams;
+  const exams = list === "mine" ? targets.map(item => examOf(examsBefore, item)).filter(Boolean) : [];
+  if (!code && !(await confirm({
+    title: `Remove all courses from ${title}?`,
+    desc: `This removes ${plural(targets.length, "course")}` + (list === "mine" ? " with their class times and rooms." : "."),
+    warning: exams.length ? `${plural(exams.length, "saved exam")} ${exams.length === 1 ? "is" : "are"} removed too.` : "",
+    confirmLabel: "Remove all", tone: "danger"
+  }))) return;
+  let removed;
   try {
     removed = await update(() => remove(targets));
     if (exams.length) await save({ [KEYS.examRecords]: withoutExams(examsBefore, targets) });
   } catch {
-    showToast(`Could not update ${title}. Try again.`, "error");
+    showToast(`Could not change ${title}. Try again.`, "error");
     return;
   }
-  showToast(code ? `Removed ${code} from ${title}` : `Removed all courses from ${title}`, "info", {
+  const what = code ? `Removed ${code}${exams.length ? " and its saved exam" : ""}` : `Removed all courses${exams.length ? " and their saved exams" : ""}`;
+  showToast(`${what} from ${title}.`, "info", {
     label: "Undo",
     run: async () => {
       try {
         await update(() => add(removed));
         if (exams.length) await save({ [KEYS.examRecords]: examsBefore });
-        showToast(code ? `${code} is back in ${title}` : `Your courses are back in ${title}`, "success");
-      } catch { showToast("Could not restore. Try again.", "error"); }
+        showToast(code ? `${code} is back in ${title}.` : `Your courses are back in ${title}.`, "success");
+      } catch { showToast("Could not undo. Try again.", "error"); }
     }
   });
 }

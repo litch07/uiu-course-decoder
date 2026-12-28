@@ -1,4 +1,4 @@
-// Backup and restore in Settings.
+// The page Backup and restore.
 import { backupSummary, makeBackup, MAX_BACKUP, readBackup } from "../../shared/backup.js";
 import { downloadFile } from "../../shared/download.js";
 import { hasRecord } from "../../shared/record.js";
@@ -7,6 +7,7 @@ import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { dateStamp, formatDate } from "../../shared/time.js";
 import { $, h, pickFile } from "../dom.js";
 import { send, state } from "../store.js";
+import { fillList } from "./beside.js";
 import { showToast } from "./toast.js";
 
 let chosen = null; // { createdAt, data } while the review is open
@@ -17,19 +18,26 @@ function fail(text) {
   $("#backupMsg").hidden = !text;
 }
 
-export function renderBackup() {
+function renderBackup() {
   $("#backupRecordRow").hidden = !hasRecord(state.record);
   $("#backupReview").hidden = !chosen;
+  showContents();
   if (!chosen) return;
   $("#backupReviewTitle").textContent = chosen.createdAt ? "Backup from " + formatDate(dateStamp(new Date(chosen.createdAt))) : "Backup";
   $("#backupReviewList").replaceChildren(...backupSummary(chosen.data).map(text => h("li", { text })));
 }
 
 const everything = () => chrome.storage.local.get(null);
+const wantsRecord = () => $("#backupRecord").checked && hasRecord(state.record);
+
+async function showContents() {
+  const { data } = makeBackup(await everything(), { withRecord: wantsRecord() });
+  fillList($("#backupContents"), "What goes into the file", "", backupSummary(data).map(title => ({ title })));
+}
 
 async function saveBackup() {
   fail("");
-  const withRecord = $("#backupRecord").checked && hasRecord(state.record);
+  const withRecord = wantsRecord();
   const name = `uiu-course-decoder-backup-${dateStamp()}.json`;
   downloadFile(name, JSON.stringify(makeBackup(await everything(), { withRecord }), null, 2), "application/json;charset=utf-8");
   showToast("Download started: " + name, "success");
@@ -82,14 +90,20 @@ async function restore() {
   } catch (error) { fail(error.message); } finally { restoring = false; }
 }
 
-export function closeBackup() {
+function closeBackup() {
   chosen = null;
   fail("");
 }
 
+export const backup = {
+  enter() { closeBackup(); renderBackup(); },
+  refresh: renderBackup
+};
+
 export function setupBackup() {
   $("#backupSaveBtn").addEventListener("click", saveBackup);
-  $("#backupOpenBtn").addEventListener("click", () => pickFile($("#backupFile"), "settings/backup"));
+  $("#backupRecord").addEventListener("change", showContents);
+  $("#backupOpenBtn").addEventListener("click", () => pickFile($("#backupFile"), "backup"));
   $("#backupFile").addEventListener("change", readFile);
   $("#backupCancelBtn").addEventListener("click", () => { closeBackup(); renderBackup(); });
   $("#backupRestoreBtn").addEventListener("click", restore);

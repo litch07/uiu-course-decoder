@@ -21,12 +21,12 @@ test("a backup holds what the student saved, and the results only when asked", (
   for (const key of ["courses", "academicCalendars", "pendingImport", "dataFeed", "academicRecord", "examRecords"]) assert.equal(key in data, false, key);
   assert.deepEqual(data.courseRecords.order, ["CSE 1115"]);
   assert.equal(readBackup(text({ withRecord: true })).data.academicRecord.attempts.length, 1);
-  assert.deepEqual(backupSummary(data), ["1 course in My courses", "1 course in Plan next", "2 courses you added or edited", "Settings"]);
+  assert.deepEqual(backupSummary(data), ["1 course in My courses", "1 course in My plan", "2 courses you added or edited", "Settings"]);
 });
 
 test("every key that holds something of the student is in the backup or left out on purpose", () => {
   const leftOut = ["courses", "catalogDiagnostics", "remoteCourses", "dataFeed", "catalogBackup", "programData", "academicCalendars", "updateNotice",
-    "pendingImport", "welcomeDismissed", "migratedFrom"];
+    "pendingImport", "welcomeDismissed", "accessDismissed", "closedLines", "migratedFrom"];
   assert.deepEqual(Object.keys(KEYS).filter(name => !BACKUP_KEYS.includes(KEYS[name])).sort(), leftOut.sort());
 });
 

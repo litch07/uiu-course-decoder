@@ -41,9 +41,13 @@ function fineAfter({ note = "" }) {
   return amount ? ", then a fine of Tk " + amount : "";
 }
 
-const deadlineLines = (calendar, today) => (calendar?.events ?? []).filter(({ kind }) => kind === "deadline")
-  .map(event => ({ ...event, days: daysBetween(today, event.from) })).filter(({ days }) => days >= 0 && days <= CLOSE)
-  .map(event => ({ kind: "deadline", text: `${event.title.replace(/\.$/, "")}: ${dayName(event.from, event.days)}${fineAfter(event)}` }));
+/** The deadlines of today and the next days, three unless given: [{ title, from, days, fine }]. */
+export const closeDeadlines = (calendar, today, within = CLOSE) => (calendar?.events ?? []).filter(({ kind }) => kind === "deadline")
+  .map(event => ({ title: event.title.replace(/\.$/, ""), from: event.from, days: daysBetween(today, event.from), fine: fineAfter(event) }))
+  .filter(({ days }) => days >= 0 && days <= within);
+
+const deadlineLines = (calendar, today) => closeDeadlines(calendar, today)
+  .map(({ title, from, days, fine }) => ({ kind: "deadline", text: `${title}: ${dayName(from, days)}${fine}` }));
 
 /**
  * { date, lines: [{ kind, text }], quiet }, or null when there is nothing to say.

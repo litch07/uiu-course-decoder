@@ -35,6 +35,8 @@ function configureInstallLink() {
     || /\b(?:Android|iPhone|iPad|iPod|Mobile|Tablet)\b/i.test(userAgent);
   if (mobile) {
     document.getElementById("mobile-install-note").hidden = false;
+    link.href = "guide/start.html#phone";
+    link.textContent = "What works on a phone";
     return;
   }
 
@@ -81,10 +83,11 @@ function configureSectionNavigation() {
   const links = [...document.querySelectorAll("[data-scroll-nav] a[href^='#']")]
     .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
     .filter(item => item.section);
-  if (!links.length) return;
-
   const topicMenu = document.querySelector(".manual-menu");
+  if (!links.length && !topicMenu) return;
+
   const topicLabel = topicMenu?.querySelector(".manual-current-topic");
+  const pageName = topicLabel?.textContent;
   let active;
   let frame = 0;
 
@@ -100,7 +103,7 @@ function configureSectionNavigation() {
     active?.link.removeAttribute("aria-current");
     active = current;
     active?.link.setAttribute("aria-current", "location");
-    if (topicLabel) topicLabel.textContent = active?.link.textContent.trim() ?? "";
+    if (topicLabel) topicLabel.textContent = active?.link.textContent.trim() ?? pageName;
   }
 
   function schedule() {
@@ -190,11 +193,11 @@ document.addEventListener("DOMContentLoaded", () => {
   configureModeTabs();
 
   const themeButton = document.getElementById("theme-toggle");
-  const themeImages = [...document.querySelectorAll("[data-dark-src]")].map(image => ({
-    image,
-    lightSrc: image.getAttribute("src"),
-    link: image.closest("[data-image-link]"),
-  }));
+  // A <source> holds the picture for a phone, in srcset.
+  const themeImages = [...document.querySelectorAll("[data-dark-src]")].map(image => {
+    const key = image.localName === "source" ? "srcset" : "src";
+    return { image, key, lightSrc: image.getAttribute(key) };
+  });
 
   function showTheme(theme) {
     const dark = theme === "dark";
@@ -202,10 +205,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const action = dark ? "Switch to light mode" : "Switch to dark mode";
     themeButton.setAttribute("aria-label", action);
     themeButton.title = action;
-    for (const { image, lightSrc, link } of themeImages) {
-      const src = dark ? image.dataset.darkSrc : lightSrc;
-      image.src = src;
-      if (link) link.href = src;
+    for (const { image, key, lightSrc } of themeImages) {
+      image[key] = dark ? image.dataset.darkSrc : lightSrc;
     }
   }
 

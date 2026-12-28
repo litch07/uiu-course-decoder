@@ -76,15 +76,15 @@ test("reminder: once a day, at the chosen time, never late for a past day", () =
   assert.equal(changedReminder({ ...reminder, shownOn: "2026-12-14" }, new Date(2026, 11, 14, 19, 0)).shownOn, "");
 });
 
-test("pages: a saved exam is shown as an exam room, only for the student's section", () => {
+test("pages: a saved exam is shown until its day is over, only for the student's section", () => {
   const now = new Date(2026, 11, 8, 10, 0);
   const exam = exams.exams[0];
   assert.equal(pageClass(undefined, "", now, calendar, exam), null); // its day is over
   const early = new Date(2026, 11, 1, 10, 0);
-  assert.equal(pageClass(undefined, "", early, calendar, exam).exam, "Sat, 5 Dec, 2:30 – 4:30 PM · Exam room 403");
+  assert.equal(pageClass(undefined, "", early, calendar, exam).exam, exam);
   assert.deepEqual(pageClass(undefined, "B", early, calendar, exam),
-    { section: "B", yourSection: "A", classes: [], next: "", soon: false, chip: "", exam: "" });
-  assert.equal(pageClass(courses["CSE 3711"], "E", early, calendar, exams.exams[1]).exam, "Wed, 9 Dec, 9:00 – 11:00 AM · Exam room by student ID");
+    { section: "B", yourSection: "A", classes: [], next: null, exam: null });
+  assert.equal(pageClass(courses["CSE 3711"], "E", early, calendar, exams.exams[1]).exam, exams.exams[1]);
 });
 
 test("pages: a project course from the registration PDF is not taken for another section", () => {

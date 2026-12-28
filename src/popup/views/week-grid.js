@@ -1,0 +1,48 @@
+// The whole week side by side. It takes the place of the days and the day card in a wide browser tab.
+import { dayText, itemsOn, placeText } from "../../shared/day.js";
+import { dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from "../../shared/time.js";
+import { withLanes } from "../../shared/timetable.js";
+import { $, h } from "../dom.js";
+
+const PIXELS_PER_MINUTE = 1.05;
+/** A week without any class or exam. */
+const USUAL_DAY = { start: 510, end: 990 };
+
+function block(item, from, { open, nameOf, codeOf }) {
+  const { start, end, lane, lanes, exam } = item;
+  const element = h("button", { type: "button", class: "grid-class" + (lanes > 1 ? " is-clash" : "") + (exam ? " is-exam" : ""), title: nameOf(item), onclick: () => open(item) },
+    h("strong", { text: (exam ? "Exam: " : "") + codeOf(item) }), h("span", { text: placeText(item) }),
+    h("span", { text: formatTimeRange(start, end) }), h("span", { class: "grid-name", text: nameOf(item) }));
+  element.style.top = (start - from) * PIXELS_PER_MINUTE + "px";
+  element.style.height = (end - start) * PIXELS_PER_MINUTE - 2 + "px";
+  element.style.left = (lane / lanes) * 100 + "%";
+  element.style.width = 100 / lanes + "%";
+  return element;
+}
+
+/** item functions: { open, nameOf, codeOf } */
+export function renderGrid(data, dates, item) {
+  const columns = dates.map(date => ({ date, note: dayText(data, date), items: withLanes(itemsOn(data, date)) }))
+    .filter(({ date, items, note }) => weekdayOf(date) !== "Fri" || items.length || !/^No (classes|exams)$/.test(note));
+  // The hours stay the same from week to week.
+  const times = Object.values(data.courses).flatMap(record => record.meetings).filter(meeting => meeting.start !== null)
+    .concat(columns.flatMap(({ items }) => items.filter(({ exam }) => exam)));
+  if (!times.length) times.push(USUAL_DAY);
+  const from = Math.floor(Math.min(...times.map(({ start }) => start)) / 60) * 60;
+  const until = Math.ceil(Math.max(...times.map(({ end }) => end)) / 60) * 60;
+  const height = (until - from) * PIXELS_PER_MINUTE + "px";
+  const hours = h("div", { class: "grid-hours", "aria-hidden": "true" });
+  hours.style.height = height;
+  for (let time = from; time < until; time += 60) {
+    const label = h("span", { text: formatTime(time).replace(":00", "") });
+    label.style.top = (time - from) * PIXELS_PER_MINUTE + "px";
+    hours.append(label);
+  }
+  $("#weekGrid").replaceChildren(h("div", { class: "grid-column" }, h("div", { class: "grid-head" }), hours), ...columns.map(({ date, note, items }) => {
+    const track = h("div", { class: "grid-track" }, items.map(entry => block(entry, from, item)));
+    track.style.height = height;
+    track.style.backgroundSize = "100% " + 60 * PIXELS_PER_MINUTE + "px";
+    return h("section", { class: "grid-column" + (date === dateStamp() ? " is-today" : ""), "aria-label": formatDate(date) },
+      h("div", { class: "grid-head" }, h("strong", { text: formatDate(date) }), h("span", { text: note })), track);
+  }));
+}

@@ -5,7 +5,7 @@
 // event: { from, to?, kind, title, note?, runs?, online?, tentative? }  dates are "2026-12-21"; `to` is for more than one day
 import { calendarAudience } from "./programs.js";
 import { isTerm, shiftTerm, termName, usualDates } from "./term.js";
-import { addDays, dateStamp, formatDate, WEEKDAYS, weekdayOf } from "./time.js";
+import { addDays, dateStamp, formatDate, shortDate, WEEKDAYS, weekdayOf } from "./time.js";
 
 export const CALENDAR_SCHEMA = 1;
 export const CALENDAR_FILE = /^data\/calendar\/(\d{2}[123])-(ug|grad)\.json$/;
@@ -13,7 +13,8 @@ export const EVENT_KINDS = ["registration", "classes-begin", "makeup", "holiday"
   "next-term", "other"];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_NAMES = { Sat: "Saturday", Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
+/** "Sat" -> "Saturday" */
+export const DAY_NAMES = { Sat: "Saturday", Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
 const isDate = value => typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
 
 function checkEvent({ from, to, kind, title, note, runs, online, tentative } = {}) {
@@ -117,11 +118,14 @@ export function dayNote({ kind, title, runs, online, tentative }) {
 /** Events that are running or still to come, soonest first. */
 export const upcomingEvents = (calendar, today = dateStamp()) => (calendar?.events ?? []).filter(event => lastDay(event) >= today);
 
+/** What is ahead for a student: without the day teachers hand in grades. */
+export const datesAhead = (calendar, today = dateStamp()) => upcomingEvents(calendar, today).filter(({ kind }) => kind !== "grades");
+
 /** "Wed, 16 Dec" or "Sat, 5 Dec – Sat, 12 Dec" */
 export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + formatDate(to) : formatDate(from);
 
 /** "24 Oct 2026" */
-const fullDate = stamp => `${formatDate(stamp).split(", ")[1]} ${stamp.slice(0, 4)}`;
+const fullDate = stamp => `${shortDate(stamp)} ${stamp.slice(0, 4)}`;
 
 /** Why UIU's calendar of the student's trimester is not here, or "" when it is. */
 export function calendarMissing(calendar, program = "", today = dateStamp()) {

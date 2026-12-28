@@ -41,7 +41,9 @@ def main():
                 "id": "uiu-course-decoder@ssadidahmed01",
                 "strict_min_version": "142.0",
                 "data_collection_permissions": {"required": ["none"]},
-            }
+            },
+            # With this line, addons.mozilla.org offers the extension for Firefox on Android too. 142 is the first version there that knows the line above.
+            "gecko_android": {"strict_min_version": "142.0"},
         },
     }
     output = ROOT / "dist"

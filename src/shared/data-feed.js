@@ -1,10 +1,11 @@
 // The public data files on GitHub: data/meta.json lists them with their checksums.
-// Also decides which changes matter to the student and what the Home banner says.
+// Also decides which changes matter to the student and what the message on Classes says.
 import { cleanNews, mergeNews, newsText } from "./academic-calendar.js";
 import { normalizeCourse, prerequisiteCodes } from "./catalog.js";
 import { guessProgram } from "./programs.js";
 import { isTerm } from "./term.js";
 import { dateStamp } from "./time.js";
+import { joined } from "./words.js";
 
 export const META_FILE = "data/meta.json";
 export const CATALOG_FILE = "courses.json";
@@ -73,7 +74,7 @@ export const cleanFeed = value => ({
 });
 
 /**
- * Stored messages for the Home banner:
+ * Stored messages for the Classes page:
  * update { changed, mine: [{ code, fields }], calendar: [news, see calendarNews], seen } and announcement { id, text, until, seen, dismissed }.
  */
 export function cleanNotice(value) {
@@ -140,46 +141,40 @@ export function setAnnouncement(notice, announcement) {
   return { ...notice, announcement: { ...announcement, seen: known.seen, dismissed: known.dismissed } };
 }
 
-const joinWords = words => words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words.at(-1);
 
 function mineText(mine) {
   if (mine.length === 1) {
     const [{ code, fields }] = mine;
     if (fields.includes(REPLACED)) return `${code}: your own prerequisites would now lead back to the course itself, so the shared ones are used.`;
-    return fields.includes("removed") ? code + " was removed from the catalog." : `${code}: ${joinWords(fields)} changed.`;
+    return fields.includes("removed") ? code + " was removed from the catalog." : `${code}: ${joined(fields)} changed.`;
   }
   const shown = mine.slice(0, 3).map(item => item.code);
   const rest = mine.length - shown.length;
-  return `${mine.length} of your courses changed: ${joinWords(rest ? [...shown, rest + " more"] : shown)}.`;
+  return `${mine.length} of your courses changed: ${joined(rest ? [...shown, rest + " more"] : shown)}.`;
 }
 
 /**
- * What the Home banner shows, or null: changes to the student's courses and calendar, then an announcement, then other updates.
- * kind is "mine", "calendar", "announcement" or "general"; `unseen` lights the dot on the toolbar icon.
+ * The message on the Classes page, or null: the calendar, then the student's own courses, then an announcement.
+ * What else an update changed is listed under Course data. `unseen` lights the dot on the toolbar icon.
  */
 export function banner(notice, today = dateStamp()) {
   const { update, announcement } = notice;
-  if (update?.mine.length) {
-    return { kind: "mine", unseen: !update.seen,
-      text: [mineText(update.mine), update.calendar.length && newsText(update.calendar)].filter(Boolean).join(" ") };
-  }
   if (update?.calendar.length) return { kind: "calendar", text: newsText(update.calendar), unseen: !update.seen };
+  if (update?.mine.length) return { kind: "mine", text: mineText(update.mine), unseen: !update.seen };
   if (announcement && !announcement.dismissed && today <= announcement.until) {
     return { kind: "announcement", text: announcement.text, unseen: !announcement.seen };
-  }
-  if (update?.changed) {
-    return { kind: "general", unseen: !update.seen,
-      text: `Course catalog updated: ${update.changed} ${update.changed === 1 ? "course" : "courses"} changed.` };
   }
   return null;
 }
 
-/** The notice after the shown banner was seen ("seen") or closed ("dismiss"). */
+/** The notice after the shown message was seen ("seen") or closed ("dismiss"). */
 export function answerBanner(notice, action, today = dateStamp()) {
   const shown = banner(notice, today);
   if (!shown) return notice;
   if (shown.kind === "announcement") {
     return { ...notice, announcement: { ...notice.announcement, seen: true, dismissed: action === "dismiss" } };
   }
-  return { ...notice, update: action === "dismiss" ? null : { ...notice.update, seen: true } };
+  if (action !== "dismiss") return { ...notice, update: { ...notice.update, seen: true } };
+  // Only one message shows at a time, so closing the calendar's leaves the one about the courses.
+  return { ...notice, update: shown.kind === "calendar" && notice.update.mine.length ? { ...notice.update, calendar: [] } : null };
 }

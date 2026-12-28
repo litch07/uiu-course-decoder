@@ -1,5 +1,6 @@
 // Course data: Check now, which calendar is in use, what the last update changed, and Undo.
 import { calendarVersion } from "../../shared/academic-calendar.js";
+import { checkStatus } from "../../shared/catalog-page.js";
 import { sharedCatalog } from "../../shared/catalog.js";
 import { updateDiff } from "../../shared/review.js";
 import { calendarAudience } from "../../shared/programs.js";
@@ -11,32 +12,23 @@ import { showToast } from "./toast.js";
 
 let checking = false;
 
-export function relativeTime(timestamp) {
-  if (!timestamp) return "Never";
-  const minutes = Math.floor((Date.now() - timestamp) / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return plural(minutes, "min") + " ago";
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return plural(hours, "hour") + " ago";
-  const days = Math.floor(hours / 24);
-  if (days < 30) return plural(days, "day") + " ago";
-  return plural(Math.floor(days / 30), "month") + " ago";
-}
-
-/** Fills every place that shows the calendar in use and the last check: Settings, Timetable and Add to my calendar. */
+/** Fills every place that shows the calendar in use or the last check. */
 export function renderChecks() {
-  const { checkedAt, error } = state.feed;
-  const last = checkedAt ? (error ? "Last successful check: " : "Last checked: ") + relativeTime(checkedAt).toLowerCase() : "Not checked yet";
+  const { error } = state.feed;
+  const { title, detail } = checkStatus(state.feed, checking);
   for (const element of $$("[data-calendar-version]")) element.textContent = calendarVersion(state.calendar, state.profile.program);
   for (const element of $$("[data-calendar-check]")) element.hidden = !calendarAudience(state.profile.program);
-  for (const element of $$("[data-check-time]")) element.textContent = checking ? "Checking…" : last;
+  for (const element of $$("[data-check-time]")) element.textContent = detail || title;
+  for (const element of $$("[data-check-title]")) element.textContent = title;
+  for (const element of $$("[data-check-detail]")) element.textContent = detail;
+  for (const element of $$("[data-check-summary]")) element.textContent = detail ? `${title}. ${detail}` : title;
   for (const element of $$("[data-check-error]")) {
     element.textContent = error;
     element.hidden = !error || checking;
   }
   for (const button of $$("[data-check-now]")) {
     button.disabled = checking;
-    button.classList.toggle("is-busy", checking);
+    button.querySelector("span").textContent = error && !checking ? "Try again" : "Check now";
   }
 }
 

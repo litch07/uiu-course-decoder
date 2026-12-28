@@ -4,7 +4,7 @@
 
 <h1 align="center">UIU Course Code Decoder</h1>
 
-UIU Course Code Decoder is an independent browser extension built for United International University students. It shows course names on UCAM and eLMS, keeps your class times and rooms at hand, helps you look up prerequisites, and flags exam overlaps when you plan the next trimester. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
+UIU Course Code Decoder is an independent browser extension built for United International University students. It keeps your classes, exams, and next courses in one place, and shows the name behind every course code on UCAM and eLMS. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
 
 ## Install
 
@@ -40,68 +40,56 @@ To update an unpacked installation, replace the files in its existing folder, th
 
 ### Get started
 
-1. Open a UCAM routine, then select **UIU Course Code Decoder** from your browser’s extensions menu. You can pin it to your toolbar for quick access.
-2. On first launch, choose your program so roadmaps follow your curriculum, then select **Go to Home**. Turn on the switch beside the website if it’s disabled, and grant site access if your browser asks.
-3. Open **My courses → Import my classes** to load your sections and class times from UCAM.
-4. Under **Website display**, choose **Highlight**, **Tooltip**, or **Inline**. If codes still look unchanged, reload the page and check that the course is in the catalog.
+1. Open the extension from your browser’s extensions menu, or press `Alt` + `Shift` + `U`. You can pin it to the toolbar.
+2. Choose your program on **Home** and press **Continue**. Then press **Save my classes** on **Today**.
+3. If UCAM asks you to sign in, sign in there and press **Save my classes** above your class routine. Your week now shows in the extension.
+
+The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has ten short pages with pictures. Each page of the extension also links to the one about it.
 
 ## What you can do
 
-### Keep your classes at hand
+### Your classes and exams
 
-- Load this trimester’s courses from UCAM with one click, from your registration PDF, or by pasting the routine. Everything is read on your device, and you check it before it is saved.
-- See today’s classes, your next class with its room, and any week in the **Timetable**. Holidays, exam weeks, and make-up days follow UIU’s academic calendar.
-- See tomorrow’s first class, exams, holidays, and deadlines on Home, or get them as an evening reminder. Save your week as an image for your lock screen.
-- Save your exam dates, times, and rooms from UIU’s exam site, and make a calendar file of your classes, exams, and academic dates for your phone.
-- On UCAM and eLMS, course cards show your section, class times, room, and next class.
+- Save your courses, sections, and class times from UCAM with one press. Your registration PDF adds the rooms.
+- See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar.
+- See the usual exam days at once, and save your real dates, times, and rooms from UIU’s exam site.
+- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your week as a picture, or turn on an evening reminder.
 
-| My courses | Timetable | Course card on UCAM |
+| Classes | Exams | Add to my calendar |
 | :---: | :---: | :---: |
-| <img src="assets/img/extension/light/my-courses.png" width="230" alt="My courses with today’s classes and a card for each course" /> | <img src="assets/img/extension/light/timetable.png" width="230" alt="Timetable with a week strip, classes, and academic calendar dates" /> | <img src="assets/img/extension/ucam/my-classes-card.png" width="330" alt="Course card with section, class times, room, and next class" /> |
+| <img src="assets/img/extension/light/classes.png" width="230" alt="The Classes tab with the next class, the week, and the classes of the day" /> | <img src="assets/img/extension/light/exams.png" width="230" alt="Saved final exams with their dates, times, and rooms" /> | <img src="assets/img/extension/light/calendar-export.png" width="230" alt="The parts of a calendar file to choose from" /> |
 
-### Read routines and attendance
+### Your next trimester
 
-On enabled sites such as UCAM and eLMS, **Highlight** adds a tinted background to recognized codes, and **Tooltip** underlines them. In either mode, hover or tap a marked code to see its details. **Inline** shows course names directly in the routine.
+- Collect courses under **Plan** to see their credits and exam clashes before you register. You can take over what you chose in UCAM’s Pre Advising.
+- Save your results from UCAM once. You then see your credits, what is left in your program, the electives of your major, and what you can take next.
+- On UCAM’s Pre Advising page, see exam clashes and missing courses under the course titles.
+- Print an advising sheet with your planned courses, exam slots, and credits.
+
+| Plan | Results and progress | Course page |
+| :---: | :---: | :---: |
+| <img src="assets/img/extension/light/plan.png" width="230" alt="A plan with its credits and an exam clash" /> | <img src="assets/img/extension/light/results.png" width="230" alt="Completed credits and the courses that are still to complete" /> | <img src="assets/img/extension/light/course.png" width="230" alt="A course with what to pass first and what it opens" /> |
+
+### Course codes on web pages
+
+On UCAM, eLMS, and Google Sheets, choose a display mode. In every mode, point at a code or tap it to see the course name, your section and next class, the exam, and the prerequisites. On UCAM’s attendance chart the same card shows how many classes you attended, missed, and have left.
 
 | Highlight | Tooltip | Inline |
 | :---: | :---: | :---: |
-| <img src="assets/img/extension/ucam/class-routine/highlight.png" width="260" alt="UCAM class routine with recognized course codes highlighted" /> | <img src="assets/img/extension/ucam/class-routine/tooltip-course-card.png" width="260" alt="Computer Architecture course card open in the UCAM class routine" /> | <img src="assets/img/extension/ucam/class-routine/inline.png" width="260" alt="UCAM class routine with course names displayed inline" /> |
+| <img src="assets/img/extension/ucam/class-routine/highlight.png" width="230" alt="A UCAM class routine with highlighted course codes" /> | <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="230" alt="A UCAM class routine with a dotted line under the course codes" /> | <img src="assets/img/extension/ucam/class-routine/inline.png" width="230" alt="A UCAM class routine with course names and rooms written in it" /> |
 
-On UCAM’s attendance chart, hover over a course bar to see its course details and attendance counts. Click the bar to keep the card open.
+### Courses and data
 
-<p>
-  <img src="assets/img/extension/ucam/attendance/attendance-bar-details.png" width="400" alt="UCAM attendance chart with present, absent, and remaining counts for Computer Architecture" />
-</p>
+- Search every course by code or name, also by its old three-digit code. Browse a program by trimester. The same lists are on GitHub in the [program pages](catalog/README.md).
+- Correct a course for yourself, or suggest the change for everyone.
+- Course data and academic calendars update by themselves. A backup file moves everything to another computer.
 
-### Look up prerequisites and plan exams
-
-- Search by code or name from Home, or select a code on any page, right-click, and choose **Decode course code**. Old three-digit codes such as `CSE 315` lead to the current course.
-- Open a course for its credits, prerequisites, and available exam information. Open **Course roadmap** to see what a course requires and what it unlocks.
-- Choose your program under **Settings → My program**. When programs list different prerequisites for the same course, the roadmap and course cards use the rule for your program.
-- Open **Course catalog → By program** to see a program’s courses by trimester, the electives of each major, and what the department offers next. The same lists are on GitHub in the [program pages](catalog/README.md).
-- Use **Plan next** in **My courses** to try out courses for the next trimester, or load the ones you took in UCAM’s pre-advising. It adds up the credits, flags days with more than one exam, and marks two exams on the same day in the same slot as a clash.
-- Load your results from UCAM’s Result History page into **My record** to see which courses of your program are missing, how many electives your major still needs, and whether you can take a course. Your results stay on your device.
-- On UCAM’s Pre Advising page, see exam clashes and missing prerequisites beside each course while you choose.
-- Print an **Advising sheet** with your planned courses, their exam slots, and the total credits.
-
-| Courses by trimester | Prerequisite roadmap | Plan next |
-| :---: | :---: | :---: |
-| <img src="assets/img/extension/light/catalog-program.png" width="240" alt="Courses of B.Sc. in CSE in trimester 7, marked as offered in Spring 2027" /> | <img src="assets/img/extension/light/prerequisite-roadmap.png" width="240" alt="Prerequisite roadmap showing which courses to complete first" /> | <img src="assets/img/extension/light/exam-clash.png" width="240" alt="Plan next showing an exam clash on one day" /> |
-
-Use UCAM for official registration and to verify exam dates and times.
-
-### Manage the catalog and settings
-
-- Add or edit courses locally, review changes before importing a JSON catalog, and export course records. Courses moved to **Trash** can be restored from there.
-- Course data and the academic calendar update by themselves. Home tells you when one of your courses changed, and you can undo an update in **Settings**.
-- From the course screens, you can open a GitHub draft to report a course error or suggest a catalog change.
-- Save a backup file of your courses and settings, and restore it on another computer.
-- Choose **Light**, **Dark**, or **System** appearance and manage which sites can use the decoder.
+Use UCAM for registration, and check UIU’s own routine for exam dates.
 
 ## Guides and support
 
-- [Project website](https://litch07.github.io/uiu-course-decoder/) for installation options and display previews.
-- [User manual](MANUAL.md) for loading your classes, decoding, planning, and managing the catalog.
+- [Guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) with ten short pages about using the extension.
+- [Project website](https://litch07.github.io/uiu-course-decoder/) with the installation options.
 - [Contribution guide](CONTRIBUTING.md) for suggesting catalog changes or opening a pull request.
 - [Release notes](CHANGELOG.md) for changes in each version.
 - [GitHub issues](https://github.com/litch07/uiu-course-decoder/issues) for bugs and requests. Include your browser and the extension version from **Settings → About**.

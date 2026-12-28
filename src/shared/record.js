@@ -1,4 +1,4 @@
-// My record: the results from UCAM's Result History page and the courses a student marked as done. Pure functions.
+// The results from UCAM's Result History page and the courses a student marked as done. Pure functions.
 //
 // record:  { loadedAt, source, program, batch, degreeCredits, attempts, marked: [code] }
 // attempt: { term, code, title, credits, grade, status }  one for each time a course was taken, codes as UCAM prints them

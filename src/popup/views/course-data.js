@@ -1,0 +1,87 @@
+// Course data, which All tools calls Own courses: the last check and update, the student's own changes, files, and suggestions for everyone.
+import { myChanges, timeAgo, updateCounts } from "../../shared/catalog-page.js";
+import { CATALOG_FILE } from "../../shared/data-feed.js";
+import { buildCourseReport, reportUrl } from "../../shared/report.js";
+import { resetPlan, resetResult } from "../../shared/review.js";
+import { MESSAGES } from "../../shared/storage.js";
+import { $, $$, plural } from "../dom.js";
+import { send, state } from "../store.js";
+import { review } from "../ui/dialogs.js";
+import { drawFolds, fold, openFolds } from "../ui/folds.js";
+import { renderChecks, showUpdate, undoUpdate } from "../ui/update.js";
+import { courseRow } from "./course.js";
+
+let result = null; // what the last reset did, until the student closes it or leaves the page
+
+function renderUpdate() {
+  const last = state.backup;
+  $("#lastUpdate").hidden = !last;
+  $("#undoneHint").hidden = !!last || !state.feed.undone[CATALOG_FILE];
+  if (last) $("#lastUpdateText").textContent = [`Last update ${timeAgo(last.appliedAt)}`, updateCounts(last)].filter(Boolean).join(": ");
+}
+
+function renderMine(open = null) {
+  const { added, edited, trash } = myChanges(state.layers);
+  const { count } = resetPlan(state.layers);
+  const list = (key, title, codes) => codes.length > 0 && fold(key, title, plural(codes.length, "course"), ...codes.map(code => courseRow(code, { start: "" })));
+  drawFolds($("#mineFolds"), [list("added", "Added by me", added), list("edited", "Edited by me", edited)], open);
+  $("#trashRow").hidden = !trash.length;
+  $("#trashText").textContent = plural(trash.length, "course");
+  $("#resetRow").hidden = !count;
+  $("#resetText").textContent = `${plural(count, "course")} back to the shared version. Courses you added stay.`;
+}
+
+/** open: the open groups of the page, or null to keep them */
+function renderResult(open = null) {
+  $("#resetResult").hidden = !result;
+  if (!result) return $("#resetFolds").replaceChildren();
+  $("#resetTitle").textContent = `${plural(result.count, "course")} ${result.count === 1 ? "is" : "are"} back to the shared version`;
+  drawFolds($("#resetFolds"), result.groups.map(({ key, title, courses }) =>
+    fold(key, title, plural(courses.length, "course"), ...courses.map(({ code, note }) => courseRow(code, { note, start: "" })))), open);
+}
+
+function render(open) {
+  renderChecks();
+  renderUpdate();
+  renderResult(open);
+  renderMine(open);
+}
+
+async function resetChanges() {
+  const plan = resetPlan(state.layers);
+  if (!plan.count) return;
+  const done = await review(plan.diff, "reset", () => send({ type: MESSAGES.resetCatalog, revision: plan.revision, revertedCodes: plan.revertedCodes }));
+  if (!done) return;
+  result = resetResult(plan);
+  renderResult(result.groups.map(({ key }) => key));
+  $("#resetTitle").focus({ preventScroll: true });
+  $("#resetResult").scrollIntoView();
+}
+
+/** The page has the name of the row that opens it: Course data in Settings, Own courses in All tools. */
+const page = title => ({
+  enter(params, saved) {
+    $("#dataTitle").textContent = title;
+    result = saved?.result ?? null;
+    render(saved?.open ?? []);
+  },
+  save: () => ({ open: [...openFolds($("#resetFolds")), ...openFolds($("#mineFolds"))], result }),
+  refresh: () => render()
+});
+
+export const courseData = page("Course data");
+export const editCourses = page("Own courses");
+
+export function setupCourseData() {
+  $("#showUpdateBtn").addEventListener("click", showUpdate);
+  $("#undoUpdateBtn").addEventListener("click", undoUpdate);
+  $("#resetRow").addEventListener("click", resetChanges);
+  $("#resetClose").addEventListener("click", () => {
+    result = null;
+    renderResult();
+    $("#mineTitle").focus({ preventScroll: true });
+  });
+  for (const button of $$("[data-contribute]")) {
+    button.addEventListener("click", () => chrome.tabs.create({ url: reportUrl(buildCourseReport(button.dataset.contribute)) }));
+  }
+}

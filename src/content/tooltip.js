@@ -1,13 +1,17 @@
 // The course card shown on hover, focus or tap, including attendance charts and the
 // UCAM exam routine, whose Google Sheet frame hands the card to the UCAM page.
+// Keyboard: the card opens when a code gets the focus. Arrow Down goes into it, Escape or Arrow Up returns to the code.
 import { roomLabel, sectionFromSuffix } from "../shared/course-records.js";
-import { inlineCardDetails, processNode, refreshInlineTitles } from "./decorate.js";
+import { processNode, refreshInlineTitles } from "./decorate.js";
 import {
-  ROUTINE_ORIGIN, SHEET_ORIGIN, courseDetails, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, recordStatus, resolve,
+  ROUTINE_ORIGIN, SHEET_ORIGIN, cardOf, hasClass, hasCourse, isPublishedSheet, isRoutineViewer, resolve,
   sectionDetails, sectionInRow, settings
 } from "./state.js";
 
-const TARGETS = '.cce-tooltip-wrap, .cce-highlight, .cce-inline[data-cce-inline-details="1"]';
+const TARGETS = ".cce-tooltip-wrap, .cce-highlight, .cce-inline";
+/** Arrow keys already mean something in these. */
+const ARROW_KEYS_USED = "input, select, textarea, [role=menu], [role=menubar], [role=listbox], [role=grid], [role=treegrid], [role=tree], " +
+  "[role=tablist], [role=radiogroup], [role=toolbar]";
 const CHART_POINT = ".highcharts-point, .highcharts-tracker, .highcharts-series";
 const CARD_ID = "cce-course-tooltip";
 
@@ -18,7 +22,7 @@ function element(doc, tag, className, text) {
   return node;
 }
 
-/** A room that is copied when clicked. The page keeps its focus, so the card stays open. */
+/** A room that is copied when pressed. With the mouse the page keeps its focus, so the card stays open. */
 function roomButton(doc, room) {
   const button = element(doc, "button", "cce-room", roomLabel(room));
   button.type = "button";
@@ -28,48 +32,43 @@ function roomButton(doc, room) {
   button.addEventListener("mousedown", event => event.preventDefault());
   button.addEventListener("click", async () => {
     try { await doc.defaultView.navigator.clipboard.writeText(room); } catch { return; } // the page may not allow copying
-    button.textContent = "Copied";
-    setTimeout(() => { button.textContent = roomLabel(room); }, 1200);
+    // The text node stays the same one. Chrome does not notice the mouse leaving a node that was replaced under it.
+    button.firstChild.data = "Copied";
+    setTimeout(() => { button.firstChild.data = roomLabel(room); }, 1200);
   });
-  return button;
+  const live = element(doc, "span");
+  live.setAttribute("aria-live", "polite");
+  live.append(button);
+  return live;
 }
 
-/** One line for each class time, with the room to copy. */
-function classLines(doc, classes) {
-  return classes.map(({ when, room }) => {
-    const line = element(doc, "div", "", when ? when + " · " : "");
-    line.append(room ? roomButton(doc, room) : "Room not set");
-    return line;
-  });
-}
-
-/** Fills the card with a course's name and detail rows. Returns the content element. */
-function buildCard(details, container) {
+/** Fills the card from courseCard. Returns the content element. */
+function buildCard({ name, code, facts, rows }, container) {
   const doc = container.ownerDocument;
   const content = element(doc, "div", "cce-tooltip-content");
-  if (details.name) content.append(element(doc, "div", "cce-tooltip-name", details.name));
-  const rows = [
-    ["New code", details.newCode], ["Section", details.own?.section], ["Your section", details.own?.yourSection],
-    ["Class", details.own?.classes.length && classLines(doc, details.own.classes)], ["Next class", details.own?.next],
-    ["Credits", details.credits && String(details.credits) + " Cr"], ["Exam", details.own?.exam || details.exam], ["Prerequisites", details.prereq],
-    ["For you", details.status]
-  ].filter(([, value]) => value);
-  if (rows.length) {
-    const list = element(doc, "div", "cce-tooltip-details");
-    for (const [label, value] of rows) {
-      const row = element(doc, "div", "cce-detail-row");
-      const text = element(doc, "span", "cce-detail-text");
-      text.append(...[value].flat());
-      row.append(element(doc, "span", "cce-detail-label", label + ":"), text);
-      list.append(row);
+  content.id = CARD_ID + "-text";
+  content.tabIndex = -1;
+  const head = element(doc, "div", "cce-tooltip-head");
+  head.append(element(doc, "div", "cce-tooltip-name", name), element(doc, "div", "cce-tooltip-code", [code, ...facts].join(" · ")));
+  content.append(head);
+  for (const { label, items } of rows) {
+    const row = element(doc, "div", "cce-detail-row");
+    const list = element(doc, "div", "cce-detail-text");
+    for (const { main, sub, room } of items) {
+      const item = element(doc, "div", "cce-detail-item");
+      const copy = element(doc, "div");
+      if (main) copy.append(element(doc, "div", "", main.replace(/ (?=[AP]M\b)/g, "\u00a0")));
+      if (sub) copy.append(element(doc, "div", "cce-detail-sub", sub));
+      if (copy.firstChild) item.append(copy);
+      if (room) item.append(roomButton(doc, room));
+      list.append(item);
     }
-    content.append(list);
+    row.append(element(doc, "span", "cce-detail-label", label), list);
+    content.append(row);
   }
   container.append(content);
   return content;
 }
-
-const hasAnything = details => ["name", "own", "credits", "exam", "prereq", "status"].some(key => details[key]);
 
 /** Highcharts tooltip text, one entry per line. */
 function chartLines(root) {
@@ -93,10 +92,9 @@ function buildChartCard(nativeTooltip, container) {
   if (!course) return null;
   const doc = container.ownerDocument;
   container.textContent = "";
-  const details = { ...courseDetails(course, marker.dataset), own: sectionDetails(marker.dataset, doc), status: recordStatus(course, doc) };
-  const content = buildCard(details, container);
-  content.prepend(element(doc, "div", "cce-tooltip-code",
-    (marker.dataset.cceBefore || "") + marker.dataset.cceMatch + (marker.dataset.cceAfter || "")));
+  const details = cardOf(course, marker.dataset, doc);
+  // The chart prints the section with the code.
+  const content = buildCard({ ...details, facts: details.facts.filter(text => !text.startsWith("Section ")), code: (marker.dataset.cceBefore || "") + marker.dataset.cceMatch + (marker.dataset.cceAfter || "") }, container);
   const history = element(doc, "div", "cce-chart-history");
   for (const line of chartLines(nativeTooltip.querySelector("text") || nativeTooltip)) {
     const row = element(doc, "div", "cce-chart-history-row");
@@ -156,14 +154,14 @@ function placement(rect, width, height, viewport) {
   };
 }
 
-function describe(target, card) {
+function describe(target) {
   const ids = new Set((target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
-  ids.add(card.id);
+  ids.add(CARD_ID + "-text");
   target.setAttribute("aria-describedby", [...ids].join(" "));
 }
 
-function undescribe(target, card) {
-  const ids = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== card.id);
+function undescribe(target) {
+  const ids = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== CARD_ID + "-text");
   if (ids.length) target.setAttribute("aria-describedby", ids.join(" "));
   else target.removeAttribute("aria-describedby");
 }
@@ -174,7 +172,6 @@ export function attachTooltip(doc, win) {
   const card = doc.createElement("div");
   card.className = "cce-global-tooltip";
   card.id = CARD_ID;
-  card.setAttribute("role", "tooltip");
   card.setAttribute("aria-hidden", "true");
   // A popover uses the viewport even when the page transforms its layout.
   if (card.showPopover) card.setAttribute("popover", "manual");
@@ -196,6 +193,7 @@ export function attachTooltip(doc, win) {
   let focused = null;
   let focusOwner = null;
   let describedTarget = null;
+  let returning = false; // the focus goes back to a code whose card was closed on purpose
   let showTimer;
   let hideTimer;
   let cancelFrameRead;
@@ -229,7 +227,7 @@ export function attachTooltip(doc, win) {
     card.classList.remove("cce-chart-popup", "cce-visible");
     card.setAttribute("aria-hidden", "true");
     if (card.hidePopover && card.matches(":popover-open")) card.hidePopover();
-    if (describedTarget) undescribe(describedTarget, card);
+    if (describedTarget) undescribe(describedTarget);
     active = null;
     tapped = null;
     describedTarget = null;
@@ -239,25 +237,20 @@ export function attachTooltip(doc, win) {
     hide();
     const course = resolve(target.dataset.cceKey);
     if (!settings.enabled || !target.isConnected || !course) return;
-    const cell = target.closest("td, th");
-    const details = { ...courseDetails(course, target.dataset, cell), newCode: target.dataset.cceOld && course.key,
-      own: sectionDetails(target.dataset, doc, cell), status: recordStatus(course, doc) };
-    const fullDetails = target.dataset.cceCompact === "1" || target.dataset.cceAlias === "1";
-    const cardDetails = target.classList.contains("cce-inline") ? inlineCardDetails(details, fullDetails) : details;
-    if (!hasAnything(cardDetails)) return;
+    const details = cardOf(course, target.dataset, doc, target.closest("td, th"));
     active = target;
     if (win.top !== win && win.IntersectionObserver) {
       cancelFrameRead = readVisibleFrame(doc, win, bounds => {
         cancelFrameRead = null;
-        display(target, cardDetails, bounds, fullDetails);
+        display(target, details, bounds);
       });
     } else {
-      display(target, cardDetails, undefined, fullDetails);
+      display(target, details);
     }
   }
 
   /** Asks the UCAM page to show the card over the Sheet frame. Falls back to this frame after 120 ms. */
-  function handOff(target, cardDetails, frameBounds, rect, fullDetails, pageSection) {
+  function handOff(target, details, frameBounds, rect, pageSection) {
     const id = crypto.randomUUID();
     const ready = event => {
       if (routineRequest?.id === id && event.isTrusted && event.origin === ROUTINE_ORIGIN && event.source === routineHost &&
@@ -271,7 +264,7 @@ export function attachTooltip(doc, win) {
     routineRequest = {
       id, ready, timer: setTimeout(() => {
         cancelRoutineRequest(false);
-        if (active === target) display(target, cardDetails, frameBounds);
+        if (active === target) display(target, details, frameBounds, false);
       }, 120)
     };
     let { left, top } = rect;
@@ -283,34 +276,35 @@ export function attachTooltip(doc, win) {
       top += box.top + frame.clientTop;
     }
     routineHost.postMessage({
-      type: "cce-routine-tooltip-show", id, code: target.dataset.cceKey, fullDetails,
+      type: "cce-routine-tooltip-show", id, code: target.dataset.cceKey,
       sectionSuffix: pageSection ? `(${pageSection})` : undefined,
       left, top, width: rect.width, height: rect.height
     }, ROUTINE_ORIGIN);
   }
 
-  function display(target, cardDetails, frameBounds, fullDetails) {
+  function display(target, details, frameBounds, mayHandOff = true) {
     if (!target.isConnected) return;
     const rect = (target.querySelector(".cce-inline-code") || target).getBoundingClientRect();
     const viewport = viewportBounds(win, frameBounds);
     const pageSection = sectionFromSuffix(target.dataset.cceSuffix) || sectionFromSuffix(target.dataset.cceAliasSuffix) ||
       sectionInRow(target.closest("td, th"));
-    const roomInRoutine = routineHost && settings.showSectionClassroom && (hasClass(target.dataset.cceKey) || pageSection || cardDetails.own);
-    const useRoutine = routineHost && fullDetails !== undefined && (roomInRoutine || focused !== target);
-    const handoff = useRoutine ? () => handOff(target, cardDetails, frameBounds, rect, fullDetails, pageSection) : null;
+    const roomInRoutine = routineHost && settings.showSectionClassroom && (hasClass(target.dataset.cceKey) || pageSection ||
+      sectionDetails(target.dataset, doc, target.closest("td, th")));
+    const useRoutine = routineHost && mayHandOff && (roomInRoutine || focused !== target);
+    const handoff = useRoutine ? () => handOff(target, details, frameBounds, rect, pageSection) : null;
     // Saved class details stay in the UCAM page, even when the Sheet has room for its own card.
     if (roomInRoutine && handoff) { handoff(); return; }
-    if (!render(cardDetails, rect, viewport, handoff)) return;
+    if (!render(details, rect, viewport, handoff)) return;
     describedTarget = focused === target && focusOwner ? focusOwner : target;
-    describe(describedTarget, card);
+    describe(describedTarget);
   }
 
-  function render(cardDetails, rect, viewport, handoff) {
+  function render(details, rect, viewport, handoff) {
     if (viewport.right <= viewport.left || viewport.bottom <= viewport.top) return false;
     card.textContent = "";
     card.dataset.theme = settings.theme;
     card.style.maxWidth = Math.min(300, Math.max(0, viewport.right - viewport.left - 24)) + "px";
-    const content = buildCard(cardDetails, card);
+    const content = buildCard(details, card);
     card.showPopover?.();
     const size = card.getBoundingClientRect();
     let position = placement(rect, size.width, size.height, viewport);
@@ -365,10 +359,8 @@ export function attachTooltip(doc, win) {
       const course = resolve(message.code);
       if (!course) return;
       const data = { cceKey: course.key, cceSuffix: message.sectionSuffix };
-      const details = { ...courseDetails(course, data), own: sectionDetails(data, doc),
-        status: recordStatus(course, doc) };
       hide();
-      if (render(settings.mode === "inline" ? inlineCardDetails(details, message.fullDetails === true) : details, rect, viewport)) {
+      if (render(cardOf(course, data, doc), rect, viewport)) {
         sheetCard = { source: event.source, id: message.id, frame };
         event.source.postMessage({ type: "cce-routine-tooltip-ready", id: message.id }, SHEET_ORIGIN);
       }
@@ -410,21 +402,54 @@ export function attachTooltip(doc, win) {
     if (target || point || card.contains(event.target)) scheduleHide();
   });
   doc.addEventListener("focusin", event => {
+    if (card.contains(event.target)) { clearTimeout(hideTimer); return; }
+    if (returning) return;
     focused = courseTarget(event.target) || event.target.querySelector?.(TARGETS) || null;
     focusOwner = focused ? event.target : null;
     if (focused && pointerType !== "touch") show(focused);
   });
-  doc.addEventListener("focusout", () => {
-    if (!focused) return;
+  doc.addEventListener("focusout", event => {
+    if (!focused || returning || card.contains(event.relatedTarget)) return;
     focused = null;
     focusOwner = null;
     if (hovered && !tapped) { if (hovered !== active) show(hovered); }
     else scheduleHide();
   });
+  /** From the card back to the code it belongs to. The card stays open unless it is closed first. */
+  function returnFocus() {
+    returning = true;
+    focusOwner?.focus({ preventScroll: true });
+    returning = false;
+  }
+
+  /** What Arrow Down can reach in the open card: its rooms, or the text when it is longer than the card. */
+  function cardStops() {
+    const rooms = [...card.querySelectorAll("button")];
+    const content = card.querySelector(".cce-tooltip-content");
+    return rooms.length ? rooms : content?.scrollHeight > content?.clientHeight + 1 ? [content] : [];
+  }
+
   doc.addEventListener("keydown", event => {
     pointerType = "";
-    if (event.key === "Escape") hide();
-  });
+    const inCard = card.contains(event.target);
+    if (event.key === "Escape") {
+      if (inCard) returnFocus();
+      hide();
+      return;
+    }
+    if (inCard && event.key === "Tab") { returnFocus(); return; } // the browser moves on from the code
+    if (!["ArrowDown", "ArrowUp"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!card.classList.contains("cce-visible") || !focused || focused !== active) return;
+    const stops = cardStops();
+    const at = stops.indexOf(event.target);
+    if (inCard && stops[at] === card.querySelector(".cce-tooltip-content")) {
+      if (event.key === "ArrowDown" || stops[at].scrollTop > 0) return; // scrolls the text
+    } else if (!inCard && (event.key === "ArrowUp" || !stops.length || event.target.closest?.(ARROW_KEYS_USED))) return;
+    event.preventDefault();
+    const next = stops[at + (event.key === "ArrowDown" ? 1 : -1)];
+    if (next) next.focus({ preventScroll: true });
+    else if (event.key === "ArrowUp") returnFocus();
+  }, true);
   doc.addEventListener("scroll", event => { if (!card.contains(event.target)) hide(); }, true);
   doc.addEventListener("cce-dismiss-tooltip", () => hide());
   win.addEventListener("resize", () => { hide(); refreshInlineTitles(doc); });
@@ -457,7 +482,7 @@ export function attachTooltip(doc, win) {
     place(placement(point.getBoundingClientRect(), size.width, size.height,
       { left: 0, top: 0, right: win.innerWidth, bottom: win.innerHeight }));
     describedTarget = point;
-    describe(point, card);
+    describe(point);
   }
 
   let chartHoverQueued = false;

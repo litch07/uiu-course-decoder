@@ -1,12 +1,14 @@
 # Extension website
 
-The [landing page](index.html) helps students choose an installation method, compare display modes, and report problems by email or GitHub. The [student manual](manual.html) covers setup, loading classes, reading routines, planning courses and exams, managing the catalog, and troubleshooting.
+The [landing page](index.html) helps students choose an installation method, compare the three styles for course codes, and report problems. The [guide](guide/) has ten short pages. The info buttons of the extension open them, so keep their file names and the section names `problems`, `alerts`, and `backup`.
 
 ## Update the site
 
-- Edit the pages in this folder. The site uses shared styles and JavaScript, with [manual-specific styles](manual.css) for the guide.
-- Reuse screenshots from the [repository’s image folder](../assets/img/). Reference them with relative paths such as `assets/img/extension/light/welcome.png`. For a light and dark pair, put the dark image path in the `data-dark-src` attribute.
-- Keep the student manual and the [GitHub manual](../MANUAL.md) aligned with the labels and behavior in the extension.
+- Edit `index.html`, or a page of the guide in `guide/`. A guide page holds only its sections; `guide/_page.html` is the frame around them. The titles and the order are in the [build script](../scripts/build_website.py).
+- In the guide, write a name from the extension in `<strong>` and a name from another website or app in `<b>`. A test checks that every `<strong>` name exists in the extension.
+- Place a picture of the extension with `[[shot classes|What it shows]]` and a wide one with `[[wide ucam/card|What it shows]]`. They are in the [repository’s image folder](../assets/img/extension/), and `shot` needs one in `light` and one in `dark`.
+- `manual.html` only leads to the guide. Version 2.2.0 of the extension and older links still open it.
+- Use only made-up student data in pictures.
 
 ## Preview locally
 
@@ -17,9 +19,9 @@ python scripts/build_website.py
 python -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 ```
 
-Open the [landing page](http://127.0.0.1:8000/) and [student manual](http://127.0.0.1:8000/manual.html). The [build script](../scripts/build_website.py) copies both pages, their styles and script, and their referenced assets into `dist/website`. Rerun the build and refresh the browser after each edit.
+Open the [landing page](http://127.0.0.1:8000/) and the [guide](http://127.0.0.1:8000/guide/). The [build script](../scripts/build_website.py) puts the pages together and copies them with their pictures into `dist/website`. It stops when a link, a section, or a picture is missing. Run it again and refresh the browser after each edit.
 
-Before publishing, check both themes at phone and desktop widths. Try the install links, open the manual and a full-size screenshot, and verify that the navigation highlights the current section. Check that the reporting buttons open the expected destinations and copy the address.
+Before publishing, check both themes at phone and desktop widths. Try the install links, open a page of the guide and a full-size picture, and verify that the navigation highlights the current section. Check that the reporting buttons open the expected destinations and copy the address.
 
 ## Publish on GitHub Pages
 
@@ -27,6 +29,6 @@ Before publishing, check both themes at phone and desktop widths. Try the instal
 2. If branch rules apply in **Settings → Environments → github-pages**, allow deployments from `main` and from `website/landing-page` if you plan to deploy before merging.
 3. Push a website change or merge the website pull request into `main`. The [Deploy extension website workflow](../.github/workflows/deploy-website.yml) publishes `dist/website` when website files change on either branch.
 4. In **Actions**, open the latest run. If setup failed with **Get Pages site failed**, check that the source is **GitHub Actions**, then select **Re-run jobs → Re-run all jobs**. After the workflow is on `main`, you can also start a fresh deployment with **Run workflow**.
-5. Follow the deployment URL in the successful run and check the landing page and manual.
+5. Follow the deployment URL in the successful run and check the landing page and the guide.
 
-The student manual is at `manual.html` under the site URL. [Public project website](https://litch07.github.io/uiu-course-decoder/)
+The guide is at `guide/` under the site URL. Publish it before a version of the extension that links to a new page goes to the stores. [Public project website](https://litch07.github.io/uiu-course-decoder/)

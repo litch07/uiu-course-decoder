@@ -10,43 +10,35 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 
 ### Report a course error
 
-1. Find the course in **Course catalog** and open its details.
-2. Select **Report a course error**.
-3. Describe what’s incorrect and enter the corrected details if you have them.
+1. Find the course in **All courses** and open it.
+2. Press **Report an error** at the end of its page.
+3. Describe what is wrong and enter the correct details if you have them.
 
 <details>
-  <summary>Course error report screenshots</summary>
-  <p><img src="assets/img/extension/light/course-details-actions.png" width="260" alt="Course details with Report a course error" /></p>
+  <summary>The draft on GitHub</summary>
   <p><img src="assets/img/github/course-error-issue.png" width="800" alt="Prefilled correction issue with sections for the problem and proposed correction" /></p>
 </details>
 
 ### Suggest a saved edit
 
-1. Open the course details, choose **Edit details**, make the correction, and select **Save changes**.
-2. Select **Suggest this update**.
-3. Review the comparison of the current catalog and your proposed values. Use GitHub’s **Preview** tab to read it as a table. Explain the reason for the change.
+1. On the page of the course, press **Edit details**, make the correction, and save it.
+2. Press **Suggest this change**. It stands where **Report an error** was.
+3. Check the comparison of the current catalog and your values. GitHub’s **Preview** tab shows it as a table. Explain the reason for the change.
 
 <details>
-  <summary>Course update screenshots</summary>
-  <p>
-    <img src="assets/img/extension/light/course-edit-saved.png" width="240" alt="Confirmation that course changes were saved locally" />
-    <img src="assets/img/extension/light/course-suggest-update.png" width="240" alt="Course details with Suggest this update" />
-  </p>
+  <summary>The draft on GitHub</summary>
   <p><img src="assets/img/github/course-update-issue.png" width="800" alt="Prefilled update issue with current catalog and proposed values" /></p>
 </details>
 
 ### Suggest a new course
 
-1. Open **Course catalog → Add courses → Add a course**.
-2. Enter the course details and select **Add course**. This saves the course in your browser.
-3. On the confirmation screen, select **Open GitHub draft ↗**. Add the department or program and cite your source in the issue.
+1. Open **Own courses** in **All tools** and choose **Add a course**. Enter what you know and save it. The course is now in your own catalog.
+2. On the page of the course, press **Suggest this course**. Add the department or program and name your source in the issue.
+
+Without adding it first, **Suggest a missing course** on the same page opens an empty draft.
 
 <details>
-  <summary>New course screenshots</summary>
-  <p>
-    <img src="assets/img/extension/light/course-add.png" width="240" alt="Add a course form" />
-    <img src="assets/img/extension/light/course-add-success.png" width="240" alt="Course added confirmation with Open GitHub draft" />
-  </p>
+  <summary>The draft on GitHub</summary>
   <p><img src="assets/img/github/course-addition-issue.png" width="800" alt="Prefilled course addition issue with sample data and a source section" /></p>
 </details>
 
@@ -196,7 +188,7 @@ node scripts/validate-data.js
 
 ## Work on the project website
 
-Use the [website guide](website/README.md) to preview the landing page and student manual. Check changes at phone and desktop widths in both themes. If a change affects student instructions, review both the [website manual](website/manual.html) and the [GitHub manual](MANUAL.md).
+Use the [website guide](website/README.md) to preview the landing page and the student guide. Check changes at phone and desktop widths in both themes. When a change affects what students see, also update the page of the guide in [`website/guide/`](website/guide/) and the short texts of the info buttons in `src/shared/guide.js`. A test checks that every button the guide names exists.
 
 ## Build release packages
 

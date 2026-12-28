@@ -9,17 +9,9 @@
     linear-gradient(var(--surface), var(--page));
 }
 
-.manual-hero .container,
-.manual-layout {
-  max-width: 76rem;
-}
-
-.manual-intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: 0.85rem 2rem;
+/* The header, the page and the footer start at the same line. */
+.manual-page .container {
+  max-width: 90rem;
 }
 
 .manual-hero p {
@@ -31,7 +23,7 @@
 
 .manual-layout {
   display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
   align-items: start;
   gap: clamp(1rem, 2.8vw, 2.5rem);
   padding-block: clamp(1rem, 2vw, 2rem) clamp(2.5rem, 5vw, 4rem);
@@ -46,13 +38,6 @@
   background: var(--surface);
 }
 
-.manual-toc h2 {
-  padding: 0.45rem 0.65rem 0.65rem;
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: normal;
-}
-
 .manual-toc nav {
   display: grid;
   gap: 0.15rem;
@@ -63,9 +48,14 @@
 }
 
 .manual-toc a {
-  padding-inline: 0.65rem;
+  padding: 0.4rem 0.65rem;
   border-radius: 0.45rem;
   line-height: 1.3;
+}
+
+.manual-toc .guide-part {
+  padding-inline-start: 1.5rem;
+  font-size: 0.88rem;
 }
 
 .manual-content {
@@ -73,179 +63,186 @@
   gap: clamp(1rem, 2.8vw, 2rem);
 }
 
-.manual-chapter {
+/* A section of the guide: text, with its picture at the right */
+.manual-content > section {
+  display: flow-root;
   padding: clamp(1rem, 2.8vw, 2.2rem);
   border: 1px solid var(--line);
   border-radius: 1.2rem;
   background: var(--surface);
 }
 
-.manual-chapter h2 {
-  font-size: clamp(2rem, 3.25vw, 2.7rem);
+.manual-content > section > h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
 }
 
-.manual-chapter p {
-  max-width: 70ch;
+.manual-content > section > :is(p, ol, ul, dl) {
+  max-width: 74ch;
+  margin-block: 0.9rem 0;
+}
+
+/* On a wide screen, the title of a section without a picture at its side stands beside the text. */
+@media (min-width: 75rem) {
+  .manual-content > section:not(:has(> .guide-shot)) {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .manual-content > section:not(:has(> .guide-shot)) > * {
+    grid-column: 2;
+  }
+
+  .manual-content > section:not(:has(> .guide-shot)) > h2 {
+    grid-area: 1 / 1 / span 30;
+  }
+
+  .manual-content > section:not(:has(> .guide-shot)) > h2 + * {
+    margin-top: 0.3rem;
+  }
+}
+
+.manual-content > section > :is(p, dl),
+.guide-pages p {
   color: var(--muted);
 }
 
-.manual-chapter h2 + p,
-.manual-chapter h3 + p {
-  margin-top: 0.65rem;
+.manual-content > section > :is(ol, ul) {
+  padding-inline-start: 1.4rem;
 }
 
-.manual-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
-  gap: clamp(1.15rem, 3vw, 2.25rem);
-  align-items: start;
+.manual-content li + li {
+  margin-top: 0.5rem;
 }
 
-.manual-split + .manual-split {
-  margin-top: 28px;
-}
-
-.manual-chapter > p + .manual-split {
-  margin-top: 1.15rem;
-}
-
-.manual-task {
-  display: grid;
-  gap: 0.6rem;
-  margin-block: 0.9rem;
-  padding-inline-start: 1.3rem;
-}
-
-.manual-task li::marker {
+.manual-content li::marker {
   color: var(--accent);
   font-weight: 700;
 }
 
-.setup-steps li + li {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--line);
+.manual-content :is(strong, b, dt) {
+  color: var(--ink);
+  font-weight: 650;
 }
 
-.manual-note {
-  margin-top: 0.9rem;
-  padding: 0.65rem 0.8rem;
-  border-inline-start: 2px solid var(--accent);
-  background: var(--soft);
+.manual-content dd + dt {
+  margin-top: 0.8rem;
 }
 
-.manual-shot {
-  width: min(100%, 15rem);
-  padding: 0.8rem;
+.manual-content kbd {
+  padding: 0.1rem 0.4rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
+  border-radius: 0.35rem;
+  background: var(--soft);
+  font: inherit;
+  font-size: 0.88em;
 }
 
-.manual-shot a {
-  display: block;
-  border-radius: 0.5rem;
-  text-decoration: none;
+.guide-shot {
+  float: right;
+  width: min(38%, 19rem);
+  margin: 0.3rem 0 1rem clamp(1.15rem, 3vw, 2.25rem);
 }
 
-.manual-shot img {
+.guide-wide {
+  max-width: 46rem;
+  margin-top: 1.4rem;
+}
+
+:is(.guide-shot, .guide-wide) img {
   width: 100%;
   border: 1px solid var(--image-edge);
-  border-radius: 0.5rem;
-}
-
-.manual-shot a:hover img {
-  border-color: var(--accent);
-}
-
-.manual-shot figcaption {
-  margin-top: 0.2rem;
-  text-align: center;
-}
-
-.manual-shot-action {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 0.83rem;
-  font-weight: 650;
-  text-align: center;
-}
-
-.manual-shot a:hover .manual-shot-action {
-  text-decoration: underline;
-}
-
-.manual-mode-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.65rem 1rem;
-}
-
-.manual-mode-header .mode-tabs {
-  margin: 0;
-}
-
-.manual-modes {
-  margin-top: 0.75rem;
-  padding: clamp(0.9rem, 2.5vw, 1.3rem);
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
-}
-
-.manual-modes .manual-split {
-  align-items: center;
-}
-
-.manual-modes .manual-shot {
-  width: min(100%, 12.5rem);
-  justify-self: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.manual-modes > :not([hidden]) ~ :not([hidden]) {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.manual-answers {
-  margin-top: 1.05rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
   border-radius: 0.75rem;
 }
 
-.manual-split > .manual-answers {
-  margin-top: 0;
+:is(.guide-shot, .guide-wide) a {
+  display: block;
+  border-radius: 0.75rem;
 }
 
-.manual-answers details:first-child {
-  border-top: 0;
+:is(.guide-shot, .guide-wide) a:hover img {
+  border-color: var(--accent);
 }
 
-.manual-answers details:last-child {
-  border-bottom: 0;
+/* The first page of the guide: a card for each page. The whole card opens it. */
+.guide-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 19rem), 40%), 1fr));
+  gap: clamp(0.8rem, 1.4vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: page;
 }
 
-.manual-answers details[open] {
-  background: var(--soft);
+.manual-content .guide-pages li {
+  position: relative;
+  counter-increment: page;
+  margin: 0;
+  padding: 1.1rem 1.3rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
 }
 
-.manual-answers summary,
-.manual-answers details p {
-  padding-inline: 0.85rem;
+.manual-content .guide-pages li:hover {
+  border-color: var(--accent);
 }
 
-.manual-answers summary:focus-visible {
-  outline-offset: -3px;
+.guide-pages li::before {
+  content: counter(page);
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
-.manual-answers .manual-task {
-  margin-inline: 0.85rem;
+.guide-pages a {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.guide-pages a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.guide-pages p {
+  margin-top: 0.2rem;
+}
+
+.guide-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.guide-steps a {
+  display: block;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.guide-steps a:hover {
+  border-color: var(--accent);
+}
+
+.guide-steps [rel="next"] {
+  margin-inline-start: auto;
+  text-align: right;
+}
+
+.guide-steps span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
 .manual-report {
@@ -254,15 +251,26 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-top: 1.25rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 0.9rem;
   background: var(--accent-soft);
 }
 
+.manual-report h2 {
+  font-size: 1.4rem;
+}
+
 .manual-report p {
   max-width: 52ch;
+}
+
+/* A menu taller than the window scrolls by itself, so the last pages stay in reach. */
+@media not all and (max-width: 50rem) {
+  .manual-toc {
+    max-height: calc(100dvh - var(--manual-header) - 2rem);
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 50rem) {
@@ -283,10 +291,6 @@
     border: 0;
     border-bottom: 1px solid var(--line);
     border-radius: 0;
-  }
-
-  .manual-toc h2 {
-    display: none;
   }
 
   .manual-menu {
@@ -357,17 +361,13 @@
     --manual-header: 6.65rem;
   }
 
-  .manual-split {
-    grid-template-columns: minmax(0, 1fr);
+  .manual-hero {
+    padding-top: 1.1rem;
   }
 
-  .manual-shot {
-    justify-self: center;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .manual-modes [role="tabpanel"] {
-    animation: fade-in 200ms var(--motion-ease);
+  .guide-shot {
+    float: none;
+    width: min(100%, 15rem);
+    margin: 1.2rem auto;
   }
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calendarFileName, classEvents, dateEvents, examEvents } from "../src/shared/calendar-events.js";
+import { calendarFileName, calendarParts, classEvents, dateEvents, examEvents } from "../src/shared/calendar-events.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { buildIcs } from "../src/shared/ics.js";
@@ -72,4 +72,29 @@ test("calendar file: academic dates leave out what teachers do and what is over"
 
 test("calendar file: names", () => {
   assert.deepEqual([calendarFileName("263"), calendarFileName("263", "midterm"), calendarFileName("")], ["uiu-fall-2026.ics", "uiu-midterm-fall-2026.ics", "uiu.ics"]);
+});
+
+test("the parts of a calendar file say what they hold, or why they are empty", () => {
+  const now = new Date(2026, 11, 22, 10);
+  const courses = { "CSE 1111": cleanRecord({ section: "A", meetings: [{ day: "Sat", start: 510, end: 590, room: "305" }] }) };
+  const one = (code, room) => ({ code, section: "A", date: "2027-01-26", start: 540, end: 660, room, rooms: [] });
+  const about = (data, program = "BSCSE-current") => calendarParts({ courses: {}, exams: cleanExams(null), calendar: null, ...data }, program, () => "", now);
+  const exams = list => about({ exams: cleanExams({ term: "263", kind: "final", exams: list }) })[1].about;
+
+  const full = about({ courses, calendar: fallCalendar(), exams: cleanExams({ term: "263", kind: "final", exams: [one("CSE 1111", "402")] }) });
+  assert.deepEqual(full.map(({ title }) => title), ["Classes", "Final exams", "Holidays and deadlines"]);
+  assert.match(full[0].about, /^\d+ classes, without the holidays$/);
+  assert.match(full[2].about, /^\d+ dates, with reminders/);
+  assert.ok(full.every(({ events }) => events.length));
+
+  assert.match(exams([one("CSE 1111", "402")]), /^1 exam with your room\./);
+  assert.match(exams([one("CSE 1111", "402"), one("CSE 2222", "")]), /^2 exams, 1 with your room\./);
+  assert.match(exams([one("CSE 1111", "1"), one("CSE 2222", "2")]), /^2 exams, all with your room\./);
+  assert.match(exams([one("CSE 1111", "")]), /^1 exam, without rooms\./);
+
+  const none = about({});
+  assert.deepEqual(none.map(({ events }) => events.length), [0, 0, 0]);
+  assert.deepEqual(none.slice(0, 2).map(part => part.about), ["Save your classes first.", "Save your exams from the exam site first."]);
+  assert.match(none[2].about, /not here yet/);
+  assert.equal(about({ courses })[0].events.length, 0, "no classes without UIU's calendar, because holidays would be missing");
 });

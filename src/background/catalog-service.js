@@ -2,24 +2,29 @@
 // It is created with its storage and network access passed in, so tests can run it directly.
 import { restorePlan } from "../shared/backup.js";
 import {
-  anyCycle, auditCatalog, catalogLayers, catalogRevision, courseCode, cycleText, fitEdits, isCourseCode, mergeCatalog, mergeEntry,
+  anyCycle, auditCatalog, catalogLayers, catalogRevision, cleanAliases, courseCode, cycleText, fitEdits, isCourseCode, mergeCatalog, mergeEntry,
   mergeLayers, newErrors, overrideIssues, parseJson, sameCourse, sharedCatalog, validateCatalog, validateCourse, withSharedRules
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
-import { cleanExams, examsLost } from "../shared/exam-records.js";
-import { changeProfile } from "../shared/programs.js";
+import { cleanPlan, cleanTaken, mergeTaken } from "../shared/course-plan.js";
+import { cleanExams, withoutExams } from "../shared/exam-records.js";
+import { classesStep, examsStep, planStep, resultsStep } from "../shared/page-save.js";
+import { changeProfile, cleanProfile } from "../shared/programs.js";
 import { cleanAcademicRecord, cleanResults, RECORD_SOURCES } from "../shared/record.js";
 import { changeCount, updateDiff } from "../shared/review.js";
-import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, parseRoutine } from "../shared/routine-import.js";
-import { KEYS, MESSAGES } from "../shared/storage.js";
+import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, missedRows, parseRoutine } from "../shared/routine-import.js";
+import { KEYS, MESSAGES, UNDO_KEY } from "../shared/storage.js";
+import { plannedTerm } from "../shared/term.js";
 import { cleanCapture } from "../shared/ucam-page.js";
 import { serializer } from "./serialize.js";
 
 /**
  * storage: { get(keys) -> Promise<object>, set(values) -> Promise, remove(keys) -> Promise }
+ * session: the same for data that is gone when the browser closes and that no page can read
  * loadBundled: () -> Promise<object>         the courses.json shipped with the extension
+ * loadAliases: () -> Promise<object>         the old course codes shipped with it
  */
-export function createCatalogService({ storage, loadBundled, now = () => Date.now(), log = console }) {
+export function createCatalogService({ storage, session, loadBundled, loadAliases, now = () => Date.now(), log = console }) {
   const serialized = serializer();
 
   const readLayers = async () =>
@@ -143,6 +148,8 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true };
   }
 
+  const readPlan = async () => cleanPlan((await storage.get(KEYS.draftCourses))[KEYS.draftCourses]);
+  const readExams = async () => cleanExams((await storage.get(KEYS.examRecords))[KEYS.examRecords]);
   const readRecords = async () => cleanRecords((await storage.get(KEYS.courseRecords))[KEYS.courseRecords]);
 
   /** entries: [{ code, record?, index? }] */
@@ -168,17 +175,68 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true };
   }
 
-  /** Joins a class routine with My courses. `previous` can be passed to restoreRecords to undo it. */
+  /**
+   * Stores the values of one save and keeps what they replace, so undoSave can put it back. kind: "classes", "plan", "results"
+   * or "exams"; each keeps its last save. Returns the id to undo it with, or "" when the browser could not keep the old data.
+   */
+  async function saveWithUndo(kind, values) {
+    const keys = Object.keys(values);
+    const before = await storage.get(keys);
+    await storage.set(values);
+    try {
+      const id = kind + "-" + now() + "-" + Math.random().toString(36).slice(2, 8);
+      const { [UNDO_KEY]: undos } = await session.get(UNDO_KEY);
+      await session.set({ [UNDO_KEY]: { ...undos, [kind]: { id, keys, before, after: await storage.get(keys) } } });
+      return id;
+    } catch (error) {
+      log.error?.("[CourseDecoder] Could not keep the earlier data for Undo:", error);
+      return "";
+    }
+  }
+
+  /** The kept save with this id, as long as nothing it stored was changed since: Undo never erases something newer. */
+  async function findUndo(id) {
+    const { [UNDO_KEY]: undos = {} } = await session.get(UNDO_KEY);
+    const kind = Object.keys(undos).find(name => undos[name].id === id);
+    if (!id || !kind) return null;
+    const { keys, before, after } = undos[kind];
+    const current = await storage.get(keys);
+    return keys.every(key => JSON.stringify(current[key]) === JSON.stringify(after[key])) ? { undos, kind, keys, before } : null;
+  }
+
+  const canUndo = async ({ id }) => ({ ok: !!await findUndo(id) });
+
+  async function undoSave({ id }) {
+    const found = await findUndo(id);
+    if (!found) return { ok: false, changed: true };
+    const { undos, kind, keys, before } = found;
+    if (Object.keys(before).length) await storage.set(before);
+    await storage.remove(keys.filter(key => !Object.hasOwn(before, key)));
+    delete undos[kind];
+    await session.set({ [UNDO_KEY]: undos });
+    return { ok: true, kind };
+  }
+
+  /** Joins a class routine with My courses. The saved exam of a course that leaves goes with it, as when one is removed by hand. */
   async function importRoutine({ routine, source, removeMissing }) {
     const clean = cleanRoutine(routine);
     if (!clean.courses.length || !IMPORT_SOURCES.includes(source)) return { ok: false };
-    const previous = await readRecords();
-    const { records } = mergeRoutine(previous, clean, { source, removeMissing: removeMissing === true, now: now() });
-    await storage.set({ [KEYS.courseRecords]: records });
-    return { ok: true, previous };
+    const exams = await readExams();
+    const { records, missing, replaces } = mergeRoutine(await readRecords(), clean, { source, removeMissing: removeMissing === true, now: now() });
+    const left = withoutExams(exams, removeMissing === true && !replaces ? missing : []);
+    return { ok: true, undo: await saveWithUndo("classes", { [KEYS.courseRecords]: records,
+      ...(left.exams.length < exams.exams.length ? { [KEYS.examRecords]: left } : {}) }) };
   }
 
-  /** Keeps what was captured on UCAM until the student reviews it in the popup. */
+  /** Joins the courses taken in UCAM with My plan. */
+  async function savePlan({ taken, removeMissing }) {
+    const clean = cleanTaken(taken);
+    if (!clean) return { ok: false };
+    const { plan } = mergeTaken(await readPlan(), clean, { removeMissing: removeMissing === true });
+    return { ok: true, undo: await saveWithUndo("plan", { [KEYS.draftCourses]: plan }) };
+  }
+
+  /** Keeps what was read on UCAM until the student reviews it in the popup. */
   async function saveCapture({ capture }) {
     const clean = cleanCapture(capture);
     if (!clean || (!clean.kind && !parseRoutine(clean.text))) return { ok: false };
@@ -186,22 +244,42 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     return { ok: true };
   }
 
-  /**
-   * Replaces the saved exams, so finals take the place of mid-terms. When a saved exam that is still to come would be lost,
-   * nothing is saved and `lost` names it, see examsLost. Then `missing` says what the student wants: "keep" or "remove".
-   */
-  async function saveExams({ records, missing }) {
-    const clean = cleanExams({ ...records, savedAt: now() });
-    if (!clean.exams.length) return { ok: false };
-    const saved = cleanExams((await storage.get(KEYS.examRecords))[KEYS.examRecords]);
-    const { exams, sameSitting } = examsLost(saved, clean, new Date(now()));
-    const keep = missing === "keep" && sameSitting;
-    if (exams.length && !keep && missing !== "remove") {
-      return { ok: false, lost: { exams: exams.map(({ code, date }) => ({ code, date })), sameSitting, kind: saved.kind } };
+  /** What saving a captured page does, see page-save.js. */
+  async function readStep(capture, answer) {
+    if (capture?.kind === "exams") {
+      const found = { records: cleanExams(capture.records), skipped: Number.isInteger(capture.skipped) ? capture.skipped : 0 };
+      return found.records.exams.length ? examsStep({ saved: await readExams(), found, now: now() }, answer) : null;
     }
-    await storage.set({ [KEYS.examRecords]: keep
-      ? cleanExams({ ...clean, term: clean.term || saved.term, kind: clean.kind || saved.kind, exams: [...clean.exams, ...exams] }) : clean });
-    return { ok: true };
+    const clean = cleanCapture(capture);
+    if (!clean) return null;
+    if (clean.kind === "plan") {
+      // Without a trimester on the page, pre-advising is for the one after this.
+      return planStep({ saved: await readPlan(), taken: { ...clean, term: clean.term || plannedTerm("", new Date(now())) } }, answer);
+    }
+    if (clean.kind === "results") {
+      const stored = await storage.get([KEYS.studentProfile, KEYS.courses]);
+      return resultsStep({ saved: await readAcademicRecord(), found: clean, profile: cleanProfile(stored[KEYS.studentProfile]),
+        catalog: stored[KEYS.courses] ?? {}, aliases: cleanAliases(await loadAliases()), now: now() }, answer);
+    }
+    const routine = parseRoutine(clean.text, clean);
+    return routine && classesStep({ saved: await readRecords(), routine, missed: missedRows(clean.text, routine), exams: await readExams(), now: now() }, answer);
+  }
+
+  /**
+   * A press on Save my classes, plan, results or exams: { strip } says what happened or asks something.
+   * safeOnly: only saves when there is nothing to ask or check, for the popup, which has a review page.
+   * Otherwise { review: true }, with the strip that asks when there is one.
+   */
+  async function savePage({ capture, answer, safeOnly }) {
+    const step = await readStep(capture, answer);
+    if (!step) return { ok: false, empty: true };
+    if (!step.values) return safeOnly && step.strip.kind !== "same" ? { ok: true, review: true, strip: step.strip } : { ok: true, strip: step.strip };
+    if (safeOnly && step.asksMore) return { ok: true, review: true };
+    const undo = await saveWithUndo(capture.kind ?? "classes", step.values);
+    // An older capture of the same page that still waits for a review is over now.
+    const { [KEYS.pendingImport]: waiting } = await storage.get(KEYS.pendingImport);
+    if (waiting && waiting.kind === capture.kind) await storage.set({ [KEYS.pendingImport]: null });
+    return { ok: true, saved: true, undo, strip: step.done(undo) };
   }
 
   const readAcademicRecord = async () => cleanAcademicRecord((await storage.get(KEYS.academicRecord))[KEYS.academicRecord]);
@@ -212,9 +290,8 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     if (!clean || !RECORD_SOURCES.includes(source)) return { ok: false };
     const { marked } = await readAcademicRecord();
     const saved = (await storage.get(KEYS.studentProfile))[KEYS.studentProfile];
-    await storage.set({ [KEYS.academicRecord]: cleanAcademicRecord({ ...clean, source, loadedAt: now(), marked }),
-      ...(profile ? { [KEYS.studentProfile]: changeProfile(saved, profile) } : {}) });
-    return { ok: true };
+    return { ok: true, undo: await saveWithUndo("results", { [KEYS.academicRecord]: cleanAcademicRecord({ ...clean, source, loadedAt: now(), marked }),
+      ...(profile ? { [KEYS.studentProfile]: changeProfile(saved, profile) } : {}) }) };
   }
 
   /** Marks a course as done, or takes the mark away. */
@@ -240,11 +317,6 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     await save(layers, { ...set, ...layerUpdate(layers) });
     await storage.remove(remove.filter(key => !Object.hasOwn(layerUpdate(layers), key)));
     return { ok: true, replaced };
-  }
-
-  async function restoreRecords({ records }) {
-    await storage.set({ [KEYS.courseRecords]: cleanRecords(records) });
-    return { ok: true };
   }
 
   /** A downloaded catalog, or an error the student can read. */
@@ -304,9 +376,11 @@ export function createCatalogService({ storage, loadBundled, now = () => Date.no
     [MESSAGES.removeRecords]: removeFromMyCourses,
     [MESSAGES.saveRecord]: saveMyCourse,
     [MESSAGES.importRoutine]: importRoutine,
-    [MESSAGES.restoreRecords]: restoreRecords,
+    [MESSAGES.savePlan]: savePlan,
+    [MESSAGES.savePage]: savePage,
     [MESSAGES.saveCapture]: saveCapture,
-    [MESSAGES.saveExams]: saveExams,
+    [MESSAGES.undoSave]: undoSave,
+    [MESSAGES.canUndo]: canUndo,
     [MESSAGES.saveResults]: saveResults,
     [MESSAGES.markDone]: markDone,
     [MESSAGES.restoreBackup]: restoreBackup

@@ -1,5 +1,6 @@
 // Exam clashes, exam days and credits for a list of courses. Pure functions.
 import { normalizeCourse } from "./catalog.js";
+import { joined, plural } from "./words.js";
 
 /** "Day 5, Slot T3", or only the part that is known. */
 export const examLabel = (day, slot) => [day, slot && slotText(slot)].filter(Boolean).join(", ");
@@ -46,7 +47,14 @@ export function examOverlap(code, plan, catalog) {
   return { day, slot, others, conflicts };
 }
 
-/** Notice shown on a planned course's details page, or null. */
+/** What to say after adding a course whose exam is on the same day as others, in another slot: "MATH 2205 has its exam on the same day, Day 4." or "". */
+export function sameDayText(overlap) {
+  if (!overlap) return "";
+  const { day, others } = overlap;
+  return `${joined(others)} ${others.length === 1 ? "has its exam" : "have their exams"} on the same day, ${day}.`;
+}
+
+/** What the course page says about the exam of a course in My courses or My plan, or null. */
 export function examNotice(code, plan, catalog) {
   const overlap = examOverlap(code, plan, catalog);
   if (!overlap) return null;
@@ -54,8 +62,7 @@ export function examNotice(code, plan, catalog) {
   if (conflicts.length) {
     return {
       kind: "danger",
-      text: `Exam clash on ${examLabel(day, slot)} with ${conflicts.map(other => courseLabel(other, catalog)).join("; ")}. ` +
-        "Replace one of them in My courses, then check again."
+      text: `Same exam slot as ${conflicts.map(other => courseLabel(other, catalog)).join("; ")}: ${examLabel(day, slot)}.`
     };
   }
   const exams = others.map(other => `${courseLabel(other, catalog)}: ${slotText(normalizeCourse(catalog[other]).examSlot)}`);
@@ -66,7 +73,7 @@ export function examNotice(code, plan, catalog) {
 }
 
 /**
- * {total, missing, label} where label reads "13.0 credits" or "10.0 known credits · 1 missing".
+ * {total, missing, label} where label reads "13 credits" or "10 credits, 1 not listed".
  * Courses that are not in the catalog use the credits from the student's `records`.
  */
 export function creditSummary(plan, catalog, records = {}) {
@@ -74,30 +81,7 @@ export function creditSummary(plan, catalog, records = {}) {
   const credits = codes.map(code => normalizeCourse(catalog[code]).credits ?? records[code]?.credits ?? null);
   const total = credits.reduce((sum, value) => sum + (value ?? 0), 0);
   const missing = credits.filter(value => value === null).length;
-  return { total, missing, label: total.toFixed(1) + (missing ? " known credits · " + missing + " missing" : " credits") };
-}
-
-const compareDays = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-
-/** Short and full text for the Home card badges. */
-export function homeExamSummary(clashes, sameDay) {
-  const slotsByDay = new Map();
-  for (const clash of clashes) {
-    if (!slotsByDay.has(clash.day)) slotsByDay.set(clash.day, new Set());
-    slotsByDay.get(clash.day).add(clash.slot);
-  }
-  const conflictParts = [...slotsByDay].sort((a, b) => compareDays(a[0], b[0]))
-    .map(([day, slots]) => day + " (" + [...slots].sort(compareDays).join(", ") + ")");
-  const dayParts = sameDay.slice().sort((a, b) => compareDays(a.day, b.day)).map(day => day.count + " exams on " + day.day);
-  const compact = (parts, prefix) => parts.length ? {
-    label: prefix + parts.slice(0, 2).join("; ") +
-      (parts.length > 2 ? " · +" + (parts.length - 2) + (parts.length === 3 ? " more day" : " more days") : ""),
-    full: prefix + parts.join("; ")
-  } : null;
-  return {
-    conflicts: compact(conflictParts, clashes.length === 1 ? "Exam clash: " : "Exam clashes: "),
-    sameDay: compact(dayParts, "")
-  };
+  return { total, missing, label: plural(Number(total.toFixed(1)), "credit") + (missing ? `, ${missing} not listed` : "") };
 }
 
 const dayOrder = day => day.startsWith("Day ") ? Number(day.slice(4))

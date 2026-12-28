@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="manual-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{about}}">
+  <meta name="color-scheme" content="light dark">
+  <title>{{title}} | UIU Course Code Decoder</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../manual.css">
+  <script src="../site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="UIU Course Code Decoder home">
+        <img src="../icons/icon.svg" width="38" height="38" alt="">
+        <span>UIU Course Code Decoder</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html">Overview</a>
+        <span class="header-page-link"><a href="index.html" aria-current="page">Guide</a></span>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Switch to dark mode" title="Switch to dark mode" hidden>
+        <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>
+        </svg>
+        <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="manual-hero">
+      <div class="container">
+        <div>
+          <h1>{{title}}</h1>
+          <p>{{about}}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="container manual-layout">
+      <aside class="manual-toc" aria-label="Guide">
+        <details class="manual-menu" open>
+          <summary>
+            <span>Guide</span>
+            <span class="manual-current-topic">{{topic}}</span>
+          </summary>
+          <nav aria-label="Pages of the guide" data-scroll-nav>
+{{menu}}
+          </nav>
+        </details>
+      </aside>
+
+      <div class="manual-content">
+{{body}}
+        <aside class="manual-report" aria-labelledby="help-title">
+          <div>
+            <h2 id="help-title">Still stuck?</h2>
+            <p>Say what happened, on which page and in which browser. Remove names, student IDs and grades from pictures.</p>
+          </div>
+          <a class="button button-primary" href="../index.html#report">Report a problem</a>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-name">UIU Course Code Decoder</p>
+      <nav aria-label="Project resources">
+        <a href="../index.html">Extension website</a>
+        <a href="index.html">Guide</a>
+        <a href="https://github.com/litch07/uiu-course-decoder">Source on GitHub</a>
+        <a href="../index.html#report">Report a problem</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

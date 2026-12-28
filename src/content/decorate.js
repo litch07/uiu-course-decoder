@@ -1,19 +1,25 @@
-// Finds course codes in page text and wraps them for Highlight, Tooltip or Inline mode.
-import { roomLabel, SECTION_SUFFIX, sectionFromSuffix } from "../shared/course-records.js";
+// Finds course codes in page text and wraps them. There are three display modes: "highlight", "tooltip" (a dotted line) and
+// "inline" (the course name is written too). Every mode opens the same card, see tooltip.js.
+import { roomLabel, SECTION_SUFFIX } from "../shared/course-records.js";
+import { examLabel } from "../shared/exam-records.js";
 import { roomOn } from "../shared/page-class.js";
+import { cellText } from "../shared/page-text.js";
 import { parseTimeRange, parseWeekday } from "../shared/time.js";
+import { isCourseHistory, isOpenRequest, isPreAdvising } from "../shared/ucam-page.js";
 import {
-  INTERACTIVE, PROCESSED_ATTR, codeMatcher, courseDetails, hasCourses, isExamTableCell, isSheetContext,
+  INTERACTIVE, PROCESSED_ATTR, codeMatcher, hasCourses, isExamTableCell, isRoutineViewer, isRunning, isSheetContext,
   isSheetsEditor, isSheetsHome, ownCourse, resolve, sectionDetails, settings
 } from "./state.js";
 
+const MIN_NAME_WIDTH = 90;
+const CHART = "svg, .highcharts-tooltip";
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Keeps the title an element had while its codes are marked. */
 const TITLE_ATTR = "data-cce-title";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION", "CODE", "PRE",
   "KBD", "SAMP", "MATH", "CANVAS", "IFRAME", "OBJECT", "EMBED", "HEAD", "META", "LINK", "TITLE"]);
 /** Labels this script adds beside codes. They are never decorated themselves. */
-const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note, .cce-alerts, .cce-alert-list";
+const LABELS = ".cce-global-tooltip, .cce-exam-names, .cce-class-note, .cce-tag, .cce-strip, .cce-alert-list";
 
 export function shouldSkipElement(element) {
   if (!element || element.nodeType !== Node.ELEMENT_NODE) return false;
@@ -32,47 +38,15 @@ export function isInsideSkipped(node) {
 
 const wrapClass = mode => mode === "inline" ? "cce-inline" : mode === "tooltip" ? "cce-tooltip-wrap" : "cce-highlight";
 
-/* ---------- Inline mode layout ---------- */
+const normalize = value => value.replace(/\s+/g, " ").trim().toLowerCase();
 
-/** Course name, class and details shown in the card when Inline mode cannot show them in place. */
-export function inlineCardDetails(details, fullDetails) {
-  if (fullDetails) return details;
-  return {
-    own: details.own,
-    newCode: null,
-    credits: details.credits || null,
-    status: details.status,
-    prereq: details.inlinePrereq && details.prereq !== details.inlinePrereq ? details.prereq : null
-  };
-}
+/** `text` holds the whole name of the course, not only a part of a longer word. */
+const holdsName = (text, name) => new RegExp("(^|[^a-z0-9])" + normalize(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])", "i").test(normalize(text));
 
-function updateInlineCardAccess(wrap, parent, details, fullDetails) {
-  const extra = inlineCardDetails(details, fullDetails);
-  if (fullDetails || extra.own || extra.credits || extra.prereq) {
-    wrap.dataset.cceInlineDetails = "1";
-    if (!parent.closest(INTERACTIVE)) wrap.setAttribute("tabindex", "0");
-  } else {
-    delete wrap.dataset.cceInlineDetails;
-    wrap.removeAttribute("tabindex");
-  }
-}
-
-/** Table cells get a compact one-line layout; the UCAM class routine keeps the full layout. */
-function prepareInlineLayout(wrap, parent, details) {
-  const cell = parent.closest("td, th");
-  const gridCell = parent.closest("[role='cell'], [role='gridcell'], .grid-cell");
-  const examTable = isExamTableCell(cell);
-  const classRoutine = !!cell && !examTable && parent.ownerDocument.location.hostname === "ucam.uiu.ac.bd" &&
-    (parent.closest(".panel")?.querySelector(".panel-heading")?.textContent.trim() === "Class Routine" ||
-      Array.from(cell.closest("table")?.rows || []).some(row => row.cells.length === 1 && parseWeekday(row.cells[0].textContent)));
-  const compact = !classRoutine && !!(cell || gridCell);
-  wrap.toggleAttribute("data-cce-class-routine", classRoutine);
-  wrap.toggleAttribute("data-cce-exam-table", examTable);
-  if (compact) wrap.dataset.cceCompact = "1"; else delete wrap.dataset.cceCompact;
-  if (cell && compact) wrap.dataset.cceTableInline = "1"; else delete wrap.dataset.cceTableInline;
-  const fullDetails = compact || wrap.dataset.cceAlias === "1";
-  updateInlineCardAccess(wrap, parent, { ...details, own: sectionDetails(wrap.dataset, parent.ownerDocument, cell) }, fullDetails);
-}
+/** UCAM's weekly schedule on the student's home page, where every course is their own. */
+const isClassRoutine = table => table?.ownerDocument.location.hostname === "ucam.uiu.ac.bd" && !isRoutineViewer(table.ownerDocument.location) &&
+  (table.closest(".panel")?.querySelector(".panel-heading")?.textContent.trim() === "Class Routine" ||
+    [...table.rows].some(row => row.cells.length === 1 && parseWeekday(row.cells[0].textContent)));
 
 function span(doc, className, text) {
   const element = doc.createElement("span");
@@ -81,36 +55,32 @@ function span(doc, className, text) {
   return element;
 }
 
-function buildInlineContent(matchText, details, wrap) {
+/* ---------- Course names ---------- */
+
+/**
+ * Where the name of a course goes: "under" its code, "beside" it in running text, or "" when the page already prints it or
+ * has no place for it. presentation: from coursePresentations
+ */
+function namePlace(parent, course, { omitName, alone, last, single } = {}) {
+  const cell = parent.closest("td, th");
+  if (omitName || !course.name) return "";
+  if (cell) {
+    // Exam tables get one label for each cell, see refreshExamNames.
+    const printed = [...cell.parentElement.cells].some(item => item !== cell && holdsName(cellText(item), course.name));
+    return isExamTableCell(cell) || printed || !last || !single ? "" : "under";
+  }
+  return alone ? "under" : "beside";
+}
+
+function buildNamed(wrap, matchText, course, place) {
   const doc = wrap.ownerDocument;
-  wrap.removeAttribute("title");
-  wrap.replaceChildren();
-  const table = wrap.dataset.cceTableInline === "1";
-  const showName = wrap.dataset.cceOmitName !== "1";
   const title = span(doc, "cce-inline-title");
   title.append(span(doc, "cce-inline-code", matchText));
-  const name = span(doc, "cce-inline-name", "(" + details.name + ")");
-  if (!table) {
-    title.append(" ");
-    if (showName) title.append(name);
-  }
-  wrap.append(title);
   if (wrap.dataset.cceSuffix) title.append(span(doc, "cce-inline-section", wrap.dataset.cceSuffix));
-  if (table && showName && !wrap.hasAttribute("data-cce-exam-table")) wrap.append(name);
-  if (wrap.dataset.cceCompact === "1" || wrap.dataset.cceAlias === "1") return;
-
-  // UCAM's class schedule already lists the times, and the rooms go beside them (refreshClassNotes).
-  const saved = sectionDetails(wrap.dataset, doc);
-  const own = wrap.hasAttribute("data-cce-class-routine") ? null : saved;
-  const classes = own?.classes.map(({ when, room }) => [when, room && roomLabel(room)].filter(Boolean).join(" · ")).join("\n");
-  for (const [label, value] of [["New code", wrap.dataset.cceOld && wrap.dataset.cceKey], ["Section", !sectionFromSuffix(wrap.dataset.cceSuffix) && own?.section], ["Your section", own?.yourSection],
-    ["Class", classes], ["Next", own?.soon && own.next], ["Exam", saved?.exam || details.exam], ["Prerequisites", details.inlinePrereq || details.prereq]]) {
-    if (!value) continue;
-    const row = span(doc, "cce-inline-row");
-    row.append(span(doc, "cce-inline-label", label + ":"), span(doc, "cce-inline-value",
-      value === "Prerequisites not listed" || value === "Schedule Pending / TBA" ? "Not listed in catalog" : value));
-    wrap.append(row);
-  }
+  wrap.replaceChildren(title);
+  if (!place) return;
+  wrap.dataset.cceName = place;
+  wrap.append(...(place === "beside" ? [" "] : []), span(doc, "cce-inline-name", place === "beside" ? `(${course.name})` : course.name));
 }
 
 /** Shows exam-table course names under their codes, once per cell. */
@@ -118,13 +88,13 @@ function refreshExamNames(area) {
   if (settings.mode !== "inline") return;
   const namesByCell = new Map();
   const comparable = text => text.toLowerCase().replace(/&/g, "and").replace(/[\s.]+/g, "");
-  for (const marker of area.querySelectorAll("[data-cce-exam-table]")) {
+  for (const marker of area.querySelectorAll(`td [${PROCESSED_ATTR}], th [${PROCESSED_ATTR}]`)) {
     const cell = marker.closest("td, th");
     const course = resolve(marker.dataset.cceKey);
-    if (!cell || !course?.name) continue;
+    if (!isExamTableCell(cell) || !course?.name) continue;
     const nextCell = cell.nextElementSibling;
     // Some published routines already print the title beside the code.
-    if (nextCell && !nextCell.querySelector("[data-cce-exam-table], .cce-exam-names")) {
+    if (nextCell && !nextCell.querySelector(`[${PROCESSED_ATTR}], .cce-exam-names`)) {
       const existing = nextCell.textContent;
       if ([existing, ...existing.split("/")].some(name => comparable(name) === comparable(course.name))) continue;
     }
@@ -139,7 +109,9 @@ function refreshExamNames(area) {
     const text = [...names].map(([name, code]) => names.size === 1 ? name : code + " · " + name).join("\n");
     const label = cell.querySelector(":scope > .cce-exam-names") || span(cell.ownerDocument, "cce-exam-names");
     if (label.textContent !== text) label.textContent = text;
-    if (cell.lastChild !== label) cell.append(label);
+    // The saved exam stays below the names. Both must not take turns at the end, or the page would never come to rest.
+    const note = cell.querySelector(":scope > .cce-class-note");
+    if (label.parentNode !== cell || label.nextSibling !== note) cell.insertBefore(label, note);
   }
 }
 
@@ -151,27 +123,25 @@ function scheduleDay(row) {
   return "";
 }
 
-/**
- * Short notes for the student's own courses in tables: the room beside each time on UCAM's class schedule,
- * section and room ("E · 328") at the end of the cell in other tables, and the saved exam in exam routines.
- */
+/** Short notes for the student's own courses: the room under each time on UCAM's class schedule, and the saved exam in exam routines. */
 function refreshClassNotes(area) {
   if (settings.mode !== "inline") return;
   const notes = new Map();
-  for (const marker of area.querySelectorAll("[data-cce-class-routine], [data-cce-table-inline], [data-cce-exam-table]")) {
+  for (const marker of area.querySelectorAll(`td [${PROCESSED_ATTR}], th [${PROCESSED_ATTR}]`)) {
     const cell = marker.closest("td, th");
-    const own = cell && sectionDetails(marker.dataset, cell.ownerDocument, cell);
+    const examTable = isExamTableCell(cell);
+    if (!examTable && !isClassRoutine(cell.closest("table"))) continue;
+    const own = sectionDetails(marker.dataset, cell.ownerDocument, cell);
     if (!own || own.yourSection) continue;
-    if (marker.hasAttribute("data-cce-class-routine")) {
-      const time = cell.nextElementSibling;
-      const start = time && parseTimeRange([...time.childNodes].filter(node => !node.classList?.contains("cce-class-note"))
-        .map(node => node.textContent).join("").trim())?.start;
-      const room = roomOn(settings.records[marker.dataset.cceKey], scheduleDay(cell.parentElement), start);
-      if (room && start !== undefined && start !== null) notes.set(time, [roomLabel(room)]);
-    } else {
-      const note = marker.hasAttribute("data-cce-exam-table") ? own.exam && "Exam: " + own.exam : own.chip;
-      if (note) notes.set(cell, [...notes.get(cell) ?? [], note]);
+    if (examTable) {
+      if (own.exam && settings.showExamInfo) notes.set(cell, [...notes.get(cell) ?? [], "Your exam: " + examLabel(own.exam)]);
+      continue;
     }
+    const time = cell.nextElementSibling;
+    const start = time && parseTimeRange([...time.childNodes].filter(node => !node.classList?.contains("cce-class-note"))
+      .map(node => node.textContent).join("").trim())?.start;
+    const room = roomOn(settings.records[marker.dataset.cceKey], scheduleDay(cell.parentElement), start);
+    if (room && start !== undefined && start !== null) notes.set(time, [roomLabel(room)]);
   }
   for (const note of area.querySelectorAll(".cce-class-note")) if (!notes.has(note.parentElement)) note.remove();
   for (const [cell, texts] of notes) {
@@ -182,71 +152,111 @@ function refreshClassNotes(area) {
   }
 }
 
-/** Marks the student's own courses in every display mode, and more strongly beside their own section. Charts keep their look. */
-function markOwnCourses(area) {
-  for (const wrap of area.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
-    if (wrap.ownerSVGElement) continue;
-    const own = ownCourse(wrap.dataset, wrap.closest("td, th"));
-    wrap.classList.toggle("cce-mine", !!own);
-    wrap.classList.toggle("cce-my-section", own === "section");
+/* ---------- Tags on the student's own courses ---------- */
+
+/**
+ * The tag for every marker that gets one: "Running" where courses are picked for the next trimester, and "Yours" in lists
+ * that also hold courses or sections of others. Pages where every course is the student's own need no tag.
+ */
+function ownTags(doc) {
+  const tags = new Map();
+  if (!settings.markMyCourses || isCourseHistory(doc.location?.href)) return tags;
+  const advising = isPreAdvising(doc.location?.href) || isOpenRequest(doc.location?.href);
+  const routines = new Map();
+  const inRoutine = table => {
+    if (table && !routines.has(table)) routines.set(table, isClassRoutine(table));
+    return !!table && routines.get(table);
+  };
+  const seen = new Map();
+  let others = advising;
+  // From the end, so an old and a new code of one course in a cell get one tag, after the last of them.
+  for (const wrap of [...doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)].reverse()) {
+    if (wrap.ownerSVGElement || wrap.closest(".highcharts-tooltip") || inRoutine(wrap.closest("table"))) continue;
+    const cell = wrap.closest("td, th");
+    if (!(advising ? isRunning(wrap.dataset) : ownCourse(wrap.dataset, cell))) { others = true; continue; }
+    const key = settings.records[wrap.dataset.cceKey] ? wrap.dataset.cceKey : wrap.dataset.cceAliasKey ?? wrap.dataset.cceKey;
+    const place = cell ?? wrap.parentElement;
+    if (!seen.has(place)) seen.set(place, new Set());
+    if (seen.get(place).has(key)) continue;
+    seen.get(place).add(key);
+    tags.set(wrap, advising ? "Running" : "Yours");
   }
+  return others ? tags : new Map();
 }
 
-/** In table cells, a course name may use spare room to the right without widening the column. */
+/** After the section a page prints behind a code, or, where courses are picked, after the title in the next cell. */
+function placeTag(wrap, tag) {
+  const title = tag.textContent === "Running" ? wrap.closest("td, th")?.nextElementSibling : null;
+  if (title && cellText(title)) {
+    title.insertBefore(tag, title.querySelector(":scope > .cce-alert-list"));
+    return;
+  }
+  const named = wrap.querySelector(":scope > .cce-inline-title");
+  if (named) { named.append(tag); return; }
+  const next = wrap.nextSibling;
+  const suffix = next?.nodeType === Node.TEXT_NODE && next.nodeValue.match(SECTION_SUFFIX)?.[0];
+  if (!suffix) { wrap.after(tag); return; }
+  if (next.nodeValue.length > suffix.length) next.splitText(suffix.length);
+  next.after(tag);
+}
+
+const tagOf = new WeakMap();
+
+function refreshTags(doc) {
+  const tags = ownTags(doc);
+  const kept = new Set();
+  for (const [wrap, text] of tags) {
+    const old = tagOf.get(wrap);
+    if (old?.isConnected && old.textContent === text) { kept.add(old); continue; }
+    const tag = span(doc, "cce-tag", text);
+    placeTag(wrap, tag);
+    tagOf.set(wrap, tag);
+    kept.add(tag);
+  }
+  for (const tag of doc.querySelectorAll(".cce-tag")) if (!kept.has(tag)) tag.remove();
+}
+
+/** Names under codes take the width of their cell. In a very narrow one there is no name, and the card has it. */
 export function refreshInlineTitles(root) {
   const area = root.closest?.("table") || root;
   refreshExamNames(area);
   refreshClassNotes(area);
-  const sizes = [];
-  for (const wrap of area.querySelectorAll("[data-cce-table-inline]")) {
-    const name = wrap.querySelector(".cce-inline-name");
-    if (!name) continue;
-    const cell = wrap.closest("td, th");
-    let available = 0;
-    if (cell) {
-      const range = cell.ownerDocument.createRange();
-      range.setStartAfter(wrap);
-      const note = cell.querySelector(":scope > .cce-class-note");
-      if (note) range.setEndBefore(note); else range.setEnd(cell, cell.childNodes.length);
-      const rects = wrap.getClientRects();
-      if (rects.length === 1 && !range.toString().trim() && !Array.from(range.getClientRects()).some(rect => rect.width > 1)) {
-        const style = cell.ownerDocument.defaultView.getComputedStyle(cell);
-        const box = cell.getBoundingClientRect();
-        const scale = box.width / cell.offsetWidth || 1;
-        const left = box.left + cell.clientLeft * scale;
-        const room = style.direction === "rtl"
-          ? (rects[0].left - left) / scale - parseFloat(style.paddingLeft)
-          : cell.clientWidth - (rects[0].right - left) / scale - parseFloat(style.paddingRight);
-        available = Math.floor(room - 4);
-      }
-    }
-    sizes.push([name, available]);
-  }
-  for (const [name, available] of sizes) {
-    name.style.display = available >= 48 ? "block" : "";
-    name.style.maxInlineSize = available >= 48 ? available + "px" : "";
-  }
+  const names = [...area.querySelectorAll("td .cce-inline-name, th .cce-inline-name")];
+  const narrow = names.map(name => name.closest("td, th").clientWidth < MIN_NAME_WIDTH);
+  names.forEach((name, index) => name.classList.toggle("cce-narrow", narrow[index]));
 }
 
 /* ---------- Finding codes ---------- */
 
+const PHRASING = new Set(["A", "B", "STRONG", "I", "EM", "U", "SMALL", "SPAN", "LABEL", "FONT"]);
+
+/** The element whose text belongs together with a code: its cell, paragraph or heading, or the first one that is not only formatting. */
+function textBlock(parent) {
+  const block = parent.closest("h1, h2, h3, h4, h5, h6, td, th, p, li, dt, dd");
+  if (block) return block;
+  let element = parent;
+  while (PHRASING.has(element.tagName) && element.parentElement) element = element.parentElement;
+  return element;
+}
+
 /**
- * For each code in a text node, how Inline mode should present it: as one of an alias pair
- * ("CSE 1111 / CSE 1112 (A)"), and whether the page already prints the course name.
+ * For each code in a text node: whether it is one of a pair for the same course ("CSE 1111 / CSE 1112 (A)"), whether the page
+ * already prints the course name, and how it stands in its text: `last` (nothing follows), `single` (no other course)
+ * and `alone` (the text is nothing but this course).
  */
 function coursePresentations(textNode) {
   const parent = textNode.parentElement;
   if (isSheetContext(parent)) return new Map();
-  const root = parent.closest("h1, h2, h3, h4, h5, h6, td, th, p, li") || parent.closest("a") || parent;
+  const root = textBlock(parent);
   let original = "";
   let offset = 0;
   (function visit(node) {
     if (node === textNode) offset = original.length;
     if (node.nodeType === Node.TEXT_NODE) { original += node.nodeValue; return; }
+    if (node.nodeType === Node.ELEMENT_NODE && shouldSkipElement(node)) return;
     if (node.hasAttribute?.(PROCESSED_ATTR)) { original += node.dataset.cceOriginal || node.dataset.cceMatch || ""; return; }
     for (const child of node.childNodes || []) visit(child);
   })(root);
-  const normalize = value => value.replace(/\s+/g, " ").trim().toLowerCase();
   const matches = [...original.matchAll(codeMatcher())]
     .map(match => ({ index: match.index, end: match.index + match[0].length, course: resolve(match[0]) }));
   const result = new Map();
@@ -261,11 +271,13 @@ function coursePresentations(textNode) {
       ? original.slice(item.end).match(/^\s*\/\s*([A-Z]{2,5}\s*\d{3,4}[A-Z]?)\s*(\([A-Z0-9]{1,5}\))/i) : null;
     const aliasSuffix = next ? original.slice(matches[i + 1].end).match(SECTION_SUFFIX)?.[0]
       : legacyPair && !resolve(legacyPair[1]) ? legacyPair[2] : undefined;
-    const escapedName = normalize(item.course.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const namePresent = new RegExp("(^|[^a-z0-9])" + escapedName + "($|[^a-z0-9])", "i").test(normalize(original));
+    const rest = original.slice(item.end);
+    const single = matches.every(other => !other.course || normalize(other.course.name) === normalize(item.course.name));
+    const last = !rest.slice(rest.match(SECTION_SUFFIX)?.[0].length ?? 0).trim();
     result.set(item.index - offset, {
       alias: !!(previous || next),
-      omitName: !!next || namePresent,
+      omitName: !!next || holdsName(original, item.course.name), last, single,
+      alone: last && single && /^[\s/]*$/.test(original.slice(0, item.end).replace(codeMatcher(), "")),
       aliasKey: (next ? matches[i + 1] : previous ? matches[i - 1] : null)?.course.key,
       aliasSuffix
     });
@@ -327,8 +339,7 @@ function decorateSplitExamCode(first, last) {
   marker.dataset.cceKey = course.key;
   marker.dataset.cceMatch = matched;
   marker.className = wrapClass(settings.mode);
-  if (settings.mode === "inline") prepareInlineLayout(marker, parent, courseDetails(course, marker.dataset, parent.closest("td, th")));
-  else if (!parent.closest(INTERACTIVE)) marker.tabIndex = 0;
+  if (!parent.closest(INTERACTIVE)) marker.tabIndex = 0;
   const range = doc.createRange();
   range.setStartBefore(first);
   range.setEndAfter(last);
@@ -364,7 +375,7 @@ export function processTextNode(textNode) {
   const parent = textNode.parentElement;
   const inSvg = !!parent.closest("svg");
   const inChartTooltip = !!parent.closest(".highcharts-tooltip");
-  // Chart labels keep their size, so Inline mode falls back to Highlight there.
+  // Chart labels keep their size, so the course name falls back to Highlight there.
   let mode = settings.mode;
   if (mode === "inline" && isSheetsHome(doc.location)) mode = "tooltip";
   else if (inSvg && !inChartTooltip && mode === "inline") mode = "highlight";
@@ -377,7 +388,6 @@ export function processTextNode(textNode) {
   const pattern = codeMatcher();
   let lastIndex = 0;
   let replaced = false;
-  let previousHadRows = false;
   let match;
 
   while ((match = pattern.exec(source)) !== null) {
@@ -394,14 +404,7 @@ export function processTextNode(textNode) {
     }
 
     // Chart tooltip text stays as drawn; its marker only feeds the HTML card.
-    if (!(inSvg && inChartTooltip) && match.index > lastIndex) {
-      if (mode === "inline" && previousHadRows) {
-        const lineBreak = doc.createElement("br");
-        lineBreak.setAttribute("data-cce-break", "1");
-        fragment.append(lineBreak);
-      }
-      fragment.append(text.slice(lastIndex, match.index));
-    }
+    if (!(inSvg && inChartTooltip) && match.index > lastIndex) fragment.append(text.slice(lastIndex, match.index));
 
     if (inSvg && inChartTooltip) {
       const wrap = doc.createElementNS(SVG_NS, "tspan");
@@ -432,22 +435,17 @@ export function processTextNode(textNode) {
       if (presentation?.aliasSuffix) wrap.dataset.cceAliasSuffix = presentation.aliasSuffix;
       wrap.className = wrapClass(mode);
       if (mode === "inline") {
-        if (presentation?.alias) wrap.dataset.cceAlias = "1";
-        if (presentation?.omitName) wrap.dataset.cceOmitName = "1";
         if (suffix) wrap.dataset.cceOriginal = match[0] + suffix;
-        const details = courseDetails(course, wrap.dataset, parent.closest("td, th"));
-        prepareInlineLayout(wrap, parent, details);
-        buildInlineContent(match[0], details, wrap);
-        previousHadRows = !!wrap.querySelector(".cce-inline-row");
+        buildNamed(wrap, match[0], course, namePlace(parent, course, presentation));
       } else {
         wrap.textContent = match[0];
-        if (!parent.closest(INTERACTIVE)) wrap.setAttribute("tabindex", "0");
       }
+      if (!parent.closest(INTERACTIVE)) wrap.setAttribute("tabindex", "0");
       fragment.append(wrap);
     }
 
     lastIndex = match.index + match[0].length;
-    // Inline mode shows the section inside the marker.
+    // With course names, the section is inside the marker.
     if (!inSvg && mode === "inline" && suffix) {
       lastIndex += suffix.length;
       pattern.lastIndex = lastIndex;
@@ -503,8 +501,12 @@ export function processNode(root) {
     if (fragment) replacements.push([node, fragment]);
   }
   for (const [node, fragment] of replacements) node.parentNode?.replaceChild(fragment, node);
-  if (root.querySelectorAll) markOwnCourses(root);
-  if (replacements.length || (settings.mode === "inline" && root.querySelector?.("[data-cce-split-code]"))) refreshInlineTitles(root);
+  const splitCode = !!root.querySelector?.("[data-cce-split-code]");
+  // Chart tooltips are drawn again on every mouse move and hold no tags or names.
+  if ((replacements.length || splitCode) && !root.closest?.(CHART)) {
+    refreshTags(doc);
+    if (settings.mode === "inline") refreshInlineTitles(root);
+  }
 }
 
 /** Replaces one text node in place (used for live changes). */
@@ -513,27 +515,20 @@ export function processTextInPlace(node) {
   if (!fragment || !node.parentNode) return null;
   const parent = node.parentNode;
   parent.replaceChild(fragment, node);
-  markOwnCourses(parent);
+  if (!parent.closest(CHART)) refreshTags(parent.ownerDocument);
   return parent;
 }
 
-/** Rebuilds Inline mode content and the marks on own courses after a setting changed (exam, prerequisites, my courses…). */
+/** Updates the tags and notes on own courses after a setting changed (exams, my courses…). */
 export function refreshDecorations(doc) {
-  for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
-    const course = wrap.dataset.cceKey && resolve(wrap.dataset.cceKey);
-    if (!course || !wrap.classList.contains("cce-inline") || wrap.hasAttribute("data-cce-split-code")) continue;
-    const details = courseDetails(course, wrap.dataset, wrap.closest("td, th"));
-    prepareInlineLayout(wrap, wrap.parentElement, details);
-    buildInlineContent(wrap.dataset.cceMatch, details, wrap);
-  }
-  markOwnCourses(doc);
-  refreshInlineTitles(doc);
+  refreshTags(doc);
+  if (settings.mode === "inline") refreshInlineTitles(doc);
 }
 
 /** Puts the page text back exactly as it was. */
 export function undecorate(doc) {
   doc.dispatchEvent(new Event("cce-dismiss-tooltip"));
-  doc.querySelectorAll(".cce-exam-names, .cce-class-note, [data-cce-break]").forEach(element => element.remove());
+  doc.querySelectorAll(".cce-exam-names, .cce-class-note, .cce-tag").forEach(element => element.remove());
   for (const wrap of doc.querySelectorAll(`[${PROCESSED_ATTR}="1"]`)) {
     if (!wrap.parentNode) continue;
     if (wrap.hasAttribute("data-cce-split-code")) { wrap.replaceWith(...wrap.childNodes); continue; }

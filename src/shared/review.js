@@ -99,6 +99,15 @@ export function resetPlan(layers) {
   };
 }
 
+/** What a reset did, for the page after it: { count, groups: [{ key, title, courses: [{ code, note }] }] }. plan: from resetPlan */
+export const resetResult = ({ count, restoredCodes, revertedCodes, revertedDetails }) => ({
+  count,
+  groups: [
+    { key: "reverted", title: "Edits undone", courses: revertedCodes.map(code => ({ code, note: "Changed back: " + revertedDetails[code].join(", ") })) },
+    { key: "restored", title: "Back in the catalog", courses: restoredCodes.map(code => ({ code, note: "" })) }
+  ].filter(({ courses }) => courses.length)
+});
+
 export const changeCount = diff =>
   new Set([...(diff.toAdd || []), ...(diff.toUpdate || []), ...(diff.toRemove || []), ...(diff.toRestore || [])]
     .map(item => item.code)).size;

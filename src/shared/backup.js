@@ -83,7 +83,7 @@ export function backupSummary(data) {
   const count = (number, one, rest = "", many = one + "s") => number ? `${number} ${number === 1 ? one : many}${rest}` : "";
   return [
     count(data[KEYS.courseRecords]?.order.length, "course", " in My courses"),
-    count(data[KEYS.draftCourses]?.order.length, "course", " in Plan next"),
+    count(data[KEYS.draftCourses]?.order.length, "course", " in My plan"),
     count(data[KEYS.examRecords]?.exams.length, "saved exam"),
     count(Object.keys(data[KEYS.userCourses] ?? {}).length, "course", " you added or edited"),
     data[KEYS.academicRecord] && "Your results",

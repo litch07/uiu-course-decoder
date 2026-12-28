@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanRecord, cleanRecords, meetingLines, normalizeSection, recordLabel } from "../src/shared/course-records.js";
+import { cleanRecord, cleanRecords, meetingGroups, normalizeSection, recordLabel } from "../src/shared/course-records.js";
 import { testService } from "./helpers.js";
 
 const day = { day: "Sat", start: 510, end: 590, room: "328" };
@@ -76,5 +76,5 @@ test("class times read as one line for the days that share them", () => {
     { day: "Wed", start: 660, end: 750, room: "Lab 2" }, { room: "604" }
   ] });
   assert.deepEqual(record.meetings.map(meeting => meeting.day), ["", "Sat", "Tue", "Wed"]);
-  assert.deepEqual(meetingLines(record), ["Room 604", "Sat, Tue · 1:51 – 3:10 PM · Room 328", "Wed · 11:00 AM – 12:30 PM · Lab 2"]);
+  assert.deepEqual(meetingGroups(record).map(({ days, room }) => [days.join(), room]), [["", "604"], ["Sat,Tue", "328"], ["Wed", "Lab 2"]]);
 });

@@ -19,6 +19,14 @@ export function siteMatches(host, site) {
 
 export const isHostEnabled = (host, sites) => (sites || []).some(site => siteMatches(host, site));
 
+/** What students call a website, or its address. */
+export function siteName(host) {
+  return { "ucam.uiu.ac.bd": "UCAM", "elms.uiu.ac.bd": "eLMS", "docs.google.com": "Google Sheets" }[host] ?? host;
+}
+
+/** The enabled entry that covers more than this one website, such as *.uiu.ac.bd, or "". */
+export const widerSite = (host, sites) => (sites || []).includes(host) ? "" : (sites || []).find(site => siteMatches(host, site)) ?? "";
+
 /** Host permission pattern for a saved site, e.g. "*.uiu.ac.bd" -> "*://*.uiu.ac.bd/*". */
 export function originPattern(site) {
   const value = String(site).trim().toLowerCase();

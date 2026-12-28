@@ -2,12 +2,15 @@
 import { createCatalogService } from "./catalog-service.js";
 import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-scripts.js";
 import { createDataUpdates, DATA_URL } from "./data-updates.js";
+import { defaultSettings } from "./defaults.js";
 import { migrate } from "./migrate.js";
+import { createPageLoader } from "./page-loader.js";
 import { listenForClicks, REMINDER_ALARM, runReminder } from "./reminder.js";
 import { banner, CATALOG_FILE, cleanNotice } from "../shared/data-feed.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
-import { DEFAULT_SITES, hostFromOrigin } from "../shared/sites.js";
+import { hostFromOrigin } from "../shared/sites.js";
 import { KEYS, LOOKUP_KEY, MESSAGES, OPEN_KEY } from "../shared/storage.js";
+import { isTabPage, openInTab } from "../shared/tab-pages.js";
 import { cleanReminder } from "../shared/tomorrow.js";
 
 const UPDATE_ALARM = "data-updates";
@@ -29,15 +32,18 @@ async function readPackaged(path) {
 /** The version in the address keeps GitHub's cache from answering with an older copy of the file. */
 async function fetchBytes(path, version) {
   const response = await fetch(DATA_URL + path + (version ? "?v=" + version : ""), { cache: "no-cache" })
-    .catch(() => { throw new Error("Could not reach GitHub. Check your connection and try again."); });
+    .catch(() => { throw new Error("No connection. Your data still works."); });
   if (!response.ok) throw new Error("Could not download the course data (HTTP " + response.status + "). Try again later.");
   return new Uint8Array(await response.arrayBuffer());
 }
 
-const catalog = createCatalogService({ storage, loadBundled: async () => JSON.parse(await readPackaged(CATALOG_FILE)) });
+const readJson = async path => JSON.parse(await readPackaged(path));
+const catalog = createCatalogService({ storage, session: chrome.storage.session, loadBundled: () => readJson(CATALOG_FILE), loadAliases: () => readJson("data/aliases.json") });
 const updates = createDataUpdates({ storage, catalog, loadPackaged: readPackaged, fetchBytes });
 
-/** A dot on the toolbar icon while a captured schedule waits for review or the Home banner has something new. */
+const loader = createPageLoader({ browser: chrome, save: capture => catalog.handle({ type: MESSAGES.savePage, capture, safeOnly: true }) });
+
+/** A dot on the toolbar icon while something read on UCAM waits for a review or Classes has a new message. */
 async function showBadge() {
   const stored = await storage.get([KEYS.updateNotice, KEYS.pendingImport]);
   const unseen = stored[KEYS.pendingImport] || banner(cleanNotice(stored[KEYS.updateNotice]))?.unseen;
@@ -57,42 +63,42 @@ async function prepare() {
   await catalog.rebuild();
 }
 
+// Browsers on phones may have no right-click menu. Without the "?." the whole background would stop there.
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.removeAll(() => {
+  chrome.contextMenus?.removeAll(() => {
     chrome.contextMenus.create({ id: DECODE_MENU, title: "Decode course code “%s”", contexts: ["selection"] });
   });
 });
 
-const openTab = view => chrome.tabs.create({ url: chrome.runtime.getURL("src/popup/popup.html#" + view) });
-
-/** Opens the popup at a view, such as "courses/exams", or a tab where the browser does not let the popup open by itself. */
+/**
+ * Opens the popup at a view, such as "exams" or "class-edit/CSE 1111", or a tab where the browser does not let the popup open by
+ * itself: Chrome before 127, and Firefox while its window is in the background. Pages for big jobs always get a tab.
+ */
 async function openAt(view) {
+  if (isTabPage(view)) return openInTab(view);
   await chrome.storage.session.set({ [OPEN_KEY]: view });
   try {
     await chrome.action.openPopup();
   } catch {
     await chrome.storage.session.remove(OPEN_KEY);
-    await openTab(view);
+    await openInTab(view);
   }
 }
 
-chrome.contextMenus.onClicked.addListener(({ menuItemId, selectionText = "" }) => {
+chrome.contextMenus?.onClicked.addListener(({ menuItemId, selectionText = "" }) => {
   if (menuItemId !== DECODE_MENU) return;
   // The popup must be opened during the click itself, so nothing is awaited before it.
   const saved = chrome.storage.session.set({ [LOOKUP_KEY]: selectionText.slice(0, 200) });
   (chrome.action.openPopup?.() ?? Promise.reject()).catch(async () => {
     await saved;
-    await openTab("lookup");
+    await openInTab("lookup");
   });
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await prepare();
-  const stored = await storage.get([KEYS.mode, KEYS.allowedSites]);
-  const defaults = {};
-  if (!stored[KEYS.mode]) defaults[KEYS.mode] = "highlight";
-  // An empty list is a choice the student made; only a missing list gets the defaults.
-  if (!Array.isArray(stored[KEYS.allowedSites])) defaults[KEYS.allowedSites] = [...DEFAULT_SITES];
+  const stored = await storage.get([KEYS.mode, KEYS.allowedSites, KEYS.showExamInfo, KEYS.showPrerequisites]);
+  const defaults = defaultSettings(stored, reason === "install");
   if (Object.keys(defaults).length) await storage.set(defaults);
   await syncRegistration();
   await injectIntoOpenTabs(defaults[KEYS.allowedSites] || stored[KEYS.allowedSites]);
@@ -118,22 +124,29 @@ chrome.alarms.get(UPDATE_ALARM).then(alarm => {
   if (!alarm) chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: UPDATE_MINUTES, periodInMinutes: UPDATE_MINUTES });
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // Opens tabs and answers with what was read, so only the extension's own pages can ask for it.
+  if (message?.type === MESSAGES.loadPage && sender.url?.startsWith(chrome.runtime.getURL(""))) {
+    loader.load(message.page).then(sendResponse);
+    return true;
+  }
   if (message?.type === MESSAGES.enableTab && Number.isInteger(message.tabId)) {
     syncRegistration().then(() => injectIntoTab(message.tabId)).then(() => sendResponse({ ok: true }));
     return true;
   }
+  if (message?.type === MESSAGES.openView && /^[a-z-]+(?:\/[A-Z0-9 ]+)?$/.test(message.view)) {
+    openAt(message.view).then(() => sendResponse({ ok: true }));
+    return true;
+  }
   if (message?.type === MESSAGES.openCalendarGuide) {
-    openTab("calendar-guide").then(() => sendResponse({ ok: true }));
+    openInTab("calendar-guide").then(() => sendResponse({ ok: true }));
     return true;
   }
   const service = [catalog, updates].find(item => item.handles(message?.type));
   if (!service) return false;
   service.handle(message).then(response => {
     sendResponse(response);
-    // Shows the review right away where the browser allows it. The badge covers the rest.
-    if (message.type === MESSAGES.saveCapture && response.ok) chrome.action.openPopup?.().catch(() => {});
-    if (message.type === MESSAGES.saveExams && response.ok) openAt("courses/exams");
+    if (message.type === MESSAGES.saveCapture && response.ok) openAt("review-" + (message.capture.kind ?? "classes"));
   });
   return true;
 });
