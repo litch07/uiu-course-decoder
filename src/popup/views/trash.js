@@ -1,4 +1,4 @@
-// Trash: courses that were taken out of the catalog. They can come back or be deleted for good.
+// Trash: courses that were taken out of the catalog. They can come back or be deleted permanently.
 import { trashCourses } from "../../shared/catalog-page.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, announce, h, plural } from "../dom.js";
@@ -25,12 +25,12 @@ async function erase(codes) {
   const own = codes.filter(code => !isShared(code)).length;
   const names = new Map(trashCourses(state.layers).map(({ code, name }) => [code, name]));
   const ok = await confirm({
-    title: codes.length === 1 ? "Delete this course for good?" : `Delete ${named(codes)} for good?`,
+    title: codes.length === 1 ? "Delete this course permanently?" : `Delete ${named(codes)} permanently?`,
     courses: codes.map(code => ({ code, name: names.get(code) })),
     desc: !own ? `Your changes to ${codes.length === 1 ? "it" : "them"} are deleted too. Only “Reset my changes” brings ${codes.length === 1 ? "it" : "them"} back.`
       : own === codes.length ? "You added " + (own === 1 ? "this course" : "these courses") + " yourself. This cannot be undone."
       : `You added ${own} of them yourself. This cannot be undone.`,
-    confirmLabel: "Delete", tone: "danger"
+    confirmLabel: "Delete permanently", tone: "danger"
   });
   if (!ok) return;
   try {
@@ -40,10 +40,12 @@ async function erase(codes) {
 }
 
 function row({ code, name }) {
-  return h("div", { class: "row" },
+  return h("div", { class: "row trash-row" },
     courseText(code, { name, missing: "Name not listed" }),
-    h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Restore ${code}`, text: "Restore", onclick: () => restore([code]) }),
-    h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", "aria-label": `Delete ${code} for good`, text: "Delete", onclick: () => erase([code]) }));
+    // Together, so with little room they stand below the name.
+    h("div", { class: "buttons" },
+      h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Restore ${code}`, text: "Restore", onclick: () => restore([code]) }),
+      h("button", { type: "button", class: "btn btn-secondary btn-small is-danger", "aria-label": `Delete permanently: ${code}`, text: "Delete permanently", onclick: () => erase([code]) })));
 }
 
 function render() {

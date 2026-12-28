@@ -1,5 +1,5 @@
 // Course data: the last check and update, the student's own changes, files, and suggestions for everyone.
-import { myChanges, timeAgo, updateCounts } from "../../shared/catalog-page.js";
+import { myChanges, timeAgo, trashLine, updateCounts } from "../../shared/catalog-page.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { resetPlan, resetResult } from "../../shared/review.js";
@@ -25,8 +25,9 @@ function renderMine(open = null) {
   const { count } = resetPlan(state.layers);
   const list = (key, title, codes) => codes.length > 0 && fold(key, title, plural(codes.length, "course"), ...codes.map(code => courseRow(code, { start: "" })));
   drawFolds($("#mineFolds"), [list("added", "Added by me", added), list("edited", "Edited by me", edited)], open);
-  $("#trashRow").hidden = !trash.length;
-  $("#trashText").textContent = plural(trash.length, "course");
+  const { title, next } = trashLine(trash.length);
+  $("#trashName").textContent = title;
+  $("#trashText").textContent = next;
   $("#resetRow").hidden = !count;
   $("#resetText").textContent = `${plural(count, "course")} back to the shared version. Courses you added stay.`;
 }

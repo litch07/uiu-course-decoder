@@ -57,6 +57,12 @@ export function myChanges({ shared, user, trash, deleted }) {
   return { added: own.filter(code => !Object.hasOwn(shared, code)), edited: own.filter(code => Object.hasOwn(shared, code)), trash: [...trash].sort(byCode) };
 }
 
+/** How All tools and Course data name Trash, with the number of courses in it */
+// next: below the title on Course data, where the title has the number already
+export const trashLine = count => count
+  ? { title: `Trash (${count})`, text: `${plural(count, "item")} in Trash`, next: "Restore or delete what is there" }
+  : { title: "Trash", text: "No deleted courses", next: "No deleted courses" };
+
 /** The courses in Trash with `query` in the code or the name: [{ code, name }] */
 export function trashCourses(layers, query = "") {
   const { shared, user } = layers;

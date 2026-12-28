@@ -133,35 +133,22 @@
   }
 }
 
-/* All tools */
-.body.tools { gap: 10px; }
-.tools .group-label { margin-bottom: 4px; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
-.tile {
-  display: flex; align-items: center; gap: var(--gap-small); min-height: 38px; padding: 4px 8px;
-  border: 0; border-radius: var(--radius); background: none; font-weight: 600; text-align: left;
-  transition: background-color var(--motion-fast);
+/* All tools: under each heading a row for each tool, two beside each other from 760 px */
+.body.tools { gap: 24px; }
+.tools .group-label { padding: 0 8px 6px; border-bottom: 1px solid var(--border); font-size: var(--text-15); font-weight: 600; color: var(--text); }
+.tool-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tool-list > .row { gap: 12px; min-height: 52px; padding: 8px; border-bottom: 1px solid var(--border); }
+.tool-list > .row > .lead { color: var(--accent); }
+.count-badge {
+  display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; vertical-align: 1px;
+  background: var(--accent-tint); color: var(--accent); font-size: var(--text-12); font-weight: 600; line-height: 20px; text-align: center;
 }
-.tile:hover { background: var(--surface-2); }
-.tile:active { background: var(--hover); }
-.tile:focus-visible { outline-offset: -2px; }
-.tile > .lead { color: var(--accent); }
-.tile > .trail { width: 14px; height: 14px; margin-left: auto; }
-.in-tab .tile > .trail, .tile small { display: none; }
-a.tile { color: inherit; }
-a.tile:hover { text-decoration: none; }
-/* In a tab and on a phone each tool is a row with what it does, divided by hairlines */
-:is(.in-tab, .on-phone) .tiles { grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--border); }
-:is(.in-tab, .on-phone) .tile { gap: 12px; min-height: 56px; padding-block: 8px; border-radius: 0; }
-:is(.in-tab, .on-phone) .tile ~ .tile { border-top: 1px solid var(--border); }
-:is(.in-tab, .on-phone) .tile small { display: block; font-size: var(--text-12); font-weight: 400; color: var(--muted); }
-@media (width >= 760px) {
-  .in-tab .body.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 24px var(--col-gap); }
-  /* The menu beside the page leads to these already */
-  .in-tab .tile.in-menu { display: none; }
-  .in-tab .tiles > .tile { border-top: 0; }
-  .in-tab .tiles > .tile:not(.in-menu) ~ .tile:not(.in-menu) { border-top: 1px solid var(--border); }
-}
+@media (width >= 760px) { .in-tab .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); } }
+
+/* Trash: the buttons stand beside the course, or below it where there is little room */
+.trash-row { flex-wrap: wrap; }
+.trash-row > .row-copy { flex: 1 1 200px; }
+.trash-row > .buttons { flex: none; flex-wrap: nowrap; }
 
 /* Pages of lists and facts: no boxes, a heading and rows with a line between them */
 .plain :is(.card, .fold, .subject) { border: 0; border-radius: 0; background: none; }

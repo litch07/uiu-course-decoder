@@ -153,7 +153,7 @@ function report() {
 
 async function moveToTrash() {
   const target = code;
-  if (!(await confirm({ title: "Move to Trash?", courses: [{ code: target, name: courseName(target) }], desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, under Course data.",
+  if (!(await confirm({ title: "Move to Trash?", courses: [{ code: target, name: courseName(target) }], desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, in All tools.",
     confirmLabel: "Move to Trash", tone: "danger" }))) return;
   try {
     await send({ type: MESSAGES.updateTrash, action: "move", code: target });
@@ -163,7 +163,7 @@ async function moveToTrash() {
         await send({ type: MESSAGES.updateTrash, action: "restore", code: target });
         showToast(`${target} is back in the catalog.`, "success");
       } catch { showToast("Could not undo. Try again.", "error"); }
-    } });
+    } }, { label: "Open Trash", run: () => go("trash") });
   } catch (error) { showToast(error.message, "error"); }
 }
 

@@ -263,13 +263,14 @@ details[open] > summary > .icon:last-child { transform: rotate(180deg); }
 .toast {
   position: fixed; z-index: 50; inset: auto var(--gap) calc(var(--bar) + var(--gap));
   max-width: 456px; margin-inline: auto;
-  display: flex; align-items: center; gap: var(--gap-small);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--gap-small);
   min-height: 40px; padding: 4px 4px 4px 12px; border-radius: var(--radius);
   background: var(--toast); color: var(--on-toast); box-shadow: var(--shadow);
   animation: toast-in var(--motion-panel) var(--ease);
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
-.toast-message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast-message { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
+.toast-actions { display: flex; gap: var(--gap-small); }
 .toast .text-btn { min-height: 32px; padding-inline: 8px; margin: 0; color: var(--toast-action); font-size: var(--text-14); }
 .toast .icon-btn { color: inherit; }
 .toast .icon-btn:hover { background: light-dark(#ffffff24, #0000001f); }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { catalogText, checkStatus, exportCourses, listTitle, myChanges, programGroups, programNotes, subjectGroups, timeAgo, trashCourses, updateCounts } from "../src/shared/catalog-page.js";
+import { catalogText, checkStatus, exportCourses, listTitle, myChanges, programGroups, programNotes, subjectGroups, timeAgo, trashCourses, trashLine, updateCounts } from "../src/shared/catalog-page.js";
 import { programCourses } from "../src/shared/curriculum.js";
 
 const read = path => JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
@@ -115,4 +115,10 @@ test("a search in Trash looks at the code and the name, with the student's own e
   const of = query => trashCourses(own, query).map(({ code, name }) => `${code} ${name}`);
   assert.deepEqual(of(""), ["A 2 Renamed", "B 10 Ten", "Z 1 Own"]);
   assert.deepEqual([of("ren"), of("b1"), of("Two"), of("A 3")], [["A 2 Renamed"], ["B 10 Ten"], [], []]);
+});
+
+test("Trash says how many courses are in it, also when there is none", () => {
+  assert.deepEqual(trashLine(0), { title: "Trash", text: "No deleted courses", next: "No deleted courses" });
+  assert.deepEqual(trashLine(1), { title: "Trash (1)", text: "1 item in Trash", next: "Restore or delete what is there" });
+  assert.equal(trashLine(3).text, "3 items in Trash");
 });

@@ -1,18 +1,18 @@
 // One toast at a time. It closes after 5 s (10 s when it offers an action such as Undo),
 // and the time stops while the pointer or focus is on it or a dialog is open.
-import { $, setIcon } from "../dom.js";
+import { $, $$, setIcon } from "../dom.js";
 
 const ICONS = { success: "success", error: "alert", info: "about" };
 let timer = 0;
 let remaining = 0;
 let startedAt = 0;
-let pendingAction = null;
+let pending = [];
 
 const toast = () => $("#toast");
 
 function hide() {
   clearTimeout(timer);
-  pendingAction = null;
+  pending = [];
   toast().hidden = true;
 }
 
@@ -34,8 +34,8 @@ function resume() {
   run();
 }
 
-/** type: "success" | "error" | "info"; action: { label, run } */
-export function showToast(message, type = "success", action = null) {
+/** type: "success" | "error" | "info"; action and more: { label, run } */
+export function showToast(message, type = "success", action = null, more = null) {
   const element = toast();
   clearTimeout(timer);
   timer = 0;
@@ -44,10 +44,12 @@ export function showToast(message, type = "success", action = null) {
   element.setAttribute("role", type === "error" ? "alert" : "status");
   setIcon($(".toast-icon", element), ICONS[type] || ICONS.success);
   $("#toastMessage").textContent = message;
-  const button = $("#toastAction");
-  pendingAction = action;
-  button.hidden = !action;
-  button.textContent = action?.label || "";
+  pending = [action, more];
+  $("#toastActions").hidden = !action;
+  $$("#toastAction, #toastMore").forEach((button, index) => {
+    button.hidden = !pending[index];
+    button.textContent = pending[index]?.label || "";
+  });
   remaining = action ? 10000 : 5000;
   if (document.querySelector("dialog[open]")) timer = 0;
   else run();
@@ -56,11 +58,11 @@ export function showToast(message, type = "success", action = null) {
 export function setupToast() {
   const element = toast();
   $("#toastClose").addEventListener("click", hide);
-  $("#toastAction").addEventListener("click", async () => {
-    const action = pendingAction;
+  $$("#toastAction, #toastMore").forEach((button, index) => button.addEventListener("click", async () => {
+    const action = pending[index];
     hide();
     await action?.run();
-  });
+  }));
   element.addEventListener("pointerenter", pause);
   element.addEventListener("pointerleave", resume);
   element.addEventListener("focusin", pause);

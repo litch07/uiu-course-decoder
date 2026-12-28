@@ -37,6 +37,7 @@ import { results, setupResults } from "./views/results.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
 import { setupTimetableImage, timetableImage } from "./views/timetable-image.js";
 import { setupToday, today } from "./views/today.js";
+import { tools } from "./views/tools.js";
 import { setupTrash, trash } from "./views/trash.js";
 import { setupWebPages, webPages } from "./views/web-pages.js";
 import { setupWeek, week } from "./views/week.js";
@@ -46,7 +47,7 @@ import { setupWeek, week } from "./views/week.js";
  * The last item is the data-view of the markup when pages share it.
  */
 const PAGES = [
-  ["home", home], ["today", today], ["tools", { enter() {} }],
+  ["home", home], ["today", today], ["tools", tools],
   ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
   ["my-courses", myCourses, "week"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
