@@ -283,7 +283,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Academic dates</h1><p id="datesSubtitle"></p></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col is-aside">
       <section class="card form-card" aria-label="Calendar in use">
         <p class="hint" data-calendar-version></p>
@@ -879,7 +879,7 @@
       <div class="header-text"><h1>Add to calendar</h1><p id="exportTerm"></p></div>
       <button type="button" class="icon-btn" data-info="calendar" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
       <div class="card rows" id="exportParts" role="group" aria-label="What goes into the file"></div>
       </div>
@@ -902,9 +902,9 @@
   <section class="view" data-view="calendar-guide" aria-label="How to add the calendar file" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Add the file to your calendar</h1><p>The file ends in .ics and is in your downloads</p></div>
+      <div class="header-text"><h1>Calendar steps</h1><p>Add the .ics file from your downloads</p></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
       <p class="note is-success" id="guideDownloaded" role="status" hidden>Downloaded. Now add the file to your calendar.</p>
       <div class="segmented tabs" role="tablist" aria-label="Calendar app" id="guideTabs">
@@ -996,7 +996,7 @@
       <div class="header-text"><h1 id="ucamTitle"></h1></div>
       <button type="button" class="icon-btn" id="ucamInfoBtn" data-info="classes" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="note is-warning" id="ucamOff" hidden>
         <div class="note-copy">
           <p>The extension is off on UCAM, so its buttons do not show there.</p>
@@ -1004,11 +1004,10 @@
         </div>
       </div>
       <div class="col">
-      <section class="card empty-state" aria-labelledby="ucamCardTitle">
-        <svg class="icon"><use href="#i-globe"/></svg>
-        <h2 id="ucamCardTitle">From UCAM</h2>
+      <section class="ucam-way" aria-labelledby="ucamCardTitle">
+        <h2 class="group-label" id="ucamCardTitle">From UCAM</h2>
         <p id="ucamText"></p>
-        <p id="ucamMore"></p>
+        <p class="hint" id="ucamMore"></p>
         <button type="button" class="btn btn-primary" id="ucamSaveBtn"></button>
       </section>
       <div class="note load-note" id="ucamMsg" role="status" hidden></div>
@@ -1055,7 +1054,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="pdfTitle">Registration PDF</h1></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
       <p class="hint">In UCAM, download the PDF of your registration. It has your rooms as well as your class times. The fees in it are not read.</p>
       <div class="drop-zone" id="pdfDrop">
@@ -1079,14 +1078,14 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="pasteTitle"></h1></div>
     </header>
-    <div class="body has-cols">
+    <div class="body has-cols plain grouped">
       <div class="col">
       <form class="fields" id="pasteForm" novalidate>
         <div class="field">
           <label class="label" for="pasteText" id="pasteLabel"></label>
           <textarea class="input paste-text" id="pasteText" spellcheck="false"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary">Check what was found</button>
+        <button type="submit" class="btn btn-primary">Check text</button>
         <p class="hint">The text is read on this device. Nothing is saved yet.</p>
       </form>
       </div>
@@ -1102,7 +1101,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="checkTitle"></h1><p id="checkSummary"></p></div>
     </header>
-    <div class="body">
+    <div class="body plain grouped">
       <div class="field" id="checkTermRow"><label class="label" for="checkTerm">Trimester</label><select class="input" id="checkTerm"></select></div>
       <div class="notes" id="checkNotes" role="status"></div>
       <label class="check" id="checkChoiceRow"><input type="checkbox" id="checkChoice"><span id="checkChoiceText"></span></label>

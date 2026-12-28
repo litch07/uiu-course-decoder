@@ -171,6 +171,7 @@ a.tile:hover { text-decoration: none; }
 .plain .page-parts:has(> .fold) { gap: 0; }
 .plain :is(.card .row, .card-part, .list-note, .row[data-code], .list-head, .fold > summary, .group-label) { padding-inline: 8px; }
 .plain .group-label, .plain .list-head, .plain .card-part > h2 { font-size: var(--text-15); font-weight: 600; color: var(--text); }
+.plain .group-label { align-items: baseline; }
 .plain .group-label > span + span { font-size: var(--text-12); font-weight: 400; color: var(--muted); }
 
 .plain .form-card { padding: 12px 8px; border-block: 1px solid var(--border); }
@@ -180,8 +181,21 @@ a.tile:hover { text-decoration: none; }
 /* Settings and the pages below it: named groups, 24 px apart. What stands free lines up with the rows. */
 .body.grouped, .in-tab .grouped .col { gap: 24px; }
 .grouped .col > section.page-parts > .group-label { margin-bottom: calc(var(--gap-small) - var(--gap)); }
-.grouped :is(.about-list, #mineFolds, .col > section > .hint) { margin-top: var(--gap-small); }
-.grouped .col > section > :is(.hint, form, #siteSearchRow) { padding-inline: 8px; }
+.grouped :is(.about-list, #mineFolds, .col > section:not(.card) > .hint) { margin-top: var(--gap-small); }
+.grouped .col > section:not(.card) > :is(.hint, form, #siteSearchRow) { padding-inline: 8px; }
+
+.plain .card.row { border-block: 1px solid var(--border); }
+.plain .card-part { padding-block: 12px; border-block: 1px solid var(--border); }
+.plain :is(.day, .card-part, .form-card) :is(h2) { font-size: var(--text-15); font-weight: 600; }
+
+/* The way from UCAM, and the review of what was read */
+.ucam-way { display: flex; flex-direction: column; gap: var(--gap-small); }
+.ucam-way > .group-label { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.ucam-way > p { padding-inline: 8px; }
+.ucam-way > .btn { margin-top: var(--gap-tiny); }
+.in-tab .ucam-way > .btn { align-self: flex-start; min-width: 200px; margin-left: 8px; }
+.plain #checkGroups { gap: 24px; }
+.plain :is(#checkTermRow, #checkChoiceRow) { padding-inline: 8px; }
 
 /* All courses: what to show, then every subject with its rows */
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-small); }
@@ -612,7 +626,7 @@ a.tile:hover { text-decoration: none; }
 
 @media (width >= 760px) {
   .in-tab #checkTermRow { max-width: 340px; }
-  .in-tab #checkGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start; gap: var(--gap) var(--col-gap); }
+  .in-tab #checkGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start; column-gap: var(--col-gap); }
   .in-tab .meeting-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
 }
 

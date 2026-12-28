@@ -3,18 +3,16 @@ import { roomLabel } from "../../shared/course-records.js";
 import { downloadFile } from "../../shared/download.js";
 import { termName } from "../../shared/term.js";
 import { formatTime } from "../../shared/time.js";
-import { IMAGE_SHAPES, imageLayout } from "../../shared/timetable-image.js";
+import { IMAGE_SHAPES, imageLayout, wrapLines } from "../../shared/timetable-image.js";
 import { withoutClassTime } from "../../shared/timetable.js";
 import { $, $$, plural } from "../dom.js";
 import { courseName, state } from "../store.js";
 
 const FONT = '"Segoe UI", system-ui, sans-serif';
-/** Fill, edge and text for each course, in light and dark. */
+/** The colours of the extension, see tokens.css. Every class looks the same; its name tells which it is. */
 const THEMES = {
-  light: { page: "#fbf9f4", text: "#24221e", muted: "#6b665b", line: "#e3dfd4",
-    courses: [["#fbe4da", "#b4502f"], ["#dcebfa", "#2d6cab"], ["#dff1e3", "#2f7d4a"], ["#f8ecc9", "#93700f"], ["#ece2f8", "#7650ad"], ["#d9f0f0", "#207c7d"], ["#fbdfe8", "#b03a63"], ["#e6e8d5", "#69721f"]] },
-  dark: { page: "#171717", text: "#f1f1f1", muted: "#b0aca4", line: "#343434",
-    courses: [["#43281e", "#e59270"], ["#1c3148", "#7db4ec"], ["#1c3725", "#7fcf98"], ["#3c3215", "#e0bd57"], ["#32264a", "#b99bec"], ["#163737", "#6fc9c9"], ["#44212e", "#ee8eb0"], ["#2f3218", "#c0c873"]] }
+  light: { page: "#faf9f5", text: "#24221e", muted: "#68645a", line: "#e3dfd4", fill: "#f7e7df", edge: "#a8492c" },
+  dark: { page: "#191919", text: "#efefef", muted: "#b7b7b7", line: "#363636", fill: "#302621", edge: "#dc8966" }
 };
 
 const picked = name => $(`input[name="${name}"]:checked`).value;
@@ -26,29 +24,41 @@ function fitText(context, text, x, y, width, size, weight, least = 14) {
   context.fillText(text, x, y, width);
 }
 
-function drawBlock(context, theme, { code, section, room, start, end, color, x, y, width, height }, big) {
-  const [fill, edge] = theme.courses[color % theme.courses.length];
+/** The name of the course first, on as many lines as the box has room for, then its code, room and time. */
+function drawBlock(context, theme, { code, section, room, start, end, x, y, width, height }, big) {
   const box = { x: x + 4, y: y + 3, width: width - 8, height: height - 6 };
-  context.fillStyle = fill;
+  context.fillStyle = theme.fill;
   context.beginPath();
   context.roundRect(box.x, box.y, box.width, box.height, 12);
   context.fill();
-  context.fillStyle = edge;
+  context.fillStyle = theme.edge;
   context.fillRect(box.x, box.y + 12, 6, box.height - 24);
   // The hours on the left say whether it is morning or afternoon.
   const time = [start, end].map(value => formatTime(value).replace(/ [AP]M$/, "")).join("–");
   const place = room ? roomLabel(room) : "";
-  const lines = [
-    [code + (section && big ? ` (${section})` : ""), 32, 700, theme.text],
-    ...(big ? [[[place, time].filter(Boolean).join(" · "), 27, 600, edge], [courseName(code), 23, 400, theme.muted]]
-      : [[place, 28, 600, edge], [time, 25, 500, theme.text], [section ? "Sec " + section : "", 24, 400, theme.muted]])
-  ].filter(([text]) => text);
-  let top = box.y + Math.min(16, box.height * 0.09);
-  for (const [text, size, weight, style] of lines) {
-    if (top + size * 1.2 > box.y + box.height) break;
+  const facts = (big ? [[[code, section && "Sec " + section].filter(Boolean).join(" · "), 20, 400, theme.muted], [[place, time].filter(Boolean).join(" · "), 22, 600, theme.text]]
+    : [[code, 24, 400, theme.muted], [place, 27, 600, theme.text], [time, 23, 400, theme.text], [section ? "Sec " + section : "", 22, 400, theme.muted]])
+    .filter(([text]) => text);
+  const step = big ? 1.2 : 1.22, textWidth = box.width - 24;
+  let top = box.y + Math.min(14, box.height * 0.08);
+  const bottom = box.y + box.height;
+  // The name leaves room for the code and the room below it. A smaller size is used when it would be cut short.
+  const below = facts.slice(0, 2).reduce((sum, [, factSize], index) => sum + factSize * (index ? 1 : step), 0);
+  const name = courseName(code);
+  let size, names = [];
+  for (size of big ? [28, 24] : [27, 23]) {
+    if (!name) break;
+    context.font = `700 ${size}px ${FONT}`;
+    const fit = Math.floor((bottom - top - below) / (size * step));
+    names = wrapLines(name, text => context.measureText(text).width, textWidth, Math.min(Math.max(fit, 1), 4));
+    if (!names.at(-1)?.endsWith("…")) break;
+  }
+  const lines = [...names.map(text => [text, size, 700, theme.text]), ...facts];
+  for (const [text, lineSize, weight, style] of lines) {
+    if (top + lineSize > bottom) break;
     context.fillStyle = style;
-    fitText(context, text, box.x + 16, top, box.width - 24, size, weight);
-    top += size * 1.28;
+    fitText(context, text, box.x + 16, top, textWidth, lineSize, weight);
+    top += lineSize * step;
   }
 }
 

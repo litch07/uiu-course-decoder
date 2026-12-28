@@ -9,12 +9,12 @@ export const IMAGE_SHAPES = Object.freeze({
 });
 
 /**
- * { days: [{ day, x, width }], hours: [{ label, y }], blocks: [{ code, section, room, start, end, color, x, y, width, height }], grid }
+ * { days: [{ day, x, width }], hours: [{ label, y }], blocks: [{ code, section, room, start, end, x, y, width, height }], grid }
  * Only days with classes get a column. Overlapping classes share its width. Null while no class times are known.
  */
 export function imageLayout(courses, { width, height, top, bottom, side, hours, head }) {
-  const meetings = Object.entries(courses).flatMap(([code, record], color) => record.meetings
-    .filter(meeting => meeting.day && meeting.start !== null).map(meeting => ({ code, section: record.section, color, ...meeting })));
+  const meetings = Object.entries(courses).flatMap(([code, record]) => record.meetings
+    .filter(meeting => meeting.day && meeting.start !== null).map(meeting => ({ code, section: record.section, ...meeting })));
   if (!meetings.length) return null;
   const from = Math.floor(Math.min(...meetings.map(({ start }) => start)) / 60) * 60;
   const until = Math.ceil(Math.max(...meetings.map(({ end }) => end)) / 60) * 60;
@@ -29,4 +29,21 @@ export function imageLayout(courses, { width, height, top, bottom, side, hours, 
     blocks: used.flatMap((day, index) => withLanes(meetings.filter(meeting => meeting.day === day).sort((a, b) => a.start - b.start || a.end - b.end))
       .map(({ lane, lanes, ...item }) => ({ ...item, x: grid.x + (index + lane / lanes) * column, y: y(item.start), width: column / lanes, height: y(item.end) - y(item.start) })))
   };
+}
+
+/**
+ * A name on up to `most` lines no wider than `width`; `measure(text)` gives the width of a text. What does not fit ends with "…".
+ * A single word that is too wide keeps its own line, and the drawing makes it smaller.
+ */
+export function wrapLines(text, measure, width, most) {
+  const lines = [];
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const longer = lines.length ? lines.at(-1) + " " + word : word;
+    if (lines.length && measure(longer) <= width) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  if (lines.length <= most) return lines;
+  let last = lines[most - 1];
+  while (last && measure(last + "…") > width) last = last.slice(0, -1);
+  return most ? [...lines.slice(0, most - 1), last.trimEnd() + "…"] : [];
 }

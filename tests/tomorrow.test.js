@@ -3,7 +3,7 @@ import test from "node:test";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { namesSection, pageClass } from "../src/shared/page-class.js";
-import { IMAGE_SHAPES, imageLayout } from "../src/shared/timetable-image.js";
+import { IMAGE_SHAPES, imageLayout, wrapLines } from "../src/shared/timetable-image.js";
 import {
   changedReminder, cleanReminder, DEFAULT_REMINDER_TIME, nextReminder, reminderDue, tomorrowBrief
 } from "../src/shared/tomorrow.js";
@@ -117,4 +117,13 @@ test("timetable image: 6 days with 8 classes stay inside the picture", () => {
     assert.ok(grid.y + grid.height + 50 < size.height);
   }
   assert.equal(imageLayout({ "CSE 1111": cleanRecord({ section: "A" }) }, IMAGE_SHAPES.phone), null);
+});
+
+test("timetable image: a long name goes on more lines, and ends with … when there is no room", () => {
+  const measure = text => text.length;
+  const name = "Data Structure and Algorithms I";
+  assert.deepEqual(wrapLines(name, measure, 14, 3), ["Data Structure", "and Algorithms", "I"]);
+  assert.deepEqual(wrapLines(name, measure, 14, 2), ["Data Structure", "and Algorithm…"]);
+  assert.deepEqual(wrapLines("Electromagnetics", measure, 5, 2), ["Electromagnetics"], "one long word is drawn smaller, not cut");
+  assert.deepEqual(wrapLines("", measure, 14, 2), []);
 });

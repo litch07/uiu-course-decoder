@@ -17,7 +17,7 @@
 - **My week** shows any week day by day, with marks for classes, exams, and days off, and with holidays, exam weeks, and make-up days from UIU’s academic calendar. Days with online classes only say so. Open it in a tab to see the whole week. Overlapping classes are pointed out. No classes are shown before the trimester starts, even while its calendar is not published yet.
 - **Today** marks the next class or exam and shows its room in large text.
 - **Settings → Evening reminder** sends one notification a day about tomorrow, at a time you choose: your first class and room, exams, holidays, make-up days, and deadlines that are close.
-- **Save my week as an image** makes a picture of your week for your lock screen or to share, in light or dark.
+- **Save my week as an image** makes a picture of your week for your lock screen or to share, in light or dark, with each course named above its code and room.
 - In lists with other courses or sections on UCAM, eLMS, and exam routines, your own section gets the tag **Yours**. On Pre Advising and Course Open Request, a course you are taking now gets **Running**.
 - On UCAM and eLMS, the course card shows your section and your next class with its room. Select the room to copy it.
 - The display modes **Highlight**, **Tooltip**, and **Inline** change a page less, and every mode opens the same course card, also from the keyboard.
