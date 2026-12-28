@@ -93,15 +93,16 @@ h1:focus, h2[tabindex="-1"]:focus { outline: none; }
 .header:has(> .header-actions) { flex-wrap: wrap; padding-block: 8px; }
 .header:has(> .header-actions) > .header-text { flex-basis: 200px; }
 @media (width >= 760px) {
-  .in-tab { --gap: 16px; --col-gap: 24px; --top: 20px; }
+  .in-tab { --gap: 16px; --col-gap: 24px; --top: 12px; }
   .in-tab .to-settings { display: none; }
-  /* Every page starts at the same place. On a very wide screen it stays in the middle. */
-  .in-tab .view > :is(.header, .body, .footer) { padding-inline: max(28px, (100% - 1500px) / 2); }
+  /* Every page is one column of at most 960 px in the middle of the screen. Only the seven days of My week take more. */
+  .in-tab .view > :is(.header, .body, .footer) { padding-inline: max(28px, (100% - 960px) / 2); }
+  .in-tab [data-view="week"] > :is(.header, .body) { padding-inline: max(28px, (100% - 1160px) / 2); }
   .in-tab .body { scrollbar-gutter: stable; }
   /* The header ends where the page below it does. popup.js measures the scrollbar. */
   .in-tab .header::after { content: ""; order: 9; flex: none; width: var(--scrollbar, 0px); margin-left: calc(-1 * var(--gap-small)); }
-  /* The coloured top. The title stays, the numbers in .band scroll away with the page. */
-  .in-tab .header { min-height: 68px; padding-block: 14px; border-bottom-color: var(--accent-edge); background: var(--accent-tint); }
+  /* The title stands on the page itself, above what belongs to it. */
+  .in-tab .header { min-height: 68px; padding-block: 28px 12px; border: 0; background: none; }
   .in-tab .header > img { display: none; }
   .in-tab .is-main > .header > [data-back] { display: none; }
   .in-tab .header > [data-back] { margin-left: -8px; }
@@ -172,10 +173,10 @@ html:not(.in-tab, .on-phone) :is(.page-only, .phone-only) { display: none !impor
 html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not([hidden])) #tabs { display: none; }
 @media (height < 440px) { body:has(.view:not([hidden]) > .footer.actions:not([hidden])) #tabs { display: none; } }
 
-/* A phone, or a tab as narrow as one: the coloured top, five tabs with the name below the icon, and one menu for rare actions */
+/* A phone, or a tab as narrow as one: a large title, five tabs with the name below the icon, and one menu for rare actions */
 @media (width < 760px) {
   :is(.in-tab, .on-phone) { --bar: 60px; }
-  :is(.in-tab, .on-phone) .header { min-height: 56px; padding-block: 8px; border-bottom-color: var(--accent-edge); background: var(--accent-tint); }
+  :is(.in-tab, .on-phone) .header { min-height: 56px; padding-block: 12px 4px; border: 0; background: none; }
   :is(.in-tab, .on-phone) .header > img { display: none; }
   :is(.in-tab, .on-phone) .header h1 { font-size: var(--text-22); font-weight: 700; }
   :is(.in-tab, .on-phone) .header :is(h1, .header-text > p) { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
@@ -214,9 +215,6 @@ html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not(
 .side-name { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 4px 10px; }
 #side > .side-end { margin-top: auto; }
 
-/* The part of the coloured top that scrolls with the page. Its colour goes on to both edges of the page. */
-:is(.in-tab, .on-phone) .band { margin-top: calc(-1 * var(--top)); padding: 4px 0 18px; border-style: solid; border-width: 0; border-image: linear-gradient(var(--accent-tint) calc(100% - 1px), var(--accent-edge) 0) fill 0 / 0 / 0 100vw; }
-:is(.in-tab, .on-phone) .view:has(:not([hidden]) > .band:not([hidden])) > .header { border-bottom-color: transparent; }
 /* The numbers of a page */
 .figures { display: flex; flex-wrap: wrap; row-gap: 12px; }
 /* The line stands behind each number, so a number that moves to the next line starts at the edge. */

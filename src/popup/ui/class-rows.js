@@ -25,7 +25,7 @@ const examWord = () => state.exams.kind ? examKindName(state.exams) + " exam" : 
 export function classRow(item, when = null) {
   const { code, start, end, exam, past, next } = item;
   return h("button", { type: "button", class: "row class-row" + (next ? " is-next" : past ? " is-past" : ""), onclick: () => openItem(item) },
-    h("span", { class: "class-row-time" }, when ?? [h("strong", { text: formatTime(start) }), h("span", { text: formatTime(end) })]),
+    h("span", { class: "class-row-time" }, when ?? [h("strong", { text: formatTime(start) }), h("span", { class: "until", text: formatTime(end) })]),
     courseText(code, { name: nameOf(item), status: [itemStatus(item, exam && !when ? examWord() : "")] }),
     h("span", { class: "class-row-room", text: placeText(item) }));
 }
@@ -46,4 +46,4 @@ export const daySection = ({ title, when, text, deadlines, items }) => h("sectio
   h("div", { class: "section-toolbar" }, h("h2", { text: title }), h("span", { class: "meta", text: when })),
   ...dayLines([text].filter(Boolean), items, isPlainText),
   ...deadlines.map(deadline => h("p", { class: "line is-warning", text: deadline })),
-  items.length ? h("div", { class: "card rows" }, items.map(item => classRow(item))) : null);
+  items.length ? h("div", { class: "rows" }, items.map(item => classRow(item))) : null);

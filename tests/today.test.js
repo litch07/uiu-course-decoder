@@ -3,7 +3,7 @@ import test from "node:test";
 import { checkCalendar } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
-import { aheadOf, examCard, todayCard, todayLine } from "../src/shared/today.js";
+import { aheadOf, examCard, restOfDay, todayCard, todayLine } from "../src/shared/today.js";
 
 const meeting = (day, start, end, room = "") => ({ day, start, end, room });
 const courses = {
@@ -39,6 +39,17 @@ test("the day: today while something is left, then the next day with classes", (
   assert.deepEqual(card(at(26, 9, 30, 1)), ["Exam", ["Final Exam"], ["CSE 1111 Now"]]);
   assert.deepEqual(card(at(26, 12, 0, 1)), ["Exam on Sat, 30 Jan", ["No more exams today", "Final Exam"], ["CSE 2222 Next"]]);
   assert.deepEqual(card(at(22, 9), { courses: {}, exams: none }), ["Classes", ["No exams today"], []]);
+});
+
+test("the rest of the day leaves out the class that is said on top", () => {
+  const rest = now => {
+    const { title, items, none } = restOfDay(todayCard(data, now), now);
+    return [title, items.map(({ code }) => code), none];
+  };
+  assert.deepEqual(rest(at(22, 9)), ["Also today", ["CSE 2222"], "Nothing else today."]);
+  assert.deepEqual(rest(at(22, 10, 30)), ["Also today", ["CSE 1111"], "Nothing else today."]);
+  assert.deepEqual(rest(at(22, 20)), ["Also tomorrow", [], "Nothing else tomorrow."]);
+  assert.deepEqual(rest(at(24, 9)), ["Also on Sat, 26 Dec", [], "Nothing else on Sat, 26 Dec."]);
 });
 
 test("the next exam is one the day does not show already, or the exam week without saved exams", () => {

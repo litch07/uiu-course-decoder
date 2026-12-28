@@ -5,14 +5,13 @@ import { EXAMCON } from "../../shared/examcon.js";
 import { loadText } from "../../shared/page-load.js";
 import { guessTerm } from "../../shared/term.js";
 import { dateStamp, formatTime, shortDate } from "../../shared/time.js";
-import { examFigures } from "../../shared/trimester-figures.js";
 import { $, $$, announce, h, plural } from "../dom.js";
 import { current, go, hasTop } from "../router.js";
 import { dayData, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
 import { pageLoader, showSaved } from "../ui/page-load.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
-import { datesCard, showFigures } from "./wide-cards.js";
+import { datesCard } from "./wide-cards.js";
 
 const loader = pageLoader({
   box: () => $("#examsMsg"), isOpen: () => current()?.name === "exams", done: (_name, response) => showSaved(response), changed: drawButtons
@@ -26,16 +25,16 @@ function drawButtons() {
   }
 }
 
-/** A row that opens the course page at its exam. A course outside the catalog has no page. */
-const row = ({ code, known }, ...children) => known
-  ? h("button", { type: "button", class: "row", onclick: () => go("course", { code, at: "#courseExam" }) }, children)
-  : h("div", { class: "row" }, children);
+/** A row that opens the course page at its exam. A course outside the catalog has no page. kind: another class for the row */
+const row = ({ code, known, kind = "" }, ...children) => known
+  ? h("button", { type: "button", class: "row " + kind, onclick: () => go("course", { code, at: "#courseExam" }) }, children)
+  : h("div", { class: "row " + kind }, children);
 
 function examItem(item) {
   const { code, section, name, start, end, place, rooms, known, stray } = item;
   const more = rooms.length > 0 || stray || !known;
   return h("div", {},
-    row(item, h("span", { class: "class-row-time" }, h("strong", { text: formatTime(start) }), h("span", { text: formatTime(end) })),
+    row({ ...item, kind: "class-row" }, h("span", { class: "class-row-time" }, h("strong", { text: formatTime(start) }), h("span", { class: "until", text: formatTime(end) })),
       courseText(code, { name, status: [section] }), place ? h("span", { class: "class-row-room", text: place }) : null),
     more ? h("div", { class: "exam-more" },
       ...(rooms.length ? ["Find your room by your student ID:", ...rooms] : []).map(text => h("p", { class: "line", text })),
@@ -45,7 +44,7 @@ function examItem(item) {
 
 const dayCard = ({ title, when, tag, clashes, items }) => h("section", { class: "day", "aria-label": title },
   h("div", { class: "section-toolbar" }, h("h2", { text: title }), h("span", { class: "meta" + (tag ? " is-warning" : ""), text: tag || when })),
-  h("div", { class: "card rows" }, [...clashes.map(text => h("p", { class: "list-note is-danger", text })), ...items.map(examItem)]));
+  h("div", { class: "rows" }, [...clashes.map(text => h("p", { class: "list-note is-danger", text })), ...items.map(examItem)]));
 
 const FOUND_SHOWN = 6;
 
@@ -75,8 +74,9 @@ function render() {
       ...usual.rows.map(item => row({ ...item, known: !!catalog[item.code] }, courseText(item.code, { name: item.name }), h("span", { class: "side", text: item.text }))));
   }
   $("#examSite").hidden = ahead;
-  $("#examActions").hidden = !ahead;
-  $("#examUpdateText").textContent = saved.savedAt ? `Saved on ${shortDate(dateStamp(new Date(saved.savedAt)))}.` : "";
+  $("#examUpdate").hidden = !ahead;
+  $("#examUpdateText").textContent = ahead && saved.savedAt ? `Saved on ${shortDate(dateStamp(new Date(saved.savedAt)))}.` : "";
+  $("#examUpdateText").hidden = !$("#examUpdateText").textContent;
   $("#examsOver").hidden = !past;
   if (past) {
     $("#examsOverTitle").textContent = past.title;
@@ -89,7 +89,6 @@ function render() {
   if (empty) $("#examSite").hidden = true;
   const top = hasTop();
   const data = dayData();
-  showFigures($("#examsFigures"), top ? examFigures(data, codes, catalog) : []);
   $("#examsDates").replaceChildren(...(top ? [datesCard(data.calendar, ["midterm", "final", "next-term"])] : []));
   renderFound();
 }

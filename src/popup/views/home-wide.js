@@ -6,27 +6,14 @@ import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { dateStamp, longDate, weekdayOf } from "../../shared/time.js";
 import { $, h, icon, plural } from "../dom.js";
 import { inTab } from "../router.js";
-import { courseCredits, courseName, dayData, state } from "../store.js";
+import { dayData, state } from "../store.js";
 import { openItem } from "../ui/class-rows.js";
-import { unbroken } from "../ui/course-copy.js";
+import { courseOf, nextStrip, rowParts } from "../ui/next-strip.js";
 import { switchSite } from "../ui/site.js";
 import { hasDay } from "../ui/today-parts.js";
 
-/** What home.js in src/shared wants to know about a course. */
-export const courseOf = code => ({ name: courseName(code), credits: courseCredits(code) });
-
-/** The parts of a course row on Home: when, the course, and where. */
-const parts = (first, second, name, line, place, known = true) => [
-  h("span", { class: "row-when" }, h("strong", { text: first }), h("span", { text: second })),
-  h("span", { class: "row-copy" }, h("strong", { text: name }), h("span", { class: "course-line", text: unbroken(line) })),
-  h("span", { class: "row-place" + (known ? "" : " is-unknown"), text: place })
-];
-
-const nextStrip = ({ item, label, when, name, line, place, known }) =>
-  h("button", { type: "button", class: "next-strip", onclick: () => openItem(item) }, parts(label, when, name, line, place, known));
-
 const dayRow = ({ item, day, time, name, line, place, past }) =>
-  h("button", { type: "button", class: "day-row" + (past ? " is-past" : ""), onclick: () => openItem(item) }, parts(day, time, name, line, place));
+  h("button", { type: "button", class: "day-row" + (past ? " is-past" : ""), onclick: () => openItem(item) }, rowParts(day, time, name, line, place));
 
 /* ---------- The websites ---------- */
 

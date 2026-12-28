@@ -87,6 +87,22 @@ export function homeRows({ program = "", major = "", batch = "", term = "", data
 const ROWS = 4;
 const DAYS_LISTED = 14;
 
+const examWordOf = exams => exams.kind ? examKindName(exams) + " exam" : "Exam";
+const nameFrom = course => ({ code, title }) => course(code).name || title || code;
+
+/** The next class or exam as the strip on Home and Today says it: { item, label, when, name, line, place, known }, or null. */
+export function nextLine({ data, course = () => ({}) }, now = new Date()) {
+  const next = nextItem(data, now);
+  if (!next) return null;
+  const today = dateStamp(now);
+  const left = daysBetween(today, next.date);
+  const soon = next.running ? "Since " + formatTime(next.start) : !left ? "In " + duration(next.start - now.getHours() * 60 - now.getMinutes())
+    : !next.exam ? "First class of the day" : left === 1 ? examWordOf(data.exams) : `In ${left} days`;
+  return { item: next, label: next.running ? "Now" : next.exam ? "Next exam" : "Next class",
+    when: next.running ? "Until " + formatTime(next.end) : `${dayName(next.date, today)}, ${formatTime(next.start)}`,
+    name: nameFrom(course)(next), line: courseLine(next.code, course(next.code).credits, soon), place: placeText(next), known: !!placeLabel(next) };
+}
+
 /**
  * The next class or exam, and the list below it:
  * { next: { item, label, when, name, line, place, known } | null, texts: what to know about these days, rows: [{ item, day, time, name, line, place, past }] }.
@@ -96,15 +112,12 @@ const DAYS_LISTED = 14;
 export function homeDay({ data, course = () => ({}) }, now = new Date()) {
   const today = dateStamp(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
-  const next = nextItem(data, now);
-  const examWord = data.exams.kind ? examKindName(data.exams) + " exam" : "Exam";
-  const nameOf = ({ code, title }) => course(code).name || title || code;
+  const strip = nextLine({ data, course }, now);
+  const next = strip?.item;
+  const examWord = examWordOf(data.exams);
+  const nameOf = nameFrom(course);
   const isNext = ({ code, start }, date) => next?.date === date && next.code === code && next.start === start;
   const on = date => itemsOn(data, date).filter(item => !isNext(item, date)).map(item => ({ ...item, date, past: date === today && item.end <= minutes }));
-
-  const left = next && daysBetween(today, next.date);
-  const soon = () => next.running ? "Since " + formatTime(next.start) : !left ? "In " + duration(next.start - minutes)
-    : !next.exam ? "First class of the day" : left === 1 ? examWord : `In ${left} days`;
 
   // One exam always has a place in the list, as long as the next item is not an exam already.
   const later = nextExam(data.exams, now);
@@ -117,9 +130,7 @@ export function homeDay({ data, course = () => ({}) }, now = new Date()) {
   if (exam && !rows.some(({ code, date }) => code === exam.code && date === exam.date)) rows.push(exam);
 
   return {
-    next: next && { item: next, label: next.running ? "Now" : next.exam ? "Next exam" : "Next class",
-      when: next.running ? "Until " + formatTime(next.end) : `${dayName(next.date, today)}, ${formatTime(next.start)}`,
-      name: nameOf(next), line: courseLine(next.code, course(next.code).credits, soon()), place: placeText(next), known: !!placeLabel(next) },
+    next: strip,
     texts: [...[...new Set([today, next?.date ?? today])].map(date => [date, dayText(data, date)]).filter(([, text]) => text && !isPlainText(text))
       .map(([date, text]) => `${dayName(date, today)}: ${text}`), ...overlapTexts(itemsOn(data, today).filter(({ end }) => end > minutes))],
     rows: rows.map(item => ({ item, day: dayName(item.date, today), time: formatTime(item.start), name: nameOf(item), past: item.past, place: placeText(item),

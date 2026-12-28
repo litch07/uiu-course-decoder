@@ -10,7 +10,26 @@
 
 /* A day or an exam: its name, then its card */
 .day { display: flex; flex-direction: column; gap: 6px; }
-.day > :is(.section-toolbar, .line) { padding-inline: 2px; }
+.day > :is(.section-toolbar, .line) { padding-inline: 8px; }
+:is(.day > .rows, #usualCard) { border-block: 1px solid var(--border); }
+:is(.day > .rows, #usualCard) > :is(.row, .list-note, div > .row) { padding-inline: 8px; }
+/* Today's strip: when, then the room, then the course, as on Home on a phone */
+[data-view="today"] .next-strip { flex-direction: column; align-items: stretch; gap: 4px; }
+[data-view="today"] .next-strip > .row-when { display: flex; justify-content: space-between; gap: 12px; width: auto; }
+[data-view="today"] .next-strip > .row-place { order: 1; max-width: none; text-align: left; }
+[data-view="today"] .next-strip > .row-copy { order: 2; }
+/* In the popup and on a phone a class or an exam has its name and room side by side, and its times on a line below */
+@media (width < 760px) {
+  .class-row { flex-wrap: wrap; row-gap: 2px; }
+  .class-row > .class-row-time { order: 1; display: flex; flex: 1 0 100%; gap: 4px; width: auto; }
+  .class-row > .class-row-time span::before { content: "· "; }
+  .class-row > .class-row-time .until::before { content: "to "; }
+}
+/* On the smallest phones Update stands below the title of My exams */
+@media (width < 340px) {
+  [data-view="exams"] > .header { flex-wrap: wrap; }
+  #examUpdate { order: 1; flex: 1 0 100%; margin: 0; padding-left: 44px; text-align: left; }
+}
 .next-exam .class-row-time { width: 84px; }
 .class-row.is-past :is(strong, .class-row-room) { font-weight: 400; color: var(--muted); }
 .class-row.is-next { background: var(--accent-tint); }
@@ -62,7 +81,6 @@
 .facts span { font-size: var(--text-12); color: var(--muted); }
 
 :is(.in-tab, .on-phone) [data-view="home"] {
-  > .header { border: 0; background: none; }
   > .header > .search-field { order: 1; }
   > .body { padding-bottom: 24px; }
   & #homeRest { flex: 1 0 auto; gap: 24px; }
@@ -82,11 +100,8 @@
 }
 @media (width >= 760px) {
   .in-tab [data-view="home"] {
-    > :is(.header, .body) { padding-inline: max(28px, (100% - 960px) / 2); }
-    > .header { padding-block: 28px 12px; }
     > .header > .search-field { flex: 0 1 320px; }
     > .header > .search-field > input { min-height: 44px; }
-    > .body { padding-top: 12px; }
     & .setup { flex-wrap: nowrap; justify-content: space-between; }
     & .setup:has(.field-error:not(:empty)) { flex-wrap: wrap; }
     & .setup > .row-copy { flex: 1 1 auto; }
@@ -100,7 +115,7 @@
 }
 @media (width < 760px) {
   :is(.in-tab, .on-phone) [data-view="home"] {
-    > .header { flex-wrap: wrap; padding-block: 12px 4px; }
+    > .header { flex-wrap: wrap; }
     > .header > .header-text { flex-basis: 200px; }
     > .header > .search-field { margin-left: 0; }
     > .body { padding-top: 12px; }
@@ -120,26 +135,32 @@
 
 /* All tools */
 .body.tools { gap: 10px; }
-.tools .group-label { margin-bottom: 6px; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tools .group-label { margin-bottom: 4px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .tile {
-  display: flex; align-items: center; gap: var(--gap-small); min-height: 40px; padding: 4px 10px;
-  border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); font-weight: 600; text-align: left;
+  display: flex; align-items: center; gap: var(--gap-small); min-height: 38px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius); background: none; font-weight: 600; text-align: left;
   transition: background-color var(--motion-fast);
 }
 .tile:hover { background: var(--surface-2); }
 .tile:active { background: var(--hover); }
+.tile:focus-visible { outline-offset: -2px; }
 .tile > .lead { color: var(--accent); }
 .tile > .trail { width: 14px; height: 14px; margin-left: auto; }
 .in-tab .tile > .trail, .tile small { display: none; }
 a.tile { color: inherit; }
 a.tile:hover { text-decoration: none; }
+/* In a tab and on a phone each tool is a row with what it does, divided by hairlines */
+:is(.in-tab, .on-phone) .tiles { grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--border); }
+:is(.in-tab, .on-phone) .tile { gap: 12px; min-height: 56px; padding-block: 8px; border-radius: 0; }
+:is(.in-tab, .on-phone) .tile ~ .tile { border-top: 1px solid var(--border); }
+:is(.in-tab, .on-phone) .tile small { display: block; font-size: var(--text-12); font-weight: 400; color: var(--muted); }
 @media (width >= 760px) {
   .in-tab .body.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 24px var(--col-gap); }
-  .in-tab .tiles { gap: 10px; }
-  .in-tab .tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; min-height: 124px; padding: 14px 16px; }
-  .in-tab .tile small { display: block; margin-top: 2px; font-size: var(--text-12); font-weight: 400; color: var(--muted); }
-  .in-tab .tile > .lead { width: 22px; height: 22px; }
+  /* The menu beside the page leads to these already */
+  .in-tab .tile.in-menu { display: none; }
+  .in-tab .tiles > .tile { border-top: 0; }
+  .in-tab .tiles > .tile:not(.in-menu) ~ .tile:not(.in-menu) { border-top: 1px solid var(--border); }
 }
 
 /* All courses: a card for each subject, which is as wide as the page */
@@ -176,12 +197,12 @@ a.tile:hover { text-decoration: none; }
   .in-tab [data-view="catalog"] > .header > .search-field { flex: 1 1 300px; order: 0; max-width: 520px; }
   .in-tab .with-list {
     display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--col-gap);
-    --side: max(28px, (100vw - 1724px) / 2);
+    --side: max(28px, (100vw - 1160px) / 2); /* 960 px beside the menu of 200 */
     padding-inline: var(--side) calc(var(--side) + var(--scrollbar, 0px));
   }
   .in-tab .with-list > [data-view="catalog"]:not([hidden]) { display: contents; }
   .in-tab .with-list > .view > :is(.header, .body) { padding-inline: 0; }
-  .in-tab .with-list > [data-view="catalog"] > .header { grid-column: 1 / -1; border-image: linear-gradient(var(--accent-tint) calc(100% - 1px), var(--accent-edge) 0) fill 0 / 0 / 0 calc(var(--side) + var(--scrollbar, 0px)) 0 var(--side); }
+  .in-tab .with-list > [data-view="catalog"] > .header { grid-column: 1 / -1; }
   .in-tab .with-list > .view > .header::after { content: none; }
   .in-tab .with-list > [data-view="catalog"] > .body { grid-area: 2 / 1; margin-inline: -6px; padding-inline: 6px; }
   .in-tab .with-list > [data-view="course"], .in-tab #catalogAside {
@@ -241,7 +262,6 @@ a.tile:hover { text-decoration: none; }
     & .week-nav { flex-wrap: wrap; margin-inline: calc(4px - var(--edge)); }
     & #weekTitle { display: block; flex: 1; text-align: center; }
     & .week-strip { order: 1; flex: 1 0 100%; gap: 0; }
-    & .tile { min-height: 48px; }
   }
 }
 
@@ -268,10 +288,11 @@ a.tile:hover { text-decoration: none; }
 }
 .grid-class {
   position: absolute; display: flex; flex-direction: column; padding: 4px 6px; overflow: hidden; text-align: left;
-  border: 1px solid var(--accent-edge); border-radius: var(--radius-tag);
-  background: var(--accent-tint); font-size: var(--text-12); line-height: 1.3;
+  border: 1px solid var(--border); border-radius: var(--radius-tag);
+  background: var(--surface-2); font-size: var(--text-12); line-height: 1.3;
 }
-.grid-class:hover { background: var(--accent-tint-hover); }
+.grid-class:hover { background: var(--hover); }
+.grid-class.is-next { border-color: var(--accent); background: var(--accent-tint); }
 .grid-class:is(.is-clash, .is-exam) { border-color: var(--warning-edge); background: var(--warning-tint); }
 /* Sizes as in a course row. A long name takes two lines at most, and so does a block of two classes at one time. */
 .grid-name { display: -webkit-box; flex: none; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--text-14); line-height: 1.25; overflow-wrap: anywhere; }
@@ -293,11 +314,15 @@ a.tile:hover { text-decoration: none; }
 /* Exams */
 .in-tab #examSite > .btn { align-self: flex-start; min-width: 200px; }
 .exam-intro { display: flex; flex-direction: column; gap: 2px; padding-inline: 2px; }
-.exam-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--gap-small); padding: 0 var(--pad) 8px; }
+.exam-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--gap-small); padding: 0 8px 8px; }
 .exam-more > .line { flex: 1 1 100%; }
 .exam-more > .line.is-warning { flex: 1 1 0; }
 
-@media (width >= 760px) { .in-tab #examDays:not(:empty) { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; gap: var(--gap) var(--col-gap); } }
+#examUpdateText { padding-inline: 8px; }
+/* The dates and the search beside the exams are parts of the page too, without a card around them */
+[data-view="exams"] .is-aside .card { border: 0; border-radius: 0; background: none; }
+[data-view="exams"] .is-aside :is(.card-part, .row, .list-note) { padding-inline: 8px; }
+[data-view="exams"] .is-aside .card > .rows { border-block: 1px solid var(--border); border-radius: 0; }
 
 /* Course page */
 .course-intro { display: flex; flex-direction: column; gap: 2px; }
@@ -341,12 +366,9 @@ a.tile:hover { text-decoration: none; }
 /* Their titles and the line below may take two lines. */
 .in-tab :is([data-view="plan"], [data-view="results"]) > .header > .header-text > * { white-space: normal; }
 
-/* Plan, its Electives tab and Results: one column of at most 960 px, as on Home */
-:is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="results"], [data-view="plan-add"]) > .header { border: 0; background: none; }
+/* Plan, its Electives tab and Results */
 @media (width >= 760px) {
-  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > :is(.header, .body) { padding-inline: max(28px, (100% - 960px) / 2); }
-  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .header { padding-block: 28px 12px; }
-  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .body { gap: 24px; padding-top: 12px; }
+  .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .body { gap: 24px; }
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
 .plan-tabs > button { font-size: var(--text-14); }
@@ -405,6 +427,7 @@ a.tile:hover { text-decoration: none; }
 @media (width >= 960px) {
   .in-tab #views > .view.drawer { left: auto; z-index: 2; width: 420px; border-left: 1px solid var(--border); box-shadow: var(--shadow); }
   .in-tab #views > .drawer > :is(.header, .body) { padding-inline: 16px; }
+  .in-tab #views > .drawer > .header { padding-block: 14px; }
 }
 @media (width >= 1180px) { .in-tab #views.with-drawer > [data-view="plan"] { right: 420px; } }
 .add-row { align-items: flex-start; }
@@ -577,7 +600,6 @@ a.tile:hover { text-decoration: none; }
 }
 
 @media (width >= 760px) {
-  .in-tab #classForm { max-width: 960px; }
   .in-tab #checkTermRow { max-width: 340px; }
   .in-tab #checkGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start; gap: var(--gap) var(--col-gap); }
   .in-tab .meeting-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
@@ -658,6 +680,5 @@ a.tile:hover { text-decoration: none; }
   .term-meter > .is-missed { background: Highlight; }
   :is(.term-tab, .term-chip)[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   #side > [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
-  .in-tab .band, .in-tab .header { border-image: none !important; }
   .dot.is-running { forced-color-adjust: none; border-color: CanvasText; background: linear-gradient(90deg, CanvasText 50%, transparent 50%); }
 }

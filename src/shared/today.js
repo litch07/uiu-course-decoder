@@ -30,6 +30,12 @@ export function todayCard(data, now = new Date()) {
   return { date, title: date === today ? what : `${what} ${dayWord(daysBetween(today, date), date)}`, texts: texts.filter(Boolean), items };
 }
 
+/** The rest of the day that `card` shows, without the class or exam that the strip above it says: { title: "Also today", items, none } */
+export function restOfDay({ date, items }, now = new Date()) {
+  const day = dayWord(daysBetween(dateStamp(now), date), date);
+  return { title: "Also " + day, items: items.filter(({ next }) => !next), none: `Nothing else ${day}.` };
+}
+
 /** How many of the days ahead, and of the academic dates, Today shows beside the classes. */
 const DAYS_AHEAD = 4;
 const DATES_AHEAD = 5;

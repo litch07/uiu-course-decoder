@@ -4,14 +4,14 @@ import { dayMark, dayText, itemsOn, noTime, weekDays } from "../../shared/day.js
 import { guessTerm, termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, shortDate, weekdayOf } from "../../shared/time.js";
 import { hasClassTimes, weekOf } from "../../shared/timetable.js";
-import { calendarFigures, weekFigures, weeksAhead } from "../../shared/trimester-figures.js";
+import { weeksAhead } from "../../shared/trimester-figures.js";
 import { $, h, plural } from "../dom.js";
 import { go, hasTop, isWide } from "../router.js";
 import { dayData, state } from "../store.js";
 import { codeOf, daySection, nameOf, openItem } from "../ui/class-rows.js";
 import { startSaving } from "./from-ucam.js";
 import { renderGrid } from "./week-grid.js";
-import { card, datesCard, showFigures } from "./wide-cards.js";
+import { card, datesCard } from "./wide-cards.js";
 
 let day = "";
 let shownOn = ""; // the date the page was drawn for: a tab can stay open past midnight
@@ -32,7 +32,7 @@ function renderStrip(data, dates) {
     button.dataset.mark = mark;
     button.classList.toggle("is-today", date === today);
     button.setAttribute("aria-pressed", String(date === day));
-    button.setAttribute("aria-label", [formatDate(date), date === today && "today",
+    button.setAttribute("aria-label", [formatDate(date).replace(",", ""), date === today && "today",
       items.length && (mark === "exam" ? plural(items.length, "exam") : plural(items.length, "class", "classes")), dayText(data, date)].filter(Boolean).join(", "));
     button.children[0].textContent = weekdayOf(date);
     button.children[1].textContent = String(Number(date.slice(8)));
@@ -65,7 +65,6 @@ function render() {
   const top = hasTop();
   $("#weekEmpty").hidden = !empty;
   $("#weekDatesRow").hidden = top && empty; // the card leads there
-  showFigures($("#weekFigures"), !top ? [] : hasDays ? weekFigures(data, day) : calendarFigures(data));
   $("#weekMonth").replaceChildren(...(top && empty ? [(isWide() && monthCard(data.calendar)) || datesCard(data.calendar)] : []));
   $("#week").hidden = !hasDays;
   const missing = noTime(data.courses);

@@ -14,8 +14,9 @@ import { courseFinder } from "../ui/find-courses.js";
 import { showLine } from "../ui/line.js";
 import { checkSite, coveredBy, site, sitesWithoutAccess, switchSite } from "../ui/site.js";
 import { showUpdate } from "../ui/update.js";
+import { courseOf } from "../ui/next-strip.js";
 import { startSaving } from "./from-ucam.js";
-import { courseOf, renderPage } from "./home-wide.js";
+import { renderPage } from "./home-wide.js";
 import { closeDayLine, dayLine } from "./today.js";
 import { renderStart, setupStart } from "./welcome.js";
 
