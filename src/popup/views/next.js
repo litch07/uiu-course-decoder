@@ -1,4 +1,4 @@
-// What can be added on Plan: a search for any course, and below it the courses the student can take next, or without results those of the program.
+// Add course: a search for any course, and below it the courses the student can take next, or without results those of the program.
 import { termWord } from "../../shared/curriculum.js";
 import { isStarted, suggestedCourses } from "../../shared/eligibility.js";
 import { usualExamText } from "../../shared/exam-page.js";
@@ -13,15 +13,17 @@ import { courseSearch } from "../ui/course-search.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { cell, checkLines, courseCells } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
+import { noResultsCard } from "./wide-cards.js";
 
 let search;
 let all = false; // every course of the list is shown
-let wide = false; // the list has the wide side of the page
+const SHOWN = 8;
 
 function addableRow(code, query = "") {
   return h("div", { class: "row add-row" },
-    h("button", { type: "button", class: "row-copy", onclick: () => go("course", { code }) }, courseCopy(code, { query })),
-    h("div", { class: "add-checks" }, checkLines(code), h("span", { class: "line", text: usualExamText(state.catalog[code]) })),
+    h("div", { class: "row-copy" },
+      h("button", { type: "button", class: "row-copy", onclick: () => go("course", { code }) }, courseCopy(code, { query })),
+      h("div", { class: "add-checks" }, checkLines(code), h("span", { class: "line", text: usualExamText(state.catalog[code]) }))),
     h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Add ${code} to My plan`, text: "Add", onclick: () => requestAdd(code, "draft") }));
 }
 
@@ -56,10 +58,9 @@ function render() {
   const next = known && !!program?.plan; // results and a published plan say what comes next
   const list = listOf(term);
   const rows = !program ? [] : next ? suggestions(program, term) : list.rows.filter(({ code }) => !isStarted(state.states, code));
-  const some = rows.slice(0, all ? rows.length : wide && !isPhone() ? 15 : 8);
+  const some = rows.slice(0, all ? rows.length : SHOWN);
 
-  $("#addTitle").textContent = wide && program && !next ? list.title : "Add a course";
-  $("#suggestTitle").hidden = !program || (wide && !next);
+  $("#addText").textContent = "For " + termName(term);
   $("#suggestTitle").textContent = next ? "You can take next, in your program's order" : list?.title ?? "";
   $("#suggestRows").replaceChildren(...next ? some.map(code => addableRow(code)) : []);
   $("#offeredTable").hidden = next || !some.length;
@@ -73,28 +74,29 @@ function render() {
   const note = !program ? "" : next ? rows.length ? "" : `Nothing to suggest for ${termName(term)}. Search above, or look at the electives.` : list.note;
   $("#suggestNone").hidden = !note;
   $("#suggestNone").textContent = note;
-  $("#planElectives").hidden = !program?.majors;
+  $("#planElectives").hidden = !program?.majors || !!rows.length;
   drawProgramCards($("#planPrograms"), "h3");
   $("#planProgram").hidden = !!program;
+  $("#addMore").replaceChildren(...program && !known ? [noResultsCard("See what you can take", "Save your results once. Each course then says if you can take it, or what is missing.")] : []);
   search.render();
 }
 
-export const next = {
-  start(saved) {
+export const planAdd = {
+  enter(params, saved) {
     all = saved?.all ?? false;
     search.set(saved?.query ?? "");
-  },
-  save: () => ({ all, query: search.query() }),
-  render(isWide) {
-    wide = isWide;
     render();
   },
-  escape: () => search.escape()
+  save: () => ({ all, query: search.query() }),
+  refresh: render,
+  escape: () => search.escape(),
+  /** On a phone the keyboard would cover the list. */
+  focus: () => isPhone() ? null : $("#draftSearch")
 };
 
 export function setupNext() {
   // While searching, the results stand in place of the list.
-  search = courseSearch("draft", { row: addableRow, shown: 12, onChange: query => { $("#suggestCard").hidden = !!query.trim(); } });
+  search = courseSearch("draft", { row: addableRow, shown: 12, onChange: query => { $("#suggestCard").hidden = !!query.trim() || !state.programs[state.profile.program]; } });
   $("#suggestAll").addEventListener("click", () => {
     const first = $("#suggestRows").children.length + $("#offeredRows").children.length;
     all = true;

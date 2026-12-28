@@ -1,18 +1,16 @@
 // What the Plan page says about the planned courses and the ones to add. Pure functions.
-import { datesAhead } from "./academic-calendar.js";
 import { normalizeCourse } from "./catalog.js";
 import { categoryCourses, isChoice, majorPlan, programCourses } from "./curriculum.js";
 import { usualExamText } from "./exam-page.js";
 import { creditSummary, routineGroups } from "./plan.js";
 import { termName } from "./term.js";
-import { dateStamp, shortDate } from "./time.js";
 import { joined, plural } from "./words.js";
 
 const BEFORE = { failed: "Failed before", withdrawn: "Withdrawn before", dropped: "Dropped before", other: "Taken before, not counted as done" };
 
 /**
  * Everything to know before taking a course, the most important thing first: [{ kind: "danger" | "warning" | "success" | "", text, why }].
- * why: what a danger or a warning is about, for planFigures
+ * why: what a danger or a warning is about; planStatus leaves out what the exam days above the plan say
  * clash: planned courses in the same usual exam slot; sameDay: those on the same day in another slot
  * own: its entry in courseStates; open: what openRequirements found, or null when no results are saved
  * status: what eligibility found, to say when nothing stands in the way
@@ -52,16 +50,51 @@ export function myPlan(codes, catalog, courses) {
   };
 }
 
-const WHY = [["clash", () => "in the same exam slot"], ["needs", count => (count === 1 ? "misses" : "miss") + " a prerequisite"],
-  ["list", () => "not in the list of offered courses"], ["day", () => "with exams on the same day"]];
+/**
+ * What stands at the end of a course of My plan, from what courseChecks says, the most important first: [{ kind, text }].
+ * The exam days stand above the plan, and what is fine needs no words. taken: taken on UCAM's Pre Advising page
+ */
+export function planStatus(lines, taken = false) {
+  const kept = lines.filter(({ why, kind, text }) => why !== "clash" && why !== "day" && kind !== "success" && text !== "No prerequisites listed");
+  return [...kept.filter(({ kind }) => kind), ...(taken ? [{ kind: "", text: "Taken in UCAM" }] : []), ...kept.filter(({ kind }) => !kind)];
+}
 
-/** The usual exam days of the planned courses: [{ day: "Day 5", exams: [{ code, slot }] }], every day UIU uses, in order. */
+/**
+ * The usual exam days of the planned courses: [{ day: "Day 5", clash, exams: [{ code, slot }] }], every day UIU uses, in order.
+ * clash: two of its courses have the same slot
+ */
 export function planExamDays(codes, catalog) {
   const facts = codes.filter(code => Object.hasOwn(catalog, code)).map(code => ({ code, ...normalizeCourse(catalog[code]) }));
   const last = Math.max(7, ...facts.map(({ examDay }) => Number(examDay?.match(/^Day (\d+)$/)?.[1] ?? 0)));
-  return Array.from({ length: last }, (_, index) => "Day " + (index + 1)).map(day => ({
-    day, exams: facts.filter(({ examDay }) => examDay === day).map(({ code, examSlot }) => ({ code, slot: examSlot || "" })).sort((a, b) => a.slot.localeCompare(b.slot))
-  }));
+  return Array.from({ length: last }, (_, index) => "Day " + (index + 1)).map(day => {
+    const exams = facts.filter(({ examDay }) => examDay === day).map(({ code, examSlot }) => ({ code, slot: examSlot || "" })).sort((a, b) => a.slot.localeCompare(b.slot));
+    return { day, clash: exams.some(({ slot }, index) => slot !== "" && slot === exams[index - 1]?.slot), exams };
+  });
+}
+
+const NUMBERS = { 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
+/** "Day 5", or "days 2 and 5" */
+const namedDays = days => days.length === 1 ? days[0].day : "days " + joined(days.map(({ day }) => day.slice(4)));
+
+/**
+ * What stands over the exam days: { kind: "danger" | "warning" | "", title, days }. It speaks of the worst thing first:
+ * two courses in one slot, then several exams on one day. days: those of planExamDays, or none when no course has a usual exam day
+ */
+export function planExamNews(codes, catalog) {
+  const days = planExamDays(codes, catalog);
+  if (!days.some(({ exams }) => exams.length)) return { kind: "", title: "", days: [] };
+  const clashes = days.filter(({ clash }) => clash);
+  if (clashes.length) {
+    const [{ exams }] = clashes;
+    const together = exams.filter(({ slot }) => slot && exams.filter(other => other.slot === slot).length > 1);
+    const oneSlot = clashes.length === 1 && together.every(({ slot }) => slot === together[0].slot);
+    return { kind: "danger", days, title: oneSlot ? `${joined(together.map(({ code }) => code))} have the same usual exam slot` : "Exam slots clash on " + namedDays(clashes) };
+  }
+  const full = days.filter(({ exams }) => exams.length > 1);
+  if (!full.length) return { kind: "", title: "Usual exam days", days };
+  const count = full[0].exams.length;
+  return { kind: "warning", days, title: full.length === 1 ? `${NUMBERS[count] ?? count} exams usually fall on ${full[0].day}`
+    : `${namedDays(full).replace("d", "D")} usually have more than one exam` };
 }
 
 /** What stands below the exam days: the courses that are on none of them. */
@@ -70,42 +103,6 @@ export function examDaysNote(codes, catalog) {
   const [none, central] = [without(day => !day), without(day => day === "In-Class")];
   return [none.length && `${joined(none)} ${none.length === 1 ? "has" : "have"} no usual exam time.`,
     central.length && `${joined(central)} ${central.length === 1 ? "has" : "have"} no central exam.`, "UIU can still change the days."].filter(Boolean).join(" ");
-}
-
-/** The day the classes of a trimester begin, or "" when the calendar does not say it or the day is over. */
-export function classesBegin(calendar, term, now = new Date()) {
-  const event = datesAhead(calendar, dateStamp(now)).find(({ kind, title }) => calendar.term === term ? kind === "classes-begin" : kind === "next-term" && title.startsWith(termName(term)));
-  return event?.from ?? "";
-}
-
-/**
- * The numbers at the top of Plan: [{ value, text, warning }].
- * checks: what courseChecks says about each planned course; courses: what courseList gives, or null without a program; begin: see classesBegin
- */
-export function planFigures({ codes, catalog, courses: entries = {}, checks = [], list = null, term, begin = "" }) {
-  if (!codes.length) {
-    return [
-      list && { value: plural(list.rows.length, "course"), text: list.offered ? "offered in your program" : "in your program" },
-      { value: "0 courses", text: "in your plan" },
-      begin && { value: shortDate(begin), text: `${termName(term)} classes begin` }
-    ].filter(Boolean);
-  }
-  const { total } = creditSummary(codes, catalog, entries);
-  const reasons = checks.map(lines => lines.flatMap(({ why }) => why ?? []));
-  const toCheck = reasons.filter(({ length }) => length).length;
-  const [why, words] = WHY.find(([key]) => reasons.some(list => list.includes(key))) ?? [];
-  const count = reasons.filter(list => list.includes(why)).length;
-  const days = planExamDays(codes, catalog).filter(({ exams }) => exams.length);
-  const most = Math.max(0, ...days.map(({ exams }) => exams.length));
-  const full = days.filter(({ exams }) => exams.length === most);
-  const taken = codes.filter(code => entries[code]?.taken).length;
-  return [
-    { value: plural(codes.length, "course"), text: plural(Number(total.toFixed(1)), "credit") },
-    toCheck && { value: `${toCheck} to check`, text: `${count} ${words(count)}`, warning: true },
-    most > 1 ? { value: plural(most, "exam"), text: full.length > 1 ? "on each of days " + joined(full.map(({ day }) => day.slice(4))) : "on exam " + full[0].day.toLowerCase(), warning: true }
-      : days.length > 1 && { value: plural(days.length, "exam"), text: "on different days" },
-    taken && { value: `${taken} taken`, text: "in UCAM already" }
-  ].filter(Boolean);
 }
 
 /**

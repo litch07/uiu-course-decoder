@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cleanPrograms } from "../src/shared/curriculum.js";
-import { cardProgress, creditCard, currentCard, degreeBars, degreeCards, leftSoFar, resultFigures } from "../src/shared/progress-page.js";
+import { cardProgress, creditCard, currentCard, degreeCards, resultFigures } from "../src/shared/progress-page.js";
 import { cleanAcademicRecord } from "../src/shared/record.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
@@ -37,12 +37,6 @@ test("ticked courses are named as such, and without a total there is no bar", ()
   const record = cleanAcademicRecord({ marked: ["A 1000"] });
   const card = creditCard({ record, states: { "A 1000": { state: "done", marked: true, credits: 1 } }, completed: 1 });
   assert.deepEqual(card, { title: "1 credit done", done: null, running: null, more: "", text: "Counted from 1 course you ticked.", note: "" });
-});
-
-test("the line under the credits counts what is left up to now", () => {
-  assert.equal(leftSoFar(program, { "A 1": { state: "done" }, "A 2": { state: "failed" } }, 2), "Trimesters 1 to 2: 3 courses still to complete");
-  assert.equal(leftSoFar(program, done("A 1", "A 2"), 1), "Trimester 1: nothing left");
-  assert.equal(leftSoFar(program, {}, 0), "", "an unknown trimester claims nothing");
 });
 
 test("the numbers of Results: what is open up to now and the lists, or what the program asks for", () => {
@@ -107,15 +101,6 @@ test("every program shows every course once, from the first day to the last", ()
       }
     }
   }
-});
-
-test("Home draws the degree as a bar for each trimester, the done courses first", () => {
-  const bars = degreeBars(program, { "A 2": { state: "done" }, "A 1": { state: "running" }, "A 3": { state: "failed" } }, {});
-  assert.deepEqual(bars.map(({ parts }) => parts), [["done", "running"], ["open", "open"], ["open", "open"], ["open"]]);
-  assert.equal(bars[0].text, "Trimester 1: 1 of 2 courses done, 1 running");
-  assert.equal(bars.length, 4, "what the plan does not place has no bar");
-  assert.deepEqual(degreeBars({ ...program, plan: undefined }, {}, {}), []);
-  assert.deepEqual(degreeBars(null, {}, {}), []);
 });
 
 test("on a phone, the line of a trimester says how far it is", () => {

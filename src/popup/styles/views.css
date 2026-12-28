@@ -232,6 +232,7 @@ a.tile:hover { text-decoration: none; }
   :is(.in-tab, .on-phone) .degree-row { min-height: 44px; }
   :is(.in-tab, .on-phone) .week-nav > .icon-btn { width: 44px; }
   :is(.in-tab, .on-phone) .course-table button.row-copy { min-height: 44px; }
+  :is(.in-tab, .on-phone) .add-row button.row-copy { justify-content: center; min-height: 44px; }
   :is(.in-tab, .on-phone) .about-list a { display: block; margin-block: -6px; padding-block: 11px; }
 }
 
@@ -262,6 +263,7 @@ a.tile:hover { text-decoration: none; }
 .grid-hours, .grid-track { position: relative; }
 .grid-hours span { position: absolute; right: 4px; font-size: var(--text-12); color: var(--muted); transform: translateY(-50%); white-space: nowrap; }
 .grid-track {
+  container-type: inline-size;
   border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface);
   background-image: linear-gradient(var(--border) 1px, transparent 1px);
 }
@@ -270,10 +272,17 @@ a.tile:hover { text-decoration: none; }
   border: 1px solid var(--accent-edge); border-radius: var(--radius-tag);
   background: var(--accent-tint); font-size: var(--text-12); line-height: 1.3;
 }
-.grid-class strong { font-size: var(--text-12); }
 .grid-class:hover { background: var(--accent-tint-hover); }
 .grid-class:is(.is-clash, .is-exam) { border-color: var(--warning-edge); background: var(--warning-tint); }
-.grid-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+/* Sizes as in a course row. A long name takes two lines at most, and so does a block of two classes at one time. */
+.grid-name { display: -webkit-box; flex: none; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--text-14); line-height: 1.25; overflow-wrap: anywhere; }
+.grid-code { flex: none; color: var(--muted); }
+.grid-place { flex: none; font-weight: 600; }
+/* In a narrow column the name has a third line in place of the times, which the hours at the side show too. */
+@container (width < 140px) {
+  .grid-name { -webkit-line-clamp: 3; line-clamp: 3; }
+  .grid-time { display: none; }
+}
 
 /* The display mode on Home. The samples look like the real marks in content.css. */
 .sample { display: flex; gap: 4px; }
@@ -334,16 +343,75 @@ a.tile:hover { text-decoration: none; }
 /* Their titles and the line below may take two lines. */
 .in-tab :is([data-view="plan"], [data-view="results"]) > .header > .header-text > * { white-space: normal; }
 
-/* Plan: my courses, and beside them what can be added. The first side is the wide one. */
-.panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px var(--col-gap, 18px); align-items: start; }
-.pane, .pane-end { display: flex; flex-direction: column; gap: 18px; }
-.pane-end:empty { display: none; }
-@media (width >= 1060px) {
-  .in-tab .panes { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .in-tab .panes:has(> #addSide:first-child) { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); }
+/* Plan and its Electives tab: one column of at most 960 px, as on Home */
+:is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="plan-add"]) > .header { border: 0; background: none; }
+@media (width >= 760px) {
+  .in-tab :is([data-view="plan"], [data-view="electives"]) > :is(.header, .body) { padding-inline: max(28px, (100% - 960px) / 2); }
+  .in-tab :is([data-view="plan"], [data-view="electives"]) > .header { padding-block: 28px 12px; }
+  .in-tab :is([data-view="plan"], [data-view="electives"]) > .body { gap: 24px; padding-top: 12px; }
 }
-.pane > .card > .section-toolbar { padding-block: 11px; }
-#planEmpty > strong { color: var(--text); }
+.plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
+.plan-tabs > button { font-size: var(--text-14); }
+.plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
+.plan-bar > .plan-tabs { flex: 0 1 auto; }
+.electives-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) var(--edge); }
+@media (width < 760px) { .plan-tabs { align-self: stretch; } .plan-bar > .plan-tabs { flex: 1 1 100%; } }
+
+/* What to know about the exam days, and the days */
+.exam-banner { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.exam-banner h2 { font-size: var(--text-16); }
+.exam-banner.is-warning { border-color: var(--warning-edge); background: var(--warning-tint); }
+.exam-banner.is-warning h2 { color: var(--warning); }
+.exam-banner.is-danger { border-color: var(--danger); background: var(--danger-tint); }
+.exam-banner.is-danger h2 { color: var(--danger); }
+/* A day with several exams has more room */
+.exam-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.exam-days > li { flex: 1 1 56px; min-height: 64px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: var(--text-12); color: var(--muted); }
+.exam-days > li > strong { display: block; font-weight: 400; }
+.exam-days > li > .line { white-space: nowrap; color: var(--text); }
+.exam-days > .is-taken { flex: 1.5 1 104px; }
+.exam-days > .is-full { flex: 2 1 112px; border-color: var(--warning); }
+.exam-days > .is-clash { flex: 2 1 112px; border: 2px solid var(--danger); padding: 7px; }
+@media (width < 760px) {
+  .exam-banner { padding: 12px; }
+  .exam-days > li { flex-basis: 40px; min-height: 56px; padding-inline: 5px; }
+  .exam-days > .is-clash { padding-inline: 4px; }
+}
+
+/* My plan: each course, what to check at its end, and the button that removes it */
+.plan-list { container-type: inline-size; }
+.plan-rows { margin: 0; padding: 0; list-style: none; }
+.plan-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 0; }
+.plan-row + .plan-row { border-top: 1px solid var(--border); }
+.plan-row > .row-copy { justify-content: center; min-height: 44px; }
+.plan-status { flex: none; max-width: 40%; text-align: right; }
+.plan-status > .line { font-size: var(--text-14); }
+.plan-row > .icon-btn { width: 44px; height: 44px; margin-right: -12px; }
+#planNote { padding-top: 12px; border-top: 1px solid var(--border); }
+@container (width < 520px) {
+  .plan-row { flex-wrap: wrap; gap: 2px 8px; }
+  .plan-row > .row-copy { flex: 1 1 0; }
+  .plan-status { order: 3; flex: 1 1 100%; max-width: none; text-align: left; }
+  .plan-status > .line { font-size: var(--text-12); }
+}
+.plan-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.plan-empty p { margin-top: 4px; }
+.plan-actions { display: flex; flex-direction: column; gap: var(--gap-small); }
+
+/* A menu whose button is three dots at every width */
+.menu.is-dots > .btn { width: 36px; padding: 0; border-color: transparent; background: none; }
+.menu.is-dots > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.header .menu.is-dots > .btn > .icon.icon { display: block; width: 20px; height: 20px; margin: 0; }
+
+/* Add course: a drawer at the right from 960 px. The plan makes room for it when the window is wide. */
+@media (width >= 960px) {
+  .in-tab #views > .view.drawer { left: auto; z-index: 2; width: 420px; border-left: 1px solid var(--border); box-shadow: var(--shadow); }
+  .in-tab #views > .drawer > :is(.header, .body) { padding-inline: 16px; }
+}
+@media (width >= 1180px) { .in-tab #views.with-drawer > [data-view="plan"] { right: 420px; } }
+.add-row { align-items: flex-start; }
+.add-checks { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; }
+#planElectives { align-self: flex-start; }
 
 /* UIU's next weeks: a row for each week */
 .month { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-12); }
@@ -358,15 +426,6 @@ a.tile:hover { text-decoration: none; }
 .month :is(.is-makeup, .is-date) > span { font-weight: 600; color: var(--accent); }
 .month .is-today { box-shadow: inset 0 0 0 2px var(--action); }
 .month .is-today > strong { font-weight: 700; color: var(--accent); }
-
-/* The exam days of the plan: a day with several exams has more room */
-.exam-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.exam-days > li { flex: 1 1 46px; min-height: 58px; padding: 7px 6px; border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--text-12); color: var(--muted); }
-.exam-days > li > .line { white-space: nowrap; color: var(--text); }
-.exam-days > .is-taken { flex: 1.4 1 88px; color: var(--text); }
-.exam-days > .is-full { flex: 2 1 100px; border-color: transparent; background: var(--warning-tint); color: var(--warning); }
-@container (width < 460px) { .exam-days > li:is(li, .is-taken, .is-full) { flex: 1 1 22%; } } /* two rows */
-.exam-days + .hint { margin-top: 10px; }
 
 /* The programs to choose from, as cards below each other in columns */
 .program-cards { columns: 3 290px; column-gap: var(--col-gap, 16px); }
@@ -428,14 +487,8 @@ a.tile:hover { text-decoration: none; }
   .list-side { position: sticky; top: 0; }
 }
 
-.add-checks { flex: none; width: 38%; }
-
-/* A phone shows one side of Plan. In Results, every trimester is a line that opens. */
+/* On a phone, every trimester of Results is a line that opens. */
 @media (width < 760px) {
-  :is(.in-tab, .on-phone) .panes[data-side="plan"] > #addSide, :is(.in-tab, .on-phone) .panes[data-side="add"] > #planSide { display: none; }
-  /* The button above says My plan already. */
-  :is(.in-tab, .on-phone) #planSide > .card:first-child > .section-toolbar { display: none; }
-  :is(.in-tab, .on-phone) #planTable { border-top: 0; }
   .degree-cards:has(> .fold) { display: block; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
   .degree-cards > .fold { border: 0; border-radius: 0; background: none; }
   .degree-cards > .fold + .fold { border-top: 1px solid var(--border); }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { cleanOfferings, cleanPrograms } from "../src/shared/curriculum.js";
-import { classesBegin, courseChecks, courseList, examDaysNote, myPlan, planExamDays, planFigures } from "../src/shared/plan-page.js";
+import { courseChecks, courseList, examDaysNote, myPlan, planExamDays, planExamNews, planStatus } from "../src/shared/plan-page.js";
 
 const open = (more = {}) => ({ needs: [], running: [], minimum: 0, ...more });
 const line = facts => { const [found = null] = courseChecks(facts); return found && [found.kind, found.text]; };
@@ -74,32 +74,32 @@ test("the exam days of the plan, with every day UIU uses and the courses on none
   assert.equal(examDaysNote(["CSE 2217"], catalog), "UIU can still change the days.");
 });
 
-test("the numbers of Plan name the most important thing to check", () => {
-  const codes = ["CSE 3411", "CSE 2217", "CSE 2218"];
-  const figures = more => planFigures({ codes, catalog, term: "271", ...more }).map(({ value, text, warning = false }) => [value, text, warning]);
-  const [day, needs, clash] = [{ sameDay: ["CSE 2217"] }, { open: open({ needs: ["CSE 1111"] }) }, { clash: ["CSE 2217"] }].map(facts => courseChecks(facts));
-  assert.deepEqual(figures({ courses: { "CSE 2217": { taken: true } }, checks: [needs, day, []] }),
-    [["3 courses", "7 credits", false], ["2 to check", "1 misses a prerequisite", true], ["2 exams", "on exam day 5", true], ["1 taken", "in UCAM already", false]]);
-  assert.deepEqual(figures({ checks: [clash, needs, clash] })[1], ["3 to check", "2 in the same exam slot", true]);
-  assert.deepEqual(figures({ checks: [day, day, []] })[1], ["2 to check", "2 with exams on the same day", true]);
-  assert.deepEqual(figures({ codes: ["CSE 3411", "ACT 1021"] }), [["2 courses", "3 credits", false], ["2 exams", "on different days", false]]);
-  assert.deepEqual(planFigures({ codes: ["CSE 2218"], catalog, term: "271" }), [{ value: "1 course", text: "1 credit" }]);
-  const two = { "A 1": { examDay: "Day 1" }, "A 2": { examDay: "Day 1" }, "B 1": { examDay: "Day 2" }, "B 2": { examDay: "Day 2" } };
-  assert.equal(planFigures({ codes: Object.keys(two), catalog: two, term: "271" })[1].text, "on each of days 1 and 2");
+test("a clash is a day with two courses in one slot", () => {
+  const two = { "A 1": { name: "One", examDay: "Day 2", examSlot: "T1" }, "A 2": { name: "Two", examDay: "Day 2", examSlot: "T1" }, "A 3": { name: "Three", examDay: "Day 2" }, "A 4": { name: "Four", examDay: "Day 2" } };
+  assert.equal(planExamDays(["A 1", "A 2"], two)[1].clash, true);
+  assert.equal(planExamDays(["A 1", "A 3"], two)[1].clash, false);
+  assert.equal(planExamDays(["A 3", "A 4"], two)[1].clash, false, "without slots nothing is known to clash");
 });
 
-test("an empty plan says what is offered and when the classes begin", () => {
-  const figures = more => planFigures({ codes: [], catalog, term: "271", ...more }).map(({ value, text }) => [value, text]);
-  assert.deepEqual(figures({}), [["0 courses", "in your plan"]]);
-  assert.deepEqual(figures({ list: { offered: true, rows: [{}, {}] }, begin: "2027-02-09" }),
-    [["2 courses", "offered in your program"], ["0 courses", "in your plan"], ["9 Feb", "Spring 2027 classes begin"]]);
-  const now = new Date("2026-12-22T10:00:00");
-  const calendar = { term: "263", events: [{ from: "2027-02-09", kind: "next-term", title: "Spring 2027 classes begin" }] };
-  assert.equal(classesBegin(calendar, "271", now), "2027-02-09");
-  assert.equal(classesBegin(calendar, "272", now), "", "the calendar speaks of another trimester");
-  assert.equal(classesBegin({ term: "271", events: [{ from: "2027-02-09", kind: "classes-begin", title: "Classes begin" }] }, "271", now), "2027-02-09");
-  assert.equal(classesBegin(calendar, "271", new Date("2027-02-10T10:00:00")), "");
-  assert.equal(classesBegin(null, "271", now), "");
+test("the exam days speak of the worst thing first", () => {
+  const more = { ...catalog, "A 1": { name: "One", examDay: "Day 5", examSlot: "T1" }, "A 2": { name: "Two", examDay: "Day 2", examSlot: "T3" }, "A 3": { name: "Three", examDay: "Day 2", examSlot: "T3" },
+    "A 4": { name: "Four", examDay: "Day 2", examSlot: "T4" }, "A 5": { name: "Five", examDay: "Day 1", examSlot: "T2" } };
+  const news = codes => { const { kind, title } = planExamNews(codes, more); return [kind, title]; };
+  assert.deepEqual(news(["CSE 3411", "ACT 1021"]), ["", "Usual exam days"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217"]), ["warning", "Two exams usually fall on Day 5"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217", "A 1"]), ["danger", "CSE 3411 and A 1 have the same usual exam slot"]);
+  assert.deepEqual(news(["A 2", "A 3", "A 4"]), ["danger", "A 2 and A 3 have the same usual exam slot"]);
+  assert.deepEqual(news(["CSE 3411", "A 1", "A 2", "A 3"]), ["danger", "Exam slots clash on days 2 and 5"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217", "ACT 1021", "A 5"]), ["warning", "Days 1 and 5 usually have more than one exam"]);
+  assert.deepEqual(planExamNews(["CSE 2218", "XYZ 1"], more), { kind: "", title: "", days: [] });
+});
+
+test("a planned course says at its end what is not in the exam days", () => {
+  const lines = courseChecks({ clash: ["CSE 3411"], sameDay: ["CSE 2217"], own: { state: "failed" }, open: open({ needs: ["CSE 3521"] }), notIn: "Spring 2027" });
+  assert.deepEqual(planStatus(lines).map(({ text }) => text), ["Needs CSE 3521", "Not in the Spring 2027 list", "Failed before"]);
+  assert.deepEqual(planStatus(lines, true).map(({ text }) => text), ["Needs CSE 3521", "Not in the Spring 2027 list", "Taken in UCAM", "Failed before"]);
+  assert.deepEqual(planStatus(courseChecks({ open: open(), status: { kind: "open", more: true } })), [{ kind: "", text: "Read its other requirements" }]);
+  assert.deepEqual(planStatus(courseChecks({ open: open(), status: { kind: "unknown", more: false } })), []);
 });
 
 test("the courses to choose from are the department's list, or else the whole program, by trimester", () => {

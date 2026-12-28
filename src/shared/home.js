@@ -1,7 +1,7 @@
 // What Home, the first page, shows: the website in the open tab, one line about the extension, and the student at a glance. Pure functions.
 import { datesAhead } from "./academic-calendar.js";
 import { courseLine } from "./course-row.js";
-import { dayText, isPlainText, itemsOn, nextItem, nextWords, overlapTexts, placeText, weekDays } from "./day.js";
+import { dayText, isPlainText, itemsOn, nextItem, overlapTexts, placeText } from "./day.js";
 import { examKindName, nextExam } from "./exam-records.js";
 import { creditCard } from "./progress-page.js";
 import { hasRecord } from "./record.js";
@@ -9,7 +9,6 @@ import { DEFAULT_SITES, isHostEnabled, siteName, widerSite } from "./sites.js";
 import { guessTerm, plannedTerm, termName } from "./term.js";
 import { addDays, dateStamp, daysBetween, duration, formatDate, formatTime, shortDate } from "./time.js";
 import { hasClassTimes, placeLabel } from "./timetable.js";
-import { deadlineFigure, examFigure } from "./trimester-figures.js";
 import { joined, plural } from "./words.js";
 
 const STATUS = {
@@ -143,50 +142,7 @@ export function decodeText({ mode, sites, lost = [] }) {
   return count ? `${mode.replace(/^./, letter => letter.toUpperCase())} on ${plural(count, "website")}` : "Off on every website";
 }
 
-/* ---------- The websites, UIU's dates, and the top, numbers and days of a page about the student ---------- */
-
-/**
- * The coloured top: { kicker, title, text }. It names the class or exam that runs or comes next.
- * start: the steps of the first visit stand below it. name: code -> course name. studies: what to say about the student without a next class
- */
-export function homeTop({ data, start = false, name = () => "", studies = "" }, now = new Date()) {
-  if (start) return { kicker: "", title: "Welcome to Course Decoder", text: "Three steps, once. Each of them can wait." };
-  const next = nextItem(data, now);
-  if (!next) return { kicker: "", title: hasClassTimes(data.courses) ? "No classes ahead" : "UIU Course Code Decoder", text: studies };
-  const { date, start: from, end, code, section } = next;
-  const { title, when } = nextWords(next, now);
-  const days = daysBetween(dateStamp(now), date);
-  return {
-    kicker: when, title,
-    text: [name(code) || next.title, section && "section " + section, `${["today", "tomorrow"][days] ?? formatDate(date)} ${formatTime(from)} to ${formatTime(end)}`, !placeLabel(next) && placeText(next).toLowerCase()].filter(Boolean).join(", ")
-  };
-}
-
-/**
- * The numbers below the title: [{ value, text, warning }], only those there is something to say about.
- * planned: the number of planned courses, toCheck: those with something to check. planTerm: the trimester of the plan
- * offering: the newest list of offered courses of the program
- */
-export function homeFigures({ data, results, planned = 0, toCheck = 0, planTerm = "", offering = null }, now = new Date()) {
-  const next = plannedTerm(planTerm, now);
-  const credits = hasRecord(results.record) ? creditCard(results) : null;
-  return [
-    credits && { value: credits.title.replace(/ credits? done$/, ""), text: ["credits done", credits.more].filter(Boolean).join(", ") },
-    examFigure(data, now),
-    planned ? { value: plural(planned, "course"), text: `planned for ${termName(next)}` + (toCheck ? `, ${toCheck} to check` : "") }
-      : offering?.term === next && { value: plural(offering.courses.length, "course"), text: "offered in " + termName(next) },
-    deadlineFigure(data.calendar, now)
-  ].filter(Boolean);
-}
-
-const DAYS_SHOWN = 4;
-
-/** The days of the card My classes: today, and the next ones with something to say. short: only up to the first day with classes or exams. See weekDays. */
-export function homeDays(data, now = new Date(), short = false) {
-  const days = weekDays(data, dateStamp(now), now)
-    .filter(({ items, text, deadlines }, index) => !index || items.length || deadlines.length || (text && !isPlainText(text))).slice(0, DAYS_SHOWN);
-  return short ? days.slice(0, days.findIndex(({ items }) => items.length) + 1 || 1) : days;
-}
+/* ---------- UIU's dates and the websites ---------- */
 
 const DATES_SHOWN = 5;
 

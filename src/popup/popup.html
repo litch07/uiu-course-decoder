@@ -433,14 +433,14 @@
   <section class="view is-main" data-view="plan" aria-labelledby="planTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="planTitle"></h1><p id="planSubtitle"></p></div>
+      <div class="header-text"><h1 id="planTitle"></h1></div>
       <div class="header-actions">
-        <button type="button" class="btn" id="planUpdate" data-open="update-plan">Update from UCAM</button>
-        <button type="button" class="btn btn-primary" id="planSheet" data-open="advising-sheet">Advising sheet</button>
-        <div class="menu">
-          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="planMenu"><span>More</span><svg class="icon"><use href="#i-expand"/></svg><svg class="icon phone-only"><use href="#i-more"/></svg></button>
+        <button type="button" class="btn btn-secondary" id="planSheet" data-open="advising-sheet">Advising sheet</button>
+        <button type="button" class="btn btn-primary" id="planAdd">Add course</button>
+        <div class="menu is-dots">
+          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="planMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="planMenu" hidden>
-            <button type="button" class="row phone-only" data-open="update-plan">Update from UCAM</button>
+            <button type="button" class="row" data-open="update-plan">Update from UCAM</button>
             <button type="button" class="row" data-info="plan">How this page works</button>
             <button type="button" class="row is-danger" id="planRemoveAll">Remove all planned courses</button>
           </div>
@@ -448,62 +448,66 @@
       </div>
     </header>
     <div class="body">
-      <ul class="band figures" id="planFigures" role="list"></ul>
+      <nav class="segmented tabs plan-tabs" aria-label="Plan">
+        <button type="button" data-plan-tab="plan" aria-current="page">My plan</button>
+        <button type="button" data-plan-tab="electives">Electives</button>
+      </nav>
       <div class="note" id="planRegistered" hidden>
         <p id="planRegisteredText"></p>
         <button type="button" class="text-btn" id="planClearBtn">Clear plan</button>
       </div>
-      <div class="segmented tabs phone-only" role="tablist" aria-label="Plan" id="planSides">
-        <button type="button" role="tab" data-side="plan" aria-controls="planSide">My plan<span id="planCount"></span></button>
-        <button type="button" role="tab" data-side="add" aria-controls="addSide">Add courses</button>
+      <section class="exam-banner" id="planExams" aria-labelledby="planExamsTitle">
+        <h2 id="planExamsTitle"></h2>
+        <ol class="exam-days" id="planExamDays" role="list"></ol>
+        <p class="hint" id="planExamsNote"></p>
+      </section>
+      <section class="plan-list" aria-labelledby="planListTitle">
+        <h2 class="sr-only" id="planListTitle">My plan</h2>
+        <ul class="plan-rows" id="planRows" role="list"></ul>
+        <p class="hint" id="planNote"></p>
+      </section>
+      <div class="plan-empty" id="planEmpty">
+        <div><h2>Nothing planned yet</h2><p class="hint">Add courses to see their exam days and what each one needs.</p></div>
+        <button type="button" class="btn btn-secondary wide-only" data-open="update-plan">Update from UCAM</button>
       </div>
-      <!-- plan.js puts the side with more to show first -->
-      <div class="panes" id="planPanes">
-       <div class="pane" id="planSide">
-        <section class="card table-card" aria-labelledby="planListTitle">
-          <div class="card-part section-toolbar"><h2 id="planListTitle">My plan</h2></div>
-          <div class="list-note" id="planEmpty"><strong>Nothing planned yet</strong><p>Add courses to see their credits and exam clashes.</p><button type="button" class="btn btn-primary phone-only" data-open="update-plan">Update from UCAM</button></div>
-          <table class="course-table" role="table" aria-labelledby="planListTitle" id="planTable">
-            <thead role="rowgroup"><tr role="row"><th role="columnheader">Course</th><th role="columnheader">Credits</th><th role="columnheader">Usual exam</th><th role="columnheader">To check</th><th role="columnheader"><span class="sr-only">Remove</span></th></tr></thead>
-            <tbody role="rowgroup" id="planRows"></tbody>
-          </table>
-          <p class="list-note" id="planNote"></p>
-        </section>
-        <section class="card table-card" id="planExams" aria-labelledby="planExamsTitle">
-          <div class="card-part"><h2 id="planExamsTitle">Exam days of this plan</h2></div>
-          <div class="card-part"><ol class="exam-days" id="planExamDays" role="list"></ol><p class="hint" id="planExamsNote"></p></div>
-        </section>
-        <button type="button" class="btn btn-primary phone-only" id="planSheetPhone" data-open="advising-sheet">Advising sheet</button>
-       </div>
-       <div class="pane" id="addSide">
-        <section class="card table-card" aria-labelledby="addTitle">
-          <div class="card-part">
-            <div class="section-toolbar"><h2 id="addTitle">Add a course</h2><button type="button" class="text-btn" id="planElectives" data-open="electives">Electives by major</button></div>
-            <div class="search-field">
-              <svg class="icon"><use href="#i-search"/></svg>
-              <input type="search" id="draftSearch" placeholder="Search a course code or name" aria-label="Search a course to add" autocomplete="off" spellcheck="false">
-              <button type="button" class="icon-btn" id="draftSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
-            </div>
-          </div>
-          <div class="rows" id="draftResults" hidden></div>
-          <div class="rows" id="suggestCard">
-            <h3 class="list-head" id="suggestTitle"></h3>
-            <div class="rows" id="suggestRows"></div>
-            <table class="course-table" role="table" aria-labelledby="suggestTitle" id="offeredTable">
-              <thead role="rowgroup"><tr role="row"><th role="columnheader">Course</th><th role="columnheader" id="offeredPlace"></th><th role="columnheader">Credits</th><th role="columnheader">Usual exam</th><th role="columnheader" id="offeredChecks">For you</th><th role="columnheader"><span class="sr-only">Add or remove</span></th></tr></thead>
-              <tbody role="rowgroup" id="offeredRows"></tbody>
-            </table>
-            <button type="button" class="row more-row" id="suggestAll"></button>
-            <p class="list-note" id="suggestNone"></p>
-          </div>
-        </section>
-        <section class="page-parts" id="planProgram" aria-labelledby="planProgramTitle">
-          <div><h2 id="planProgramTitle">Which program are you in?</h2><p class="hint">You then see its courses here and what is offered next.</p></div>
-          <div class="program-cards" id="planPrograms"></div>
-        </section>
-       </div>
-       <div class="pane-end" id="planMore"></div>
+      <div class="plan-actions phone-only">
+        <button type="button" class="btn btn-primary" id="planAddPhone">Add course</button>
+        <button type="button" class="btn btn-secondary" id="planSheetPhone" data-open="advising-sheet">Advising sheet</button>
+        <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan">Update from UCAM</button>
       </div>
+      <div class="page-parts" id="planMore"></div>
+    </div>
+  </section>
+
+  <!-- Add course: a drawer beside the plan from 960 px (BESIDE in router.js), a page of its own below that -->
+  <section class="view drawer" data-view="plan-add" aria-labelledby="addTitle" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Close" aria-label="Close"><svg class="icon wide-only"><use href="#i-x"/></svg><svg class="icon phone-only"><use href="#i-back-line"/></svg></button>
+      <div class="header-text"><h1 id="addTitle">Add course</h1><p id="addText"></p></div>
+    </header>
+    <div class="body">
+      <div class="search-field">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="draftSearch" placeholder="Search a course code or name" aria-label="Search a course to add" autocomplete="off" spellcheck="false">
+        <button type="button" class="icon-btn" id="draftSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="page-parts" id="addMore"></div>
+      <div class="card rows table-card" id="draftResults" hidden></div>
+      <section class="card table-card" id="suggestCard" aria-labelledby="suggestTitle">
+        <h2 class="list-head" id="suggestTitle"></h2>
+        <div class="rows" id="suggestRows"></div>
+        <table class="course-table" role="table" aria-labelledby="suggestTitle" id="offeredTable">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Course</th><th role="columnheader" id="offeredPlace"></th><th role="columnheader">Credits</th><th role="columnheader">Usual exam</th><th role="columnheader" id="offeredChecks">For you</th><th role="columnheader"><span class="sr-only">Add or remove</span></th></tr></thead>
+          <tbody role="rowgroup" id="offeredRows"></tbody>
+        </table>
+        <button type="button" class="row more-row" id="suggestAll"></button>
+        <p class="list-note" id="suggestNone"></p>
+      </section>
+      <button type="button" class="text-btn" id="planElectives" data-open="electives">Electives by major</button>
+      <section class="page-parts" id="planProgram" aria-labelledby="planProgramTitle">
+        <div><h2 id="planProgramTitle">Which program are you in?</h2><p class="hint">You then see its courses here and what is offered next.</p></div>
+        <div class="program-cards" id="planPrograms"></div>
+      </section>
     </div>
   </section>
 
@@ -554,17 +558,23 @@
     </div>
   </section>
 
-  <section class="view" data-view="electives" aria-labelledby="electivesTitle" hidden>
+  <section class="view is-main" data-view="electives" aria-labelledby="electivesTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="electivesTitle">Electives</h1><p id="electivesSubtitle"></p></div>
-      <div class="header-actions">
-        <label class="check" id="electivesOffered"><input type="checkbox" id="electivesOfferedOnly"><span id="electivesOfferedText"></span></label>
-        <button type="button" class="btn" id="electivesMajorBtn"></button>
-      </div>
     </header>
     <div class="body" id="electivesBody">
-      <ul class="figures band" id="electivesFigures" role="list"></ul>
+      <div class="plan-bar">
+        <nav class="segmented tabs plan-tabs" aria-label="Plan">
+          <button type="button" data-plan-tab="plan">My plan</button>
+          <button type="button" data-plan-tab="electives" aria-current="page">Electives</button>
+        </nav>
+        <div class="electives-tools">
+          <label class="check" id="electivesOffered"><input type="checkbox" id="electivesOfferedOnly"><span id="electivesOfferedText"></span></label>
+          <button type="button" class="btn" id="electivesMajorBtn"></button>
+        </div>
+      </div>
+      <ul class="figures" id="electivesFigures" role="list"></ul>
       <div class="program-cards" id="electivesProgram"></div>
       <div class="list-panes" id="electivesPanes">
         <div class="list-side">

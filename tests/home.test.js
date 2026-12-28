@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
-import { decodeText, homeDates, homeDay, homeDays, homeFacts, homeFigures, homeLine, homeRows, homeTop, siteCard, siteSwitches, showsStart } from "../src/shared/home.js";
+import { decodeText, homeDates, homeDay, homeFacts, homeLine, homeRows, siteCard, siteSwitches, showsStart } from "../src/shared/home.js";
 import { cleanAcademicRecord } from "../src/shared/record.js";
 
 const sites = ["ucam.uiu.ac.bd", "elms.uiu.ac.bd", "docs.google.com"];
@@ -127,63 +127,18 @@ test("Home: two facts below the list, and how codes are decoded", () => {
   assert.equal(decodeText({ mode: "tooltip", sites: [] }), "Off on every website");
 });
 
-/* The top, the numbers and the days of a page about the student. */
+/* UIU's dates and the websites. 22 December 2026 is a Tuesday. */
 
-const tuesday = [{ day: "Tue", start: 671, end: 750, room: "602" }];
-const wideData = { courses: { "CSE 3313": cleanRecord({ section: "A", meetings: tuesday }) }, exams: cleanExams(), calendar: null };
 const at = time => new Date("2026-12-22T" + time);
-
-test("the coloured top names the class that runs or comes next", () => {
-  const top = (time, data = wideData) => homeTop({ data, name: () => "Computer Architecture" }, at(time));
-  assert.deepEqual(top("10:00"), { kicker: "Next class, in 1 h 11 min", title: "CSE 3313 in Room 602", text: "Computer Architecture, section A, today 11:11 AM to 12:30 PM" });
-  assert.equal(top("11:00").kicker, "Next class, in 11 min");
-  assert.equal(top("10:11").kicker, "Next class, in 1 h");
-  assert.equal(top("11:11").kicker, "Now, until 12:30 PM");
-  assert.equal(top("13:00").kicker, "Next class, in 7 days");
-  const noRoom = { ...wideData, courses: { "CSE 3313": cleanRecord({ meetings: [{ ...tuesday[0], room: "" }] }) } };
-  assert.equal(top("10:00", noRoom).title, "CSE 3313");
-  assert.match(top("10:00", noRoom).text, /no room yet$/);
-});
-
-test("without a next class, the coloured top welcomes or says who the student is", () => {
-  const none = { ...wideData, courses: {} };
-  assert.equal(homeTop({ data: none, start: true }, at("10:00")).title, "Welcome to Course Decoder");
-  assert.deepEqual(homeTop({ data: none, studies: "B.Sc. in CSE, Fall 2026" }, at("10:00")), { kicker: "", title: "UIU Course Code Decoder", text: "B.Sc. in CSE, Fall 2026" });
-});
-
-const exam = (code, date) => ({ code, date, start: 540, end: 660, room: "402" });
-const withExams = (...exams) => ({ ...wideData, exams: cleanExams({ term: "263", kind: "final", savedAt: 1, exams }) });
-const nothing = { record: cleanAcademicRecord(), states: {}, completed: 0, program: null };
-
-test("the numbers of Home: only what there is something to say about", () => {
-  const figures = (options, time = "10:00") => homeFigures({ data: wideData, results: nothing, ...options }, at(time)).map(({ value, text }) => `${value} ${text}`);
-  assert.deepEqual(figures({}), []);
-  assert.deepEqual(figures({ planned: 1, toCheck: 0 }), ["1 course planned for Spring 2027"]);
-  assert.deepEqual(figures({ planned: 4, toCheck: 3 }), ["4 courses planned for Spring 2027, 3 to check"]);
-  assert.deepEqual(figures({ offering: { term: "271", courses: ["CSE 1111", "CSE 1112"] } }), ["2 courses offered in Spring 2027"]);
-  assert.deepEqual(figures({ offering: { term: "263", courses: ["CSE 1111"] } }), [], "an old list says nothing");
-  assert.deepEqual(figures({ data: withExams(exam("CSE 2215", "2027-01-25")) }), ["34 days to your next exam, CSE 2215"]);
-  assert.deepEqual(figures({ data: withExams(exam("CSE 2215", "2026-12-23"), exam("CSE 3313", "2026-12-25")) }), ["Tomorrow is your next exam, CSE 2215"]);
-});
-
-test("an exam that stands in the coloured top is not said twice", () => {
-  const data = { ...withExams(exam("CSE 2215", "2026-12-23"), exam("CSE 3313", "2026-12-25")), courses: {} };
-  assert.equal(homeTop({ data }, at("10:00")).title, "CSE 2215 in Room 402");
-  assert.deepEqual(homeFigures({ data, results: nothing }, at("10:00")).map(({ value, text }) => `${value} ${text}`), ["3 days to your next exam, CSE 3313"]);
-});
-
 const events = [
   { kind: "classes-begin", title: "Classes begin", from: "2026-10-24" },
   { kind: "suspended", title: "Classes suspended", from: "2026-12-20", to: "2026-12-24" }, { kind: "deadline", title: "Last day to withdraw.", from: "2026-12-23" },
   { kind: "holiday", title: "Christmas Day", from: "2026-12-25" }, { kind: "final", title: "Final Exam", from: "2027-01-25", to: "2027-02-01" }, { kind: "holiday", title: "Break", from: "2027-02-04", to: "2027-02-06" }
 ];
 
-test("UIU's dates in few words, and a deadline as a number", () => {
+test("UIU's dates in few words", () => {
   assert.deepEqual(homeDates({ events }, at("10:00")).map(({ when }) => when), ["Until 24 Dec", "Tomorrow", "Fri, 25 Dec", "25 Jan to 1 Feb", "4 to 6 Feb"]);
   assert.deepEqual(homeDates(null), []);
-  const [examWeek, deadline] = homeFigures({ data: { ...wideData, calendar: { events } }, results: nothing }, at("10:00"));
-  assert.deepEqual([examWeek.value, examWeek.text], ["34 days", "to the Final Exam"]);
-  assert.deepEqual(deadline, { value: "Tomorrow", text: "Last day to withdraw", warning: true });
 });
 
 test("the websites keep the three of UIU when they are off", () => {
@@ -192,14 +147,4 @@ test("the websites keep the three of UIU when they are off", () => {
   assert.deepEqual(rows({ sites, lost: ["elms.uiu.ac.bd"] })[1], ["eLMS", false, false]);
   assert.deepEqual(rows({ sites: ["*.uiu.ac.bd"] })[0], ["UCAM", true, true], "a wider entry is changed in the list");
   assert.equal(siteSwitches({ sites: [...sites, "a.com", "b.com", "c.com"] }).more, 1);
-});
-
-test("a phone shows the days up to the first one with classes", () => {
-  const days = homeDays(wideData, at("10:00"));
-  const short = homeDays(wideData, at("10:00"), true);
-  assert.ok(short.length <= days.length);
-  assert.deepEqual(short, days.slice(0, short.length));
-  assert.equal(short.findIndex(({ items }) => items.length), short.length - 1, "nothing stands below the first day with classes");
-  const none = { ...wideData, courses: {} };
-  assert.equal(homeDays(none, at("10:00"), true).length, 1, "without classes only the first day");
 });

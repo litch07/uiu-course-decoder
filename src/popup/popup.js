@@ -29,6 +29,7 @@ import { exams, setupExams } from "./views/exams.js";
 import { addClasses, setupFromUcam, updatePlan, updateResults } from "./views/from-ucam.js";
 import { addCourse, myCourses, setupMyCourses } from "./views/my-courses.js";
 import { classesPaste, classesPdf, resultsPaste, setupOtherWays } from "./views/other-ways.js";
+import { planAdd, setupNext } from "./views/next.js";
 import { plan, setupPlan } from "./views/plan.js";
 import { program, setupProgram } from "./views/program.js";
 import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
@@ -53,7 +54,7 @@ const PAGES = [
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "week"], ["timetable-image", timetableImage, "tools"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
-  ["electives", electives, "plan"],
+  ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
   ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
   ["course", course, "home"], ["details-edit", detailsEdit, "course"], ["roadmap", roadmap, "course"],
   ["edit-courses", editCourses, "tools", "course-data"], ["add", add, "edit-courses", "details-edit"], ["trash", trash, "edit-courses"],
@@ -63,7 +64,7 @@ const PAGES = [
 ];
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles,
-  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupOtherWays, setupPlan, setupProgram,
+  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupProgram,
   setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {
@@ -80,7 +81,7 @@ function buildSelects() {
 
 /** Every page leads to Settings from the same place in its header. A wide tab has it in the menu. */
 function addSettingsButtons() {
-  for (const header of $$(".view:not([data-view='settings']) > .header")) {
+  for (const header of $$(".view:not([data-view='settings'], .drawer) > .header")) {
     // A phone has it in the menu of the page, when the page has one.
     const menu = $(".menu-list", header);
     if (menu) menu.insertBefore(h("button", { type: "button", class: "row to-settings phone-only", dataset: { open: "settings" }, text: "Settings" }), $(".is-danger", menu));

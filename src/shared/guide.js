@@ -21,7 +21,7 @@ export const GUIDE = {
     "Your room is found with the student ID on the exam site's page. The ID and your password are never saved."] },
   plan: { title: "Plan your next trimester", text: [
     "The plan is only for you. You register in UCAM.",
-    "Two courses with the same usual exam day and slot are marked. What you can take next comes from your saved results; your department decides."] },
+    "Red at the top means two courses have the same usual exam day and slot, amber that one day has more than one exam. What you can take next comes from your saved results; your department decides."] },
   results: { title: "Results and progress", text: [
     "Your results are compared with the newest plan UIU published for your program. The plan of your batch can differ.",
     "Failed, withdrawn and dropped courses count as not done. Your results stay on this device."] },

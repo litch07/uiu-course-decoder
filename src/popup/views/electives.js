@@ -1,8 +1,7 @@
-// Electives: the lists of the student's program on one side, and the courses of one list as a table on the other. It always opens in a browser tab.
+// Electives, a tab of Plan: the lists of the student's program on one side, and the courses of one list as a table on the other. It always opens in a browser tab.
 import { majorWord } from "../../shared/curriculum.js";
 import { choiceCount, electiveChoices, electiveFigures, electiveParts, offered, startChoice } from "../../shared/electives-page.js";
 import { isStarted } from "../../shared/eligibility.js";
-import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { hasRecord } from "../../shared/record.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, h, plural } from "../dom.js";
@@ -31,7 +30,7 @@ function courseTableRow(code, { offering, term, checks }) {
   const planned = state.draft.includes(code);
   const run = offered(offering, code, term);
   const change = planned ? { text: "Remove", label: `Remove ${code} from My plan`, onclick: () => requestRemove(code, "draft") }
-    : { text: "Add to plan", label: `Add ${code} to My plan`, onclick: () => requestAdd(code, "draft") };
+    : { text: "Add to plan", label: `Add to plan: ${code}`, onclick: () => requestAdd(code, "draft") };
   return h("tr", { role: "row" }, courseCells(code, planned ? h("span", { class: "tag", text: "In my plan" }) : null),
     offering ? cell("Offered", h("span", { class: run.listed ? "" : "hint", text: run.text })) : null,
     checks ? cell("For you", h("div", {}, checkLines(code, { unlisted: false }))) : null,
@@ -60,8 +59,8 @@ function render() {
   const program = state.programs[state.profile.program];
   drawProgramCards($("#electivesProgram"), "h2");
   $("#electivesPanes").hidden = !program;
-  $("#electivesTitle").textContent = program ? "Electives" : "Which program are you in?";
-  $("#electivesSubtitle").textContent = program ? PROGRAM_LABELS[state.profile.program] : "You then see its majors and every list of electives.";
+  $("#electivesTitle").textContent = program ? "Plan for " + termName(plannedTerm(state.plan.term)) : "Which program are you in?";
+  $("#electivesSubtitle").textContent = program ? "" : "You then see its majors and every list of electives.";
   if (!program) {
     showFigures($("#electivesFigures"), []);
     return showActions();
@@ -114,7 +113,9 @@ export const electives = {
     render();
   },
   save: () => ({ ...view }),
-  refresh: render
+  refresh: render,
+  /** Opened with its tab: the focus stays on the tab. */
+  focus: ({ tab }) => tab ? $('[data-view="electives"] [data-plan-tab="electives"]') : null
 };
 
 export function setupElectives() {

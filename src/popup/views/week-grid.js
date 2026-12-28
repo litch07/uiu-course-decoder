@@ -4,15 +4,16 @@ import { dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from ".
 import { withLanes } from "../../shared/timetable.js";
 import { $, h } from "../dom.js";
 
-const PIXELS_PER_MINUTE = 1.05;
+const PIXELS_PER_MINUTE = 1.2;
 /** A week without any class or exam. */
 const USUAL_DAY = { start: 510, end: 990 };
 
+/** A class as a course row: its name on top, below it the code, then the room and the times. */
 function block(item, from, { open, nameOf, codeOf }) {
   const { start, end, lane, lanes, exam } = item;
   const element = h("button", { type: "button", class: "grid-class" + (lanes > 1 ? " is-clash" : "") + (exam ? " is-exam" : ""), title: nameOf(item), onclick: () => open(item) },
-    h("strong", { text: (exam ? "Exam: " : "") + codeOf(item) }), h("span", { text: placeText(item) }),
-    h("span", { text: formatTimeRange(start, end) }), h("span", { class: "grid-name", text: nameOf(item) }));
+    h("strong", { class: "grid-name", text: nameOf(item) }), h("span", { class: "grid-code", text: (exam ? "Exam · " : "") + codeOf(item) }),
+    h("span", { class: "grid-place", text: placeText(item) }), h("span", { class: "grid-code grid-time", text: formatTimeRange(start, end) }));
   element.style.top = (start - from) * PIXELS_PER_MINUTE + "px";
   element.style.height = (end - start) * PIXELS_PER_MINUTE - 2 + "px";
   element.style.left = (lane / lanes) * 100 + "%";

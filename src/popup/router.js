@@ -12,8 +12,8 @@ const TABS = ["home", "today", "tools"];
 const PHONE_TABS = [...TABS, "plan", "results"];
 /** The menu beside the pages in a wide browser tab. */
 const MENU = ["week", "exams", "plan", "results", "catalog", "settings"];
-/** Pages that stand beside the list they were opened from when the window has room for both: page -> list */
-const BESIDE = { course: "catalog" };
+/** Pages that stand beside the page they were opened from when the window has room for both: page -> the page below. Add course is a drawer. */
+const BESIDE = { course: "catalog", "plan-add": "plan" };
 const wide = matchMedia("(width >= 760px)");
 const roomy = matchMedia("(width >= 960px)");
 
@@ -205,7 +205,8 @@ async function show(direction) {
   for (const { section: name } of pages.values()) $(`[data-view="${name}"]`).hidden = !visible.includes($(`[data-view="${name}"]`));
   // The markup of a hidden page loses its place, so it is drawn again.
   for (const name of drawn.keys()) if (section(name).hidden) drawn.delete(name);
-  $("#views").classList.toggle("with-list", Object.values(BESIDE).includes((list ?? entry).name));
+  $("#views").classList.toggle("with-list", (list ?? entry).name === "catalog");
+  $("#views").classList.toggle("with-drawer", list?.name === "plan");
   markOpen();
   element.classList.remove("is-entering", "is-back");
   if (direction) {

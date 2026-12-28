@@ -31,13 +31,6 @@ function openSoFar(program, states, count, major) {
   return { left: courses.length + picks.reduce((sum, pick) => sum + pick.count, 0), range: count === 1 ? `${termWord(program)} 1` : `${termWord(program)}s 1 to ${count}` };
 }
 
-/** "Trimesters 1 to 6: 7 courses still to complete", or "" when the trimester is not known. count: the trimesters reached */
-export function leftSoFar(program, states, count, major = "") {
-  if (!count) return "";
-  const { range, left } = openSoFar(program, states, count, major);
-  return `${range}: ${left ? plural(left, "course") + " still to complete" : "nothing left"}`;
-}
-
 const LISTS_SHOWN = 3;
 
 /** How many courses a program asks for from its lists. */
@@ -147,20 +140,4 @@ export function currentCard(cards, count = 0) {
   const running = cards.map(({ items }) => items.filter(({ state }) => state === "running").length);
   const most = Math.max(0, ...running);
   return most ? running.lastIndexOf(most) : Math.max(0, Math.min(count, cards.length) - 1);
-}
-
-/**
- * The degree as one bar for each trimester: [{ title, text, parts: ["done" | "running" | "open"] }], the done ones first.
- * Empty for a program without a published plan.
- */
-export function degreeBars(program, states, catalog, major = "") {
-  if (!program?.plan) return [];
-  return degreeCards(program, states, catalog, { major }).slice(0, majorPlan(program, major).length).map(({ title, items }) => {
-    const count = wanted => items.filter(({ state }) => state === wanted).length;
-    const [done, running] = [count("done"), count("running")];
-    return {
-      title, text: `${title}: ${done} of ${plural(items.length, "course")} done` + (running ? `, ${running} running` : ""),
-      parts: [...Array(done).fill("done"), ...Array(running).fill("running"), ...Array(items.length - done - running).fill("open")]
-    };
-  });
 }
