@@ -56,8 +56,8 @@ test("the numbers of Results: what is open up to now and the lists, or what the 
 });
 
 test("the degree has a card for each trimester, then what the plan does not place", () => {
-  assert.deepEqual(cards({}), [["Trimester 1", ["A 1", "A 2"]], ["Trimester 2", ["A 3", place]], ["Trimester 3", ["A 4", place]], ["Trimester 4", [place]], ["Project", ["P 1"]]]);
-  assert.equal(degreeCards(program, {}, {}).at(-1).note, "After trimester 4");
+  assert.deepEqual(cards({}), [["Trimester 1", ["A 1", "A 2"]], ["Trimester 2", ["A 3", place]], ["Trimester 3", ["A 4", place]], ["Trimester 4", [place]], ["Project", ["P 1"]], ["Electives", ["3 courses from Electives"]]]);
+  assert.equal(degreeCards(program, {}, {}).at(-2).note, "After trimester 4");
 });
 
 test("electives fill the first places: done before running before planned, those of the major first", () => {
@@ -94,9 +94,13 @@ test("every program shows every course once, from the first day to the last", ()
     for (const major of ["", ...Object.keys(value.majors?.items ?? {})]) {
       for (const states of [{}, done(all.filter((code, index) => index % 3 === 0)), done(all)]) {
         const shown = degreeCards(value, states, catalog, { major, planned: all.slice(0, 5) });
-        const codes = shown.flatMap(({ items }) => items).map(({ code }) => code).filter(Boolean);
-        assert.equal(new Set(codes).size, codes.length, `${key} ${major}: a course stands in two places`);
-        assert.deepEqual(Object.keys(states).filter(code => !codes.includes(code)), [], `${key} ${major}`);
+        const codesOf = cards => cards.flatMap(({ items }) => items).map(({ code }) => code).filter(Boolean);
+        for (const part of [shown.filter(({ list }) => !list), ...shown.filter(({ list }) => list).map(card => [card])]) {
+          assert.equal(new Set(codesOf(part)).size, codesOf(part).length, `${key} ${major}: a course stands in two places`);
+        }
+        const codes = codesOf(shown);
+        assert.deepEqual([...Object.keys(states), ...all.slice(0, 5)].filter(code => !codes.includes(code)), [], `${key} ${major}`);
+        assert.ok(shown.every(({ title }) => title !== "Other courses"), `${key} ${major}: its own courses are part of the curriculum`);
         for (const { title, items } of shown) assert.ok(title && items.every(({ code, text }) => code || text), `${key} ${title}`);
       }
     }
@@ -127,4 +131,79 @@ test("a part of the degree bar has a share for what is done, running and not pas
   assert.deepEqual(cardShares({ items }), { done: 0.2, running: 0.2, missed: 0.2 });
   assert.deepEqual(degreeCards(program, {}, {}).map(card => card.term).slice(0, 2), [1, 2]);
   assert.equal(degreeCards(program, {}, {}).at(-1).term, undefined);
+});
+
+/** The card of a list: [[code, label] or the text of the open places], and its progress. */
+const listOf = (key, title, states, options = {}) => {
+  const card = degreeCards(programs[key], states, {}, options).find(item => item.title === title);
+  return card && [card.items.map(({ code, label, text }) => code ? [code, label] : text), cardProgress(card, true).text];
+};
+const group = (key, category, major) => programs[key].categories.find(({ name }) => name === category).groups.filter(item => item.major === major).flatMap(({ courses }) => courses);
+const titles = (key, states, options) => degreeCards(programs[key], states, {}, options).filter(({ term }) => !term).map(({ title }) => title);
+
+test("a list to choose from has a card with what is completed, running and planned, and how many are still to choose", () => {
+  const states = { "SOC 4101": { state: "running" }, "ECO 4101": { state: "done" } };
+  assert.deepEqual(listOf("BSCSE-current", "General education, optional", states, { planned: ["ACT 2111"] }),
+    [[["ECO 4101", "Completed"], ["SOC 4101", "Running"], ["ACT 2111", "Planned"]], "1 of 3 completed"]);
+  assert.deepEqual(listOf("BSCSE-current", "General education, optional", {}, { planned: ["ACT 2111"] }), [[["ACT 2111", "Planned"], "2 courses from General education, optional"], "0 of 3 completed"]);
+  assert.deepEqual(listOf("BSCSE-current", "General education, optional", { "ECO 4101": { state: "failed" } })[0], [["ECO 4101", "Failed"], "3 courses from General education, optional"]);
+  assert.deepEqual(titles("BSCSE-current", {}), ["General education, optional", "Electives"]);
+});
+
+test("more planned courses than places are all in the card of the list", () => {
+  const six = group("BSCSE-current", "Electives", "ai-data").slice(0, 6);
+  const shown = degreeCards(programs["BSCSE-current"], {}, {}, { planned: six });
+  assert.equal(shown.filter(({ term }) => term).flatMap(({ items }) => items).filter(({ state }) => state === "planned").length, 5);
+  assert.deepEqual(listOf("BSCSE-current", "Electives", {}, { planned: six })[0].map(([code]) => code).sort(), [...six].sort());
+  assert.equal(listOf("BSCSE-current", "Electives", done(six))[1], "complete");
+});
+
+test("a planned course and a course of the results that the curriculum does not have stand under Other courses", () => {
+  const card = degreeCards(programs["BSCSE-current"], done("MKT 2320"), {}, { planned: ["FIN 3101", "CSE 1111"] }).at(-1);
+  assert.deepEqual([card.title, card.note, card.items.map(({ code, label }) => [code, label])],
+    ["Other courses", "Not part of this curriculum.", [["MKT 2320", "Completed"], ["FIN 3101", "Planned"]]]);
+});
+
+test("a list that is not required only shows with a course that no other list has", () => {
+  const second = "Second major or minor in Economics";
+  assert.equal(titles("BBA-231", {}).includes(second), false);
+  assert.deepEqual(listOf("BBA-231", second, done("ECO 3370"), { planned: ["ECO 2314"] }), [[["ECO 3370", "Completed"], ["ECO 2314", "Planned"]], "1 completed"]);
+  assert.equal(titles("AIS-231", done("FIN 4117")).includes("Second major in Finance and Fintech"), false, "it is an open elective too");
+  assert.equal(titles("MSCSE", {}).includes("Bridging courses"), false);
+});
+
+test("M.Sc. in CSE: track courses have a card without a number, because UIU gives none", () => {
+  const [one, two, three] = group("MSCSE", "Track courses", "software");
+  assert.deepEqual(listOf("MSCSE", "Track courses", done(one), { planned: [two, three] }), [[[one, "Completed"], [two, "Planned"], [three, "Planned"]], "1 completed"]);
+  assert.deepEqual(listOf("MSCSE", "Track courses", {})[0], ["Choose from Track courses"]);
+});
+
+test("English: the courses of a major stand in their list, or in their trimester once the major is saved", () => {
+  const name = "Major, trimester 10";
+  assert.deepEqual(listOf("ENG", name, {}), [["One group from " + name], "0 of 4 completed"]);
+  assert.deepEqual(listOf("ENG", name, done("ENG 4201A"), { planned: ["ENG 4209"] }), [[["ENG 4201A", "Completed"], ["ENG 4209", "Planned"], "2 courses from " + name], "1 of 4 completed"]);
+  assert.equal(listOf("ENG", name, done("ENG 4201A"), { major: "elt", planned: ["ENG 4209"] }), undefined);
+  assert.deepEqual(listOf("ENG", name, done("ENG 4102"), { major: "elt" })[0], [["ENG 4102", "Completed"]], "a course of the other major");
+});
+
+test("a planned course and its lab fill one place, and the major keeps its places", () => {
+  const name = "Elective II with lab";
+  assert.equal(listOf("EEE-231", name, {}, { planned: ["EEE 4121", "EEE 4122"] })[0].at(-1), "One course from " + name);
+  assert.equal(listOf("EEE-231", name, done("EEE 4121"), { planned: ["EEE 4122"] })[0].at(-1), "One course from " + name);
+  assert.equal(listOf("EEE-231", name, {}, { planned: ["EEE 4121"] })[0].at(-1), "2 courses from " + name);
+  assert.deepEqual(cards({}, { major: "data", planned: ["N 1", "D 2"] }).slice(1, 4).flatMap(([, items]) => items), ["A 3", "D 2", "A 4", "N 1", place]);
+});
+
+test("a list never opens first when there are trimesters", () => {
+  const electives = group("BSCSE-current", "Electives", "software").slice(0, 4);
+  const shown = degreeCards(programs["BSCSE-current"], Object.fromEntries(electives.map(code => [code, { state: "running" }])), {});
+  assert.ok(shown[currentCard(shown, 11)].term);
+  assert.equal(shown[currentCard(degreeCards(programs["BSCSE-current"], {}, {}), 99)].term, 12);
+});
+
+test("the line of a list says what it asks for, as far as UIU says it", () => {
+  const items = [{ state: "planned" }];
+  assert.equal(cardProgress({ credits: "", items, list: { done: 0, needed: 3 } }, false).text, "3 courses");
+  assert.equal(cardProgress({ credits: "", items, list: { done: 0, needed: null } }, false).text, "");
+  assert.deepEqual(cardProgress({ credits: "", items, list: { done: 2, needed: null } }, true), { kind: "running", text: "2 completed" });
 });

@@ -64,7 +64,7 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
   return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
 }
 
-const NAMES = { planned: "In my plan", open: "Remaining" };
+const NAMES = { planned: "Planned", open: "Remaining" };
 
 /** One course: { code, state: "done" | "running" | "planned" | "missed" | "open", label, grade, detail }. detail: every time it was taken */
 function courseItem(code, states, planned) {
@@ -78,21 +78,56 @@ function courseItem(code, states, planned) {
   };
 }
 
+/** The states as they are once the planned courses are taken too. */
+const withPlanned = (states, planned) => ({ ...states, ...Object.fromEntries(planned.filter(code => !isStarted(states, code)).map(code => [code, { state: "running" }])) });
+
 /** What fills the places of a category to choose from, those of the major first: [[code]]. A course and its lab fill one place together. */
 function chosen(category, states, planned, major, fixed) {
   const own = (category.groups ?? []).filter(group => major && group.major === major).flatMap(({ courses }) => courses);
   const codes = [...new Set([...own, ...categoryCourses(category)])].filter(code => !fixed.has(code));
   const units = category.withLab ? codes.flatMap((code, index) => index % 2 ? [] : [codes.slice(index, index + 2)]) : codes.map(code => [code]);
-  const all = test => units.filter(unit => unit.every(test));
-  const started = [...all(code => states[code]?.state === "done"), ...all(code => isStarted(states, code) && states[code].state !== "done")];
-  const counted = started.slice(0, choiceProgress(category, states, major).taken);
-  return [...counted, ...all(code => !isStarted(states, code) && planned.includes(code))].slice(0, category.choose);
+  const later = withPlanned(states, planned);
+  const [started, next] = [states, later].map(all => units.filter(unit => unit.every(code => isStarted(all, code))));
+  const isDone = unit => unit.every(code => states[code].state === "done");
+  const counted = [...started.filter(isDone), ...started.filter(unit => !isDone(unit))].slice(0, choiceProgress(category, states, major).taken);
+  return [...counted, ...next.filter(unit => !started.includes(unit))].slice(0, choiceProgress(category, later, major).taken);
+}
+
+const ORDER = ["done", "running", "planned", "missed"];
+
+/**
+ * The card of a list to choose from: every course of it that the student has or plans, then how many are still to choose. Null when it has nothing to say.
+ * list: { done, needed }, courses and their labs counted as one; needed is null when UIU gives no number
+ * whole: one group of the list is taken as a whole: "open" when any can be taken, "placed" when the trimesters have the one of the major
+ * elsewhere: courses that other cards account for. A list without a number, or one that is not required, leaves them out.
+ */
+function listCard(category, { program, states, planned, major, note, whole, elsewhere }) {
+  const { name, choose, optional } = category;
+  const codes = categoryCourses(category).filter(code => (Object.hasOwn(states, code) || planned.includes(code)) && !((optional || !choose) && elsewhere.has(code)));
+  if (!codes.length && (optional || whole === "placed")) return null;
+  const items = codes.map(code => courseItem(code, states, planned)).sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
+  const later = withPlanned(states, planned);
+  let [done, needed, open] = [items.filter(({ state }) => state === "done").length, null, items.length ? "" : `Choose from ${name}`];
+  if (choose) {
+    done = choiceProgress(category, Object.fromEntries(Object.entries(states).filter(([, { state }]) => state === "done")), major).taken;
+    needed = choose;
+    const left = choose - choiceProgress(category, later, major).taken;
+    open = left ? pickText(name, program, left) : "";
+  } else if (whole === "open") {
+    // The group with the fewest courses left is the one the student seems to take.
+    const left = Math.min(...category.groups.map(({ courses }) => courses.filter(code => !isStarted(later, code)).length));
+    needed = left + codes.filter(code => isStarted(later, code)).length;
+    open = !left ? "" : left === needed ? pickText(name, program) : `${plural(left, "course")} from ${name}`;
+  }
+  if (open) items.push({ category: name, text: open });
+  return { title: name, credits: "", note, items, list: { done, needed } };
 }
 
 /**
- * The whole degree as cards: [{ term, title, credits, note, items }], the trimesters first (term: 1, 2, ...), then what the plan does not place, and at the end
- * courses of the results that stand nowhere else. A program without a published plan has a card for each category.
- * item: see courseItem, or { category, text } for a place that is still to fill from a list
+ * The whole degree as cards: [{ term, title, credits, note, items, list }], the trimesters first (term: 1, 2, ...), then what the plan does not place and
+ * each list to choose from (list: see listCard), whose courses fill places in the trimesters too, and at the end courses that stand nowhere else.
+ * A list that is not required only has a card once the student has a course of it. A program without a published plan has a card for each category.
+ * item: see courseItem, or { category, text } for places that are still to fill from a list
  */
 export function degreeCards(program, states, catalog, { major = "", planned = [] } = {}) {
   const item = code => courseItem(code, states, planned);
@@ -110,20 +145,23 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
         return places.get(category)?.shift()?.map(item) ?? [{ category, text: pickText(category, program) }];
       })
     }));
-    for (const { title, category: name, note, courses } of sections.slice(plan.length)) {
-      const category = program.categories.find(entry => entry.name === name);
-      if (!isChoice(category)) cards.push({ title, credits: "", note, items: courses.map(item) });
-      else if (!plan.length && category.choose) {
-        const filled = places.get(name);
-        const left = category.choose - filled.length;
-        cards.push({ title: name, credits: "", note, items: [...filled.flat().map(item), ...(left ? [{ category: name, text: pickText(name, program, left) }] : [])] });
-      }
+    const coursesOf = test => program.categories.filter(test).flatMap(categoryCourses);
+    const compulsory = new Set([...fixed, ...coursesOf(category => !isChoice(category))]);
+    const required = new Set([...compulsory, ...coursesOf(category => isChoice(category) && !category.optional)]);
+    for (const category of program.categories) {
+      const section = sections.slice(plan.length).find(entry => entry.category === category.name);
+      if (isChoice(category)) {
+        const entry = "@" + category.name;
+        const whole = category.choose || !(program.plan ?? []).flat().includes(entry) ? "" : plan.flat().includes(entry) ? "open" : "placed";
+        cards.push(listCard(category, { program, states, planned, major, note: section?.note ?? category.note ?? "", whole, elsewhere: category.optional ? required : compulsory }));
+      } else if (section) cards.push({ title: section.title, credits: "", note: section.note, items: section.courses.map(item) });
     }
   }
-  const shown = new Set(cards.flatMap(({ items }) => items.map(({ code }) => code)));
-  const others = Object.keys(states).filter(code => !shown.has(code));
-  if (others.length) cards.push({ title: program ? "Other courses" : "Courses from UCAM results", credits: "", note: program ? "In your results, but not part of this curriculum." : "", items: others.map(item) });
-  return cards.filter(({ items }) => items.length);
+  const kept = cards.filter(card => card?.items.length);
+  const shown = new Set(kept.flatMap(({ items }) => items.map(({ code }) => code)));
+  const others = [...new Set([...Object.keys(states), ...program ? planned : []])].filter(code => !shown.has(code));
+  if (others.length) kept.push({ title: program ? "Other courses" : "Courses from UCAM results", credits: "", note: program ? "Not part of this curriculum." : "", items: others.map(item) });
+  return kept;
 }
 
 /** The parts of a card's courses that are done, running and not passed, for its bar: { done, running, missed }, each 0 to 1. */
@@ -133,17 +171,19 @@ export function cardShares({ items }) {
 }
 
 /** How far one card of degreeCards is, in words: { kind, text }. kind: as the state of a course. known: there are results */
-export function cardProgress({ credits, items }, known) {
-  if (!known) return { kind: "open", text: credits || plural(items.length, "course") };
+export function cardProgress({ credits, items, list }, known) {
+  const total = list ? list.needed : items.length;
+  if (!known) return { kind: "open", text: credits || (total ? plural(total, "course") : "") };
   const count = wanted => items.filter(({ state }) => state === wanted).length;
-  const done = count("done");
-  if (done === items.length) return { kind: "done", text: "complete" };
-  return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: `${done} of ${items.length} completed` };
+  const done = list?.done ?? count("done");
+  if (total && done >= total) return { kind: "done", text: "complete" };
+  return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: total ? `${done} of ${total} completed` : `${done} completed` };
 }
 
-/** The card to open first: the one with the most running courses, else the trimester the student has reached, else the first. count: the trimesters reached */
+/** The card to open first: the trimester with the most running courses, else the one the student has reached, else the first card. count: the trimesters reached */
 export function currentCard(cards, count = 0) {
-  const running = cards.map(({ items }) => items.filter(({ state }) => state === "running").length);
+  const terms = cards.filter(({ term }) => term); // they come first
+  const running = (terms.length ? terms : cards).map(({ items }) => items.filter(({ state }) => state === "running").length);
   const most = Math.max(0, ...running);
-  return most ? running.lastIndexOf(most) : Math.max(0, Math.min(count, cards.length) - 1);
+  return most ? running.lastIndexOf(most) : Math.max(0, Math.min(count, running.length) - 1);
 }

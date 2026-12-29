@@ -37,14 +37,16 @@ function itemNode({ code, state: kind, label, grade, detail, category, text }) {
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
 function degreeTab(card, index, known) {
   const { text } = cardProgress(card, known);
+  const planned = card.items.filter(item => item.state === "planned").length;
+  const label = [card.title, text, planned && `${planned} planned`].filter(Boolean).join(", ");
   const selected = card.title === chosen;
   const share = cardShares(card);
   return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip",
-    "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": `${card.title}, ${text}`,
-    title: `${card.title}: ${text}`, onclick: () => choose(card.title) },
+    "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": label,
+    title: label, onclick: () => choose(card.title) },
     card.term ? [h("span", { class: "term-meter", "aria-hidden": "true" }, Object.entries(share).map(([kind, part]) => h("i", { class: "is-" + kind, style: `width: ${part * 100}%` }))),
       h("span", { text: card.term })]
-      : [h("span", { text: card.title }), h("span", { class: "meta", text })]);
+      : [h("span", { text: card.title }), text && h("span", { class: "meta", text }), planned ? dot("planned") : null]);
 }
 
 /** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */

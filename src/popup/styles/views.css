@@ -550,7 +550,8 @@
 .term-meter > .is-missed { background: var(--danger); }
 .term-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .term-more:empty { display: none; }
-.term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); }
+.term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); text-align: left; }
+.term-chip > :not(:first-child) { flex: none; }
 :is(.term-tab, .term-chip)[aria-selected="true"] { border-color: var(--action); background: var(--accent-tint); color: var(--accent); font-weight: 700; }
 .term-chip[aria-selected="true"] > .meta { color: inherit; }
 .degree-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--edge); }
