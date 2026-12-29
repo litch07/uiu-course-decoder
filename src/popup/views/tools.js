@@ -1,4 +1,4 @@
-// All tools: the list of every tool is in the markup. Only Trash says what is in it.
+// All tools: the list of tools is in the markup. Only Trash says what is in it.
 import { trashLine } from "../../shared/catalog-page.js";
 import { $ } from "../dom.js";
 import { state } from "../store.js";

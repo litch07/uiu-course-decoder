@@ -180,7 +180,7 @@
     </div>
   </section>
 
-  <!-- All tools: the one place that leads to everything -->
+  <!-- All tools: a row for each tool; what belongs to a tool is on its page -->
   <section class="view is-main" data-view="tools" aria-label="All tools" hidden>
     <header class="header">
       <img src="../../icons/icon.png" alt="" width="24" height="24">
@@ -192,18 +192,10 @@
         <div class="tool-list">
           <button type="button" class="row" data-open="week"><svg class="icon lead"><use href="#i-week"/></svg><span class="row-copy"><strong>My week</strong><span>Your classes day by day</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="exams"><svg class="icon lead"><use href="#i-exams"/></svg><span class="row-copy"><strong>My exams</strong><span>Dates, times and rooms</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="my-courses"><svg class="icon lead"><use href="#i-catalog"/></svg><span class="row-copy"><strong>My courses</strong><span>Registered courses and rooms this trimester</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="add-classes"><svg class="icon lead"><use href="#i-sync"/></svg><span class="row-copy"><strong>Import class routine</strong><span>From UCAM, registration PDF, or pasted routine</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-clock"/></svg><span class="row-copy"><strong>Academic calendar</strong><span>UIU’s dates for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="calendar-export"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Add to calendar</strong><span>Classes and exams in your calendar app</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="timetable-image"><svg class="icon lead"><use href="#i-image"/></svg><span class="row-copy"><strong>Routine as image</strong><span>To keep on your phone or share</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-        </div>
-      </section>
-      <section aria-labelledby="toolsSave">
-        <h2 class="group-label" id="toolsSave">Import class routine</h2>
-        <div class="tool-list">
-          <button type="button" class="row" data-open="add-classes"><svg class="icon lead"><use href="#i-sync"/></svg><span class="row-copy"><strong>Save my classes</strong><span>Read them from UCAM in one step</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="classes-pdf"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Registration PDF</strong><span>Read your classes from the file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="classes-paste"><svg class="icon lead"><use href="#i-copy"/></svg><span class="row-copy"><strong>Paste class routine</strong><span>Copy it from UCAM and paste it here</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsDegree">
@@ -220,20 +212,16 @@
         <h2 class="group-label" id="toolsCourses">Courses &amp; catalog</h2>
         <div class="tool-list">
           <button type="button" class="row" data-open="catalog"><svg class="icon lead"><use href="#i-search"/></svg><span class="row-copy"><strong>Course catalog</strong><span>Courses of all UIU programs</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="add"><svg class="icon lead"><use href="#i-plus"/></svg><span class="row-copy"><strong>Add missing course</strong><span>One the catalog does not have</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="course-data"><svg class="icon lead"><use href="#i-data"/></svg><span class="row-copy"><strong>Course data</strong><span>Updates, your changes and files</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="course-data"><svg class="icon lead"><use href="#i-data"/></svg><span class="row-copy"><strong>Course data</strong><span>Add, import or export courses, and updates</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsData">
         <h2 class="group-label" id="toolsData">Data &amp; settings</h2>
         <div class="tool-list">
-          <button type="button" class="row" data-open="import-courses"><svg class="icon lead"><use href="#i-import"/></svg><span class="row-copy"><strong>Import courses</strong><span>From a file or pasted text</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="export-courses"><svg class="icon lead"><use href="#i-download"/></svg><span class="row-copy"><strong>Export courses</strong><span>Save courses as a file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="backup"><svg class="icon lead"><use href="#i-restore"/></svg><span class="row-copy"><strong>Backup and restore</strong><span>Keep everything in one file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="trash"><svg class="icon lead"><use href="#i-trash"/></svg><span class="row-copy"><strong>Trash <span class="count-badge" id="toolsTrashCount" aria-hidden="true" hidden></span></strong><span id="toolsTrashText">No deleted courses</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="backup"><svg class="icon lead"><use href="#i-restore"/></svg><span class="row-copy"><strong>Backup and restore</strong><span>Keep everything in one file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="web-pages"><svg class="icon lead"><use href="#i-globe"/></svg><span class="row-copy"><strong>Website settings</strong><span>Where and how codes are decoded</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="settings"><svg class="icon lead"><use href="#i-gear"/></svg><span class="row-copy"><strong>Settings</strong><span>Theme, reminder and more</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <a class="row page-only" data-guide-link="index" target="_blank" rel="noopener noreferrer"><svg class="icon lead"><use href="#i-about"/></svg><span class="row-copy"><strong>Help</strong><span>The guide on the website</span></span><svg class="icon trail"><use href="#i-external"/></svg></a>
         </div>
       </section>
     </div>
