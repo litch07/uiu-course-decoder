@@ -4,7 +4,96 @@
 
 <h1 align="center">UIU Course Code Decoder</h1>
 
-UIU Course Code Decoder is an independent browser extension built for United International University students. It keeps your classes, exams, and next courses in one place, and shows the name behind every course code on UCAM and eLMS. The built-in catalog covers all 18 UIU programs, undergraduate and graduate.
+<p align="center">
+  Course names, rooms, and exam dates for UIU students, right on the pages where you need them.
+</p>
+
+<p align="center">
+  <strong>Install:</strong>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk?hl=en-US">Microsoft Edge</a> ·
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">Firefox</a> ·
+  <a href="https://github.com/litch07/uiu-course-decoder/releases/latest">Chrome, Brave, and Opera (GitHub release)</a>, with <a href="#manual-installation">steps</a>
+</p>
+
+## Built for everyday UIU hassles
+
+What was `CSE 2215` again, and which room is it in? UCAM’s class routine shows only the code and the time. The course name is in a syllabus PDF, and the room is in another PDF somewhere in your downloads. This browser extension puts both on the page you already have open.
+
+- **Cryptic course codes:** `CSE 2215` is Data Structure and Algorithms I, and `MATH 1151` is Fundamental Calculus. Codes are decoded for you on UCAM, eLMS, tentative exam routines, and published Google Sheets.
+- **Finding rooms and times:** **Inline** mode writes the course name and room number under each class in UCAM’s routine. The rooms come from your registration PDF, which you load once a trimester.
+- **Exam dates and clashes:** **My exams** puts the exams that matter now on top: **Midterm exam**, **Final exam**, or **Tentative exam**. It points out exam clashes. **Check UCAM for changes** compares the tentative slots with UIU’s newest routines, and UCAM’s exam routine page shows a line at the top when a slot differs.
+- **Attendance and trimester dates:** Point at a bar in UCAM’s attendance chart to see how many classes you attended, missed, and have left. **Academic calendar** has the holidays, make-up days, deadlines, and exam weeks.
+
+## Course codes on web pages
+
+Choose one of three display modes. In every mode, point at a code or tap it to open its card, with the course name, your section, next class and room, exam, and prerequisites.
+
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Highlight</th>
+      <th width="50%">Inline</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" valign="top">A soft color behind each code<br /><br /><img src="assets/img/extension/ucam/class-routine/highlight.png" width="400" alt="UCAM’s class routine with a soft color behind each course code" /></td>
+      <td align="center" valign="top">Course names and room numbers in the routine<br /><br /><img src="assets/img/extension/ucam/class-routine/inline.png" width="400" alt="UCAM’s class routine with the course name and the room number under each class" /></td>
+    </tr>
+    <tr>
+      <th colspan="2">Tooltip</th>
+    </tr>
+    <tr>
+      <td colspan="2" align="center">A thin line below each code, and this card when you point at it<br /><br /><img src="assets/img/extension/ucam/class-routine/tooltip.png" width="560" alt="UCAM’s class routine with the open card of CSE 2215: Data Structure and Algorithms I, Section B, the next class in Room 305, the final exam in Room 402, and the prerequisite" /></td>
+    </tr>
+  </tbody>
+</table>
+
+On UCAM’s attendance chart, [the same card](assets/img/extension/ucam/attendance.png) also shows the classes you attended, missed, and have left. On the Pre Advising page, exam clashes and missing prerequisites stand under the course titles.
+
+## Everything else in one place
+
+### Today, My week, and your class routine
+
+- Save your courses, sections, and class times from UCAM with one press.
+- **Today** shows your next class with its room. **My week** has the other days, with holidays, make-up days, and exam weeks.
+- **Academic calendar** has its own page. When the extension is open in a browser tab, it is in the menu on the left as **Calendar**.
+- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar, or turn on an evening reminder.
+- **Routine as image** makes a picture for your lock screen.
+
+| Today | My exams | Add to calendar |
+| :---: | :---: | :---: |
+| <img src="assets/img/extension/light/classes.png" width="230" alt="Today with the next class, its room in large text, and the rest of the day" /> | <img src="assets/img/extension/light/exams.png" width="230" alt="My exams with the saved final exams, their dates, times, and rooms" /> | <img src="assets/img/extension/light/calendar-export.png" width="230" alt="The parts of a calendar file to choose from" /> |
+
+### Print or download
+
+**My week**, the class routine (**Print class routine**), **My exams**, **Academic calendar**, and **Advising sheet** each have a page for A4 paper with three buttons: **Print**, **Download PNG**, and **Download HTML**.
+
+- My week and the class routine come as a **Visual grid** or a **Table / list**.
+- **Advising sheet** lists your planned courses with their exam slots and credits, ready for your advisor. **Trimester**, **Name**, and **Student ID** are optional.
+
+### My exams, Plan, and Results
+
+- Save your exam routine with dates, times, and rooms from UIU’s exam site. Before that, **My exams** shows the tentative exam days.
+- Collect courses under **Plan** to see their credits and exam clashes before you register.
+- Save your results from UCAM once. **Results** then shows your completed credits, your remaining courses, and the electives of your major.
+
+| Plan | Results |
+| :---: | :---: |
+| <img src="assets/img/extension/light/plan.png" width="400" alt="Plan in a browser tab, with the tentative exam days and an exam clash above the planned courses" /> | <img src="assets/img/extension/light/results.png" width="400" alt="Results in a browser tab, with the completed credits and the courses of one trimester" /> |
+
+### Course catalog
+
+- Search every course by code or name, also by its old three-digit code. The catalog covers all 18 UIU programs, undergraduate and graduate, and the same lists are on GitHub in the [program pages](catalog/README.md).
+- Open a course to see its tentative exam and prerequisite map.
+- Correct a course for yourself, or suggest the change for everyone.
+- Course data and academic calendars update by themselves. A backup file moves everything to another computer.
+
+| Course page |
+| :---: |
+| <img src="assets/img/extension/light/course.png" width="230" alt="A course with its tentative exam and the button for its prerequisite map" /> |
+
+Use UCAM for registration, and check UIU’s own routine for exam dates.
 
 ## Install
 
@@ -46,52 +135,6 @@ To update an unpacked installation, replace the files in its existing folder, th
 
 The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has ten short pages with pictures. Each page of the extension also links to the one about it.
 
-## What you can do
-
-### Your classes and exams
-
-- Save your courses, sections, and class times from UCAM with one press. Your registration PDF adds the rooms.
-- See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar, which has a page of its own.
-- See the tentative exam days at once, and press **Check UCAM for changes** to compare them with UIU’s newest exam routines.
-- Save your exam routine with dates, times, and rooms from UIU’s exam site. **My exams** keeps the exams that matter now on top.
-- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar, or turn on an evening reminder.
-- Print your week, class routine, exams, or the academic calendar, or save them with **Download PNG** and **Download HTML**. The week and the routine come as a **Visual grid** or a **Table / list**. **Routine as image** makes a picture for your lock screen.
-
-| Today | My exams | Add to calendar |
-| :---: | :---: | :---: |
-| <img src="assets/img/extension/light/classes.png" width="230" alt="Today with the next class, its room in large text, and the rest of the day" /> | <img src="assets/img/extension/light/exams.png" width="230" alt="My exams with the saved final exams, their dates, times, and rooms" /> | <img src="assets/img/extension/light/calendar-export.png" width="230" alt="The parts of a calendar file to choose from" /> |
-
-### Your next trimester
-
-- Collect courses under **Plan** to see their credits and exam clashes before you register. You can also save the courses you chose in UCAM’s Pre Advising.
-- Save your results from UCAM once. You then see your completed credits, your remaining courses, the electives of your major, and suggested courses.
-- On UCAM’s Pre Advising page, see exam clashes and missing prerequisites under the course titles.
-- Print or download an advising sheet with your planned courses, exam slots, and credits. Your name, student ID, and the trimester are optional.
-
-| Plan | Results |
-| :---: | :---: |
-| <img src="assets/img/extension/light/plan.png" width="400" alt="Plan in a browser tab, with the tentative exam days and an exam clash above the planned courses" /> | <img src="assets/img/extension/light/results.png" width="400" alt="Results in a browser tab, with the completed credits and the courses of one trimester" /> |
-
-### Course codes on web pages
-
-On UCAM, eLMS, and Google Sheets, choose a display mode. In every mode, point at a code or tap it to see the course name, your section and next class, the exam, and the prerequisites. On UCAM’s attendance chart the same card shows how many classes you attended, missed, and have left.
-
-| Highlight | Tooltip | Inline |
-| :---: | :---: | :---: |
-| <img src="assets/img/extension/ucam/class-routine/highlight.png" width="230" alt="A UCAM class routine with highlighted course codes" /> | <img src="assets/img/extension/ucam/class-routine/tooltip.png" width="230" alt="A UCAM class routine with a dotted line under the course codes" /> | <img src="assets/img/extension/ucam/class-routine/inline.png" width="230" alt="A UCAM class routine with course names and rooms written in it" /> |
-
-### Courses and data
-
-- Search every course by code or name, also by its old three-digit code. Browse a program by trimester. The same lists are on GitHub in the [program pages](catalog/README.md).
-- Correct a course for yourself, or suggest the change for everyone.
-- Course data and academic calendars update by themselves. A backup file moves everything to another computer.
-
-| Course page |
-| :---: |
-| <img src="assets/img/extension/light/course.png" width="230" alt="A course with its tentative exam and the button for its prerequisite map" /> |
-
-Use UCAM for registration, and check UIU’s own routine for exam dates.
-
 ## Guides and support
 
 - [Guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) with ten short pages about using the extension.
@@ -105,10 +148,10 @@ For website changes, see the [website source and publishing guide](website/READM
 
 ## Privacy
 
-Everything happens in your browser. Your classes, results, settings, and local catalog edits are saved in your browser profile and are never sent anywhere. Update checks download public course data from GitHub, and the check for new exam slots reads UIU’s public exam routines from UCAM and Google Sheets without your sign-in. The extension never reads your UCAM password. Opening a contribution draft passes the report details to GitHub for you to review and submit.
+Everything happens in your browser. Your classes, results, settings, and local catalog edits are saved in your browser profile and are never sent anywhere. Update checks download public course data from GitHub, and the exam slot check reads UIU’s public exam routines from UCAM and Google Sheets without your sign-in. That check runs when you press **Check UCAM for changes**, and when you open UCAM’s exam routine page while UCAM is on in the extension. The extension never reads your UCAM password. Opening a contribution draft passes the report details to GitHub for you to review and submit.
 
 [Read the privacy policy.](PRIVACY.md)
 
 ## License and credits
 
-Developed and maintained by [Sadid Ahmed](https://github.com/litch07). Released under the [MIT License](LICENSE).
+UIU Course Code Decoder is an independent project, not an official UIU product. Developed and maintained by [Sadid Ahmed](https://github.com/litch07). Released under the [MIT License](LICENSE).
