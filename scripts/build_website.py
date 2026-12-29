@@ -20,18 +20,19 @@ SOURCE = ROOT / "website"
 OUTPUT = ROOT / "dist" / "website"
 FILES = ("site.css", "manual.css", "site.js")
 EXTENSION = "assets/img/extension/"
+SITE = "https://litch07.github.io/uiu-course-decoder/"
 
 # name, title, what the page is about
 GUIDE = (
     ("start", "Get started", "Set up the extension and see what is where."),
     ("classes", "Save your classes", "From UCAM, the registration PDF, pasted text, or manually."),
-    ("week", "Your week and dates", "Classes, holidays, make-up days, and your routine as an image."),
+    ("week", "Your week and dates", "Classes, holidays, make-up days, and your week as an image or on paper."),
     ("calendar", "Add to your calendar", "The steps for Google, Apple, Outlook and Samsung."),
     ("exams", "Exams", "Tentative exam days, and your exam routine with dates and rooms."),
     ("plan", "Plan your next trimester", "Credits, exam clashes, electives and a sheet for your advisor."),
     ("results", "Results", "Your completed and remaining courses."),
     ("web-pages", "Course codes on web pages", "The display modes, the course card and the course alerts."),
-    ("catalog", "Catalog", "Search, edit, add and share courses."),
+    ("catalog", "Course catalog", "Search, edit, add and share courses."),
     ("settings", "Settings, backup and help", "The reminder, updates, backups and your data."),
 )
 TITLES = {name: title for name, title, _ in GUIDE}
@@ -74,7 +75,7 @@ def steps(name):
 
 
 def guide_page(frame, name, title, about, body, sections):
-    parts = {"title": escape(title), "topic": "All pages" if name == "index" else escape(title), "about": escape(about), "menu": guide_menu(name, sections), "body": body}
+    parts = {"title": escape(title), "topic": "All pages" if name == "index" else escape(title), "about": escape(about), "address": f"{SITE}guide/{name}.html", "menu": guide_menu(name, sections), "body": body}
     return re.sub(r"{{(\w+)}}", lambda match: parts[match[1]], frame)
 
 
@@ -107,6 +108,8 @@ class Links(HTMLParser):
                 self.links.append(unescape(value))
             elif key in ("src", "srcset", "href", "data-dark-src"):
                 self.files.append(value)
+            elif key == "content" and value.startswith(SITE + "assets/"):
+                self.files.append(value.replace(SITE, "/"))  # the picture for shared links has a whole address
 
 
 def main():

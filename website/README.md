@@ -1,13 +1,14 @@
 # Extension website
 
-The [landing page](index.html) helps students choose an installation method, compare the three styles for course codes, and report problems. The [guide](guide/) has ten short pages. The info buttons of the extension open them, so keep their file names and the section names `problems`, `alerts`, and `backup`.
+The [landing page](index.html) helps students choose an installation method, compare the three display modes for course codes, and report problems. The [guide](guide/) has ten short pages. The info buttons of the extension open them, so keep their file names and the section names `problems`, `alerts`, and `backup`.
 
 ## Update the site
 
 - Edit `index.html`, or a page of the guide in `guide/`. A guide page holds only its sections; `guide/_page.html` is the frame around them. The titles and the order are in the [build script](../scripts/build_website.py).
 - In the guide, write a name from the extension in `<strong>` and a name from another website or app in `<b>`. A test checks that every `<strong>` name exists in the extension.
-- Place a picture of the extension with `[[shot classes|What it shows]]` and a wide one with `[[wide ucam/card|What it shows]]`. They are in the [repository’s image folder](../assets/img/extension/), and `shot` needs one in `light` and one in `dark`.
+- Place a picture of the extension with `[[shot classes|What it shows]]` and a wide one with `[[wide ucam/card|What it shows]]` or `[[wide light/plan|What it shows]]`. They are in the [repository’s image folder](../assets/img/extension/), and every picture in `light` needs one in `dark`.
 - `manual.html` only leads to the guide. Version 2.2.0 of the extension and older links still open it.
+- The picture for shared links is `assets/img/site/share.png`, 1200 × 630.
 - Use only made-up student data in pictures.
 
 ## Preview locally
