@@ -1,16 +1,20 @@
-// What stands on the pages to print: one week, the class routine and the academic calendar. Pure functions.
-import { eventDates, eventRow, fullDate } from "./academic-calendar.js";
+// What stands on the pages to print: one week, the class routine, the exams and the academic calendar. Pure functions.
+import { eventRow, fullDate } from "./academic-calendar.js";
 import { roomLabel } from "./course-records.js";
 import { dayText, isPlainText, itemsOn, overlapTexts } from "./day.js";
+import { examPage, overlaps } from "./exam-page.js";
+import { EXAM_KINDS, examDays } from "./exam-records.js";
+import { routineGroups, slotText } from "./plan.js";
 import { addDays, formatTime, formatTimeRange, longDate, shortDate, WEEKDAYS, weekdayOf } from "./time.js";
 import { classClashes, clashText, weekOf, withLanes, withoutClassTime } from "./timetable.js";
 import { closeDeadlines } from "./tomorrow.js";
 
-/** "13 Feb to 19 Feb 2027", or with both years around New Year. */
+/** "13 Feb to 19 Feb 2027", with both years around New Year, or "13 Feb 2027" for a single day. */
+export const dateRange = (from, to) => (from === to ? "" : (from.slice(0, 4) === to.slice(0, 4) ? shortDate(from) : fullDate(from)) + " to ") + fullDate(to);
+
 export function weekRange(date) {
-  const from = weekOf(date)[0];
-  const to = addDays(from, 6);
-  return (from.slice(0, 4) === to.slice(0, 4) ? shortDate(from) : fullDate(from)) + " to " + fullDate(to);
+  const [from] = weekOf(date);
+  return dateRange(from, addDays(from, 6));
 }
 
 /**
@@ -79,15 +83,55 @@ export function routinePage(courses) {
   return { days, rows: [...rows].map(([time, cells]) => ({ time, cells })), notes: classClashes(courses).map(clashText), without: withoutClassTime(courses) };
 }
 
-/** All dates of a trimester by month: [{ month: "February 2027", events: [{ dates, title, tag, note }] }], without the days teachers hand in grades. */
+/** What a group of tentative exams says in place of a day. */
+const NO_DAY = { "In-Class": "No central exam", "": "Not listed" };
+
+/**
+ * The exams to print, by kind: { active, sets: { midterm, final, exam, tentative } }. A set without exams is null. Takes what examPage takes.
+ * active: the kind on top in My exams, or one that has exams when nothing stands there. exam: saved exams of which the site did not say the kind.
+ * saved exams: { term, savedAt, count, dates, days: [{ date, clashes, items }], missing }. savedAt is 0 for midterm exams kept from an earlier save.
+ * tentative: { term, count, about, groups: [{ title, clashes, items: [{ code, name, slot }] }] }
+ */
+export function examSets(input, now = new Date()) {
+  const { saved, codes, catalog, term = "" } = input;
+  const { main, tentative } = examPage(input, now);
+  const savedSet = (exams, savedAt = 0, missing = "") => exams.length ? {
+    term: saved.term, savedAt, missing, count: exams.length, dates: dateRange(exams[0].date, exams.at(-1).date),
+    days: examDays({ exams }).map(({ date, exams: items }) => ({ date, clashes: overlaps(items), items: items.map(item => ({ ...item, exam: true })) }))
+  } : null;
+  const groups = routineGroups(codes, catalog).map(({ day, courses }) => ({
+    title: NO_DAY[day] ?? day, clashes: tentative.warnings.filter(warning => warning.kind === "danger" && warning.day === day).map(({ text }) => text),
+    items: courses.map(({ code, name, examSlot }) => ({ code, name, slot: day in NO_DAY ? "" : slotText(examSlot) }))
+  }));
+  const kind = saved.exams.length ? saved.kind || "exam" : "";
+  const ofKind = name => name === kind ? savedSet(saved.exams, saved.savedAt, main?.missing) : null;
+  const sets = {
+    midterm: ofKind("midterm") ?? savedSet(saved.midterms ?? []), final: ofKind("final"), exam: ofKind("exam"),
+    tentative: groups.length ? { term, count: codes.length, about: tentative.about, groups } : null
+  };
+  return { active: main ? kind : ["tentative", "final", "exam", "midterm"].find(name => sets[name]) ?? "tentative", sets };
+}
+
+/** "Midterm exam schedule", "Final exam schedule", "Tentative exam schedule" or "Exam schedule" */
+export const examSheetTitle = kind => [EXAM_KINDS[kind] ?? (kind === "tentative" && "Tentative"), "exam schedule"].filter(Boolean).join(" ").replace(/^e/, "E");
+
+/** The days of an event for two narrow columns: ["16 Dec", "Wed"], ["5 – 12 Dec", "Sat – Sat"] or ["25 Jan – 1 Feb", "Mon – Mon"]. */
+export function eventDays({ from, to }) {
+  if (!to) return [shortDate(from), weekdayOf(from)];
+  const start = from.slice(0, 7) === to.slice(0, 7) ? shortDate(from).split(" ")[0] : shortDate(from);
+  return [`${start} – ${shortDate(to)}`, `${weekdayOf(from)} – ${weekdayOf(to)}`];
+}
+
+/** All dates of a trimester by month: [{ month: "February 2027", events: [{ dates, weekdays, title, tag, tone, note }] }], without the days teachers hand in grades. */
 export function calendarPage(calendar) {
   const months = new Map();
   for (const event of calendar?.events ?? []) {
     if (event.kind === "grades") continue;
     const month = longDate(event.from).replace(/^\d+ /, "") + " " + event.from.slice(0, 4);
-    const { title, tag } = eventRow(event);
+    const { title, tag, tone } = eventRow(event);
+    const [dates, weekdays] = eventDays(event);
     if (!months.has(month)) months.set(month, []);
-    months.get(month).push({ dates: eventDates(event), title, tag, note: [event.note, event.tentative && "The date may change."].filter(Boolean).join(" ") });
+    months.get(month).push({ dates, weekdays, title, tag, tone, note: [event.note, event.tentative && "The date may change."].filter(Boolean).join(" ") });
   }
   return [...months].map(([month, events]) => ({ month, events }));
 }

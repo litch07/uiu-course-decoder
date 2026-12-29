@@ -11,7 +11,7 @@ function browser(open = []) {
 }
 
 test("the big jobs need a tab, the daily pages do not", () => {
-  assert.deepEqual(["plan", "electives", "results", "catalog", "review-plan", "print-week", "today", "week", "exams", "course"].map(isTabPage), [true, true, true, true, true, true, false, false, false, false]);
+  assert.deepEqual(["plan", "electives", "results", "catalog", "review-plan", "print-week", "print-exams", "today", "week", "exams", "course"].map(isTabPage), [true, true, true, true, true, true, true, false, false, false, false]);
 });
 
 test("a page opens in a new tab when the extension has none", async () => {

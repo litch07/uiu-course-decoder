@@ -54,7 +54,7 @@ const PAGES = [
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "tools"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
-  ["print-calendar", printPage("print-calendar"), "dates", "print"],
+  ["print-exams", printPage("print-exams"), "exams", "print"], ["print-calendar", printPage("print-calendar"), "dates", "print"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],

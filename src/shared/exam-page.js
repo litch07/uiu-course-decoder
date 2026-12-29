@@ -70,18 +70,18 @@ export function liveText({ slots }) {
 }
 
 /** Saved exams of one day that run at the same time, two by two: ["Exam clash: CSE 2215 and CSE 3313"]. */
-const overlaps = exams => exams.flatMap((exam, index) => exams.slice(index + 1)
+export const overlaps = exams => exams.flatMap((exam, index) => exams.slice(index + 1)
   .filter(other => exam.start < other.end && other.start < exam.end)
   .map(other => `Exam clash: ${joined([exam.code, other.code])}`));
 
-/** Same slots first, then days with more than one exam in other slots: [{ kind: "danger" | "warning", text }]. */
+/** Same slots first, then days with more than one exam in other slots: [{ kind: "danger" | "warning", day, text }]. */
 export function usualWarnings(codes, catalog) {
   const clashes = examClashes(codes, catalog);
   const clashDays = new Set(clashes.map(({ day }) => day));
   return [
-    ...clashes.map(({ courses }) => ({ kind: "danger", text: `Exam clash: ${joined(courses)}` })),
+    ...clashes.map(({ day, courses }) => ({ kind: "danger", day, text: `Exam clash: ${joined(courses)}` })),
     ...sameDayExams(codes, catalog).filter(({ day }) => !clashDays.has(day))
-      .map(({ day, count, courses }) => ({ kind: "warning", text: `${count} exams on ${day}: ${joined(courses.map(({ code }) => code))}` }))
+      .map(({ day, count, courses }) => ({ kind: "warning", day, text: `${count} exams on ${day}: ${joined(courses.map(({ code }) => code))}` }))
   ];
 }
 
@@ -96,7 +96,7 @@ const examName = kind => EXAM_KINDS[kind] ? EXAM_KINDS[kind] + " exam" : "Exam";
  * {
  *   subtitle,
  *   main: { title, days: [day], missing } or null   the saved exams, as long as they are not finished
- *   tentative: { isMain, note, warnings, rows: [{ code, name, text }] } or null   the open section, or a closed group below `main`
+ *   tentative: { isMain, note, about, warnings, rows: [{ code, name, text }] } or null   the open section, or a closed group below `main`
  *   closed: [{ key, title, items: [item with `when`] }]   groups below them: the days that are over, and finished exams
  * }
  * day: { date, title, when, tag, clashes: [text], items: [item] }, today and later, nearest first
@@ -135,7 +135,7 @@ export function examPage({ saved, codes, catalog, term = "" }, now = new Date())
       }))
     },
     tentative: !hasSaved && !codes.length ? null : {
-      isMain: !ahead, warnings: usualWarnings(others, catalog), rows,
+      isMain: !ahead, about: notDates, warnings: usualWarnings(others, catalog), rows,
       note: !rows.length ? ahead ? "Save your classes to see their tentative exam days." : SAVE_THEM : ahead ? notDates : `${notDates} ${SAVE_THEM}`
     },
     closed: [

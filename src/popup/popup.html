@@ -371,7 +371,10 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
-      <button type="button" class="btn btn-secondary btn-small" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-small" id="examsPrint" data-open="print-exams" aria-label="Print my exams or save them as PDF">Print / Save as PDF</button>
+        <button type="button" class="btn btn-secondary btn-small" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
+      </div>
       <button type="button" class="icon-btn" data-info="exams" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
     <div class="body has-cols">
@@ -1153,27 +1156,34 @@
   </section>
 
 
-  <!-- Pages to print: My week, the class routine and the academic calendar, see print-pages.js -->
+  <!-- Pages to print: My week, the class routine, My exams and the academic calendar, see print-pages.js -->
   <section class="view sheet-view is-printable" data-view="print" aria-label="Page to print" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="printHeading"></h1><p>Made on this device, never sent anywhere</p></div>
     </header>
     <div class="body">
-      <section class="card empty-state" id="printEmpty">
-        <svg class="icon"><use href="#i-calendar"/></svg>
-        <strong id="printEmptyTitle"></strong>
-        <p id="printEmptyText"></p>
-        <button type="button" class="btn btn-primary" id="printSaveClasses" data-open="add-classes">Save my classes</button>
-      </section>
       <div class="paper-tools" id="printTools">
         <button type="button" class="btn btn-primary" id="printBtn"><svg class="icon"><use href="#i-doc"/></svg>Print / Save as PDF</button>
+        <div class="segmented" id="printExams" role="radiogroup" aria-label="Exams">
+          <label><input type="radio" name="printExams" value="midterm">Midterm exam</label>
+          <label><input type="radio" name="printExams" value="final">Final exam</label>
+          <label id="printExamOther"><input type="radio" name="printExams" value="exam">Saved exams</label>
+          <label><input type="radio" name="printExams" value="tentative">Tentative exam</label>
+        </div>
         <div class="segmented" id="printLayout" role="radiogroup" aria-label="Layout">
           <label><input type="radio" name="printLayout" value="grid" checked>Visual grid</label>
           <label><input type="radio" name="printLayout" value="table">Table / list</label>
         </div>
         <label class="check" id="printDetailsRow"><input type="checkbox" id="printDetails" checked><span>With my details from the Advising sheet</span></label>
       </div>
+      <section class="card empty-state" id="printEmpty">
+        <svg class="icon"><use href="#i-calendar"/></svg>
+        <strong id="printEmptyTitle"></strong>
+        <p id="printEmptyText"></p>
+        <button type="button" class="btn btn-primary" id="printSaveClasses" data-open="add-classes">Save my classes</button>
+        <button type="button" class="btn btn-primary" id="printOpenExams" data-open="exams">Open My exams</button>
+      </section>
       <article class="paper" id="printPaper"></article>
     </div>
   </section>

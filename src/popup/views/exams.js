@@ -94,6 +94,7 @@ function render(open = null) {
   $("#savedExamsMissing").hidden = !main?.missing;
   $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
   $("#examUpdate").hidden = !main;
+  $("#examsPrint").hidden = !tentative;
   placeTentative(tentative);
   drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
     items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))))), open);

@@ -53,8 +53,8 @@ test("courses without a saved exam are named, and every course keeps its tentati
 
 test("the same tentative slot is a warning, but never for a saved exam", () => {
   const texts = (saved, codes) => page(saved, codes).tentative.warnings;
-  assert.deepEqual(texts(finals(), ["CSE 3411", "CSE 2217"]), [{ kind: "danger", text: "Exam clash: CSE 3411 and CSE 2217" }]);
-  assert.deepEqual(texts(finals(), ["CSE 3411", "MATH 2205"]), [{ kind: "warning", text: "2 exams on Day 5: CSE 3411 and MATH 2205" }]);
+  assert.deepEqual(texts(finals(), ["CSE 3411", "CSE 2217"]), [{ kind: "danger", day: "Day 5", text: "Exam clash: CSE 3411 and CSE 2217" }]);
+  assert.deepEqual(texts(finals(), ["CSE 3411", "MATH 2205"]), [{ kind: "warning", day: "Day 5", text: "2 exams on Day 5: CSE 3411 and MATH 2205" }]);
   assert.deepEqual(texts(finals(exam("CSE 2217", "2027-01-25")), ["CSE 3411", "CSE 2217"]), []);
 });
 

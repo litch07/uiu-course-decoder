@@ -3,7 +3,7 @@ import test from "node:test";
 import { sheetLines } from "../src/shared/advising-sheet.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
-import { calendarPage, gridPage, routineGrid, routinePage, weekPage, weekRange } from "../src/shared/print-pages.js";
+import { calendarPage, dateRange, eventDays, examSets, examSheetTitle, gridPage, routineGrid, routinePage, weekPage, weekRange } from "../src/shared/print-pages.js";
 
 const meeting = (day, start, end, room = "") => ({ day, start, end, room });
 const courses = {
@@ -67,6 +67,50 @@ test("print: two classes at one time share a cell and are named as a clash", () 
   assert.deepEqual(page.notes, ["Class clash: MATH 1151 and PHY 2105 on Sat."]);
 });
 
+const catalog = { "CSE 3711": { name: "Networks", examDay: "Day 2", examSlot: "T1" }, "MATH 1151": { name: "Calculus", examDay: "Day 2", examSlot: "T1" }, "CSE 3712": { name: "Networks Lab", examDay: "In-Class" } };
+const codes = ["CSE 3712", "MATH 1151", "CSE 3711"];
+const exam = (code, date, start, more = {}) => ({ code, section: "E", date, start, end: start + 120, room: "402", ...more });
+const setsOf = (saved, now, mine = codes) => examSets({ saved: cleanExams({ term: "263", savedAt: 5, ...saved }), codes: mine, catalog, term: "263" }, now);
+const names = ({ sets }) => Object.keys(sets).filter(name => sets[name]);
+const december = new Date(2026, 11, 4, 9);
+const january = new Date(2027, 0, 5, 9);
+
+test("print exams: the exams on top in My exams are picked first", () => {
+  const midterms = { kind: "midterm", exams: [exam("CSE 3711", "2026-12-05", 540)] };
+  const finals = { kind: "final", exams: [exam("CSE 3711", "2027-01-09", 540)] };
+  assert.deepEqual([setsOf(midterms, december).active, names(setsOf(midterms, december))], ["midterm", ["midterm", "tentative"]]);
+  assert.equal(setsOf(midterms, january).active, "tentative", "the last midterm exam has ended");
+  const both = setsOf({ ...finals, midterms: midterms.exams }, january);
+  assert.deepEqual([both.active, names(both), both.sets.midterm.savedAt, both.sets.final.savedAt], ["final", ["midterm", "final", "tentative"], 0, 5]);
+  assert.deepEqual([setsOf({ exams: midterms.exams }, december).active, names(setsOf({ exams: midterms.exams }, december))], ["exam", ["exam", "tentative"]], "the exam site did not say which");
+});
+
+test("print exams: without anything on top, a set that has exams is picked, and an empty one is null", () => {
+  assert.deepEqual([setsOf({}, december).active, names(setsOf({}, december))], ["tentative", ["tentative"]]);
+  assert.deepEqual([setsOf({}, december, []).active, names(setsOf({}, december, []))], ["tentative", []]);
+  assert.equal(setsOf({ kind: "midterm", exams: [exam("CSE 3711", "2026-12-05", 540)] }, january, []).active, "midterm");
+});
+
+test("print exams: saved exams by day, with clashes, all days and the courses without one", () => {
+  const { midterm } = setsOf({ kind: "midterm", exams: [exam("CSE 3711", "2026-12-05", 540), exam("PHY 2105", "2026-12-05", 600, { room: "", rooms: ["501 (1-9)"] }), exam("ACT 1021", "2026-12-02", 540)] }, december).sets;
+  assert.deepEqual([midterm.count, midterm.dates, midterm.missing], [3, "2 Dec to 5 Dec 2026", "No exam saved for MATH 1151."]);
+  assert.deepEqual(midterm.days.map(({ date, clashes, items }) => [date, clashes, items.map(({ code, room, rooms }) => [code, room, rooms])]), [
+    ["2026-12-02", [], [["ACT 1021", "402", []]]], ["2026-12-05", ["Exam clash: CSE 3711 and PHY 2105"], [["CSE 3711", "402", []], ["PHY 2105", "", ["501 (1-9)"]]]]]);
+});
+
+test("print exams: tentative exams by day and slot, and those without one last", () => {
+  const { tentative } = setsOf({}, december, [...codes, "ABC 1000"]).sets;
+  assert.deepEqual(tentative.groups.map(({ title, items }) => [title, items.map(({ code, slot }) => code + " " + slot)]),
+    [["Day 2", ["CSE 3711 Slot T1", "MATH 1151 Slot T1"]], ["No central exam", ["CSE 3712 "]], ["Not listed", ["ABC 1000 "]]]);
+  assert.match(tentative.about, /not dates/);
+  assert.deepEqual([tentative.count, tentative.groups.map(({ clashes }) => clashes)], [4, [["Exam clash: MATH 1151 and CSE 3711"], [], []]]);
+});
+
+test("print exams: titles and dates", () => {
+  assert.deepEqual(["midterm", "final", "tentative", "exam"].map(examSheetTitle), ["Midterm exam schedule", "Final exam schedule", "Tentative exam schedule", "Exam schedule"]);
+  assert.deepEqual([dateRange("2026-12-05", "2026-12-05"), dateRange("2026-12-30", "2027-01-02")], ["5 Dec 2026", "30 Dec 2026 to 2 Jan 2027"]);
+});
+
 test("print: the visual grid runs over full hours, with each class at its place", () => {
   const { minutes, hours, columns, without } = routineGrid(courses);
   assert.deepEqual([minutes, hours.map(({ label }) => label).join(" ")], [420, "9 AM 10 AM 11 AM 12 PM 1 PM 2 PM 3 PM 4 PM"]);
@@ -99,10 +143,17 @@ test("print: the clashes of a day stand apart from its holiday or exam week", ()
 test("print: the calendar has all dates of the trimester by month, without the grade days", () => {
   const months = calendarPage(calendar);
   assert.deepEqual(months.map(({ month, events }) => [month, events.length]), [["October 2026", 1], ["December 2026", 4], ["January 2027", 1]]);
-  assert.deepEqual(months[1].events[0], { dates: "Wed, 16 Dec", title: "Victory Day", tag: "Holiday", note: "" });
+  assert.deepEqual(months[1].events[0], { dates: "16 Dec", weekdays: "Wed", title: "Victory Day", tag: "Holiday", tone: "success", note: "" });
   assert.equal(months[1].events[3].note, "The date may change.");
-  assert.deepEqual(months[2].events[0], { dates: "Sat, 9 Jan – Mon, 18 Jan", title: "Final Exam", tag: "Exam", note: "Room list on the website." });
+  assert.deepEqual(months[2].events[0], { dates: "9 – 18 Jan", weekdays: "Sat – Mon", title: "Final Exam", tag: "Exam", tone: "warning", note: "Room list on the website." });
   assert.deepEqual(calendarPage(null), []);
+});
+
+test("print: the days of an event fit narrow columns, also over the end of a month or a year", () => {
+  assert.deepEqual(eventDays({ from: "2026-12-16" }), ["16 Dec", "Wed"]);
+  assert.deepEqual(eventDays({ from: "2026-12-05", to: "2026-12-12" }), ["5 – 12 Dec", "Sat – Sat"]);
+  assert.deepEqual(eventDays({ from: "2027-01-25", to: "2027-02-01" }), ["25 Jan – 1 Feb", "Mon – Mon"]);
+  assert.deepEqual(eventDays({ from: "2026-12-30", to: "2027-01-02" }), ["30 Dec – 2 Jan", "Wed – Sat"]);
 });
 
 test("print: only the filled in details of the student are on the page", () => {
