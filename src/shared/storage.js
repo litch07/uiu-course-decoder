@@ -26,6 +26,7 @@ export const KEYS = Object.freeze({
   theme: "themePreference",               // "system" | "light" | "dark"
   courseRecords: "courseRecords",         // My courses, see course-records.js
   draftCourses: "draftCourses",           // My plan, see course-plan.js
+  advisingSheet: "advisingSheet",         // what was typed for the advising sheet, see advising-sheet.js
   academicRecord: "academicRecord",       // results and courses marked as done, see record.js
   examRecords: "examRecords",             // exams saved from UIU's exam site, see exam-records.js
   pendingImport: "pendingImport",         // what a UCAM page showed, kept for the review page

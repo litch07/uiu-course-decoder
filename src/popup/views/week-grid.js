@@ -4,7 +4,8 @@ import { dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from ".
 import { withLanes } from "../../shared/timetable.js";
 import { $, h } from "../dom.js";
 
-const PIXELS_PER_MINUTE = 1.2;
+/** A length of so many minutes. views.css says how high a minute is, lower in print so that the day fits on a page. */
+const minutes = (count, less = "0px") => `calc(var(--minute) * ${count} - ${less})`;
 /** A week without any class or exam. */
 const USUAL_DAY = { start: 510, end: 990 };
 
@@ -14,8 +15,8 @@ function block(item, from, isNext, { open, nameOf, codeOf }) {
   const element = h("button", { type: "button", class: "grid-class" + (lanes > 1 ? " is-clash" : "") + (exam ? " is-exam" : "") + (isNext ? " is-next" : ""), title: nameOf(item), onclick: () => open(item) },
     h("strong", { class: "grid-name", text: nameOf(item) }), h("span", { class: "grid-code", text: (exam ? "Exam · " : "") + codeOf(item) }),
     h("span", { class: "grid-place", text: placeText(item) }), h("span", { class: "grid-code grid-time", text: formatTimeRange(start, end) }));
-  element.style.top = (start - from) * PIXELS_PER_MINUTE + "px";
-  element.style.height = (end - start) * PIXELS_PER_MINUTE - 2 + "px";
+  element.style.top = minutes(start - from);
+  element.style.height = minutes(end - start, "2px");
   element.style.left = (lane / lanes) * 100 + "%";
   element.style.width = 100 / lanes + "%";
   return element;
@@ -31,19 +32,20 @@ export function renderGrid(data, dates, item) {
   if (!times.length) times.push(USUAL_DAY);
   const from = Math.floor(Math.min(...times.map(({ start }) => start)) / 60) * 60;
   const until = Math.ceil(Math.max(...times.map(({ end }) => end)) / 60) * 60;
-  const height = (until - from) * PIXELS_PER_MINUTE + "px";
+  const height = minutes(until - from);
+  $("#weekGrid").style.setProperty("--minutes", until - from);
   const next = nextItem(data);
   const hours = h("div", { class: "grid-hours", "aria-hidden": "true" });
   hours.style.height = height;
   for (let time = from; time < until; time += 60) {
     const label = h("span", { text: formatTime(time).replace(":00", "") });
-    label.style.top = (time - from) * PIXELS_PER_MINUTE + "px";
+    label.style.top = minutes(time - from);
     hours.append(label);
   }
   $("#weekGrid").replaceChildren(h("div", { class: "grid-column" }, h("div", { class: "grid-head" }), hours), ...columns.map(({ date, note, items }) => {
     const track = h("div", { class: "grid-track" }, items.map(entry => block(entry, from, next?.date === date && next.code === entry.code && next.start === entry.start, item)));
     track.style.height = height;
-    track.style.backgroundSize = "100% " + 60 * PIXELS_PER_MINUTE + "px";
+    track.style.backgroundSize = "100% " + minutes(60);
     return h("section", { class: "grid-column" + (date === dateStamp() ? " is-today" : ""), "aria-label": formatDate(date) },
       h("div", { class: "grid-head" }, h("strong", { text: formatDate(date) }), h("span", { text: note })), track);
   }));

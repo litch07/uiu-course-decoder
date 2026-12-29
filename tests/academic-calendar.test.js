@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readCalendarText, revisionDate } from "../scripts/calendar-text.js";
 import {
-  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, datesAhead, dayInfo, dayNote, eventDates, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
+  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, datesAhead, dayInfo, dayNote, eventDates, eventRow, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
 } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { pageClass } from "../src/shared/page-class.js";
@@ -121,6 +121,16 @@ test("calendar: picks the student's trimester, lists what is ahead and finds cha
   assert.deepEqual(calendarChanges(fall, moved, "2026-12-22"), ["Final Exam"]);
   assert.deepEqual(calendarChanges(fall, moved, "2027-03-01"), [], "past events are not news");
   assert.deepEqual(calendarChanges(fall, fall, "2026-12-22"), []);
+});
+
+test("calendar: a row of dates has the day, the kind of event and how long it runs", () => {
+  assert.deepEqual(eventRow({ from: "2026-12-05", to: "2026-12-12", kind: "midterm", title: "Mid-Term Exam" }),
+    { day: "5 Dec", weekday: "Sat", title: "Mid-Term Exam", tag: "Exam", tone: "warning", detail: "Until Sat, 12 Dec" });
+  const holiday = eventRow({ from: "2026-12-16", kind: "holiday", title: "Holiday: Victory Day" });
+  assert.deepEqual([holiday.title, holiday.tag, holiday.detail], ["Victory Day", "Holiday", ""], "the tag says Holiday already");
+  const deadline = eventRow({ from: "2027-01-13", kind: "deadline", title: "Last date", note: "A fine follows." });
+  assert.deepEqual([deadline.tag, deadline.detail], ["Deadline", "A fine follows."]);
+  assert.equal(eventRow({ from: "2026-10-26", kind: "other", title: "Open Day" }).tag, "");
 });
 
 test("calendar: no classes before a trimester whose calendar is not published yet", () => {

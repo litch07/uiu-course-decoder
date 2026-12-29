@@ -228,7 +228,7 @@
   </section>
 
   <!-- My week -->
-  <section class="view is-main week-view" data-view="week" aria-label="My week" hidden>
+  <section class="view is-main week-view is-printable" data-view="week" aria-label="My week" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My week</h1><p id="weekSubtitle"></p></div>
@@ -362,7 +362,7 @@
   </section>
 
   <!-- Exams -->
-  <section class="view is-main" data-view="exams" aria-label="My exams" hidden>
+  <section class="view is-main is-printable" data-view="exams" aria-label="My exams" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
@@ -1119,7 +1119,7 @@
   </section>
 
   <!-- Advising sheet -->
-  <section class="view sheet-view" data-view="advising-sheet" aria-label="Advising sheet" hidden>
+  <section class="view sheet-view is-printable" data-view="advising-sheet" aria-label="Advising sheet" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Advising sheet</h1><p>Made on this device, never sent anywhere</p></div>
@@ -1132,6 +1132,11 @@
         <button type="button" class="btn btn-primary" data-open="plan">Open My plan</button>
       </section>
       <div class="col is-aside" id="sheetSide">
+        <section class="card form-card" aria-label="Details on the sheet, all optional">
+          <div class="field"><label class="label" for="sheetTerm">Trimester (optional)</label><input type="text" id="sheetTerm" class="input" maxlength="40" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label class="label" for="sheetName">Name (optional)</label><input type="text" id="sheetName" class="input" maxlength="80" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label class="label" for="sheetStudentId">Student ID (optional)</label><input type="text" id="sheetStudentId" class="input" maxlength="20" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
+        </section>
         <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print or save as PDF</button>
         <section class="card form-card beside" data-about="plan"></section>
       </div>

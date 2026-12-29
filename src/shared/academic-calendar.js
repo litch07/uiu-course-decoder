@@ -51,6 +51,8 @@ export function cleanCalendars(value) {
 
 const eventOf = (calendar, kind) => calendar.events.find(event => event.kind === kind);
 const lastDay = event => event.to ?? event.from;
+/** "Holiday: Victory Day" -> "Victory Day" */
+const withoutHoliday = title => title.replace(/^Holiday:\s*/i, "");
 const covers = (event, date) => event.from <= date && date <= lastDay(event);
 
 /**
@@ -102,7 +104,7 @@ export function dayInfo(calendar, date) {
     .map(kind => calendar.events.find(item => item.kind === kind && covers(item, date))).find(Boolean);
   if (event) {
     return { runs: event.runs ?? "", online: event.online === true, kind: event.kind,
-      title: event.title.replace(/^Holiday:\s*/i, ""), tentative: event.tentative === true };
+      title: withoutHoliday(event.title), tentative: event.tentative === true };
   }
   return date > lastDay(eventOf(calendar, "final")) ? over : normal;
 }
@@ -123,6 +125,20 @@ export const datesAhead = (calendar, today = dateStamp()) => upcomingEvents(cale
 
 /** "Wed, 16 Dec" or "Sat, 5 Dec – Sat, 12 Dec" */
 export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + formatDate(to) : formatDate(from);
+
+/** What each kind of event is called in the list of dates, and the colour of its tag. The others have no tag. */
+const EVENT_TAGS = {
+  midterm: ["Exam", "warning"], final: ["Exam", "warning"], deadline: ["Deadline", "accent"],
+  holiday: ["Holiday", "success"], suspended: ["No classes", "success"],
+  "classes-begin": ["Class", ""], makeup: ["Class", ""], "next-term": ["Class", ""], registration: ["Registration", ""]
+};
+
+/** An event as a row of dates: { day: "5 Dec", weekday: "Sat", title, tag, tone, detail: "Until Sat, 12 Dec" }. */
+export function eventRow({ from, to, kind, title, note }) {
+  const [tag = "", tone = ""] = EVENT_TAGS[kind] ?? [];
+  return { day: shortDate(from), weekday: weekdayOf(from), title: withoutHoliday(title), tag, tone,
+    detail: [to && "Until " + formatDate(to), note].filter(Boolean).join(". ") };
+}
 
 /** "24 Oct 2026" */
 const fullDate = stamp => `${shortDate(stamp)} ${stamp.slice(0, 4)}`;

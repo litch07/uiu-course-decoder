@@ -54,7 +54,8 @@
 - **Plan** opens in a browser tab, with your planned courses in a list and the courses you can take next beside it. It says for each course if you can take it or what stands in the way: the same usual exam slot or day, a missing prerequisite, or not in the department’s list.
 - The search in **Add course** looks in the courses of your program first. **Show all UIU courses** adds the rest.
 - **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. Each names the other course first and its code after it. A line above the table counts them, and **Hide** turns them off.
-- **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
+- **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor. You can type the trimester, your name, and your student ID onto it. They stay on your device.
+- **My week** and **My exams** print cleanly from the browser: without buttons, in light colors, and with the whole week or list.
 
 ### Backup
 

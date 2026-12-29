@@ -26,7 +26,7 @@ test("a backup holds what the student saved, and the results only when asked", (
 
 test("every key that holds something of the student is in the backup or left out on purpose", () => {
   const leftOut = ["courses", "catalogDiagnostics", "remoteCourses", "liveExams", "dataFeed", "catalogBackup", "programData", "academicCalendars", "updateNotice",
-    "pendingImport", "welcomeDismissed", "accessDismissed", "closedLines", "migratedFrom"];
+    "pendingImport", "welcomeDismissed", "advisingSheet", "accessDismissed", "closedLines", "migratedFrom"];
   assert.deepEqual(Object.keys(KEYS).filter(name => !BACKUP_KEYS.includes(KEYS[name])).sort(), leftOut.sort());
 });
 

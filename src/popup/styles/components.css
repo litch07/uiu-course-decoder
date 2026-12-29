@@ -43,6 +43,12 @@ button.card.row:focus-visible { outline-offset: 2px; }
 .code { white-space: nowrap; }
 .row-end { flex: none; max-width: 42%; line-height: 1.35; text-align: right; overflow-wrap: anywhere; }
 .row-end > span { display: block; font-size: var(--text-12); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* A row of Academic calendar: the date in a column of its own, and the kind of event before what else there is to know */
+.date-row { align-items: flex-start; }
+.date-day { flex: none; width: 52px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.date-day > span { display: block; margin-top: 2px; font-size: var(--text-12); line-height: 18px; color: var(--muted); }
+.date-row .tag { display: inline-block; margin-right: 4px; }
+#datesHint { padding-inline: 8px; }
 button.row-copy { padding: 0; border: 0; border-radius: 4px; background: none; text-align: left; }
 button.row-copy:hover strong { color: var(--accent); }
 .lead, .trail, .chevron { color: var(--muted); }
@@ -121,6 +127,8 @@ a.btn:hover { text-decoration: none; }
 }
 .tag:empty { display: none; }
 .tag.is-strong { background: var(--action); color: var(--on-action); }
+.tag.is-accent { background: var(--accent-tint); color: var(--accent); }
+.tag.is-success { background: var(--success-tint); color: var(--success); }
 .tag.is-warning { background: var(--warning-tint); color: var(--warning); }
 .tag.is-danger { background: var(--danger-tint); color: var(--danger); }
 .tags { display: flex; flex-wrap: wrap; gap: 4px var(--gap-tiny); }

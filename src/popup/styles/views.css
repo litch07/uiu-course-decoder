@@ -282,10 +282,10 @@
 }
 
 /* The whole week, in a wide browser tab */
-.week-grid { display: none; }
+.week-grid { display: none; --minute: 1.2px; }
 .in-tab #weekTabBtn { display: none; }
 /* On a phone held sideways the days stay below each other, because the columns would be too narrow for a finger. */
-@media (width >= 960px), ((width >= 760px) and (not (pointer: coarse))) {
+@media print, (width >= 960px), ((width >= 760px) and (not (pointer: coarse))) {
   .in-tab :is(.week-strip, #weekDays, #dayToday) { display: none; }
   .in-tab .week-nav { gap: var(--gap-small); }
   .in-tab #weekTitle { display: block; min-width: 128px; text-align: center; }
@@ -671,8 +671,7 @@
 /* Advising sheet */
 .sheet { display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); font-size: var(--text-12); }
 .sheet-note { color: var(--muted); }
-.sheet-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.sheet-line { height: 32px; border-bottom: 1px solid var(--control-border); color: var(--muted); }
+.sheet-lines { display: flex; flex-wrap: wrap; gap: 4px 24px; overflow-wrap: anywhere; }
 .sheet-table { width: 100%; border-collapse: collapse; }
 .sheet-table :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .sheet-table :is(thead, tfoot) :is(th, td) { font-weight: 600; }
@@ -680,14 +679,44 @@
 .sheet-table td > strong { display: block; font-weight: 600; }
 .sheet-table .sheet-code { display: block; color: var(--muted); }
 .sheet-table :is(.sheet-credits, thead th:last-child) { text-align: right; }
+/* Printing My week, My exams and the advising sheet: only what the page says, on as many pages as it needs. */
 @media print {
   @page { margin: 14mm; }
   :root:root[data-theme], :root { color-scheme: light; }
-  html.in-tab, .in-tab body:has(.sheet-view:not([hidden])) { display: block; width: auto; height: auto; overflow: visible; border: 0; background: none; }
-  #views:has(.sheet-view:not([hidden])), .sheet-view, .sheet-view .body { position: static; display: block; height: auto; overflow: visible; padding: 0; animation: none; }
-  .in-tab .sheet-view > .body { padding: 0; }
-  .sheet-view .header, #sheetSide, .toast, #tabs, .in-tab #side { display: none; }
+  html.in-tab, .in-tab body:has(.is-printable:not([hidden])) { display: block; width: auto; height: auto; overflow: visible; border: 0; background: none; }
+  #views:has(.is-printable:not([hidden])), .is-printable, .in-tab .is-printable > .body { position: static; display: block; height: auto; overflow: visible; padding: 0; animation: none; background: none; }
+  .in-tab .is-printable > .header { min-height: 0; padding: 0 0 8px; }
+  .in-tab .is-printable > .header::after { content: none; }
+  .is-printable :is(.col, .page-parts:not(:empty)) { display: block; }
+  .is-printable :is(.body, .col, .page-parts) > * + * { margin-top: 10px; }
+  .is-printable :is(.btn, .icon-btn, .text-btn, .search-field, input, select), .is-printable > .header .icon-btn, .toast, #tabs, .in-tab #side, .in-tab #weekToday { display: none; }
+
+  .sheet-view .header, #sheetSide { display: none; }
   .sheet, .plain .card.sheet { padding: 0; border: 0; background: none; }
+
+  /* My exams: a closed group stays out, and no exam is cut in two */
+  [data-view="exams"] :is(.col.is-aside, #examSite, #examCheck, #examsMsg, #examsEmpty, .fold:not([open]), .fold summary .icon) { display: none; }
+  [data-view="exams"] :is(.fold, .rows) { overflow: visible; }
+  [data-view="exams"] .rows > * { break-inside: avoid; }
+  [data-view="exams"] :is(.section-toolbar, .exam-intro, summary) { break-after: avoid; break-inside: avoid; }
+
+  /* My week: the whole week side by side, a day as high as the page allows */
+  #weekDatesRow, #weekMissing, #weekEmpty .is-aside { display: none; }
+  .week-grid, .week-grid * { print-color-adjust: exact; }
+  .week-grid { break-inside: avoid; }
+  .in-tab .week-grid { --minute: min(1.2px, 820px / var(--minutes, 600)); }
+  .grid-head { min-height: 36px; }
+  .grid-class { padding: 2px 4px; line-height: 1.2; }
+  .grid-name { font-size: var(--text-12); }
+}
+
+/* A sideways page is lower: the code and the room share a line */
+@media print and (orientation: landscape) {
+  .in-tab .week-grid { --minute: min(1.2px, 520px / var(--minutes, 600)); }
+  .grid-class { flex-flow: row wrap; align-content: flex-start; column-gap: 6px; }
+  .grid-name { flex-basis: 100%; }
+  .grid-time { display: none; }
+  .grid-code, .grid-place { font-size: 11px; }
 }
 
 /* High contrast mode drops background colors, so what they say is drawn with the colors of that mode. */

@@ -1,5 +1,5 @@
 // The rows of classes and exams, the same on Today and in My week, and the rows of academic dates.
-import { eventDates } from "../../shared/academic-calendar.js";
+import { eventRow } from "../../shared/academic-calendar.js";
 import { itemStatus } from "../../shared/course-row.js";
 import { isPlainText, overlapTexts, placeText } from "../../shared/day.js";
 import { examKindName } from "../../shared/exam-records.js";
@@ -30,10 +30,14 @@ export function classRow(item, when = null) {
     h("span", { class: "class-row-room", text: placeText(item) }));
 }
 
-/** One of datesAhead. */
-export const dateRow = event => h("li", { class: "row" },
-  h("span", { class: "row-copy" }, h("strong", { text: event.title }), event.note ? h("span", { text: event.note }) : null),
-  h("span", { class: "date-when", text: eventDates(event) }));
+/** One of datesAhead: its date at the left, then its name with the kind of event below it. */
+export function dateRow(event) {
+  const { day, weekday, title, tag, tone, detail } = eventRow(event);
+  return h("li", { class: "row date-row" },
+    h("span", { class: "date-day" }, h("strong", { text: day }), " ", h("span", { text: weekday })),
+    h("span", { class: "row-copy" }, h("strong", { text: title }),
+      (tag || detail) && h("span", {}, tag && h("span", { class: "tag" + (tone && " is-" + tone), text: tag }), tag && detail && " ", detail)));
+}
 
 /** The texts about a day above its rows. A plain text says only that there is nothing. */
 export const dayLines = (texts, items, isPlain) => [

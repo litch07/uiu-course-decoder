@@ -1,6 +1,7 @@
 // Popup state: everything read from storage, plus the bundled catalog.
 // Writes to the catalog and My courses go through the background worker (send).
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
+import { cleanSheet } from "../shared/advising-sheet.js";
 import { catalogLayers, cleanAliases, cleanLiveExams, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
 import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
@@ -28,6 +29,7 @@ export const state = {
   mine: [],
   plan: cleanPlan(), // My plan, with `draft` as its codes
   draft: [],
+  sheet: cleanSheet(), // typed for the advising sheet
   calendar: null, // the academic calendar of the trimester in My courses, see pickCalendar
   exams: cleanExams(), // saved from UIU's exam site
   record: cleanAcademicRecord(), // results and courses marked as done
@@ -85,6 +87,7 @@ function apply(stored) {
   state.mine = state.records.order;
   state.plan = cleanPlan(stored[KEYS.draftCourses]);
   state.draft = state.plan.order;
+  state.sheet = cleanSheet(stored[KEYS.advisingSheet]);
   state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.major = majorOf(state.programs[state.profile.program], state.profile.major);
   state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term, state.profile.program);
