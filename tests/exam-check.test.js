@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createExamCheck } from "../src/background/exam-check.js";
-import { catalogLayers, mergeLayers } from "../src/shared/catalog.js";
+import { catalogLayers, catalogRevision, mergeLayers } from "../src/shared/catalog.js";
 import { compareRoutines, readCsv, readSheet, ROUTINE_PAGE, routineLinks } from "../src/shared/exam-check.js";
 import { checkText } from "../src/shared/exam-page.js";
 import { testService } from "./helpers.js";
@@ -108,7 +108,7 @@ test("exam check: finds what changed, and nothing when all is the same", () => {
   const shared = catalogOf(business(), cse, eee);
   assert.deepEqual(compareRoutines([business(), cse, eee], layersOf(shared), spring), { term: spring, read: 3, failed: 0, changes: [] });
   const moved = cse.replace("BBB 4002", "").replace("BBB 1003 (Only Final Exam)", "BBB 4002");
-  assert.deepEqual(compareRoutines([business(), moved, eee], layersOf(shared), spring).changes, [{ code: "BBB 4002", now: ["Day 1", "T2"] }],
+  assert.deepEqual(compareRoutines([business(), moved, eee], layersOf(shared), spring).changes, [{ code: "BBB 4002", now: ["Day 1", "T2"], own: false }],
     "BBB 1003 is missing from the routine and keeps its slot");
 });
 
@@ -137,12 +137,32 @@ test("exam check: courses on which two routines disagree, and courses the catalo
   assert.deepEqual(compareRoutines([other, eee], layersOf(shared), spring).changes, []);
 });
 
-test("exam check: an exam the student changed and a course they removed are left alone", () => {
+test("exam check: an exam the student edited is compared too and marked as theirs, a removed course is left out", () => {
   const shared = catalogOf(cse);
   const moved = cse.replace("BBB 2001,,BBB 2002", ",,").replace(",,BBB 1004", "BBB 2001,,BBB 1004 BBB 2002");
   const userCourses = { "BBB 2001": { ...shared["BBB 2001"], examDay: "Day 5", examSlot: "T1" }, "BBB 2002": { ...shared["BBB 2002"], name: "My name for it" } };
-  assert.deepEqual(compareRoutines([moved], layersOf(shared, { userCourses }), spring).changes, [{ code: "BBB 2002", now: ["Day 1", "T3"] }]);
-  assert.deepEqual(compareRoutines([moved], layersOf(shared, { userCourses, softDeletedCourses: ["BBB 2002"] }), spring).changes, []);
+  assert.deepEqual(compareRoutines([moved], layersOf(shared, { userCourses }), spring).changes,
+    [{ code: "BBB 2001", now: ["Day 1", "T3"], own: true }, { code: "BBB 2002", now: ["Day 1", "T3"], own: false }]);
+  assert.deepEqual(compareRoutines([moved], layersOf(shared, { userCourses, softDeletedCourses: ["BBB 2002"] }), spring).changes, [{ code: "BBB 2001", now: ["Day 1", "T3"], own: true }]);
+});
+
+test("exam check: an edited exam that differs is found while UCAM and the catalog agree", () => {
+  const shared = catalogOf(cse);
+  const edited = code => [code, { ...shared[code], examDay: "Day 7", examSlot: "T3" }];
+  const one = compareRoutines([cse], layersOf(shared, { userCourses: Object.fromEntries([edited("BBB 3001")]) }), spring);
+  assert.deepEqual(one.changes, [{ code: "BBB 3001", now: ["Day 3", "T1"], own: true }]);
+  assert.deepEqual(checkText(one, () => true), { title: "1 course you edited differs from UCAM", text: "Your exam slot stays unless you choose UCAM's in the review." });
+  const many = compareRoutines([cse], layersOf(shared, { userCourses: Object.fromEntries(Object.keys(shared).slice(0, 8).map(edited)) }), spring);
+  assert.deepEqual([many.failed, many.changes.length], [0, 8], "many edits do not make a routine look broken");
+  const both = checkText({ term: spring, read: 1, failed: 0, changes: [{ code: "A 1", own: false }, { code: "B 1", own: true }] }, code => code === "A 1");
+  assert.deepEqual(both, { title: "1 course changed", text: "In UCAM's exam routines for Spring 2027. 1 is in your courses or plan. 1 course you edited differs too. Review to choose." });
+});
+
+test("exam check: a course the student added is compared as well", () => {
+  const { "CCC 1002": _, ...shared } = catalogOf(cse);
+  const find = course => compareRoutines([cse], layersOf(shared, { userCourses: { "CCC 1002": course } }), spring).changes;
+  assert.deepEqual(find({ name: "Mine", examDay: "Day 2", examSlot: "T2" }), [{ code: "CCC 1002", now: ["Day 1", "T1"], own: true }]);
+  assert.deepEqual(find({ name: "Mine" }), [{ code: "CCC 1002", now: ["Day 1", "T1"], own: false }], "there is no exam of theirs to keep");
 });
 
 // The slots a student took over, through the real catalog service.
@@ -206,6 +226,44 @@ test("live slots: editing a course does not make the slot the student's, and an 
   assert.deepEqual([exam(state.courses[A]), state.liveExams], [["Day 1", "T1"], null]);
   await send(take);
   assert.deepEqual(exam(state.courses[A]), ["Day 1", "T1"], "UCAM does not replace what they typed");
+});
+
+const chosen = { ...take, changes: [{ code: A, now, own: true }] };
+const typed = { [A]: { ...bundled[A], examDay: "Day 5", examSlot: "T1" } };
+
+test("live slots: an edited exam gives way only when the student chooses it, and comes back with a revert", async () => {
+  const { send, service, state } = testService({ userCourses: typed }, { bundled });
+  await service.rebuild();
+  assert.deepEqual([await send(take), exam(state.courses[A])], [{ ok: true, count: 0 }, ["Day 5", "T1"]]);
+  assert.deepEqual([await send(chosen), exam(state.courses[A])], [{ ok: true, count: 1 }, now]);
+  assert.deepEqual(state.userCourses, typed, "their edit is kept below");
+  await service.rebuild();
+  assert.deepEqual(exam(state.courses[A]), now, "also after a restart");
+  await send({ type: "EDIT_COURSE", code: A, previous: state.courses[A], incoming: { ...state.courses[A], name: "My name for it" } });
+  assert.deepEqual([exam(state.courses[A]), exam(state.userCourses[A])], [now, ["Day 5", "T1"]]);
+  await send({ type: "REVERT_EXAM_SLOTS" });
+  assert.deepEqual(exam(state.courses[A]), ["Day 5", "T1"]);
+});
+
+test("live slots: UCAM's slot can be chosen over an edit when it is the one of the catalog", async () => {
+  const { send, state } = testService({ userCourses: typed }, { bundled });
+  await send({ ...chosen, changes: [{ code: A, now: ["Day 2", "T1"], own: true }] });
+  assert.deepEqual([exam(state.courses[A]), exam(state.userCourses[A])], [["Day 2", "T1"], ["Day 5", "T1"]]);
+  await send({ type: "REVERT_EXAM_SLOTS" });
+  assert.deepEqual(exam(state.courses[A]), ["Day 5", "T1"]);
+});
+
+test("live slots: one chosen over an edit ends with a reset of the edits, and with a newer catalog", async () => {
+  const { remote, send, state, updates } = testService({ userCourses: typed }, { bundled });
+  await send(chosen);
+  const layers = catalogLayers(bundled, state);
+  await send({ type: "RESET_CATALOG", revision: catalogRevision(layers), revertedCodes: [A] });
+  assert.deepEqual([exam(state.courses[A]), state.liveExams], [["Day 2", "T1"], null]);
+  await send({ type: "EDIT_COURSE", code: A, previous: state.courses[A], incoming: typed[A] });
+  await send(chosen);
+  await remote.publish({ ...bundled, [A]: { ...bundled[A], examDay: "Day 7", examSlot: "T2" } });
+  await updates.check();
+  assert.deepEqual([exam(state.courses[A]), state.liveExams], [["Day 5", "T1"], null], "their own edit is on top again");
 });
 
 test("live slots: the popup sees the same courses as the pages", async () => {

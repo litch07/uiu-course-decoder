@@ -1,5 +1,5 @@
 // Course data: the last check and update, the student's own changes, files, and suggestions for everyone.
-import { liveSlotsText, myChanges, timeAgo, trashLine, updateCounts } from "../../shared/catalog-page.js";
+import { liveSlotsNote, liveSlotsText, myChanges, timeAgo, trashLine, updateCounts } from "../../shared/catalog-page.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { resetPlan, resetResult } from "../../shared/review.js";
@@ -20,6 +20,7 @@ function renderUpdate() {
   $("#undoneHint").hidden = !!last || !state.feed.undone[CATALOG_FILE];
   if (last) $("#lastUpdateText").textContent = [`Last update ${timeAgo(last.appliedAt)}`, updateCounts(last)].filter(Boolean).join(": ");
   $("#liveExamsText").textContent = liveSlotsText(state.layers.live);
+  $("#liveExamsNote").textContent = liveSlotsNote(state.layers.live);
   $("#liveExams").hidden = !$("#liveExamsText").textContent;
 }
 
@@ -52,10 +53,11 @@ function render(open) {
 }
 
 async function revertExams() {
+  const own = Object.values(state.layers.live.slots).some(slot => slot.own);
   await send({ type: MESSAGES.revertExamSlots });
   renderUpdate();
   $("#updatesTitle").focus({ preventScroll: true });
-  showToast("Tentative exam slots are from the course catalog again", "success");
+  showToast(own ? "The course catalog's exam slots and your edits are back" : "Tentative exam slots are from the course catalog again", "success");
 }
 
 async function resetChanges() {

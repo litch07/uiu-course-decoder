@@ -99,6 +99,13 @@ export function liveSlotsText({ savedAt, slots }, now = Date.now()) {
   return count ? `Tentative exam slots from UCAM: ${plural(count, "course")}, updated ${timeAgo(savedAt, now)}` : "";
 }
 
+/** What reverting them brings back, below that line. */
+export function liveSlotsNote({ slots }) {
+  const own = Object.values(slots).filter(slot => slot.own).length;
+  return "When a newer course catalog changes one of these slots, the catalog is used." +
+    (own ? ` ${plural(own, "exam slot")} you edited ${own === 1 ? "comes" : "come"} back when you revert.` : "");
+}
+
 /**
  * The courses for an export file: { file, courses }.
  * group: "all", "mine", "added", "edited" or a program. query: text in the code or the name

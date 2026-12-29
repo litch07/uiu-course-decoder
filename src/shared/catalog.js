@@ -487,23 +487,27 @@ export const samePair = (a, b) => a[0] === b[0] && a[1] === b[1];
 export const withExam = (course, [examDay, examSlot]) => ({ ...(typeof course === "string" ? { name: course } : course), examDay, examSlot });
 
 /**
- * The exam slots the student took over from UCAM's exam routines: { term, savedAt, slots: { code: { was, now } } }.
+ * The exam slots the student took over from UCAM's exam routines: { term, savedAt, slots: { code: { was, now, own } } }.
  * was: what the shared catalog said then, now: what UCAM said, both as examPair writes them. Broken entries are left out.
+ * own: the exam the student had set themselves, only when they chose UCAM's over it. It stays in their edit and comes back later.
  */
 export function cleanLiveExams(value) {
   const pair = item => Array.isArray(item) ? examPair({ examDay: item[0], examSlot: item[1] }) : ["", ""];
   const slots = Object.entries(value?.slots ?? {}).filter(([code]) => isCourseCode(code))
-    .map(([code, entry]) => [courseCode(code), { was: pair(entry?.was), now: pair(entry?.now) }])
-    .filter(([, { was, now }]) => now[0] && !samePair(was, now));
+    .map(([code, entry]) => [courseCode(code), { was: pair(entry?.was), now: pair(entry?.now), ...(Array.isArray(entry?.own) && { own: pair(entry.own) }) }])
+    .filter(([, { was, now, own = was }]) => now[0] && !samePair(own, now));
   return {
     term: /^\d{2}[123]$/.test(value?.term) ? value.term : "", savedAt: Number.isFinite(value?.savedAt) ? value.savedAt : 0,
     slots: Object.fromEntries(slots)
   };
 }
 
-/** Without the slots of courses whose exam the shared catalog changed since: the newer catalog wins. */
-export const currentLive = (live, shared) => ({ ...live, slots: Object.fromEntries(Object.entries(live.slots)
-  .filter(([code, { was }]) => Object.hasOwn(shared, code) && samePair(examPair(shared[code]), was))) });
+/** The exam of a course without the slots from UCAM: the student's own, or that of the shared catalog. */
+export const baseExam = ({ shared, user }, code) => examPair(Object.hasOwn(user, code) ? mergeEntry(shared[code], user[code]) : shared[code]);
+
+/** Without the slots of courses whose exam the shared catalog or the student changed since: the newer one wins. */
+export const currentLive = ({ live, shared, user }) => ({ ...live, slots: Object.fromEntries(Object.entries(live.slots)
+  .filter(([code, { was, own = was }]) => samePair(examPair(shared[code]), was) && samePair(baseExam({ shared, user }, code), own))) });
 
 /** The shared catalog in use: the downloaded one, or the one in the package until there is one. */
 export const sharedCatalog = (bundled, remote) => normalizeCatalog(Object.keys(remote || {}).length ? remote : bundled);
@@ -511,20 +515,21 @@ export const sharedCatalog = (bundled, remote) => normalizeCatalog(Object.keys(r
 /** Catalog layers from stored values (current key names), all normalized. */
 export function catalogLayers(bundled, { userCourses, remoteCourses, softDeletedCourses, hardDeletedCourses, liveExams }) {
   const shared = sharedCatalog(bundled, remoteCourses);
+  const user = normalizeCatalog(userCourses);
   return {
     shared,
-    live: currentLive(cleanLiveExams(liveExams), shared),
-    user: normalizeCatalog(userCourses),
+    live: currentLive({ live: cleanLiveExams(liveExams), shared, user }),
+    user,
     trash: uniqueCodes(softDeletedCourses),
     deleted: uniqueCodes(hardDeletedCourses)
   };
 }
 
-/** The catalog the student sees. An exam they changed themselves stays theirs; other courses show the slot from UCAM. */
+/** The catalog the student sees. An exam they changed themselves stays theirs, unless they chose UCAM's slot for that course. */
 export function mergeLayers({ shared, live, user, trash, deleted }) {
   const merged = mergeCatalog(shared, user, trash, deleted);
-  for (const [code, { was, now }] of Object.entries(live?.slots ?? {})) {
-    if (Object.hasOwn(merged, code) && samePair(examPair(merged[code]), was)) merged[code] = withExam(merged[code], now);
+  for (const [code, { was, now, own = was }] of Object.entries(live?.slots ?? {})) {
+    if (Object.hasOwn(merged, code) && samePair(examPair(merged[code]), own)) merged[code] = withExam(merged[code], now);
   }
   return merged;
 }

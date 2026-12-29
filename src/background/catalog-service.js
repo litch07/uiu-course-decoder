@@ -42,13 +42,14 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
 
   /**
    * Makes the student's edits fit the shared catalog: prerequisites that would go in a circle are replaced, see fitEdits, and
-   * edits that match the shared course are dropped. Returns { layers, replaced: [code] }.
+   * edits that match the shared course are dropped, and so are slots from UCAM that no longer fit, see currentLive. Returns { layers, replaced: [code] }.
    */
   function fit(layers) {
     const { user, replaced } = fitEdits(mergeCatalog(layers.shared, {}, [], layers.deleted), layers.user);
     const kept = Object.entries(user).filter(([code, edit]) =>
       !layers.shared[code] || !sameCourse(mergeEntry(layers.shared[code], edit), layers.shared[code]));
-    return { layers: { ...layers, user: Object.fromEntries(kept) }, replaced };
+    const next = { ...layers, user: Object.fromEntries(kept) };
+    return { layers: { ...next, live: currentLive(next) }, replaced };
   }
 
   async function rebuild() {
@@ -69,7 +70,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
   function ownCourse(layers, code, course) {
     const taken = layers.live.slots[code];
     if (!taken) return course;
-    if (samePair(examPair(course), taken.now)) return withExam(course, taken.was);
+    if (samePair(examPair(course), taken.now)) return withExam(course, taken.own ?? taken.was);
     delete layers.live.slots[code];
     return course;
   }
@@ -162,14 +163,18 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     return { ok: true };
   }
 
-  /** Takes over exam slots from UCAM's exam routines. changes: from the check, or a part of them */
+  /**
+   * Takes over exam slots from UCAM's exam routines. changes: from the check, or a part of them.
+   * One for a course whose exam the student edited needs own: true, which says that they chose it.
+   */
   async function saveExamSlots({ term, changes }) {
     const layers = await readLayers();
     const slots = (Array.isArray(changes) ? changes : []).filter(change => isCourseCode(change?.code ?? "") && Array.isArray(change.now))
       .map(({ code, now: [examDay, examSlot] }) => [courseCode(code), examPair({ examDay, examSlot })]).filter(([, [examDay]]) => examDay);
     if (!slots.length || !isTerm(term)) return { ok: false };
     // Compared again, because the catalog can have changed since the check.
-    const wanted = slotChanges(slots, layers);
+    const chosen = new Set(changes.filter(change => change?.own === true).map(({ code }) => courseCode(code)));
+    const wanted = slotChanges(slots, layers).filter(({ code, own }) => !own || chosen.has(code));
     const next = { ...layers, live: takeSlots(layers, wanted, term, now()) };
     await save(next, liveUpdate(next));
     return { ok: true, count: wanted.length };
@@ -369,7 +374,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
   async function applyShared(text, extra) {
     const data = readShared(text);
     const layers = await readLayers();
-    const { layers: next, replaced } = fit({ ...layers, shared: data, live: currentLive(layers.live, data) });
+    const { layers: next, replaced } = fit({ ...layers, shared: data });
     const outdated = Object.entries(layers.live.slots).filter(([code]) => !Object.hasOwn(next.live.slots, code));
     const diff = updateDiff(layers.shared, data);
     const changed = changeCount(diff);
@@ -398,8 +403,8 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     // The slots from UCAM that the update replaced come back too.
     const outdated = cleanLiveExams(backup.live);
     const live = { term: layers.live.term || outdated.term, savedAt: layers.live.savedAt || outdated.savedAt, slots: { ...outdated.slots, ...layers.live.slots } };
-    const next = { ...layers, shared, live: currentLive(live, shared),
-      user: { ...layers.user, ...Object.fromEntries(Object.entries(backup.edits).filter(untouched)) } };
+    const user = { ...layers.user, ...Object.fromEntries(Object.entries(backup.edits).filter(untouched)) };
+    const next = { ...layers, shared, user, live: currentLive({ live, shared, user }) };
     const circle = findCircle(next);
     if (circle) return { ok: false, validationError: "Undo does not fit your own courses. " + cycleText(circle) };
     await save(next, { [KEYS.remoteCourses]: backup.remote, [KEYS.userCourses]: next.user, ...liveUpdate(next), [KEYS.catalogBackup]: null, ...extra });

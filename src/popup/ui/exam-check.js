@@ -18,8 +18,10 @@ let redraw = () => {}; // draws the buttons of the page again
 const button = (text, run, main = false) =>
   h("button", { type: "button", class: "btn btn-small " + (main ? "btn-primary" : "btn-secondary"), disabled: busy, onclick: run }, text);
 
-/** Changes wait for the student. Their button is the main one of the page then. */
+/** Something waits for the student. Its button is the main one of the page then. */
 export const hasChanges = () => !!found?.changes.length;
+/** Not only courses whose exam the student edited: those are chosen one by one in the review. */
+const canUpdate = () => found.changes.some(({ own }) => !own);
 
 function render() {
   $("#examCheckBtn").disabled = busy;
@@ -30,7 +32,7 @@ function render() {
   if (waits) {
     const { title, text } = checkText(found, isMine);
     box.replaceChildren(h("div", { class: "note-copy" }, h("p", {}, h("strong", { text: title }), h("br"), text),
-      h("div", { class: "load-actions" }, button("Update exam slots", () => update().catch(fail), true), button("Review", showChanges))));
+      h("div", { class: "load-actions" }, canUpdate() && button("Update exam slots", () => update().catch(fail), true), button("Review", showChanges, !canUpdate()))));
   } else {
     const text = error || (found ? Object.values(checkText(found, isMine)).join(" ") : liveText(state.layers.live));
     box.replaceChildren(...(text ? [h("p", { class: error ? "" : "hint", text })] : []));
@@ -43,18 +45,21 @@ function fail({ message }) {
   render();
 }
 
-async function update() {
+/** chosen: courses whose exam the student edited and wants to replace. The others of that kind stay in the message. */
+async function update(chosen = []) {
   const { term, changes } = found;
-  const { count } = await send({ type: MESSAGES.saveExamSlots, term, changes });
-  found = null;
+  const isWanted = ({ code, own }) => !own || chosen.includes(code);
+  const { count } = await send({ type: MESSAGES.saveExamSlots, term, changes: changes.filter(isWanted) });
+  const left = changes.filter(change => !isWanted(change));
+  found = left.length ? { ...found, changes: left } : null;
   render();
   showToast(count ? `${plural(count, "exam slot")} updated from UCAM` : "Your exam slots already match UCAM", "success");
 }
 
 async function showChanges() {
-  const toUpdate = found.changes.filter(({ code }) => state.catalog[code]).map(({ code, now }) => {
+  const toUpdate = found.changes.filter(({ code }) => state.catalog[code]).map(({ code, now, own }) => {
     const incoming = withExam(state.catalog[code], now);
-    return { code, incoming, changes: describeChanges(state.catalog[code], incoming) };
+    return { code, own, incoming, changes: describeChanges(state.catalog[code], incoming) };
   });
   await review({ toUpdate }, "exams", update);
 }

@@ -1,7 +1,7 @@
 // Confirmation and review dialogs, built on <dialog> (it traps focus and closes on Escape).
 import { describeChanges, normalizeCourse } from "../../shared/catalog.js";
 import { changeCount, fieldLabel, sourceParts } from "../../shared/review.js";
-import { $, h, setIcon } from "../dom.js";
+import { $, $$, h, setIcon } from "../dom.js";
 import { isMine, state } from "../store.js";
 
 /** Opens a dialog and resolves with its return value ("confirm" or "cancel") when it closes. */
@@ -61,7 +61,6 @@ function renderReview(diff, kind) {
   const list = $("#reviewList");
   summary.replaceChildren();
   list.replaceChildren();
-  const labels = REVIEW_TEXT[kind][2];
   const hidden = new Set([...state.layers.trash, ...state.layers.deleted]);
   const restoring = new Set(toRestore.map(item => item.code));
 
@@ -100,17 +99,21 @@ function renderReview(diff, kind) {
 
   const updateCard = item => {
     const card = courseCard(item);
+    const labels = item.own ? ["Your edit", "On UCAM"] : REVIEW_TEXT[kind][2];
     card.append(h("dl", { class: "review-fields" }, item.changes.map(change => h("div", {},
       h("dt", { text: fieldLabel(change.field) }),
       h("dd", { class: "review-pair" }, value(labels[0], change.oldVal), value(labels[1], change.newVal))))));
+    if (item.own) card.append(h("label", { class: "check" }, h("input", { type: "checkbox", value: item.code, dataset: { own: "" } }), h("span", { text: "Use UCAM's slot" })));
     return impacts(card, item);
   };
-  const mine = kind === "update" || kind === "exams" ? toUpdate.filter(item => isMine(item.code)) : [];
+  const own = toUpdate.filter(item => item.own);
+  const mine = kind === "update" || kind === "exams" ? toUpdate.filter(item => !item.own && isMine(item.code)) : [];
   if (kind === "exams") section("In your courses or plan", "in your courses or plan", mine, updateCard);
   else section("In My courses", "in My courses", mine, updateCard);
+  section("Edited by you", "edited by you", own, updateCard);
   const [title, singular] = { reset: ["Edits to reset", "edit to reset"], exams: ["Other courses", "other course"] }[kind] ?? ["Updates", "update"];
   section(title, singular,
-    toUpdate.filter(item => !mine.includes(item)), updateCard);
+    toUpdate.filter(item => !mine.includes(item) && !own.includes(item)), updateCard);
   section("Additions", "addition", toAdd, item => {
     const card = courseCard(item);
     const facts = describeChanges({ name: normalizeCourse(item.incoming).name }, item.incoming);
@@ -144,7 +147,10 @@ function renderReview(diff, kind) {
   return count;
 }
 
-/** Shows a change review; `apply()` runs on confirm and may throw to show an error in the dialog. onEdit: runs after “Edit the text”, which is there only with it */
+/**
+ * Shows a change review; `apply(chosen)` runs on confirm and may throw to show an error in the dialog. chosen: the codes ticked among the
+ * items with own: true, which stay as they are otherwise.
+ * onEdit: runs after “Edit the text”, which is there only with it */
 export async function review(diff, kind, apply, onEdit = null) {
   const dialog = $("#reviewDialog");
   const [title, description] = REVIEW_TEXT[kind];
@@ -156,7 +162,12 @@ export async function review(diff, kind, apply, onEdit = null) {
   const idle = { import: "Save " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes", exams: "Update exam slots" }[kind];
   label.textContent = idle;
   confirmButton.hidden = !count;
-  confirmButton.disabled = false;
+  const chosen = () => $$("[data-own]:checked", dialog).map(({ value }) => value);
+  // With nothing but the student's own exams, there is only something to do once one is ticked.
+  const onlyOwn = count > 0 && (diff.toUpdate ?? []).filter(item => item.own).length === count;
+  const isReady = () => { confirmButton.disabled = onlyOwn && !chosen().length; };
+  isReady();
+  for (const box of $$("[data-own]", dialog)) box.addEventListener("change", isReady);
   setIcon(confirmButton.querySelector("svg"), kind === "update" ? "restore" : "check");
   const cancel = dialog.querySelector(".modal-actions .btn-secondary");
   cancel.textContent = count && kind !== "update" ? "Cancel" : "Close";
@@ -177,7 +188,7 @@ export async function review(diff, kind, apply, onEdit = null) {
     label.textContent = { import: "Saving…", update: "Undoing…", reset: "Resetting…", exams: "Updating…" }[kind];
     message.hidden = true;
     try {
-      await apply();
+      await apply(chosen());
       busy = false;
       dialog.close("confirm");
     } catch (error) {
@@ -187,7 +198,7 @@ export async function review(diff, kind, apply, onEdit = null) {
     } finally {
       busy = false;
       closers.forEach(button => { button.disabled = false; });
-      confirmButton.disabled = false;
+      isReady();
       confirmButton.removeAttribute("aria-busy");
       label.textContent = idle;
     }

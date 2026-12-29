@@ -1,6 +1,6 @@
 // The check for new tentative exam slots: reads the exam routines that UCAM shows and compares them with what the student sees.
 // Pure functions. What the student takes over is a layer of the catalog, see cleanLiveExams in catalog.js.
-import { courseCode, examPair, mergeEntry, mergeLayers, samePair } from "./catalog.js";
+import { baseExam, courseCode, examPair, mergeLayers, samePair } from "./catalog.js";
 import { parseTerm } from "./term.js";
 
 /** UCAM's public page with the exam routines, each one a published Google Sheet in a frame. */
@@ -112,15 +112,15 @@ export function readSheet(text) {
 }
 
 /**
- * The slots that differ from what the student sees: [{ code, now: [examDay, examSlot] }], by code. slots: [[code, pair]]
- * Left out: courses that are not in the shared catalog, that the student removed, or whose exam they changed themselves.
+ * The slots that differ from what the student sees: [{ code, now: [examDay, examSlot], own }], by code. slots: [[code, pair]]
+ * own: the student set the exam of this course themselves, so UCAM's only replaces it when they choose that.
+ * Left out: courses that are neither in the catalog nor added by the student, and those they removed.
  */
 export function slotChanges(slots, layers) {
-  const { shared, user } = layers;
   const seen = mergeLayers(layers);
-  const isOwn = code => Object.hasOwn(user, code) && !samePair(examPair(mergeEntry(shared[code], user[code])), examPair(shared[code]));
-  return [...slots].filter(([code, now]) => Object.hasOwn(shared, code) && Object.hasOwn(seen, code) && !isOwn(code) && !samePair(examPair(seen[code]), now))
-    .map(([code, now]) => ({ code, now })).sort((a, b) => a.code.localeCompare(b.code));
+  return [...slots].filter(([code, now]) => Object.hasOwn(seen, code) && !samePair(examPair(seen[code]), now))
+    .map(([code, now]) => ({ code, now, own: !samePair(baseExam(layers, code), examPair(layers.shared[code])) }))
+    .sort((a, b) => a.code.localeCompare(b.code));
 }
 
 /**
@@ -135,7 +135,7 @@ export function compareRoutines(texts, layers, since = "") {
   const term = known.map(sheet => sheet.term).sort().at(-1) ?? "";
   const isBroken = ({ slots }) => {
     const compared = [...slots.keys()].filter(code => Object.hasOwn(layers.shared, code)).length;
-    return slotChanges(slots, layers).length > compared * MAX_CHANGED;
+    return slotChanges(slots, layers).filter(({ own }) => !own).length > compared * MAX_CHANGED;
   };
   const newest = known.filter(sheet => sheet.term === term);
   // A new trimester may move every exam.
@@ -153,13 +153,14 @@ export function compareRoutines(texts, layers, since = "") {
   };
 }
 
-/** The live layer after the student took over `changes`, see slotChanges. A slot that is back to the catalog's needs no entry. */
+/** The live layer after the student took over `changes`, see slotChanges. A slot that is back to what it was without UCAM needs no entry. */
 export function takeSlots(layers, changes, term, now = Date.now()) {
   const slots = { ...layers.live.slots };
   for (const change of changes) {
     const was = examPair(layers.shared[change.code]);
-    if (samePair(was, change.now)) delete slots[change.code];
-    else slots[change.code] = { was, now: change.now };
+    const own = baseExam(layers, change.code);
+    if (samePair(own, change.now)) delete slots[change.code];
+    else slots[change.code] = { was, now: change.now, ...(samePair(own, was) ? {} : { own }) };
   }
   return { term, savedAt: now, slots };
 }

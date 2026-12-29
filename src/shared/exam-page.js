@@ -17,15 +17,21 @@ export function usualExamText(course) {
 
 /**
  * What a check of UCAM's exam routines found: { title, text }. result: see compareRoutines; isMine(code): the student has that course
- * "3 courses changed" and "UCAM's exam routines for Spring 2027. 1 is in your courses.", or "No changes found."
+ * "3 courses changed" and "In UCAM's exam routines for Spring 2027. 1 is in your courses or plan.", or "No changes found."
+ * Courses whose exam the student edited are counted apart, because updating leaves them as they are.
  */
 export function checkText({ term, read, failed, changes }, isMine) {
   const missed = failed ? `${plural(failed, "exam routine")} could not be read.` : "";
   if (!read) return { title: "UCAM has no newer exam routine.", text: missed };
-  const mine = changes.filter(({ code }) => isMine(code)).length;
-  const own = !mine ? "None is in your courses or plan." : `${mine} ${mine === 1 ? "is" : "are"} in your courses or plan.`;
-  return changes.length
-    ? { title: `${plural(changes.length, "course")} changed`, text: [`In UCAM's exam routines for ${termName(term)}.`, own, missed].filter(Boolean).join(" ") }
+  const edited = changes.filter(({ own }) => own).length;
+  const others = changes.filter(({ own }) => !own);
+  const mine = others.filter(({ code }) => isMine(code)).length;
+  const differs = `${plural(edited, "course")} you edited ${edited === 1 ? "differs" : "differ"}`;
+  const say = (title, ...parts) => ({ title, text: parts.filter(Boolean).join(" ") });
+  if (edited && !others.length) return say(`${differs} from UCAM`, `Your exam ${edited === 1 ? "slot stays" : "slots stay"} unless you choose UCAM's in the review.`, missed);
+  return others.length
+    ? say(`${plural(others.length, "course")} changed`, `In UCAM's exam routines for ${termName(term)}.`,
+      !mine ? "None is in your courses or plan." : `${mine} ${mine === 1 ? "is" : "are"} in your courses or plan.`, edited && `${differs} too. Review to choose.`, missed)
     : { title: "No changes found.", text: [`Checked ${plural(read, "exam routine")} for ${termName(term)}.`, missed].filter(Boolean).join(" ") };
 }
 
