@@ -26,6 +26,12 @@ function configureInstallLink() {
     if (location.hash === manualHash) manual.open = true;
   }
 
+  // The steps open too when the address does not change.
+  document.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (event.target.closest(`a[href="${manualHash}"]`)) manual.open = true;
+  });
+
   openLinkedGuide();
   window.addEventListener("hashchange", openLinkedGuide);
 
@@ -51,11 +57,7 @@ function configureInstallLink() {
     link.textContent = "Get for Firefox";
   } else if (chromium) {
     link.href = manualHash;
-    link.textContent = "View manual install steps";
-    link.addEventListener("click", event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      manual.open = true;
-    });
+    link.textContent = "Install for Chrome, Brave or Opera";
   }
 }
 
@@ -148,49 +150,10 @@ function configureSectionNavigation() {
   schedule();
 }
 
-function configureModeTabs() {
-  const tabList = document.querySelector(".mode-tabs");
-  if (!tabList) return;
-
-  const tabs = [...tabList.querySelectorAll("[role=tab]")];
-  const description = document.getElementById("mode-description");
-  const defaultDescription = description?.textContent;
-
-  function selectMode(index) {
-    for (const [position, tab] of tabs.entries()) {
-      const selected = position === index;
-      tab.setAttribute("aria-selected", selected);
-      tab.tabIndex = selected ? 0 : -1;
-      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
-    }
-    if (description) description.textContent = tabs[index].dataset.description ?? defaultDescription;
-  }
-
-  for (const [index, tab] of tabs.entries()) {
-    tab.addEventListener("click", () => selectMode(index));
-    tab.addEventListener("keydown", event => {
-      const previews = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      };
-      if (!Object.hasOwn(previews, event.key)) return;
-      event.preventDefault();
-      const next = previews[event.key];
-      selectMode(next);
-      tabs[next].focus();
-    });
-  }
-  selectMode(0);
-  tabList.hidden = false;
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   configureInstallLink();
   configureReportCopy();
   configureSectionNavigation();
-  configureModeTabs();
 
   const themeButton = document.getElementById("theme-toggle");
   // A <source> holds the picture for a phone, in srcset.
@@ -224,15 +187,4 @@ document.addEventListener("DOMContentLoaded", () => {
   systemTheme.addEventListener("change", () => {
     if (!savedTheme()) showTheme(preferredTheme());
   });
-
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio < 0.15) continue;
-        if (!entry.target.contains(document.activeElement)) entry.target.classList.add("reveal");
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.15 });
-    for (const section of document.querySelectorAll("[data-reveal]")) observer.observe(section);
-  }
 });

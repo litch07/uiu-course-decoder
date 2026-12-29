@@ -11,12 +11,12 @@
   --action: #a8492c;
   --action-hover: #87351f;
   --on-action: #fff8f2;
-  --stage: #ede0d5;
-  --stage-highlight: #fcf5ed;
-  --feature: #edebe2;
+  --mark: #f7e3cb;
+  --control: #8e8678;
+  --picture: #faf9f5;
   --image-edge: #d9d3c6;
   --shadow: 0 14px 36px rgb(65 44 28 / 0.13);
-  --title-font: Georgia, "Times New Roman", serif;
+  --title-font: Inter, system-ui, sans-serif;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --gutter: clamp(1rem, 3.25vw, 4rem);
 }
@@ -33,9 +33,9 @@
   --accent-soft: #3d2c25;
   --action: #a8492c;
   --action-hover: #ba5435;
-  --stage: #292421;
-  --stage-highlight: #3a302b;
-  --feature: #242323;
+  --mark: #5a3d22;
+  --control: #77716a;
+  --picture: #191919;
   --image-edge: #46413d;
   --shadow: 0 14px 38px rgb(0 0 0 / 0.3);
 }
@@ -100,7 +100,7 @@ button {
 }
 
 .container {
-  width: min(100rem, 100% - 2 * var(--gutter));
+  width: min(90rem, 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
@@ -238,60 +238,84 @@ nav a:hover {
 }
 
 .hero-section {
-  background: radial-gradient(ellipse at 76% 2%, var(--accent-soft), transparent 62%),
-    linear-gradient(var(--surface), var(--page));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
-  gap: clamp(1.75rem, 3.4vw, 4.5rem);
-  padding-block: clamp(1.5rem, 2.6vw, 3.25rem) clamp(2rem, 3.6vw, 4rem);
+  gap: clamp(2rem, 4vw, 4.5rem);
+  padding-block: clamp(2rem, 4vw, 4rem);
 }
 
 h1,
 h2 {
   font-family: var(--title-font);
-  font-weight: 400;
+  font-weight: 700;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 4.1vw, 4.35rem);
-  line-height: 1.04;
-  letter-spacing: -0.052em;
+  font-size: clamp(2.35rem, 4.1vw, 3.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
-h1 span {
-  display: block;
-  color: var(--accent);
+h2 {
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
-.hero-copy>p:first-of-type {
-  max-width: 33rem;
-  margin-top: 1.55rem;
+h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+/* The code in the title is marked as Highlight marks it on UCAM. */
+h1 mark {
+  padding: 0 0.14em;
+  margin-inline: -0.06em;
+  border-radius: 0.16em;
+  background: var(--mark);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.hero-copy > p {
+  max-width: 34rem;
   color: var(--muted);
-  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+}
+
+.hero-copy > p:first-of-type {
+  margin-top: 1.25rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.85rem;
+  margin-top: 1.75rem;
+}
+
+.hero-copy .hero-browsers {
+  margin-top: 1rem;
+  font-size: 0.92rem;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 3.2rem;
-  padding: 0.65rem 1.2rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.2rem;
   border: 1px solid transparent;
   border-radius: 0.6rem;
   font-size: 0.98rem;
-  font-weight: 670;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
@@ -307,7 +331,7 @@ h1 span {
 }
 
 .button-outline {
-  border-color: var(--line);
+  border-color: var(--control);
   background: var(--surface);
   color: var(--ink);
 }
@@ -317,296 +341,313 @@ h1 span {
   background: var(--accent-soft);
 }
 
-.hero-facts {
-  display: grid;
-  gap: 0.55rem;
-  margin: 1.9rem 0 0;
-  padding: 1.3rem 0 0;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  list-style: none;
-}
-
-.hero-facts li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.hero-facts li::before {
-  content: "✓";
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.hero-stage {
+/* UCAM fills the frame, and the extension lies over it as it does in a browser. */
+.hero-picture {
+  position: relative;
   border: 1px solid var(--image-edge);
-  border-radius: 1.2rem;
-  background: var(--surface);
+  border-radius: 0.9rem;
+  background: #f3f4f6;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
 
-.demo-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.45rem 0.75rem;
-  padding: 0.75rem clamp(0.8rem, 2vw, 1.2rem);
-}
-
-.demo-header h2 {
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: normal;
-}
-
-.demo-header .mode-tabs {
-  margin: 0;
-}
-
-.section {
-  padding-block: clamp(2.4rem, 4.6vw, 4.4rem);
-}
-
-.section-border {
-  border-top: 1px solid var(--line);
-}
-
-h2 {
-  font-size: clamp(2.05rem, 3.35vw, 3.15rem);
-  letter-spacing: -0.042em;
-  line-height: 1.08;
-}
-
-h3 {
-  font-size: 1.14rem;
-  line-height: 1.3;
-}
-
-.section p {
-  color: var(--muted);
-}
-
-.help-layout,
-.install-layout {
-  display: grid;
-  gap: clamp(1.5rem, 3.8vw, 3.5rem);
-}
-
-.install-intro>p,
-.privacy-note>p {
-  max-width: 56ch;
-  margin-top: 1rem;
-}
-
-.mode-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  margin-top: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  background: var(--soft);
-}
-
-.mode-tabs button {
-  min-height: 2.75rem;
-  padding: 0.35rem 0.8rem;
-  border: 0;
-  border-radius: 0.45rem;
-  background: transparent;
-  font-size: 0.94rem;
-  font-weight: 650;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mode-tabs button:hover {
-  color: var(--accent);
-}
-
-.mode-tabs button[aria-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.mode-description {
-  padding: 0.75rem clamp(0.8rem, 2vw, 1.2rem);
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.text-link {
-  display: inline-block;
-  margin-top: 1.15rem;
-  font-weight: 650;
-}
-
-.mode-preview {
-  border-block: 1px solid var(--line);
-  background: #f3f4f6;
-}
-
-/* The page of UCAM fills the frame, and the extension lies over it as it does in a browser. */
-.mode-screens {
-  position: relative;
-}
-
-.mode-screens img:first-child {
+.hero-picture img:first-child {
   width: 100%;
 }
 
-.mode-screens img + img {
+.hero-picture img + img {
   position: absolute;
   top: 0;
-  right: 1.6%;
-  width: 35.5%;
+  right: 2%;
+  width: 38%;
   border: 1px solid var(--image-edge);
   border-top: 0;
   border-radius: 0 0 0.7rem 0.7rem;
   box-shadow: 0 12px 30px rgb(0 0 0 / 0.24);
 }
 
-.features-section {
+.section {
+  padding-block: clamp(3rem, 5.5vw, 5rem);
+}
+
+.section-soft {
   border-block: 1px solid var(--line);
-  background: var(--feature);
+  background: var(--soft);
 }
 
-.section-intro {
+.section p {
+  color: var(--muted);
+}
+
+.section :is(p, dd) strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.section-intro p {
+  max-width: 78ch;
+  margin-top: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-weight: 650;
+}
+
+/* What it helps with: a question, its answer, and what the answer looks like */
+.answers {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 0.75rem clamp(1.5rem, 3.8vw, 3.5rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
 }
 
-.features {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1rem, 1.5vw, 1.5rem);
-  margin-top: clamp(1.4rem, 2.4vw, 2.4rem);
-}
-
-/* A feature: its words, then its picture down to the edge of the card */
-.feature {
+.answer {
   display: flex;
   flex-direction: column;
-  grid-column: span 5;
-  height: clamp(27rem, 38vw, 39rem);
-  border: 1px solid var(--image-edge);
-  border-radius: 1.2rem;
+  grid-column: span 2;
+  padding: 1.5rem 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
   background: var(--surface);
   overflow: hidden;
 }
 
-.feature.is-wide {
-  grid-column: span 7;
+.answer.is-wide {
+  grid-column: span 3;
+  padding-bottom: 1.5rem;
 }
 
-.feature-text {
-  padding: clamp(1.1rem, 1.8vw, 1.75rem);
+.answer h3 {
+  font-size: 1.25rem;
 }
 
-.feature-text h3 {
-  font-size: 1.3rem;
+.answer > p {
+  margin-top: 0.5rem;
 }
 
-.feature-text p {
-  max-width: 62ch;
-  margin-top: 0.4rem;
+.answer .text-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 0.9rem;
 }
 
-.feature-text .text-link {
-  margin-top: 0.7rem;
+.slip {
+  margin: 1.1rem 0 0.3rem;
+  padding: 0;
+  border-block: 1px solid var(--line);
+  list-style: none;
 }
 
-.feature-picture {
-  flex: 1;
-  min-height: 0;
-  padding: clamp(1.1rem, 1.8vw, 1.75rem) clamp(1.1rem, 1.8vw, 1.75rem) 0;
+.slip li {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+}
+
+.slip-rooms li {
+  grid-template-columns: 6.6rem minmax(0, 1fr) auto;
+}
+
+.slip-rooms li > span:nth-child(2) {
+  color: var(--muted);
+}
+
+.slip li + li {
   border-top: 1px solid var(--line);
-  background: linear-gradient(145deg, var(--stage-highlight), var(--stage));
+}
+
+.slip-code {
+  justify-self: start;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--mark);
+  white-space: nowrap;
+}
+
+/* A part of a picture, large enough to read. It ends at the edge of the card. */
+.answer-picture {
+  position: relative;
+  height: 16.5rem;
+  margin: 1.25rem -1.5rem 0;
+  border-top: 1px solid var(--line);
   overflow: hidden;
 }
 
-.feature-picture img {
+.answer-picture img {
+  position: absolute;
+  max-width: none;
+}
+
+:is(.crop-exams, .crop-dates) {
+  background: var(--picture);
+}
+
+:is(.crop-exams, .crop-dates) img {
+  left: 50%;
+  width: min(100%, 24rem);
+}
+
+.crop-exams img {
+  transform: translate(-50%, -18.3%);
+}
+
+.crop-dates img {
+  transform: translate(-50%, -34.2%);
+}
+
+.crop-attendance {
+  background: #fff;
+}
+
+.crop-attendance img {
+  bottom: -1.55rem;
+  left: calc(50% - 28rem);
+  width: 42rem;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 2.25rem;
+}
+
+.mode figcaption p {
+  margin-top: 0.2rem;
+}
+
+/* The same part of each picture, 860 x 672 px from the first day down, so the codes can be compared. */
+.mode-picture {
+  position: relative;
+  aspect-ratio: 860 / 672;
+  margin-top: 1rem;
+  border: 1px solid var(--image-edge);
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow: hidden;
+}
+
+.mode-picture img {
+  position: absolute;
+  top: -33.6%;
+  left: -3.5%;
+  width: 106.75%;
+  max-width: none;
+}
+
+.is-tooltip .mode-picture img {
+  top: -34%;
+  left: 0;
+  width: 134%;
+}
+
+.is-inline .mode-picture img {
+  top: -31.7%;
+}
+
+/* Text beside a picture */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.split.is-flipped {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.split + .split {
+  margin-top: clamp(3rem, 5.5vw, 5rem);
+}
+
+.split-text > p {
+  max-width: 56ch;
+  margin-top: 0.8rem;
+}
+
+.is-flipped .split-picture {
+  order: -1;
+}
+
+.split-picture img {
   width: 100%;
   border: 1px solid var(--image-edge);
-  border-radius: 0.75rem 0.75rem 0 0;
-  box-shadow: var(--shadow);
+  border-radius: 0.75rem;
 }
 
-.feature:not(.is-wide) img {
-  max-width: 24rem;
-  margin-inline: auto;
+.pages {
+  margin-top: 1.1rem;
+  border-top: 1px solid var(--line);
 }
 
-.picture-note {
-  margin-top: 1.25rem;
+.pages > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.15rem 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.pages dt {
+  font-weight: 650;
+}
+
+.pages dd {
+  color: var(--muted);
+}
+
+.pages small {
+  display: block;
+  color: var(--accent);
   font-size: 0.875rem;
 }
 
-.tool-grid {
+.more {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 1.5vw, 1.5rem);
-  margin-top: clamp(1rem, 1.5vw, 1.5rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line);
 }
 
-.tool-card {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1rem, 2.5vw, 1.6rem);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
+.more p {
+  margin-top: 0.4rem;
 }
 
-.tool-card p {
-  margin-block: 0.45rem 0.7rem;
-}
-
-.tool-card .text-link {
-  align-self: flex-start;
-  margin-top: auto;
-}
-
-.install-layout {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: center;
-  row-gap: 1.25rem;
-  padding: clamp(1rem, 3.2vw, 2.35rem);
-  border: 1px solid var(--image-edge);
-  border-radius: 1.3rem;
-  background: var(--accent-soft);
+.mobile-install-note {
+  margin-top: 1.25rem;
 }
 
 .store-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
 }
 
 .store-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 5.2rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
+  gap: 0.75rem;
+  min-height: 5rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--image-edge);
+  border-radius: 0.75rem;
   background: var(--surface);
   text-decoration: none;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .store-link:hover {
   border-color: var(--accent);
-  background: var(--page);
 }
 
 .store-link strong {
@@ -617,15 +658,6 @@ h3 {
 .store-link small {
   display: block;
   color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.store-arrow {
-  font-size: 1.05rem;
-}
-
-.mobile-install-note {
-  margin-bottom: 1rem;
   font-size: 0.9rem;
 }
 
@@ -641,10 +673,9 @@ details summary:hover {
 }
 
 .manual-install {
-  grid-column: 1 / -1;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 0.85rem;
+  margin-top: 1rem;
+  border: 1px solid var(--image-edge);
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
@@ -658,8 +689,8 @@ details summary:hover {
 }
 
 .manual-install summary {
-  padding: 0.95rem clamp(1rem, 3vw, 1.5rem);
-  border-radius: 0.8rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 0.7rem;
 }
 
 .manual-install summary::-webkit-details-marker,
@@ -690,7 +721,7 @@ details summary:hover {
 }
 
 .manual-title {
-  font-size: 1.08rem;
+  font-size: 1.05rem;
 }
 
 .manual-browsers {
@@ -704,7 +735,7 @@ details summary:hover {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: start;
   gap: clamp(1.25rem, 4vw, 2.75rem);
-  padding: clamp(1rem, 3vw, 1.5rem);
+  padding: 1.25rem;
   border-top: 1px solid var(--line);
 }
 
@@ -765,20 +796,35 @@ code {
   border-color: var(--accent);
 }
 
-.privacy-note {
-  align-self: start;
-  padding: clamp(1.3rem, 3vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--soft);
+.privacy {
+  margin-top: clamp(2.25rem, 4vw, 3.25rem);
 }
 
-.privacy-note h2 {
-  font-size: clamp(1.85rem, 3vw, 2.6rem);
+.privacy h2 {
+  font-size: 1.45rem;
+}
+
+.privacy dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: 1rem;
+}
+
+.privacy dt {
+  font-weight: 650;
+}
+
+.privacy dd {
+  margin-top: 0.2rem;
+  color: var(--muted);
 }
 
 .help-layout {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
 }
 
 .help-copy h2 {
@@ -802,68 +848,53 @@ code {
   padding: 0.1rem 0 0.9rem;
 }
 
-.support-panel {
-  margin-top: clamp(1.75rem, 3.8vw, 3rem);
-  padding-top: clamp(1.4rem, 3vw, 2.25rem);
-  border-top: 1px solid var(--line);
-}
-
-.support-intro p {
-  margin-top: 0.55rem;
-}
-
-.support-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-top: 1.2rem;
-}
-
-.support-option {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: clamp(1rem, 2.5vw, 1.6rem);
+.report {
+  padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 0.9rem;
-  background: var(--soft);
-}
-
-.support-email {
   background: var(--surface);
 }
 
-.support-option p {
-  max-width: 60ch;
-  margin-top: 0.35rem;
+.report h2 {
+  font-size: 1.45rem;
+}
+
+.report p {
+  margin-top: 0.4rem;
+}
+
+.report-option {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .support-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.95rem;
-}
-
-.support-actions .button,
-.support-detail {
-  font-size: 0.9rem;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
 }
 
 .support-actions .button {
-  min-height: 2.85rem;
-  padding-inline: 0.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
 }
 
-.support-option .support-feedback {
-  margin: 0;
-  font-size: 0.88rem;
+.support-actions .button,
+.support-detail,
+.report .support-feedback {
+  font-size: 0.92rem;
 }
 
-.support-option .support-feedback:not(:empty) {
-  margin-top: 0.5rem;
+.report .support-feedback:empty {
+  display: none;
+}
+
+.picture-note {
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
 }
 
 .site-footer {
@@ -891,42 +922,51 @@ code {
   font-weight: 700;
 }
 
-@media (max-width: 65rem) {
-  .tool-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 75rem) {
+  .answer-picture {
+    height: 14.25rem;
+  }
+
+  .crop-attendance img {
+    bottom: -1.3rem;
+    left: calc(50% - 24rem);
+    width: 36rem;
   }
 }
 
 @media (max-width: 60rem) {
-  .hero {
+  .hero,
+  .split,
+  .split.is-flipped {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-flipped .split-picture {
+    order: 0;
+  }
+
+  .answer,
+  .answer.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .more {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 50rem) {
-
-  .section-intro,
+  .modes,
+  .store-grid,
+  .privacy dl,
   .help-layout,
-  .install-layout,
   .manual-guide {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .feature.is-wide,
-  .feature {
-    grid-column: 1 / -1;
-    height: auto;
-    max-height: 34rem;
+  .store-link {
+    min-height: 4.25rem;
   }
-
-  h1 {
-    font-size: clamp(2.8rem, 8.3vw, 4.35rem);
-  }
-
-  .tool-grid {
-    grid-template-columns: 1fr;
-  }
-
 }
 
 /* A finger can hit the space around a link too. */
@@ -971,84 +1011,79 @@ code {
     grid-column: 2;
   }
 
-  .hero {
-    padding-top: 1.75rem;
-  }
-
-  .hero-copy>p:first-of-type {
-    margin-top: 1.05rem;
+  .hero-actions {
+    gap: 0.6rem;
+    margin-top: 1.4rem;
   }
 
   .hero-actions .button {
     flex: 1 1 100%;
   }
 
-  .hero-facts {
-    margin-top: 1.4rem;
-    padding-top: 1.1rem;
-  }
-
-  .demo-header {
-    display: grid;
-    justify-content: stretch;
-    gap: 0.6rem;
-  }
-
-  .mode-tabs {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-  }
-
   /* Only the routine, so its text is large enough to read. The cards below show the extension. */
-  .mode-screens img:first-child {
-    height: auto;
-    aspect-ratio: 510 / 520;
-    object-fit: cover;
-    object-position: left top;
+  .hero-picture {
+    aspect-ratio: 920 / 800;
   }
 
-  .mode-screens img + img {
+  .hero-picture img:first-child {
+    width: 174%;
+    max-width: none;
+  }
+
+  .hero-picture img + img {
     display: none;
   }
 
-  .hero h1 {
-    font-size: clamp(2.35rem, 10vw, 3.15rem);
+  .answer {
+    padding-inline: 1.15rem;
   }
 
-  .hero-actions {
-    gap: 0.5rem;
-    margin-top: 1.2rem;
+  .answer-picture {
+    margin-inline: -1.15rem;
   }
 
-  .button {
-    min-height: 3rem;
-    padding-inline: 0.85rem;
+  .slip {
+    font-size: 0.92rem;
   }
 
-  .mode-tabs {
-    max-width: 100%;
+  .slip li {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.6rem;
   }
 
-  .mode-tabs button {
-    padding-inline: 0.6rem;
+  .slip-rooms li {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
   }
 
-  .support-options {
+  /* The buttons and the start of the page */
+  .is-flipped .split-picture {
+    aspect-ratio: 300 / 260;
+    border: 1px solid var(--image-edge);
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  .is-flipped .split-picture img {
+    width: 200%;
+    max-width: none;
+    margin: -2% 0 0 -39%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* The pictures of UCAM go to the edges of the screen, so their text is large enough. */
+  .mode-picture {
+    margin-inline: calc(-1 * var(--gutter));
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .pages > div {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .store-link {
-    padding-inline: 0.65rem;
-  }
-
-  .store-link strong {
-    font-size: 0.96rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .button,
   .store-link {
     transition: none;
@@ -1056,30 +1091,9 @@ code {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-
-  .hero h1,
-  .hero-copy>p,
-  .hero-actions,
-  .hero-stage {
-    animation: rise-in 340ms var(--motion-ease) both;
-  }
-
-  .hero-copy>p:first-of-type {
-    animation-delay: 35ms;
-  }
-
-  .hero-actions,
-  .hero-stage {
-    animation-delay: 65ms;
-  }
-
-  .reveal {
-    animation: reveal-in 170ms ease-out;
-  }
-
-  .mode-preview [role="tabpanel"],
-  .help-copy details[open]>p {
-    animation: fade-in 240ms var(--motion-ease);
+  .help-copy details[open]>p,
+  .manual-install[open]>.manual-guide {
+    animation: fade-in 200ms var(--motion-ease);
   }
 
   .manual-install summary::after,
@@ -1087,39 +1101,8 @@ code {
     transition: transform 200ms var(--motion-ease), color 150ms ease;
   }
 
-  .manual-install[open]>.manual-guide {
-    animation: guide-in 220ms var(--motion-ease);
-  }
-
-  .theme-icon {
-    animation: fade-in 180ms var(--motion-ease);
-  }
-
-  .theme-toggle,
-  .mode-tabs button {
+  .theme-toggle {
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
-  }
-
-  @keyframes rise-in {
-    from {
-      opacity: 0.45;
-      transform: translateY(0.5rem);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes reveal-in {
-    from {
-      opacity: 0.8;
-    }
-
-    to {
-      opacity: 1;
-    }
   }
 
   @keyframes fade-in {
@@ -1131,37 +1114,11 @@ code {
       opacity: 1;
     }
   }
-
-  @keyframes guide-in {
-    from {
-      opacity: 0.6;
-      transform: translateY(-0.35rem);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-
-  .button,
-  .store-link {
-    transition: background-color 150ms ease, border-color 150ms ease, transform 180ms var(--motion-ease);
-  }
-
-  .button:hover,
-  .store-link:hover {
-    transform: translateY(-2px);
-  }
 }
 
 /* High contrast removes background colors, so what is selected gets an outline. */
 @media (forced-colors: active) {
-  :is(.site-header nav, .manual-toc nav) a[aria-current]:not(:focus-visible),
-  .mode-tabs button[aria-selected="true"]:not(:focus-visible) {
+  :is(.site-header nav, .manual-toc nav) a[aria-current]:not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

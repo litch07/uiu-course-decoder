@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Your UIU classes, exams and next courses in one place, and the name behind every course code on UCAM and eLMS.">
+  <meta name="description" content="See which course a code on UCAM or eLMS stands for, and keep your UIU classes, exams and next courses in one place.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="UIU Course Code Decoder">
   <meta property="og:title" content="UIU Course Code Decoder">
-  <meta property="og:description" content="A free browser extension for UIU students: classes, exams, course planning and course names on UCAM.">
+  <meta property="og:description" content="A free browser extension for UIU students. It shows course names on UCAM and keeps your classes, exams and course plan in one place.">
   <meta property="og:url" content="https://litch07.github.io/uiu-course-decoder/">
   <meta property="og:image" content="https://litch07.github.io/uiu-course-decoder/assets/img/site/share.png">
   <meta property="og:image:width" content="1200">
@@ -52,157 +52,174 @@
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="container hero">
         <div class="hero-copy">
-          <h1 id="hero-title">Read your routine. <span>Plan your courses.</span></h1>
-          <p>Your classes, exams and next courses in one place, and the name behind every course code on UCAM and eLMS.</p>
+          <h1 id="hero-title">What was <mark>CSE 2215</mark> again?</h1>
+          <p>This browser extension shows the course names on UCAM and eLMS, and keeps your UIU classes, exams and plan in one place.</p>
           <div class="hero-actions">
-            <a id="install-link" href="#install" class="button button-primary">Install extension</a>
+            <a id="install-link" href="#install" class="button button-primary">Install the extension</a>
             <a href="guide/index.html" class="button button-outline">Open the guide</a>
           </div>
-          <ul class="hero-facts">
-            <li>All 18 UIU programs</li>
-            <li>Free and open source</li>
-            <li>Your data stays in your browser</li>
-          </ul>
+          <p class="hero-browsers">Free, for <a href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk">Microsoft Edge</a>, <a href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">Firefox</a>, and <a href="#manual-install">Chrome, Brave and Opera</a> on a computer.</p>
         </div>
-        <section class="hero-stage" id="display-modes" aria-labelledby="demo-title">
-          <div class="demo-header">
-            <h2 id="demo-title">Display modes</h2>
-            <div class="mode-tabs" role="tablist" aria-label="Display mode" hidden>
-              <button id="mode-highlight" type="button" role="tab" aria-selected="true" aria-controls="example-highlight"
-                data-description="Highlight puts a soft color behind each course code.">Highlight</button>
-              <button id="mode-tooltip" type="button" role="tab" aria-selected="false" aria-controls="example-tooltip" tabindex="-1"
-                data-description="Tooltip puts a thin dotted line below each course code. Point at one to see its card.">Tooltip</button>
-              <button id="mode-inline" type="button" role="tab" aria-selected="false" aria-controls="example-inline" tabindex="-1"
-                data-description="Inline writes the course name and the room into the routine.">Inline</button>
-            </div>
-          </div>
-          <div class="mode-preview">
-              <div class="mode-screens" id="example-highlight" role="tabpanel" aria-labelledby="mode-highlight">
-                <img src="assets/img/site/ucam-highlight.png" width="1600" height="1040" alt="Course codes with a soft color in a class routine on UCAM" fetchpriority="high">
-                <img src="assets/img/extension/light/web-pages.png" data-dark-src="assets/img/extension/dark/web-pages.png"
-                  width="720" height="1000" alt="The extension with UCAM turned on and Highlight chosen">
-              </div>
-              <div class="mode-screens" id="example-tooltip" role="tabpanel" aria-labelledby="mode-tooltip" hidden>
-                <img src="assets/img/site/ucam-tooltip.png" width="1600" height="1040" alt="The card of a course over a class routine on UCAM" loading="lazy">
-                <img src="assets/img/site/popup-tooltip.png" data-dark-src="assets/img/site/popup-tooltip-dark.png"
-                  width="720" height="1000" alt="The extension with UCAM turned on and Tooltip chosen" loading="lazy">
-              </div>
-              <div class="mode-screens" id="example-inline" role="tabpanel" aria-labelledby="mode-inline" hidden>
-                <img src="assets/img/site/ucam-inline.png" width="1600" height="1040" alt="Course names and rooms written into a class routine on UCAM" loading="lazy">
-                <img src="assets/img/site/popup-inline.png" data-dark-src="assets/img/site/popup-inline-dark.png"
-                  width="720" height="1000" alt="The extension with UCAM turned on and Inline chosen" loading="lazy">
-              </div>
-          </div>
-          <p id="mode-description" class="mode-description" aria-live="polite">Highlight puts a soft color behind each course code.</p>
-        </section>
+        <div class="hero-picture">
+          <img src="assets/img/site/ucam-inline.png" width="1600" height="1040" alt="UCAM’s class routine with the course name and the room under each class" fetchpriority="high">
+          <img src="assets/img/extension/light/classes.png" data-dark-src="assets/img/extension/dark/classes.png" width="720" height="1000" alt="The extension with today’s classes and the room of the next one">
+        </div>
       </div>
     </section>
 
-    <section class="section features-section" id="features" aria-labelledby="features-title">
+    <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <div class="section-intro" data-reveal>
-          <h2 id="features-title">Your trimester, from one button on UCAM</h2>
-          <p>Press <strong>Save my classes</strong> above your class routine. The extension takes it from there. <a href="guide/start.html">See how to start</a></p>
+        <div class="section-intro">
+          <h2 id="features-title">What it helps with</h2>
+          <p>Start by pressing <strong>Save my classes</strong> above your class routine on UCAM. <a href="guide/start.html">See how to start</a></p>
         </div>
-        <div class="features">
-          <article class="feature is-wide" data-reveal>
-            <div class="feature-text">
-              <h3>Plan the next trimester</h3>
-              <p>Collect the courses you want. You see exam clashes and missing prerequisites before you register, also on UCAM’s Pre Advising page. The advising sheet puts your plan on one page for your advisor.</p>
-              <a class="text-link" href="guide/plan.html">Read about the plan <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="feature-picture">
-              <picture>
-                <source media="(max-width: 34rem)" srcset="assets/img/site/plan-phone.png" data-dark-src="assets/img/site/plan-phone-dark.png" width="780" height="1000">
-                <img src="assets/img/site/plan.png" data-dark-src="assets/img/site/plan-dark.png" width="1640" height="1120" alt="A plan for the next trimester with an exam clash marked in red" loading="lazy">
-              </picture>
-            </div>
+        <div class="answers">
+          <article class="answer is-wide">
+            <h3>Which course is this?</h3>
+            <p>Course codes get their names on UCAM, eLMS and published Google Sheets. The extension knows the courses of all 18 UIU programs.</p>
+            <ul class="slip">
+              <li><span class="slip-code">CSE 2215</span><span>Data Structure and Algorithms I</span></li>
+              <li><span class="slip-code">CSE 3313</span><span>Computer Architecture</span></li>
+              <li><span class="slip-code">MATH 2205</span><span>Probability and Statistics</span></li>
+            </ul>
+            <a class="text-link" href="guide/web-pages.html">Codes on web pages</a>
           </article>
-          <article class="feature " data-reveal>
-            <div class="feature-text">
-              <h3>Know your next class</h3>
-              <p>See the room and the time, with the holidays and make-up days of UIU’s academic calendar.</p>
-              <a class="text-link" href="guide/week.html">Read about your week <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="feature-picture">
-              <img src="assets/img/extension/light/classes.png" data-dark-src="assets/img/extension/dark/classes.png" width="720" height="1000" alt="The classes of today with the next one marked" loading="lazy">
-            </div>
+          <article class="answer is-wide">
+            <h3>Which room is it in?</h3>
+            <p><strong>Inline</strong> mode writes the room into UCAM’s routine. The rooms come from your registration PDF, which you load once a trimester.</p>
+            <ul class="slip slip-rooms">
+              <li><span class="slip-code">CSE 2215</span><span>Sat, 8:30 AM</span><strong>Room 305</strong></li>
+              <li><span class="slip-code">CSE 3313</span><span>Sat, 11:11 AM</span><strong>Room 602</strong></li>
+              <li><span class="slip-code">MATH 2205</span><span>Sun, 9:51 AM</span><strong>Room 731</strong></li>
+            </ul>
+            <a class="text-link" href="guide/classes.html#pdf">Read your registration PDF</a>
           </article>
-          <article class="feature " data-reveal>
-            <div class="feature-text">
-              <h3>Keep your exams at hand</h3>
-              <p>See the tentative exam days at once, and check UCAM for new exam slots. Save your exam routine when UIU publishes it.</p>
-              <a class="text-link" href="guide/exams.html">Read about exams <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="feature-picture">
-              <img src="assets/img/extension/light/exams.png" data-dark-src="assets/img/extension/dark/exams.png" width="720" height="1000" alt="Saved final exams with their dates, times and rooms" loading="lazy">
-            </div>
+          <article class="answer">
+            <h3>When are my exams?</h3>
+            <p><strong>My exams</strong> keeps the ones you need now on top: <strong>Midterm exam</strong>, <strong>Final exam</strong> or <strong>Tentative exam</strong>. Clashes are marked in red. Press <strong>Check UCAM for changes</strong> to see if a tentative slot has moved.</p>
+            <a class="text-link" href="guide/exams.html">More about exams</a>
+            <div class="answer-picture crop-exams"><img src="assets/img/extension/light/exams.png" data-dark-src="assets/img/extension/dark/exams.png" width="720" height="1000" alt="Final exams with their dates, times and rooms" loading="lazy"></div>
           </article>
-          <article class="feature is-wide" data-reveal>
-            <div class="feature-text">
-              <h3>See your remaining courses</h3>
-              <p>Save your results once. The whole curriculum is then on one page: completed, running and remaining courses.</p>
-              <a class="text-link" href="guide/results.html">Read about results <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="feature-picture">
-              <picture>
-                <source media="(max-width: 34rem)" srcset="assets/img/site/results-phone.png" data-dark-src="assets/img/site/results-phone-dark.png" width="780" height="1000">
-                <img src="assets/img/site/results.png" data-dark-src="assets/img/site/results-dark.png" width="1640" height="1120" alt="The completed credits, and a bar with a part for each trimester of the degree" loading="lazy">
-              </picture>
-            </div>
+          <article class="answer">
+            <h3>How many classes have I missed?</h3>
+            <p>Point at a bar in UCAM’s attendance chart. The card tells you how many classes you attended, missed and have left.</p>
+            <a class="text-link" href="guide/web-pages.html#own">More about UCAM pages</a>
+            <div class="answer-picture crop-attendance"><img src="assets/img/extension/ucam/attendance.png" width="1544" height="1160" alt="The course card on UCAM’s attendance chart, with 10 classes remaining, 1 absent and 13 present" loading="lazy"></div>
+          </article>
+          <article class="answer">
+            <h3>Is there class that day?</h3>
+            <p><strong>Academic calendar</strong> has the holidays, make-up days, deadlines and exam weeks. When the extension is open in a browser tab, it’s in the left menu as <strong>Calendar</strong>.</p>
+            <a class="text-link" href="guide/week.html#dates">More about the dates</a>
+            <div class="answer-picture crop-dates"><img src="assets/img/extension/light/dates.png" data-dark-src="assets/img/extension/dark/dates.png" width="720" height="1000" alt="Academic calendar with a deadline, a holiday and a make-up class" loading="lazy"></div>
           </article>
         </div>
-        <div class="tool-grid">
-          <article class="tool-card" data-reveal>
-            <h3>Take it with you</h3>
-            <p>Add your classes and exams to Google, Apple, Outlook or Samsung calendar. Save your class routine as an image, or <a href="guide/week.html#print">print or download</a> your week and exams.</p>
-            <a class="text-link" href="guide/calendar.html">See the steps <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="tool-card" data-reveal>
-            <h3>Find a course</h3>
-            <p>Search the courses of all programs by code or name. See the prerequisites of a course and which courses require it.</p>
-            <a class="text-link" href="guide/catalog.html">Read about courses <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="tool-card" data-reveal>
-            <h3>Check UCAM attendance</h3>
-            <p>Point at a bar of UCAM’s attendance chart to see how many classes you attended, missed and have left.</p>
-            <a class="text-link" href="guide/web-pages.html#own">Read about UCAM pages <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="tool-card" data-reveal>
-            <h3>Always up to date</h3>
-            <p>New course data and academic calendars arrive by themselves. You can also correct a course yourself.</p>
-            <a class="text-link" href="guide/catalog.html#edit">Edit or add a course <span aria-hidden="true">→</span></a>
-          </article>
-        </div>
-        <p class="picture-note">The student in the pictures is made up. This is an independent project, not a UIU product.</p>
       </div>
     </section>
 
-    <section class="section install-section" id="install" aria-labelledby="install-title">
-      <div class="container install-layout">
-        <div class="install-intro" data-reveal>
-          <h2 id="install-title">Install the extension</h2>
-          <p>Choose your browser. The guide then shows the first steps.</p>
-          <a class="text-link" href="guide/start.html">Get started <span aria-hidden="true">→</span></a>
+    <section class="section section-soft" id="display-modes" aria-labelledby="modes-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="modes-title">Three ways to show the codes</h2>
+          <p>This is the same class routine on UCAM in each <strong>Display mode</strong>. In all three, you can point at a code to open its card. <a href="guide/web-pages.html#styles">More about display modes</a></p>
         </div>
-        <div class="install-options" data-reveal>
-          <p class="mobile-install-note" id="mobile-install-note" hidden>The extension runs in a browser on a computer. Open this page there to install it. <a href="guide/start.html#phone">What works on a phone</a></p>
-          <div class="store-grid">
-            <a id="edge-store" class="store-link" href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk">
-              <span><strong>Microsoft Edge</strong><small>Edge Add-ons</small></span>
-              <span class="store-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a id="firefox-store" class="store-link" href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">
-              <span><strong>Mozilla Firefox</strong><small>Firefox Add-ons</small></span>
-              <span class="store-arrow" aria-hidden="true">↗</span>
-            </a>
+        <div class="modes">
+          <figure class="mode">
+            <figcaption><h3>Highlight</h3><p>Puts a soft color behind each code. The routine stays as it is.</p></figcaption>
+            <div class="mode-picture"><img src="assets/img/extension/ucam/class-routine/highlight.png" width="918" height="920" alt="UCAM’s class routine with a soft color behind each course code" loading="lazy"></div>
+          </figure>
+          <figure class="mode is-tooltip">
+            <figcaption><h3>Tooltip</h3><p>Puts a thin line below each code. Point at one and its card opens.</p></figcaption>
+            <div class="mode-picture"><img src="assets/img/extension/ucam/class-routine/tooltip.png" width="1130" height="920" alt="The open card of CSE 2215 on UCAM: Data Structure and Algorithms I, next class in Room 305, final exam in Room 402 and the prerequisite" loading="lazy"></div>
+          </figure>
+          <figure class="mode is-inline">
+            <figcaption><h3>Inline</h3><p>Writes the course name and the room number under each class.</p></figcaption>
+            <div class="mode-picture"><img src="assets/img/extension/ucam/class-routine/inline.png" width="918" height="884" alt="UCAM’s class routine with the course name and the room number under each class" loading="lazy"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="plan" aria-labelledby="plan-title">
+      <div class="container">
+        <div class="split">
+          <div class="split-text">
+            <h2 id="plan-title">Plan your next trimester</h2>
+            <p>Add the courses you’re thinking of taking. You’ll see exam clashes and missing prerequisites before you register, and on UCAM’s Pre Advising page too.</p>
+            <p>When you meet your advisor, take the <strong>Advising sheet</strong>. It has your whole plan on one page.</p>
+            <a class="text-link" href="guide/plan.html">More about the plan</a>
           </div>
+          <div class="split-picture">
+            <picture>
+              <source media="(max-width: 34rem)" srcset="assets/img/site/plan-phone.png" data-dark-src="assets/img/site/plan-phone-dark.png" width="780" height="1000">
+              <img src="assets/img/site/plan.png" data-dark-src="assets/img/site/plan-dark.png" width="1640" height="1120" alt="A plan for Spring 2027 with an exam clash marked in red" loading="lazy">
+            </picture>
+          </div>
+        </div>
+
+        <div class="split is-flipped" id="exports">
+          <div class="split-text">
+            <h2>Print it or download it</h2>
+            <p>These five pages are made for A4 paper. Each has the buttons <strong>Print</strong>, <strong>Download PNG</strong> and <strong>Download HTML</strong>.</p>
+            <dl class="pages">
+              <div><dt>My week</dt><dd>One week with its holidays and exams<small>Visual grid or Table / list</small></dd></div>
+              <div><dt>Class routine</dt><dd>Your weekly classes, from <strong>Print class routine</strong><small>Visual grid or Table / list</small></dd></div>
+              <div><dt>My exams</dt><dd>Midterm exam, Final exam or Tentative exam</dd></div>
+              <div><dt>Academic calendar</dt><dd>All dates of the trimester</dd></div>
+              <div><dt>Advising sheet</dt><dd>Your planned courses with exam slots and credits</dd></div>
+            </dl>
+            <a class="text-link" href="guide/week.html#print">More about printing</a>
+          </div>
+          <div class="split-picture">
+            <img src="assets/img/extension/light/print-week.png" data-dark-src="assets/img/extension/dark/print-week.png" width="2560" height="1600" alt="My week as a page to print, with the buttons Print, Download PNG and Download HTML above it" loading="lazy">
+          </div>
+        </div>
+
+        <div class="more" aria-label="More tools" role="group">
+          <div>
+            <h3>See which courses are left</h3>
+            <p>Save your results from UCAM once to see your completed, running and remaining courses.</p>
+            <a class="text-link" href="guide/results.html">More about results</a>
+          </div>
+          <div>
+            <h3>Look up any course</h3>
+            <p>Search by code or name. You’ll see its prerequisites and which courses need it. If something is wrong, you can <a href="guide/catalog.html#edit">correct it</a>.</p>
+            <a class="text-link" href="guide/catalog.html">More about courses</a>
+          </div>
+          <div>
+            <h3>Put it on your phone</h3>
+            <p>Add your classes and exams to Google, Apple, Outlook or Samsung calendar, or save your <a href="guide/week.html#image">class routine as an image</a>.</p>
+            <a class="text-link" href="guide/calendar.html">See the steps</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="install-title">Install the extension</h2>
+          <p>Pick your browser, then follow the <a href="guide/start.html">first steps in the guide</a>.</p>
+        </div>
+        <p class="mobile-install-note" id="mobile-install-note" hidden>The extension runs in a browser on a computer. Open this page there to install it. <a href="guide/start.html#phone">What works on a phone</a></p>
+        <div class="store-grid">
+          <a id="edge-store" class="store-link" href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk">
+            <span><strong>Microsoft Edge</strong><small>From Edge Add-ons</small></span>
+            <span class="store-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a id="firefox-store" class="store-link" href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">
+            <span><strong>Mozilla Firefox</strong><small>From Firefox Add-ons</small></span>
+            <span class="store-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="store-link" href="#manual-install">
+            <span><strong>Chrome, Brave, Opera</strong><small>From a ZIP file, in six steps</small></span>
+            <span class="store-arrow" aria-hidden="true">↓</span>
+          </a>
         </div>
         <details class="manual-install" id="manual-install">
           <summary>
             <span>
               <span class="manual-title">Manual installation</span>
-              <span class="manual-browsers">Chrome, Brave, and Opera on desktop</span>
+              <span class="manual-browsers">The six steps for Chrome, Brave and Opera</span>
             </span>
           </summary>
           <div class="manual-guide">
@@ -235,49 +252,49 @@
             </div>
           </div>
         </details>
+        <section class="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Your data stays with you</h2>
+          <dl>
+            <div><dt>Saved in your browser</dt><dd>Your classes, exams, plan, results and settings are never sent anywhere.</dd></div>
+            <div><dt>No tracking</dt><dd>No account, no ads and no analytics. The extension never reads your UCAM password.</dd></div>
+            <div><dt>What it downloads</dt><dd>Public course data, and UIU’s public exam routines for the exam slot check. That check runs when you press <strong>Check UCAM for changes</strong>, and when you open UCAM’s exam routine page while UCAM is on in the extension.</dd></div>
+          </dl>
+          <a class="text-link" href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md">Read the privacy policy</a>
+        </section>
       </div>
     </section>
 
-    <section class="section section-border" id="help" aria-labelledby="help-title">
+    <section class="section" id="help" aria-labelledby="help-title">
       <div class="container help-layout">
-        <div class="help-copy" data-reveal>
+        <div class="help-copy">
           <h2 id="help-title">Common questions</h2>
           <details>
             <summary>Why aren’t course names appearing?</summary>
-            <p>Open the extension on that page and check that the website is on. Give access if your browser asks, then reload the page. If only one code is missing, search it in the <strong>Course catalog</strong>. <a href="guide/web-pages.html#problems">More about web pages</a></p>
+            <p>Open the extension while you’re on that page and check that the website is on. If your browser asks for access, allow it, then reload the page. If only one code is missing, search for it in the <strong>Course catalog</strong>. <a href="guide/web-pages.html#problems">More about web pages</a></p>
           </details>
           <details>
             <summary>Can I use it on my phone?</summary>
-            <p>The extension itself runs in a browser on a computer. It has not been tested in a phone’s browser yet. What you make with it goes on your phone: <a href="guide/calendar.html">your classes and exams in its calendar</a>, and <a href="guide/week.html#image">your class routine as an image</a> for the lock screen.</p>
+            <p>The extension itself runs in a browser on a computer, and it hasn’t been tested in a phone’s browser yet. You can still put these on your phone: <a href="guide/calendar.html">your classes and exams in its calendar</a>, and <a href="guide/week.html#image">your class routine as an image</a> for the lock screen.</p>
           </details>
           <details>
             <summary>Why do the prerequisites differ from my friend’s?</summary>
-            <p>Some courses have different prerequisites in different programs. Choose your program in <strong>Settings</strong>, under <strong>My program</strong>.</p>
+            <p>Some courses have different prerequisites in different programs. If your friend is in another program, theirs may not match yours. Choose your own program in <strong>Settings</strong>, under <strong>My program</strong>.</p>
           </details>
           <details>
             <summary>Where are my exam dates and times?</summary>
-            <p>At first the extension shows the tentative exam day and slot of each course. Open <strong>My exams</strong>, press <strong>Save my exams</strong> and sign in on UIU’s exam site to save your dates, times and rooms. <a href="guide/exams.html">More about exams</a></p>
+            <p>At first you only see the tentative exam day and slot of each course. When UIU has published your exam routine, open <strong>My exams</strong>, press <strong>Save my exams</strong> and sign in on UIU’s exam site to save the dates, times and rooms. <a href="guide/exams.html">More about exams</a></p>
           </details>
           <details>
             <summary>How do I report a missing or incorrect course?</summary>
-            <p><a href="#report">Email the course code and what needs to change</a>, or press <strong>Report an error</strong> on the page of the course to open a GitHub draft. Include an official UIU source if you have one. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">Read the contribution guide.</a></p>
+            <p><a href="#report">Email the course code and what needs to change</a>, or press <strong>Report an error</strong> on the course’s page to open a GitHub draft. If you have an official UIU source, include it. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">Read the contribution guide.</a></p>
           </details>
         </div>
-        <aside class="privacy-note" aria-labelledby="privacy-title" data-reveal>
-          <h2 id="privacy-title">Privacy and storage</h2>
-          <p>Your classes, exams, plan, results and settings stay in your browser and are never sent anywhere. Updates download only public course data. A course report opens as a draft on GitHub, and you send it yourself.</p>
-          <a class="text-link" href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md">Read the privacy policy</a>
-        </aside>
-      </div>
-      <section class="container support-panel" id="report" aria-labelledby="report-title" data-reveal>
-        <div class="support-intro">
+        <section class="report" id="report" aria-labelledby="report-title">
           <h2 id="report-title">Report a problem</h2>
-          <p>Include what happened, the page you were on, and your browser. Remove student IDs and grades from any screenshots.</p>
-        </div>
-        <div class="support-options">
-          <div class="support-option support-email">
-            <h3>Email the maintainer</h3>
-            <p>Send a private report from Gmail or your usual email app.</p>
+          <p>Say what happened, which page you were on and which browser you use. If you add a screenshot, remove student IDs and grades from it first.</p>
+          <div class="report-option">
+            <h3>By email</h3>
+            <p>This one is private. Use Gmail or your usual email app.</p>
             <div class="support-actions">
               <a id="report-compose" class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ssadidahmed01%40gmail.com&amp;su=%5BUIU%20Course%20Code%20Decoder%5D%20Problem%20report&amp;body=What%20happened%3F%0D%0A%0D%0AWhat%20did%20you%20expect%20to%20happen%3F%0D%0A%0D%0AWhat%20were%20you%20doing%20when%20the%20problem%20happened%3F%0D%0A%0D%0AAffected%20page%20or%20course%20code%20(if%20relevant)%3A%0D%0A%0D%0ABrowser%20and%20device%3A%0D%0A%0D%0AExtension%20version%20(if%20known)%3A%0D%0A"
                 target="_blank" rel="noopener noreferrer">Compose in Gmail</a>
@@ -285,16 +302,17 @@
             </div>
             <p id="report-feedback" class="support-feedback" role="status" aria-atomic="true"></p>
           </div>
-          <div class="support-option">
-            <h3>GitHub issues</h3>
-            <p>File a public report with your GitHub account to track replies and fixes.</p>
+          <div class="report-option">
+            <h3>On GitHub</h3>
+            <p>Everyone can read it, and you need a GitHub account. You can follow the replies and fixes there.</p>
             <div class="support-actions">
               <a class="button button-outline" href="https://github.com/litch07/uiu-course-decoder/issues/new?body=What%20happened%3F%0D%0A%0D%0AWhat%20did%20you%20expect%20to%20happen%3F%0D%0A%0D%0AWhat%20were%20you%20doing%20when%20the%20problem%20happened%3F%0D%0A%0D%0AAffected%20page%20or%20course%20code%20(if%20relevant)%3A%0D%0A%0D%0ABrowser%20and%20device%3A%0D%0A%0D%0AExtension%20version%20(if%20known)%3A%0D%0A">Open a GitHub issue</a>
               <a class="support-detail" href="https://github.com/litch07/uiu-course-decoder/issues">Browse existing issues</a>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
+      <p class="container picture-note">The student in the pictures is made up. This is an independent project, not a UIU product.</p>
     </section>
   </main>
 

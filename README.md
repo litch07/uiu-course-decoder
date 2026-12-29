@@ -5,7 +5,7 @@
 <h1 align="center">UIU Course Code Decoder</h1>
 
 <p align="center">
-  Course names, rooms, and exam dates for UIU students, right on the pages where you need them.
+  A browser extension that shows UIU students their course names, rooms, and exam dates on the pages they already use.
 </p>
 
 <p align="center">
@@ -15,13 +15,13 @@
   <a href="https://github.com/litch07/uiu-course-decoder/releases/latest">Chrome, Brave, and Opera (GitHub release)</a>, with <a href="#manual-installation">steps</a>
 </p>
 
-## Built for everyday UIU hassles
+## What it helps with
 
-What was `CSE 2215` again, and which room is it in? UCAM’s class routine shows only the code and the time. The course name is in a syllabus PDF, and the room is in another PDF somewhere in your downloads. This browser extension puts both on the page you already have open.
+What was `CSE 2215` again, and which room is it in? UCAM’s class routine shows only the code and the time. The course name is in a syllabus PDF, and the room is in another PDF somewhere in your downloads. This extension puts both on the page you already have open.
 
-- **Cryptic course codes:** `CSE 2215` is Data Structure and Algorithms I, and `MATH 1151` is Fundamental Calculus. Codes are decoded for you on UCAM, eLMS, tentative exam routines, and published Google Sheets.
-- **Finding rooms and times:** **Inline** mode writes the course name and room number under each class in UCAM’s routine. The rooms come from your registration PDF, which you load once a trimester.
-- **Exam dates and clashes:** **My exams** puts the exams that matter now on top: **Midterm exam**, **Final exam**, or **Tentative exam**. It points out exam clashes. **Check UCAM for changes** compares the tentative slots with UIU’s newest routines, and UCAM’s exam routine page shows a line at the top when a slot differs.
+- **Course codes:** `CSE 2215` is Data Structure and Algorithms I, and `MATH 1151` is Fundamental Calculus. You see the names on UCAM, eLMS, tentative exam routines, and published Google Sheets.
+- **Rooms and times:** **Inline** mode writes the course name and room number under each class in UCAM’s routine. The rooms come from your registration PDF, which you load once a trimester.
+- **Exam dates and clashes:** **My exams** keeps the set you need now on top, which is **Midterm exam**, **Final exam**, or **Tentative exam**, and marks exam clashes. **Check UCAM for changes** compares the tentative slots with UIU’s newest routines, and UCAM’s exam routine page shows a line at the top when a slot differs.
 - **Attendance and trimester dates:** Point at a bar in UCAM’s attendance chart to see how many classes you attended, missed, and have left. **Academic calendar** has the holidays, make-up days, deadlines, and exam weeks.
 
 ## Course codes on web pages
@@ -49,9 +49,9 @@ Choose one of three display modes. In every mode, point at a code or tap it to o
   </tbody>
 </table>
 
-On UCAM’s attendance chart, [the same card](assets/img/extension/ucam/attendance.png) also shows the classes you attended, missed, and have left. On the Pre Advising page, exam clashes and missing prerequisites stand under the course titles.
+On UCAM’s attendance chart, [the same card](assets/img/extension/ucam/attendance.png) also shows the classes you attended, missed, and have left. On the Pre Advising page, you see exam clashes and missing prerequisites under the course titles.
 
-## Everything else in one place
+## What else it does
 
 ### Today, My week, and your class routine
 
@@ -70,12 +70,12 @@ On UCAM’s attendance chart, [the same card](assets/img/extension/ucam/attendan
 **My week**, the class routine (**Print class routine**), **My exams**, **Academic calendar**, and **Advising sheet** each have a page for A4 paper with three buttons: **Print**, **Download PNG**, and **Download HTML**.
 
 - My week and the class routine come as a **Visual grid** or a **Table / list**.
-- **Advising sheet** lists your planned courses with their exam slots and credits, ready for your advisor. **Trimester**, **Name**, and **Student ID** are optional.
+- **Advising sheet** lists your planned courses with their exam slots and credits, so you can show it to your advisor. **Trimester**, **Name**, and **Student ID** are optional.
 
 ### My exams, Plan, and Results
 
 - Save your exam routine with dates, times, and rooms from UIU’s exam site. Before that, **My exams** shows the tentative exam days.
-- Collect courses under **Plan** to see their credits and exam clashes before you register.
+- Add the courses you want to **Plan** to see their credits and exam clashes before you register.
 - Save your results from UCAM once. **Results** then shows your completed credits, your remaining courses, and the electives of your major.
 
 | Plan | Results |

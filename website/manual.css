@@ -5,8 +5,11 @@
 .manual-hero {
   padding-block: calc(clamp(0.75rem, 2.5vw, 2.25rem) - 10px) clamp(1.3rem, 2.75vw, 2.45rem);
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse at 76% 2%, var(--accent-soft), transparent 65%),
-    linear-gradient(var(--surface), var(--page));
+  background: var(--surface);
+}
+
+.manual-hero h1 {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
 }
 
 /* The header, the page and the footer start at the same line. */
