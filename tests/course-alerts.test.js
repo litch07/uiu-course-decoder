@@ -8,23 +8,23 @@ const taken = [algorithms, course("CSE 3521", "Day 5", "T3"), course("CSE 3411",
 const studied = (states, credits = 40) => ({ credits, states: Object.fromEntries(Object.entries(states).map(([code, state]) => [code, { state }])) });
 
 test("alerts: names exam clashes with the other courses taken", () => {
-  assert.deepEqual(courseAlerts(algorithms, taken, null), [{ kind: "clash", text: "Same exam slot as CSE 3521", codes: ["CSE 3521"] }], "not the exam in another slot");
+  assert.deepEqual(courseAlerts(algorithms, taken, null), [{ kind: "clash", text: "Exam clash with CSE 3521", codes: ["CSE 3521"] }], "not the exam in another slot");
   assert.deepEqual(courseAlerts(course("CSE 2218", "In-Class"), taken, null), [], "in-class exams never clash");
   assert.deepEqual(courseAlerts(course("CSE 9999"), [course("CSE 9998")], null), [], "unknown exam days say nothing");
   assert.deepEqual(courseAlerts(course("CSE 1", "Day 5"), [course("CSE 2", "Day 5")], null), [], "an unknown slot is no clash");
-  assert.deepEqual(courseAlerts(course("CSE 1", "Day 5", "T3"), [...taken, taken[0]], null)[0].text, "Same exam slot as CSE 2217 and CSE 3521", "each course once");
+  assert.deepEqual(courseAlerts(course("CSE 1", "Day 5", "T3"), [...taken, taken[0]], null)[0].text, "Exam clash with CSE 2217 and CSE 3521", "each course once");
 });
 
 test("alerts: names prerequisites only when results are loaded", () => {
   const alerts = states => courseAlerts(algorithms, [], studied(states));
   assert.deepEqual(courseAlerts(algorithms, [], null), []);
-  assert.deepEqual(alerts({}), [{ kind: "missing", text: "Needs CSE 2215" }]);
-  assert.deepEqual(alerts({ "CSE 2215": "running" }), [{ kind: "after", text: "After you pass CSE 2215" }]);
+  assert.deepEqual(alerts({}), [{ kind: "missing", text: "Missing prerequisite: CSE 2215" }]);
+  assert.deepEqual(alerts({ "CSE 2215": "running" }), [{ kind: "after", text: "Prerequisite running: CSE 2215" }]);
   assert.deepEqual(alerts({ "CSE 2215": "done" }), []);
   assert.deepEqual(alerts({ "CSE 2215": "done", "CSE 2217": "failed" }), [{ kind: "info", text: "Taken before, not passed" }]);
   assert.deepEqual(alerts({ "CSE 2215": "done", "CSE 2217": "withdrawn" }), [{ kind: "info", text: "Taken before, not passed" }]);
-  assert.deepEqual(alerts({ "CSE 2217": "done" }), [{ kind: "info", text: "Done before" }]);
-  assert.deepEqual(courseAlerts(course("CSE 4000A", "", "", [], "Minimum 85 credits"), [], studied({})), [{ kind: "missing", text: "Needs 85 completed credits" }]);
+  assert.deepEqual(alerts({ "CSE 2217": "done" }), [{ kind: "info", text: "Already completed" }]);
+  assert.deepEqual(courseAlerts(course("CSE 4000A", "", "", [], "Minimum 85 credits"), [], studied({})), [{ kind: "missing", text: "Requires 85 completed credits" }]);
   assert.deepEqual(courseAlerts(algorithms, taken, studied({})).map(({ kind }) => kind), ["clash", "missing"]);
 });
 
@@ -46,5 +46,5 @@ test("alerts: the strip counts a clash once and names what was compared", () => 
 test("an alert names a course first and its code after it", () => {
   const names = { "CSE 3521": "Database Management Systems", "CSE 2215": "Data Structure and Algorithms I" };
   const lines = courseAlerts(algorithms, taken, studied({}), false, code => names[code] ?? "").map(({ text }) => text);
-  assert.deepEqual(lines, ["Same exam slot as Database Management Systems (CSE 3521)", "Needs Data Structure and Algorithms I (CSE 2215)"]);
+  assert.deepEqual(lines, ["Exam clash with Database Management Systems (CSE 3521)", "Missing prerequisite: Data Structure and Algorithms I (CSE 2215)"]);
 });

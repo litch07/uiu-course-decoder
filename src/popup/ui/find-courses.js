@@ -1,4 +1,4 @@
-// Search in all courses, on Home and in All courses.
+// Search in all courses, on Home and in the course catalog.
 import { courseCode, isCourseCode, searchCatalog, searchRank } from "../../shared/catalog.js";
 import { usualExamText } from "../../shared/exam-page.js";
 import { $, announce, h, icon, plural } from "../dom.js";
@@ -34,7 +34,7 @@ export function courseFinder(name, { open = code => go("course", { code }), onFo
     const text = courses.length ? plural(courses.length, "course") : `No course has “${query}” in its code or name.`;
     found.replaceChildren(...(courses.length
       ? [h("p", { class: "group-label", text }), h("div", { class: "card rows" }, courses.map(([code, course]) => foundRow(code, course, query, open)))]
-      : [h("div", { class: "card empty-state" }, h("p", { text }), h("button", { type: "button", class: "btn btn-primary", text: "Add a missing course", onclick: () => addMissing(query) }))]));
+      : [h("div", { class: "card empty-state" }, h("p", { text }), h("button", { type: "button", class: "btn btn-primary", text: "Add missing course", onclick: () => addMissing(query) }))]));
     onFound();
     clearTimeout(timer);
     timer = setTimeout(() => announce(text), 400);

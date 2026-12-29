@@ -5,12 +5,12 @@ The guide of UIU Course Code Decoder is on the [project website](https://litch07
 | Page | What it is about |
 | --- | --- |
 | [Get started](https://litch07.github.io/uiu-course-decoder/guide/start.html) | Set up the extension and see what is where |
-| [Save your classes](https://litch07.github.io/uiu-course-decoder/guide/classes.html) | From UCAM, the registration PDF, a copy, or by hand |
-| [Your week and dates](https://litch07.github.io/uiu-course-decoder/guide/week.html) | Classes, holidays, make-up days, and a picture of your week |
+| [Save your classes](https://litch07.github.io/uiu-course-decoder/guide/classes.html) | From UCAM, the registration PDF, pasted text, or manually |
+| [Your week and dates](https://litch07.github.io/uiu-course-decoder/guide/week.html) | Classes, holidays, make-up days, and your routine as an image |
 | [Add to your calendar](https://litch07.github.io/uiu-course-decoder/guide/calendar.html) | The steps for Google, Apple, Outlook, and Samsung |
-| [Exams](https://litch07.github.io/uiu-course-decoder/guide/exams.html) | Usual exam days, and your real dates and rooms |
+| [Exams](https://litch07.github.io/uiu-course-decoder/guide/exams.html) | Tentative exam days, and your exam routine with dates and rooms |
 | [Plan your next trimester](https://litch07.github.io/uiu-course-decoder/guide/plan.html) | Credits, exam clashes, electives, and a sheet for your advisor |
-| [Results and progress](https://litch07.github.io/uiu-course-decoder/guide/results.html) | What you have done, and what is left in your program |
+| [Results](https://litch07.github.io/uiu-course-decoder/guide/results.html) | Your completed and remaining courses |
 | [Course codes on web pages](https://litch07.github.io/uiu-course-decoder/guide/web-pages.html) | Three styles, the course card, and the course alerts |
 | [Catalog](https://litch07.github.io/uiu-course-decoder/guide/catalog.html) | Search, edit, add, and share courses |
 | [Settings, backup and help](https://litch07.github.io/uiu-course-decoder/guide/settings.html) | The reminder, updates, backups, and your data |

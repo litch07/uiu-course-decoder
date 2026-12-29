@@ -26,7 +26,7 @@ const review = (routine, { removeMissing = false, before = saved, kept = exams }
 
 test("the first classes are one open list without a choice", () => {
   const first = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590, "305"))] }, { before: cleanRecords(null), kept: none });
-  assert.deepEqual([titles(first), first.choice, first.summary, first.notes], [[["Your classes", "CSE 1111"]], null, "1 course found", []]);
+  assert.deepEqual([titles(first), first.choice, first.summary, first.notes], [[["My classes", "CSE 1111"]], null, "1 course found", []]);
   assert.deepEqual(first.groups[0].rows[0].lines, ["Sat, 8:30 AM to 9:50 AM, Room 305"]);
 });
 
@@ -35,8 +35,8 @@ test("the classes review says what changes, and nothing leaves without the tick"
   const result = review(routine);
   assert.deepEqual(titles(result), [["New", "CSE 2213,XYZ 9999"], ["Changed", "CSE 1111"], ["Not in this routine", "CSE 1112"]]);
   assert.equal(result.groups[1].rows[0].lines.at(-1), "Before: Section A; Sat, 8:30 AM to 9:50 AM, Room 305");
-  for (const part of [/No class time was found for XYZ 9999/, /CSE 1111 and CSE 2213 overlap on Sun\./, /old room is not kept: 305/, /XYZ 9999 is not in the course catalog/]) assert.match(texts(result), part);
-  assert.deepEqual([result.choice, result.groups[2].rows[0].state], [{ text: "Remove what is not in this routine: CSE 1112", on: false }, "Stays"]);
+  for (const part of [/No class time was found for XYZ 9999/, /Class clash: CSE 1111 and CSE 2213 on Sun\./, /old room is not kept: 305/, /XYZ 9999 is not in the course catalog/]) assert.match(texts(result), part);
+  assert.deepEqual([result.choice, result.groups[2].rows[0].state], [{ text: "Remove what is not in this routine: CSE 1112", on: false }, "Kept"]);
   const removing = review(routine, { removeMissing: true }).groups[2].rows[0];
   assert.equal(removing.state, "Removed");
   assert.match(removing.lines[0], /saved exam is removed too/);
@@ -68,7 +68,7 @@ test("the results review warns before results are lost", () => {
   const states = (...attempts) => courseStates(cleanAcademicRecord({ attempts: attempts.map(([term, code, grade]) => ({ term, code, title: "", credits: 3, grade, status: "" })) }), catalog);
   const before = states(["251", "CSE 1111", "F"], ["251", "CSE 1112", "A"]);
   const first = resultsReview({ states: before, saved: {}, catalog });
-  assert.deepEqual(titles(first), [["Failed", "CSE 1111"], ["Done", "CSE 1112"]]);
+  assert.deepEqual(titles(first), [["Failed", "CSE 1111"], ["Completed", "CSE 1112"]]);
   const next = resultsReview({ states: states(["251", "CSE 1111", "F"], ["252", "CSE 1111", "B"]), saved: before, catalog, profile: { text: "Set", on: true } });
   assert.deepEqual(titles(next), [["New or changed", "CSE 1111"], ["Not in these results", "CSE 1112"]]);
   assert.match(texts(next), /CSE 1112 is not in these results\. Saving removes it/);

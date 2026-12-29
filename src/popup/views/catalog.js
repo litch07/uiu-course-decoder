@@ -1,4 +1,4 @@
-// All courses: every course from A to Z, with a subject or a program as a filter. It starts the same for every student.
+// Course catalog: every course from A to Z, with a subject or a program as a filter. It starts the same for every student.
 // It always opens in a browser tab. A wide one shows the chosen course beside the list, see BESIDE in router.js.
 import { courseCode, normalizeCourse } from "../../shared/catalog.js";
 import { catalogText, listTitle, myChanges, programGroups, programNotes, subjectGroups } from "../../shared/catalog-page.js";

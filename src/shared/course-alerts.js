@@ -1,5 +1,5 @@
 // Course alerts: what to point out about a course while a student picks or requests courses on UCAM. Pure functions.
-import { openRequirements } from "./eligibility.js";
+import { openRequirements, runningText, shortText } from "./eligibility.js";
 import { joined, plural } from "./words.js";
 
 const TAKEN_BEFORE = ["failed", "withdrawn", "dropped"];
@@ -19,16 +19,16 @@ export function courseAlerts(course, taken, studied, tagged = false, nameOf = ()
   const { examDay, examSlot } = course;
   if (examDay && examSlot && examDay !== "In-Class") {
     const codes = [...new Set(taken.filter(other => other.key !== course.key && other.examDay === examDay && other.examSlot === examSlot).map(({ key }) => key))];
-    if (codes.length) alerts.push({ kind: "clash", text: "Same exam slot as " + joined(codes.map(named)), codes });
+    if (codes.length) alerts.push({ kind: "clash", text: "Exam clash with " + joined(codes.map(named)), codes });
   }
   if (!studied) return alerts;
   const state = studied.states[course.key]?.state;
-  if (state === "done") return [...alerts, { kind: "info", text: "Done before" }];
+  if (state === "done") return [...alerts, { kind: "info", text: "Already completed" }];
   if (state === "running") return tagged ? alerts : [...alerts, { kind: "info", text: "Running" }];
   const { needs, running, minimum } = openRequirements(course, studied.states, studied.credits);
   if (needs.length || minimum) {
-    alerts.push({ kind: "missing", text: "Needs " + joined([...needs.map(named), ...(minimum ? [`${minimum} completed credits`] : [])]) });
-  } else if (running.length) alerts.push({ kind: "after", text: "After you pass " + joined(running.map(named)) });
+    alerts.push({ kind: "missing", text: shortText({ needs: needs.map(named), minimum }) });
+  } else if (running.length) alerts.push({ kind: "after", text: runningText(running.map(named)) });
   if (TAKEN_BEFORE.includes(state)) alerts.push({ kind: "info", text: "Taken before, not passed" });
   return alerts;
 }
@@ -48,6 +48,6 @@ export function alertSummary(alerts, { comparesExams, hasResults }) {
 
 /** What the alerts are based on. request: the page is Course Open Request, which has no list of taken courses */
 export const alertInfo = request => [
-  `Exams are compared with ${request ? "the courses in My plan" : "your Taken Courses"}, by UIU's usual exam days.`,
+  `Exams are compared with ${request ? "the courses in My plan" : "your Taken Courses"}, by UIU's tentative exam days.`,
   "Prerequisites are compared with the results you saved.",
   "UCAM and your advisor decide what you can take."].join(" ");

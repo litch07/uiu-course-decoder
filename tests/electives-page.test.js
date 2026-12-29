@@ -54,7 +54,7 @@ test("the top says how many electives are done, and how many can be taken", () =
     [["0 of 2", "Major"], ["1 of 1", "General"], ["3 courses", "with no prerequisite missing"]]);
   assert.deepEqual(electiveFigures(choosing, choices, facts, { known: true, offeredIn: "271" }).at(-1), { value: "2 courses", text: "offered in Spring 2027, no prerequisite missing" });
   assert.deepEqual(electiveFigures(choosing, choices, facts, { known: false, offeredIn: "271" }).map(({ value, text }) => [value, text]),
-    [["3 courses", "to take from these lists"], ["5 courses", "to choose from"], ["4 courses", "offered in Spring 2027"]]);
+    [["3 electives", "required"], ["5 electives", "available"], ["4 courses", "offered in Spring 2027"]]);
   assert.deepEqual(electiveFigures({ categories: [] }, [], facts, { known: false }), []);
 });
 

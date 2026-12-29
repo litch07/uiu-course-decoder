@@ -1,4 +1,4 @@
-// Results and progress: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
+// Results: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { cardProgress, cardShares, creditCard, currentCard, degreeCards, resultFigures } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
@@ -112,8 +112,8 @@ function render() {
   if (!program) ticking = false;
   const batch = record.batch || profile.batch;
   const choosing = !program && !filled;
-  $("#resultsTitle").textContent = choosing ? "Which program are you in?" : "Results and progress";
-  $("#resultsSubtitle").textContent = choosing ? "You then see its trimesters here, its electives, and what is offered next. UCAM can fill this in for you." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
+  $("#resultsTitle").textContent = choosing ? "Choose your program" : "Results";
+  $("#resultsSubtitle").textContent = choosing ? "Shows your curriculum, electives and offered courses. Saving your results sets it from UCAM." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
     record.attempts.length && record.loadedAt ? "Saved on " + shortDate(dateStamp(new Date(record.loadedAt))) : ""].filter(Boolean).join(". ");
   drawProgramCards($("#resultsProgram"), "h2");
   $("#resultsStart").hidden = filled || !program || ticking || phone;
@@ -125,7 +125,7 @@ function render() {
   for (const button of $$("[data-tick-courses]")) {
     button.hidden = !program;
     button.setAttribute("aria-pressed", String(ticking));
-    button.textContent = ticking ? "Done ticking" : "Tick courses";
+    button.textContent = ticking ? "Finish marking" : "Mark completed courses";
   }
   // On a phone, ticking is a rare action once there are results. While ticking, its button is in sight.
   $("#tickPhone").hidden ||= filled && !ticking;
@@ -142,7 +142,7 @@ function render() {
 }
 
 async function deleteResults() {
-  if (!(await confirm({ title: "Delete my results?", desc: "This deletes your results and the courses you ticked from this device. UCAM is not changed.",
+  if (!(await confirm({ title: "Delete my results?", desc: "This deletes your results and the courses you marked as completed from this device. UCAM is not changed.",
     confirmLabel: "Delete my results", tone: "danger" }))) return;
   await save({ [KEYS.academicRecord]: null });
   showToast("Your results are deleted from this device.", "success");

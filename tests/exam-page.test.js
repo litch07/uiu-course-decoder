@@ -17,7 +17,7 @@ const page = (saved, codes = Object.keys(catalog), more = {}) => examPage({ save
 test("saved exams are grouped by day, and each day says how far away it is", () => {
   const { ahead, subtitle, days, past } = page(finals(exam("BIO 3105", "2027-01-27"), exam("CSE 2215", "2027-01-25"), exam("CSE 3411", "2027-01-27", { start: 700, end: 820, room: "" })));
   assert.equal(ahead, true);
-  assert.equal(subtitle, "Finals, Fall 2026");
+  assert.equal(subtitle, "Final exams, Fall 2026");
   assert.deepEqual(days.map(({ title, when, tag }) => [title, when, tag]), [["Mon, 25 Jan", "in 34 days", ""], ["Wed, 27 Jan", "in 36 days", "2 exams on this day"]]);
   const [first] = days[0].items;
   assert.deepEqual([first.code, first.section, first.name, first.place, first.known, first.stray], ["CSE 2215", "Section B", "Data Structures", "Room 402", true, false]);
@@ -27,7 +27,7 @@ test("saved exams are grouped by day, and each day says how far away it is", () 
 
 test("saved exams at the same time are pointed out, and ones after each other are not", () => {
   const { days } = page(finals(exam("CSE 2215", "2027-01-25"), exam("BIO 3105", "2027-01-25", { start: 600, end: 720 }), exam("CSE 3411", "2027-01-25", { start: 720, end: 840 }), exam("CSE 2217", "2027-01-26")));
-  assert.deepEqual(days.map(({ clashes }) => clashes), [["CSE 2215 and BIO 3105 are at the same time"], []]);
+  assert.deepEqual(days.map(({ clashes }) => clashes), [["Exam clash: CSE 2215 and BIO 3105"], []]);
 });
 
 test("a room that depends on the student ID shows its lines", () => {
@@ -53,7 +53,7 @@ test("courses without a saved exam keep their usual day, called usual", () => {
 
 test("the same usual slot is a warning, but never for a saved exam", () => {
   const texts = (saved, codes) => page(saved, codes).usual.warnings;
-  assert.deepEqual(texts(finals(), ["CSE 3411", "CSE 2217"]), [{ kind: "danger", text: "Same usual exam slot: CSE 3411 and CSE 2217" }]);
+  assert.deepEqual(texts(finals(), ["CSE 3411", "CSE 2217"]), [{ kind: "danger", text: "Exam clash: CSE 3411 and CSE 2217" }]);
   assert.deepEqual(texts(finals(), ["CSE 3411", "MATH 2205"]), [{ kind: "warning", text: "2 exams on Day 5: CSE 3411 and MATH 2205" }]);
   assert.deepEqual(texts(finals(exam("CSE 2217", "2027-01-25")), ["CSE 3411", "CSE 2217"]), []);
 });
@@ -61,21 +61,21 @@ test("the same usual slot is a warning, but never for a saved exam", () => {
 test("saved exams that are over are closed, and the usual days are for the next ones", () => {
   const { ahead, subtitle, days, usual, past } = page(midterms(exam("CSE 2215", "2026-12-07"), exam("BIO 3105", "2026-12-09")), ["CSE 2215", "BIO 3105"]);
   assert.deepEqual([ahead, subtitle, days.length], [false, "Fall 2026", 0]);
-  assert.equal(usual.title, "Usual days for the finals");
+  assert.equal(usual.title, "Tentative final exam days");
   assert.equal(usual.rows.length, 2);
-  assert.deepEqual([past.title, past.count, past.items[0].when], ["Mid-term exams, over", "2 exams", "Mon, 7 Dec, 9:00 AM"]);
-  assert.equal(page(midterms(exam("CSE 2215", "2026-12-07")), ["CSE 2215"], { term: "271" }).usual.title, "Usual exam days", "a new trimester starts with its mid-terms");
+  assert.deepEqual([past.title, past.count, past.items[0].when], ["Past mid-term exams", "2 exams", "Mon, 7 Dec, 9:00 AM"]);
+  assert.equal(page(midterms(exam("CSE 2215", "2026-12-07")), ["CSE 2215"], { term: "271" }).usual.title, "Tentative exam days", "a new trimester starts with its mid-terms");
   assert.equal(page(finals(exam("CSE 2215", "2026-12-07")), []).usual.title, "Your next exams");
 });
 
 test("in the middle of the exams, the days that are over go below", () => {
   const { days, past } = page(finals(exam("CSE 2215", "2026-12-20"), exam("BIO 3105", "2026-12-22", { start: 480, end: 540 }), exam("CSE 3411", "2026-12-24")));
   assert.deepEqual(days.map(({ when, title }) => [when, title]), [["Today", "Tue, 22 Dec"], ["in 2 days", "Thu, 24 Dec"]]);
-  assert.deepEqual([past.title, past.count], ["Exams that are over", "1 exam"]);
+  assert.deepEqual([past.title, past.count], ["Past exams", "1 exam"]);
 });
 
 test("nothing saved shows the usual days, and no courses either shows the empty page", () => {
-  assert.equal(page(finals(), ["CSE 2215"]).usual.title, "Usual exam days");
+  assert.equal(page(finals(), ["CSE 2215"]).usual.title, "Tentative exam days");
   assert.deepEqual([page(finals(), []).usual, page(finals(), []).past], [null, null]);
   assert.equal(usualExamText({ examDay: "Day 2" }), "Day 2");
 });

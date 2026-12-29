@@ -31,11 +31,11 @@ test("the course page says what a course is to the student and what can be done 
   const running = { state: "running", attempts: [{ term: "263", grade: "", status: "running" }] };
   assert.deepEqual(standing({}), { lines: [], add: "main", mark: true });
   assert.deepEqual(standing({ planned: true, planTerm: "271" }), { lines: [{ kind: "plan", text: "In my plan for Spring 2027" }], add: "", mark: false });
-  assert.deepEqual(standing({ own: passed }), { lines: [{ kind: "result", text: "You have passed this course." }], add: "second", mark: false });
+  assert.deepEqual(standing({ own: passed }), { lines: [{ kind: "result", text: "You have completed this course." }], add: "second", mark: false });
   assert.deepEqual(standing({ mine: true, own: running }).lines, [], "the class says it already");
   assert.equal(standing({ own: running }).lines[0].text, "Running in Fall 2026");
   assert.equal(standing({ own: { state: "failed", attempts: [{ term: "262", grade: "F", status: "" }] } }).lines[0].text, "Failed in Summer 2026");
-  assert.deepEqual(standing({ own: { state: "done", marked: true, attempts: [] } }).lines, [{ kind: "marked", text: "Marked as done by you" }]);
+  assert.deepEqual(standing({ own: { state: "done", marked: true, attempts: [] } }).lines, [{ kind: "marked", text: "Marked as completed by you" }]);
   assert.deepEqual(resultRows(passed), [{ term: "Summer 2025", result: "A" }]);
   assert.deepEqual([resultRows(running)[0].result, resultRows()], ["Running", []]);
 });
@@ -46,9 +46,9 @@ test("the saved exam is shown until its day is over, then the usual day", () => 
   assert.deepEqual(examInfo(course, exam, "2027-01-25"),
     { title: "Mon, 25 Jan, 9:00 AM to 11:00 AM", text: "Final exam", room: "Room 402", rooms: [], saved: true });
   const over = examInfo(course, exam, "2027-01-26");
-  assert.deepEqual([over.title, over.text, over.room, over.saved], ["Day 4, Slot T2", "Usual exam day. Final was on Mon, 25 Jan.", "", true]);
+  assert.deepEqual([over.title, over.text, over.room, over.saved], ["Day 4, Slot T2", "Tentative exam day. Final was on Mon, 25 Jan.", "", true]);
   assert.deepEqual(examInfo(course, { ...exam, room: "", rooms: ["1 to 40: Room 401"] }, "2027-01-01").rooms, ["1 to 40: Room 401"]);
-  assert.equal(examInfo({ examDay: "In-Class" }).title, "In class or lab viva");
+  assert.equal(examInfo({ examDay: "In-Class" }).title, "No central exam");
   assert.equal(examInfo({}).title, "Not listed yet");
 });
 
@@ -56,8 +56,8 @@ test("the courses to pass first have a state only when results are saved", () =>
   const course = { prerequisites: ["CSE 1111", "CSE 1112"], prerequisiteNote: "At least 85 completed credits" };
   assert.deepEqual(needs(course).rows, [{ code: "CSE 1111", state: "" }, { code: "CSE 1112", state: "" }]);
   assert.deepEqual(needs(course, { "CSE 1111": { state: "done" } }, 40),
-    { rows: [{ code: "CSE 1111", state: "Done" }, { code: "CSE 1112", state: "Not done" }], notes: ["At least 85 completed credits. You have 40."] });
-  assert.deepEqual(needs({ prerequisites: ["None"] }).notes, ["No other course."]);
+    { rows: [{ code: "CSE 1111", state: "Completed" }, { code: "CSE 1112", state: "Not completed" }], notes: ["At least 85 completed credits. You have 40."] });
+  assert.deepEqual(needs({ prerequisites: ["None"] }).notes, ["No prerequisites."]);
   assert.match(needs({}).notes[0], /Check with your department/);
   assert.deepEqual(nextCourses(["A 1", "A 2", "A 3", "A 4"], new Set(["A 4"])), ["A 4", "A 1", "A 2", "A 3"]);
 });
@@ -65,11 +65,11 @@ test("the courses to pass first have a state only when results are saved", () =>
 test("the prerequisite map goes in steps and marks an earlier course that is needed directly too", () => {
   const needed = { "A 2": ["A 1"], "A 3": ["A 2"] };
   const steps = mapSteps([{ codes: ["A 1"] }, { codes: ["A 2"] }, { codes: ["A 3"] }], ["A 1", "A 3"], code => needed[code] ?? []);
-  assert.deepEqual(steps.map(step => [step.title, step.rows[0].note]), [["Step 1", "This course needs it too"], ["Step 2", "Needs A 1"], ["Step 3", "Needs A 2"]]);
+  assert.deepEqual(steps.map(step => [step.title, step.rows[0].note]), [["Step 1", "Also a direct prerequisite"], ["Step 2", "Requires A 1"], ["Step 3", "Requires A 2"]]);
   assert.equal(mapSteps([{ codes: ["A 1"] }], ["A 1"], () => [])[0].title, "", "one step has no number");
-  assert.equal(mapSteps([{ codes: ["A 1", "A 2"], unresolved: true }], [], () => [])[0].title, "These courses need each other");
-  assert.equal(mapSummary(1, 0, 0), "1 course before it, 0 after it.");
-  assert.equal(mapSummary(4, 3, 1), "4 courses before it, 3 after it. 1 still to pass first.");
+  assert.equal(mapSteps([{ codes: ["A 1", "A 2"], unresolved: true }], [], () => [])[0].title, "Circular prerequisites");
+  assert.equal(mapSummary(1, 0, 0), "1 prerequisite. Not a prerequisite for any other course.");
+  assert.equal(mapSummary(4, 3, 1), "4 prerequisites. Required for 3 courses. 1 prerequisite not completed.");
 });
 
 test("a course on the same usual exam day is named after adding", () => {

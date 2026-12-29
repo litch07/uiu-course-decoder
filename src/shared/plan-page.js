@@ -1,12 +1,13 @@
 // What the Plan page says about the planned courses and the ones to add. Pure functions.
 import { normalizeCourse } from "./catalog.js";
 import { categoryCourses, isChoice, majorPlan, programCourses } from "./curriculum.js";
+import { runningText, shortText } from "./eligibility.js";
 import { usualExamText } from "./exam-page.js";
 import { creditSummary, routineGroups } from "./plan.js";
 import { termName } from "./term.js";
 import { joined, plural } from "./words.js";
 
-const BEFORE = { failed: "Failed before", withdrawn: "Withdrawn before", dropped: "Dropped before", other: "Taken before, not counted as done" };
+const BEFORE = { failed: "Failed before", withdrawn: "Withdrawn before", dropped: "Dropped before", other: "Taken before, not counted as completed" };
 
 /**
  * Everything to know before taking a course, the most important thing first: [{ kind: "danger" | "warning" | "success" | "", text, why }].
@@ -20,15 +21,15 @@ export function courseChecks({ clash = [], sameDay = [], own = null, open = null
   const taken = own?.state === "done" || own?.state === "running";
   const missing = open && !taken && (open.needs.length || open.minimum);
   return [
-    clash.length && { kind: "danger", why: "clash", text: `Same usual exam slot as ${joined(clash)}` },
-    missing && { kind: "danger", why: "needs", text: "Needs " + [open.needs.length && joined(open.needs), open.minimum && `${open.minimum} completed credits`].filter(Boolean).join(", and ") },
+    clash.length && { kind: "danger", why: "clash", text: `Exam clash with ${joined(clash)}` },
+    missing && { kind: "danger", why: "needs", text: shortText(open) },
     sameDay.length && { kind: "warning", why: "day", text: `Same exam day as ${joined(sameDay)}` },
-    notIn && { kind: "warning", why: "list", text: `Not in the ${notIn} list` },
-    status?.kind === "open" && { kind: "success", text: "Can take" },
+    notIn && { kind: "warning", why: "list", text: `Not in the ${notIn} course offering` },
+    status?.kind === "open" && { kind: "success", text: "Prerequisites met" },
     status?.kind === "unknown" && !status.more && { kind: "", text: "No prerequisites listed" },
-    ["open", "unknown"].includes(status?.kind) && status.more && { kind: "", text: "Read its other requirements" },
-    open && !taken && open.running.length && !missing && { kind: "", text: `After you pass ${joined(open.running)}` },
-    taken && { kind: "", text: own.retaking ? "Already done, running again" : own.state === "done" ? "Already done" : "Running now" },
+    ["open", "unknown"].includes(status?.kind) && status.more && { kind: "", text: "Check additional requirements" },
+    open && !taken && open.running.length && !missing && { kind: "", text: runningText(open.running) },
+    taken && { kind: "", text: own.retaking ? "Completed, retaking" : own.state === "done" ? "Already completed" : "Running now" },
     own && !taken && { kind: "", text: BEFORE[own.state] }
   ].filter(Boolean);
 }
@@ -88,20 +89,20 @@ export function planExamNews(codes, catalog) {
     const [{ exams }] = clashes;
     const together = exams.filter(({ slot }) => slot && exams.filter(other => other.slot === slot).length > 1);
     const oneSlot = clashes.length === 1 && together.every(({ slot }) => slot === together[0].slot);
-    return { kind: "danger", days, title: oneSlot ? `${joined(together.map(({ code }) => code))} have the same usual exam slot` : "Exam slots clash on " + namedDays(clashes) };
+    return { kind: "danger", days, title: oneSlot ? `Exam clash: ${joined(together.map(({ code }) => code))}` : "Exam clashes on " + namedDays(clashes) };
   }
   const full = days.filter(({ exams }) => exams.length > 1);
-  if (!full.length) return { kind: "", title: "Usual exam days", days };
+  if (!full.length) return { kind: "", title: "Tentative exam days", days };
   const count = full[0].exams.length;
-  return { kind: "warning", days, title: full.length === 1 ? `${NUMBERS[count] ?? count} exams usually fall on ${full[0].day}`
-    : `${namedDays(full).replace("d", "D")} usually have more than one exam` };
+  return { kind: "warning", days, title: full.length === 1 ? `${NUMBERS[count] ?? count} tentative exams on ${full[0].day}`
+    : `${namedDays(full).replace("d", "D")} have more than one tentative exam` };
 }
 
 /** What stands below the exam days: the courses that are on none of them. */
 export function examDaysNote(codes, catalog) {
   const without = test => codes.filter(code => test(Object.hasOwn(catalog, code) ? normalizeCourse(catalog[code]).examDay : ""));
   const [none, central] = [without(day => !day), without(day => day === "In-Class")];
-  return [none.length && `${joined(none)} ${none.length === 1 ? "has" : "have"} no usual exam time.`,
+  return [none.length && `${joined(none)} ${none.length === 1 ? "has" : "have"} no tentative exam time.`,
     central.length && `${joined(central)} ${central.length === 1 ? "has" : "have"} no central exam.`, "UIU can still change the days."].filter(Boolean).join(" ");
 }
 

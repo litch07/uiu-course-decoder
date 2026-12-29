@@ -14,7 +14,7 @@ test("describes changed fields with explicit labels for cleared values", () => {
     { name: "Programming Lab", examDay: "In-Class", prerequisites: ["None"] }
   ), [
     { field: "Credits", oldVal: "1", newVal: "Not listed" },
-    { field: "Usual exam", oldVal: "Day 4 · T2", newVal: "In-class / lab viva" },
+    { field: "Tentative exam", oldVal: "Day 4 · T2", newVal: "No central exam" },
     { field: "Prerequisites", oldVal: "CSE 1111", newVal: "No prerequisites" }
   ]);
 });
@@ -88,7 +88,7 @@ test("the same day and slot is a clash, another or a missing slot is only the sa
   assert.equal(examLabel("Day 5", "T3"), "Day 5, Slot T3");
   assert.equal(examLabel("Day 5", ""), "Day 5");
   assert.deepEqual(examNotice("A 1", ["A 2", "A 3"], catalog),
-    { kind: "danger", text: "Same exam slot as Two (A 2): Day 5, Slot T3." });
+    { kind: "danger", text: "Exam clash with Two (A 2): Day 5, Slot T3." });
   assert.deepEqual(examNotice("A 1", ["A 3", "A 4"], catalog),
     { kind: "warning", text: "You have 3 exams on Day 5. Other exams: Three (A 3): Slot T4; Four (A 4): Slot not listed." });
 });

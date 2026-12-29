@@ -56,7 +56,7 @@ function renderFound() {
   const text = !query ? "" : codes.length ? plural(codes.length, "course") : `No course has “${query}” in its code or name.`;
   $("#examFound").replaceChildren(...codes.slice(0, FOUND_SHOWN).map(code =>
     row({ code, known: true }, courseText(code), h("span", { class: "side", text: usualExamText(state.catalog[code]) }))));
-  $("#examFoundText").textContent = !query ? "Its usual day and slot. UIU can change them." : more > 0 ? `${plural(more, "more course")}. Type more to find yours.` : codes.length ? "" : text;
+  $("#examFoundText").textContent = !query ? "Its tentative day and slot. UIU can change them." : more > 0 ? `${plural(more, "more course")}. Type more to find yours.` : codes.length ? "" : text;
   return text;
 }
 

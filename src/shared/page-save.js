@@ -30,7 +30,7 @@ const viewButton = (label, view) => button(label, { open: view });
 const undoButton = undo => undo ? [button("Undo", { undo })] : [];
 const REVIEW = [button("Review", { review: true }, true)];
 /** Too much for one line. The review page names every change before anything is saved. */
-const reviewMany = title => ({ strip: makeStrip("ask", title, "Check them before saving.", REVIEW) });
+const reviewMany = title => ({ strip: makeStrip("ask", title, "Review them before saving.", REVIEW) });
 const isAre = list => list.length === 1 ? "is" : "are";
 const itThem = list => list.length === 1 ? "it" : "them";
 const named = codes => codes.length > MAX_LINES ? plural(codes.length, "course") : joined(codes);
@@ -129,8 +129,8 @@ export function classesStep({ saved, routine, missed = 0, exams, now }, answer =
   if (!missing.length) return save(title);
   const examined = missing.map(code => examOf(exams, code)).filter(Boolean);
   const asks = [`${joined(missing)} ${isAre(missing)} not in UCAM any more.`, examined.length && (missing.length === 1
-    ? `Its saved exam on ${formatDate(examined[0].date)} goes too if you remove it.`
-    : `Saved exams go too if you remove them: ${joined(examined.map(({ code }) => code))}.`)].filter(Boolean).join(" ");
+    ? `If you remove it, its saved exam on ${formatDate(examined[0].date)} is also removed.`
+    : `If you remove them, their saved exams are also removed: ${joined(examined.map(({ code }) => code))}.`)].filter(Boolean).join(" ");
   if (!total) return { strip: stayOrGo("", asks, missing, makeStrip("same", "", `${joined(missing)} ${missing.length === 1 ? "stays" : "stay"} in My courses.`, [viewButton("View classes", "week")])) };
   return save(title, { asksMore: true, done: undo => stayOrGo(title, asks, missing, classesDone(title, courses, undo)) });
 }
@@ -143,7 +143,7 @@ function removeClasses(saved, exams, codes) {
   return {
     values: { [KEYS.courseRecords]: { ...saved, order, courses: Object.fromEntries(order.map(code => [code, saved.courses[code]])) },
       ...(gone ? { [KEYS.examRecords]: left } : {}) },
-    done: undo => makeStrip("done", joined(codes) + " removed.", gone ? `${plural(gone, "saved exam")} went too.` : "", [...undoButton(undo), viewButton("View classes", "week")]),
+    done: undo => makeStrip("done", joined(codes) + " removed.", gone ? `${plural(gone, "saved exam")} ${gone === 1 ? "was" : "were"} also removed.` : "", [...undoButton(undo), viewButton("View classes", "week")]),
     asksMore: false
   };
 }
@@ -202,7 +202,7 @@ export function resultsStep({ saved, found, profile, catalog, aliases, now }, an
     if (!agreed(answer, asks)) return question("Not saved yet.", asks, "Save anyway");
   }
   const changes = Object.keys(changedStates(before, after)).length;
-  const title = saved.attempts.length ? "Results updated." : `${plural(Object.keys(after).length, "course")} saved in Results and progress.`;
+  const title = saved.attempts.length ? "Results updated." : `${plural(Object.keys(after).length, "course")} saved in Results.`;
   const text = [saved.attempts.length && changes && `${plural(changes, "course")} new or changed.`,
     sets && !profile.program && `Your program is set to ${PROGRAM_LABELS[program]}.`].filter(Boolean).join(" ");
   return {

@@ -55,7 +55,7 @@ function render() {
   $("#planEmpty").hidden = !!rows.length;
   $(".plan-list").hidden = !rows.length;
   $("#planRows").replaceChildren(...rows.map(plannedRow));
-  $("#planNote").textContent = [count && count + ".", note, "The plan is only for you, you register in UCAM."].filter(Boolean).join(" ");
+  $("#planNote").textContent = [count && count + ".", note, "This plan does not register you. Register in UCAM."].filter(Boolean).join(" ");
   $("#planMore").replaceChildren(...draft.length ? [] : [datesCard(state.calendar, ["registration", "final", "next-term", "classes-begin"])]);
 }
 

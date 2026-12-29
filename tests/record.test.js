@@ -20,7 +20,7 @@ const states = () => courseStates(cleanAcademicRecord({ attempts: readAttempts(p
 test("results: every kind of row gets its state, old codes under the current one", () => {
   const all = states();
   assert.deepEqual(Object.fromEntries(Object.entries(all).map(([code, item]) => [code, stateLabel(item)])), {
-    "CSE 1110": "Done", "CSE 1111": "Done", "MATH 1151": "Running", "ENG 1011": "Dropped", "CSE 1115": "Done, retaking",
+    "CSE 1110": "Completed", "CSE 1111": "Completed", "MATH 1151": "Running", "ENG 1011": "Dropped", "CSE 1115": "Completed, retaking",
     "PHY 2105": "Failed", "BDS 1201": "Other", "CSE 2215": "Running"
   });
   assert.equal(completedCredits(all), 7, "failed, dropped, running and unknown grades do not count, a retaken course counts once");
@@ -111,15 +111,15 @@ const can = (code, item, credits = 7) => eligibility(code, item, states(), credi
 
 test("eligibility: done, running, possible, waiting for a running course, and locked", () => {
   assert.equal(can("CSE 1110", course(["None"])).kind, "done");
-  assert.equal(can("CSE 1115", course(["CSE 1111"])).text, "Done, retaking");
+  assert.equal(can("CSE 1115", course(["CSE 1111"])).text, "Completed, retaking");
   assert.equal(can("CSE 2215", course(["CSE 1111"])).kind, "running");
-  assert.deepEqual(can("CSE 1112", course(["CSE 1111"])), { kind: "open", text: "You can take it.", more: false });
+  assert.deepEqual(can("CSE 1112", course(["CSE 1111"])), { kind: "open", text: "Prerequisites met.", more: false });
   assert.equal(can("CSE 1112", course(["None"])).kind, "open");
-  assert.deepEqual(can("CSE 2217", course(["CSE 2215", "CSE 1111"])), { kind: "after", text: "You can take it after you pass CSE 2215.", more: false });
+  assert.deepEqual(can("CSE 2217", course(["CSE 2215", "CSE 1111"])), { kind: "after", text: "You can take it once CSE 2215 is completed.", more: false });
   assert.deepEqual(can("CSE 9000", course(["CSE 2215", "PHY 2105", "ENG 1011"])),
-    { kind: "locked", text: "Needs ENG 1011 and PHY 2105.", more: false }, "a failed or dropped course does not count");
-  assert.equal(can("PHY 2105", course(["None"])).text, "Failed before. You can take it.");
-  assert.equal(can("PHY 2105", course(["CSE 9999"])).text, "Failed before. Needs CSE 9999.");
+    { kind: "locked", text: "Missing prerequisites: ENG 1011 and PHY 2105.", more: false }, "a failed or dropped course does not count");
+  assert.equal(can("PHY 2105", course(["None"])).text, "Failed before. Prerequisites met.");
+  assert.equal(can("PHY 2105", course(["CSE 9999"])).text, "Failed before. Missing prerequisite: CSE 9999.");
   assert.equal(can("ART 1000", course([])).kind, "unknown");
   assert.match(can("ART 1000", { ...course([]), prerequisiteNote: "Permission of the department" }).text, /has additional requirements/);
   for (const code of ["CSE 1111", "CSE 2215", "CSE 9999"]) assert.match(can("CSE 1112", course([code], "Or another course.")).text, /additional requirements/);
@@ -128,10 +128,10 @@ test("eligibility: done, running, possible, waiting for a running course, and lo
 test("eligibility: a minimum of completed credits", () => {
   assert.deepEqual(["MINIMUM 85 credits", "MINIMUM COMPLETED CREDIT 70", "Major declaration required; at least 84 completed credits (EEE notice, Nov 2026).",
     "Completion of all credits except CSE 3542.", "Thesis option (6 credits).", "Minimum grade in CSE 1111", ""].map(creditMinimum), [85, 70, 84, null, null, null, null]);
-  assert.equal(can("CSE 4000A", course([], "MINIMUM 85 credits")).text, "Needs 85 completed credits, you have 7.");
-  assert.equal(can("CSE 4000A", course([], "MINIMUM 85 credits"), 90).text, "You can take it.");
-  assert.equal(can("CSE 4000B", course(["CSE 9999"], "At least 85 completed credits.")).text, "Needs CSE 9999; needs 85 completed credits, you have 7.");
-  assert.match(can("EEE 4901", course([], "Major declaration required; at least 84 completed credits."), 90).text, /You can take it\. Check its additional requirements/);
+  assert.equal(can("CSE 4000A", course([], "MINIMUM 85 credits")).text, "Requires 85 completed credits, you have 7.");
+  assert.equal(can("CSE 4000A", course([], "MINIMUM 85 credits"), 90).text, "Prerequisites met.");
+  assert.equal(can("CSE 4000B", course(["CSE 9999"], "At least 85 completed credits.")).text, "Missing prerequisite: CSE 9999. Requires 85 completed credits, you have 7.");
+  assert.match(can("EEE 4901", course([], "Major declaration required; at least 84 completed credits."), 90).text, /Prerequisites met\. Check its additional requirements/);
 });
 
 const program = {

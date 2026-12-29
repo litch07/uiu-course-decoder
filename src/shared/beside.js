@@ -22,15 +22,15 @@ const classRows = ({ order, courses }, catalog) => order.map(code => ({ code, st
 export function savedNow(kind, { records, plan, record, states, completed, program, catalog }) {
   if (kind === "classes") {
     return records.order.length ? { text: titled([termName(records.term), savedOn(records.importedAt)]), rows: classRows(records, catalog) }
-      : { text: "No classes are saved yet.", rows: [] };
+      : { text: "No classes saved yet.", rows: [] };
   }
   if (kind === "plan") {
     const { count, rows } = myPlan(plan.order, catalog, plan.courses);
     return rows.length ? { text: titled([termName(plannedTerm(plan.term)), count]),
       rows: rows.map(({ code, name, credits }) => ({ code, text: name, credits, meta: "" })) }
-      : { text: "No courses are planned yet.", rows: [] };
+      : { text: "No courses planned.", rows: [] };
   }
-  if (!hasRecord(record)) return { text: "No results are saved yet.", rows: [] };
+  if (!hasRecord(record)) return { text: "No results saved yet.", rows: [] };
   const all = Object.values(states);
   const counts = Object.entries(STATE_LABELS).map(([key, title]) => [title, all.filter(({ state }) => state === key).length]).filter(([, count]) => count);
   const saved = record.attempts.length ? savedOn(record.loadedAt) : "";
@@ -41,7 +41,7 @@ export function savedNow(kind, { records, plan, record, states, completed, progr
 export const programFacts = (program, offering) => [
   ["Curriculum", program.curriculum],
   ["Credits", program.credits && String(program.credits)],
-  ["Length", program.plan?.length && plural(program.plan.length, termWord(program).toLowerCase())],
+  ["Duration", program.plan?.length && plural(program.plan.length, termWord(program).toLowerCase())],
   [program.majors && program.majors.word + "s", program.majors && String(Object.keys(program.majors.items).length)],
   [offering && "Offered in " + termName(offering.term), offering && plural(offering.courses.length, "course")]
 ].filter(([name, value]) => name && value);

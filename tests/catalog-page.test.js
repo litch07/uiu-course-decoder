@@ -36,7 +36,7 @@ test("the top says how many courses and subjects there are, and how many are the
 test("a program shows its trimesters, then what the plan does not place", () => {
   const groups = programGroups(program, catalog);
   assert.deepEqual(groups.map(({ title, count }) => [title, count]),
-    [["Trimester 1", "3 courses"], ["Trimester 2", "1 course"], ["Core, not in the plan", "1 course"], ["Electives", "2 courses"], ["Track", "2 courses"]]);
+    [["Trimester 1", "3 courses"], ["Trimester 2", "1 course"], ["Core, not in the trimester plan", "1 course"], ["Electives", "2 courses"], ["Track", "2 courses"]]);
   const [one, , , electives] = groups;
   assert.equal(one.note, "9 credits.");
   assert.deepEqual(one.picks.map(({ category, text }) => [category, text]), [["Electives", "2 courses from Electives"]]);

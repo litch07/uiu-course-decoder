@@ -47,7 +47,7 @@ function renderIntro(course) {
   const old = Object.keys(state.aliases).filter(alias => state.aliases[alias] === code);
   $("#coursePlace").textContent = placeLine(course.credits, place, PROGRAM_LABELS[program]);
   $("#courseMore").textContent = [offered && offered.text + ".", offered?.note && offered.note + ".", place && listedElsewhere(state.programs[program], offering, code),
-    old.length && `Old code: ${joined(old)}.`].filter(Boolean).join(" ");
+    old.length && `Previous code: ${joined(old)}.`].filter(Boolean).join(" ");
 }
 
 const editClass = params => go("class-edit", { code, ...params });
@@ -62,7 +62,7 @@ function renderClass() {
   const [section, faculty] = [sectionText(record), facultyText(record)];
   $("#classRows").replaceChildren(...[
     ...times,
-    !times.length && !record.group && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("strong", { text: "No class time yet" })), smallButton("Add class time", () => editClass({ time: true }))),
+    !times.length && !record.group && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("strong", { text: "Class time not set" })), smallButton("Add class time", () => editClass({ time: true }))),
     (section || faculty) && h("div", { class: "row" }, h("strong", { class: "row-copy", text: section || faculty }), section && faculty ? h("span", { class: "side", text: faculty }) : null),
     record.note && h("div", { class: "row" }, h("div", { class: "row-copy" }, h("span", { text: "Note" }), h("p", { text: record.note })))
   ].filter(Boolean));
@@ -72,13 +72,13 @@ async function mark(done) {
   const target = code;
   try { await send({ type: MESSAGES.markDone, code: target, done }); }
   catch { return showToast("Could not save. Nothing was changed.", "error"); }
-  showToast(done ? `${target} is marked as done.` : `${target} is not marked as done any more.`, "success",
+  showToast(done ? `${target} is marked as completed.` : `${target} is no longer marked as completed.`, "success",
     { label: "Undo", run: () => send({ type: MESSAGES.markDone, code: target, done: !done }).catch(() => showToast("Could not undo. Try again.", "error")) });
 }
 
 const LINE_BUTTONS = {
   plan: () => smallButton("Remove from my plan", () => requestRemove(code, "draft"), true),
-  marked: () => smallButton("Undo mark", () => mark(false)),
+  marked: () => smallButton("Remove mark", () => mark(false)),
   result: () => null
 };
 

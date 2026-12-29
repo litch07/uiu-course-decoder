@@ -82,7 +82,7 @@ function draw() {
   context.fillRect(0, 0, size.width, size.height);
 
   context.fillStyle = theme.text;
-  fitText(context, ["My classes", termName(state.records.term)].filter(Boolean).join(", "), size.side, size.top - 74, size.width - 2 * size.side, 44, 700);
+  fitText(context, ["Class routine", termName(state.records.term)].filter(Boolean).join(", "), size.side, size.top - 74, size.width - 2 * size.side, 44, 700);
   const { grid } = layout;
   context.strokeStyle = theme.line;
   context.lineWidth = 2;

@@ -14,8 +14,8 @@ const timedMeetings = courses => Object.entries(courses).flatMap(([code, { secti
 export const withoutClassTime = courses => Object.keys(courses)
   .filter(code => !courses[code].group && courses[code].section !== "X" && !courses[code].meetings.some(({ day, start }) => day && start !== null));
 
-/** "CSE 3711 and MATH 1151 overlap on Sat, Tue." for one of classClashes. */
-export const clashText = ({ codes, days }) => `${codes.join(" and ")} overlap on ${days.join(", ")}.`;
+/** "Class clash: CSE 3711 and MATH 1151 on Sat, Tue." for one of classClashes. */
+export const clashText = ({ codes, days }) => `Class clash: ${codes.join(" and ")} on ${days.join(", ")}.`;
 
 /** "Sat, Tue", or "" without class times. */
 export const meetingDays = ({ meetings }) => [...new Set(meetings.map(({ day }) => day).filter(Boolean))].join(", ");

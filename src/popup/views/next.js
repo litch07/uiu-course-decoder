@@ -61,7 +61,7 @@ function render() {
   const some = rows.slice(0, all ? rows.length : SHOWN);
 
   $("#addText").textContent = "For " + termName(term);
-  $("#suggestTitle").textContent = next ? "You can take next, in your program's order" : list?.title ?? "";
+  $("#suggestTitle").textContent = next ? "Suggested courses, in curriculum order" : list?.title ?? "";
   const word = program?.plan ? termWord(program) : ""; // without a published plan, no trimester is known
   $("#suggestRows").replaceChildren(...some.map(row => next ? addableRow(row) : offeredRow(row, word, known)));
   $("#suggestAll").hidden = some.length === rows.length;
@@ -72,7 +72,7 @@ function render() {
   $("#planElectives").hidden = !program?.majors || !!rows.length;
   drawProgramCards($("#planPrograms"), "h3");
   $("#planProgram").hidden = !!program;
-  $("#addMore").replaceChildren(...program && !known ? [noResultsCard("See what you can take", "Save your results once. Each course then says if you can take it, or what is missing.")] : []);
+  $("#addMore").replaceChildren(...program && !known ? [noResultsCard("Check prerequisites", "Save your results once. Each course then says whether its prerequisites are met.")] : []);
   search.render();
 }
 

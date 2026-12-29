@@ -18,7 +18,7 @@ export function showFigures(list, figures) {
 /** UIU's next dates. kinds: only these, see homeDates */
 export function datesCard(calendar, kinds) {
   const dates = homeDates(calendar, new Date(), kinds);
-  return card("UIU dates", "All dates", "dates", dates.length ? h("ul", { class: "rows", role: "list" }, dates.map(({ title, when }) =>
+  return card("Academic calendar", "Open calendar", "dates", dates.length ? h("ul", { class: "rows", role: "list" }, dates.map(({ title, when }) =>
     h("li", { class: "row" }, h("span", { class: "row-copy", text: title }), h("span", { class: "date-when", text: when }))))
     : h("p", { class: "card-part hint", text: calendarMissing(calendar, state.profile.program) || "No dates ahead." }));
 }
@@ -27,4 +27,4 @@ export function datesCard(calendar, kinds) {
 export const noResultsCard = (title, text) => card(title, "", "", h("div", { class: "card-part" }, h("p", { text }),
   h("div", { class: "buttons" },
     h("button", { type: "button", class: "btn btn-secondary", text: "Save my results", onclick: () => startSaving("results") }),
-    h("button", { type: "button", class: "text-btn", dataset: { open: "results" }, text: "Tick courses instead" }))));
+    h("button", { type: "button", class: "text-btn", dataset: { open: "results" }, text: "Mark completed courses" }))));

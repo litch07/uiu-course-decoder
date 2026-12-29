@@ -17,7 +17,7 @@ test("shows trimesters first, then electives and what the plan leaves out", () =
   const [one, two, core, electives] = programSections(program, courses);
   assert.deepEqual([one.title, one.credits, one.courses, one.picks], ["Trimester 1", 9, ["A 1"], [{ category: "Electives", count: 2, text: "2 courses from Electives" }]]);
   assert.deepEqual([two.title, two.credits], ["Trimester 2", 1]);
-  assert.deepEqual([core.title, core.courses], ["Core, not in the plan", ["A 5"]]);
+  assert.deepEqual([core.title, core.courses], ["Core, not in the trimester plan", ["A 5"]]);
   assert.deepEqual([electives.title, electives.choose], ["Electives", 2]);
   assert.deepEqual([...programCourses(program)].sort(), ["A 1", "A 2", "A 3", "A 4", "A 5"]);
   assert.equal(pickText("Electives", program), "One course from Electives");
@@ -41,7 +41,7 @@ test("names the place of a course", () => {
 test("says that a course is not offered only from a complete list that is not out of date", () => {
   const offering = { term: "271", complete: true, courses: ["A 1"], plan: { "A 1": 2 }, notes: { "A 1": "Offered in alternate trimesters" } };
   assert.deepEqual(offeringStatus(offering, "A 1", "272"), { listed: true, text: "Offered in Spring 2027", note: "Offered in alternate trimesters" });
-  assert.deepEqual(offeringStatus(offering, "A 2", "263"), { listed: false, text: "Not in the Spring 2027 list", note: "" });
+  assert.deepEqual(offeringStatus(offering, "A 2", "263"), { listed: false, text: "Not in the Spring 2027 course offering", note: "" });
   assert.equal(offeringStatus(offering, "A 2", "272"), null);
   assert.equal(offeringStatus({ ...offering, complete: false }, "A 2", "263"), null);
   assert.equal(offeringStatus(undefined, "A 2", "263"), null);

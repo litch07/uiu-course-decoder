@@ -62,7 +62,7 @@ export function examNotice(code, plan, catalog) {
   if (conflicts.length) {
     return {
       kind: "danger",
-      text: `Same exam slot as ${conflicts.map(other => courseLabel(other, catalog)).join("; ")}: ${examLabel(day, slot)}.`
+      text: `Exam clash with ${conflicts.map(other => courseLabel(other, catalog)).join("; ")}: ${examLabel(day, slot)}.`
     };
   }
   const exams = others.map(other => `${courseLabel(other, catalog)}: ${slotText(normalizeCourse(catalog[other]).examSlot)}`);

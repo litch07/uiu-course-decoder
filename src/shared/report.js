@@ -9,7 +9,7 @@ const oneLine = value => String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 function examText(record) {
   const day = String(record.examDay || "").trim();
   const slot = String(record.examSlot || "").trim();
-  if (/^in-class$/i.test(day)) return "In-class evaluation";
+  if (/^in-class$/i.test(day)) return "No central exam";
   if (!day && !slot) return "Not listed";
   const number = day.match(/^(?:day\s*|d)(\d+)$/i);
   return [number ? "Day " + number[1] : day, slot].filter(Boolean).join(" · ");
@@ -27,7 +27,7 @@ function reportFields(value) {
   return [
     ["Course name", String(item.name || "").trim()],
     ["Credits", Number.isFinite(credits) && credits > 0 ? String(credits) : ""],
-    ["Exam day", dayNumber ? "Day " + Number(dayNumber[1]) : inClass ? "In-class evaluation" : dayText],
+    ["Exam day", dayNumber ? "Day " + Number(dayNumber[1]) : inClass ? "No central exam" : dayText],
     ["Exam slot", inClass ? "" : String(item.examSlot || "").trim().toUpperCase()],
     ["Prerequisites", codes.length === 1 && codes[0] === "NONE" ? "No prerequisites" : codes.join(", ")],
     ["Prerequisite note", String(item.prerequisiteNote || "").trim()]

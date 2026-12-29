@@ -24,12 +24,12 @@ EXTENSION = "assets/img/extension/"
 # name, title, what the page is about
 GUIDE = (
     ("start", "Get started", "Set up the extension and see what is where."),
-    ("classes", "Save your classes", "From UCAM, the registration PDF, a copy, or by hand."),
-    ("week", "Your week and dates", "Classes, holidays, make-up days, and a picture of your week."),
+    ("classes", "Save your classes", "From UCAM, the registration PDF, pasted text, or manually."),
+    ("week", "Your week and dates", "Classes, holidays, make-up days, and your routine as an image."),
     ("calendar", "Add to your calendar", "The steps for Google, Apple, Outlook and Samsung."),
-    ("exams", "Exams", "Usual exam days, and your real dates and rooms."),
+    ("exams", "Exams", "Tentative exam days, and your exam routine with dates and rooms."),
     ("plan", "Plan your next trimester", "Credits, exam clashes, electives and a sheet for your advisor."),
-    ("results", "Results and progress", "What you have done, and what is left in your program."),
+    ("results", "Results", "Your completed and remaining courses."),
     ("web-pages", "Course codes on web pages", "The display modes, the course card and the course alerts."),
     ("catalog", "Catalog", "Search, edit, add and share courses."),
     ("settings", "Settings, backup and help", "The reminder, updates, backups and your data."),

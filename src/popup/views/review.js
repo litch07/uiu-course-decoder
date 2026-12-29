@@ -28,7 +28,7 @@ const routine = () => ({ ...found, term });
 const mergedClasses = () => mergeRoutine(state.records, routine(), { source, removeMissing: ticked });
 
 const classes = {
-  title: "Check my classes",
+  title: "Review classes",
   list: "classes",
   replaces: () => mergedClasses().replaces,
   prepare() {
@@ -51,7 +51,7 @@ const classes = {
 const mergedPlan = () => mergeTaken(state.plan, found, { removeMissing: ticked });
 
 const plan = {
-  title: "Check my plan",
+  title: "Review plan",
   list: "plan",
   replaces: () => mergedPlan().replaces,
   // Without a term on the page, pre-advising is for the trimester after this one.
@@ -77,7 +77,7 @@ function foundProfile() {
 const profileText = ({ program, batch }) => `Set my program to ${PROGRAM_LABELS[program]}${batch ? ", batch " + termName(batch) : ""}`;
 
 const results = {
-  title: "Check my results",
+  title: "Review results",
   prepare() {
     const profile = foundProfile();
     // Another program than the chosen one is never set without the student's tick.

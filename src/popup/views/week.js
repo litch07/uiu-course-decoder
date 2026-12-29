@@ -42,7 +42,7 @@ function renderStrip(data, dates) {
 /** Before any classes are saved, a wide tab shows UIU's next weeks: holidays, make-up days, exams and deadlines. A phone has a list of them. */
 function monthCard(calendar) {
   const weeks = weeksAhead(calendar);
-  return weeks.length > 0 && card("UIU's next weeks", "All dates", "dates", h("table", { class: "month" },
+  return weeks.length > 0 && card("Academic calendar", "Open calendar", "dates", h("table", { class: "month" },
     h("thead", {}, h("tr", {}, weeks[0].map(({ date }) => h("th", { scope: "col", text: weekdayOf(date) })))),
     h("tbody", {}, weeks.map(days => h("tr", {}, days.map(({ date, text, kind, today, past }) =>
       h("td", { class: [kind && "is-" + kind, today && "is-today", past && "is-past"].filter(Boolean).join(" "), ...(today ? { "aria-current": "date" } : {}) },

@@ -90,7 +90,7 @@
         </div>
         <div class="start" id="startCard" hidden>
           <section class="card setup" aria-labelledby="startTitle">
-            <div class="row-copy"><h2 id="startTitle">Pick your program</h2><span id="startText">Your trimesters and electives follow it.</span></div>
+            <div class="row-copy"><h2 id="startTitle">Choose your program</h2><span id="startText">It sets your curriculum and electives.</span></div>
             <div class="setup-actions">
               <select id="startProgram" class="input" data-program-options data-program-select data-empty-label="Choose a program" aria-labelledby="startTitle" aria-describedby="startText startError"></select>
               <button type="button" class="btn btn-primary" id="startBtn">Continue</button>
@@ -100,12 +100,12 @@
           </section>
           <div class="links">
             <a class="text-btn" id="startUcam" target="_blank" rel="noopener noreferrer">Open UCAM <svg class="icon"><use href="#i-external"/></svg></a>
-            <button type="button" class="text-btn" data-open="catalog">Browse all courses</button>
+            <button type="button" class="text-btn" data-open="catalog">Browse course catalog</button>
           </div>
         </div>
         <div class="page-parts page-only" id="homePage">
           <section class="card setup" id="homeSave" aria-labelledby="homeSaveTitle">
-            <div class="row-copy"><h2 id="homeSaveTitle">Save your classes</h2><span>They come from UCAM with one press and stay in this browser.</span></div>
+            <div class="row-copy"><h2 id="homeSaveTitle">Save your classes</h2><span>They come from UCAM in one step and stay in this browser.</span></div>
             <div class="setup-actions">
               <button type="button" class="btn btn-primary" id="homeSaveBtn">Save my classes</button>
               <button type="button" class="text-btn" data-open="add-classes">Other ways</button>
@@ -167,12 +167,12 @@
       <div class="page-parts" id="todayEmpty" hidden>
         <div class="card empty-state">
           <svg class="icon"><use href="#i-calendar"/></svg>
-          <strong>No classes yet</strong>
-          <p>Save them from UCAM with one press. Your classes and rooms then show here.</p>
+          <strong>No classes saved yet</strong>
+          <p>Save them from UCAM in one step. Your classes and rooms then show here.</p>
           <button type="button" class="btn btn-primary" id="todayUcamBtn">Save my classes</button>
         </div>
         <button type="button" class="card row" data-open="add-classes">
-          <span class="row-copy"><strong>Other ways to add classes</strong><span>Registration PDF, copied text, or by hand</span></span>
+          <span class="row-copy"><strong>Other ways to add classes</strong><span>Registration PDF, copied text, or manually</span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         <div class="page-only" id="todayDates"></div>
@@ -188,30 +188,30 @@
     </header>
     <div class="body tools">
       <section aria-labelledby="toolsSchedule">
-        <h2 class="group-label" id="toolsSchedule">Schedule &amp; exams</h2>
+        <h2 class="group-label" id="toolsSchedule">Routine &amp; exams</h2>
         <div class="tool-list">
           <button type="button" class="row" data-open="week"><svg class="icon lead"><use href="#i-week"/></svg><span class="row-copy"><strong>My week</strong><span>Your classes day by day</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="exams"><svg class="icon lead"><use href="#i-exams"/></svg><span class="row-copy"><strong>My exams</strong><span>Dates, times and rooms</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="my-courses"><svg class="icon lead"><use href="#i-catalog"/></svg><span class="row-copy"><strong>My courses</strong><span>This trimester’s courses and rooms</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-clock"/></svg><span class="row-copy"><strong>Academic dates</strong><span>UIU’s calendar for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="my-courses"><svg class="icon lead"><use href="#i-catalog"/></svg><span class="row-copy"><strong>My courses</strong><span>Registered courses and rooms this trimester</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-clock"/></svg><span class="row-copy"><strong>Academic calendar</strong><span>UIU’s dates for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="calendar-export"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Add to calendar</strong><span>Classes and exams in your calendar app</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="timetable-image"><svg class="icon lead"><use href="#i-image"/></svg><span class="row-copy"><strong>Week as image</strong><span>A picture for your phone or a friend</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="timetable-image"><svg class="icon lead"><use href="#i-image"/></svg><span class="row-copy"><strong>Routine as image</strong><span>To keep on your phone or share</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsSave">
-        <h2 class="group-label" id="toolsSave">Import &amp; save schedule</h2>
+        <h2 class="group-label" id="toolsSave">Import class routine</h2>
         <div class="tool-list">
-          <button type="button" class="row" data-open="add-classes"><svg class="icon lead"><use href="#i-sync"/></svg><span class="row-copy"><strong>Add my classes</strong><span>Read them from UCAM in one press</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="add-classes"><svg class="icon lead"><use href="#i-sync"/></svg><span class="row-copy"><strong>Save my classes</strong><span>Read them from UCAM in one step</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="classes-pdf"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Registration PDF</strong><span>Read your classes from the file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="classes-paste"><svg class="icon lead"><use href="#i-copy"/></svg><span class="row-copy"><strong>Paste the class routine</strong><span>Copy it as text and put it in</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="classes-paste"><svg class="icon lead"><use href="#i-copy"/></svg><span class="row-copy"><strong>Paste class routine</strong><span>Copy it from UCAM and paste it here</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsDegree">
         <h2 class="group-label" id="toolsDegree">Degree &amp; planning</h2>
         <div class="tool-list">
           <button type="button" class="row" data-open="plan"><svg class="icon lead"><use href="#i-plan"/></svg><span class="row-copy"><strong>Plan</strong><span>Courses for the next trimester</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="electives"><svg class="icon lead"><use href="#i-list"/></svg><span class="row-copy"><strong>Electives</strong><span>The lists to choose from</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="results"><svg class="icon lead"><use href="#i-success"/></svg><span class="row-copy"><strong>Results</strong><span>What is done and what is left</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="electives"><svg class="icon lead"><use href="#i-list"/></svg><span class="row-copy"><strong>Electives</strong><span>Elective courses of your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="results"><svg class="icon lead"><use href="#i-success"/></svg><span class="row-copy"><strong>Results</strong><span>Completed and remaining courses</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="advising-sheet"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Advising sheet</strong><span>Your plan on one page to print</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="program"><svg class="icon lead"><use href="#i-cap"/></svg><span class="row-copy"><strong>My program</strong><span>Your program and major</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
@@ -219,8 +219,8 @@
       <section aria-labelledby="toolsCourses">
         <h2 class="group-label" id="toolsCourses">Courses &amp; catalog</h2>
         <div class="tool-list">
-          <button type="button" class="row" data-open="catalog"><svg class="icon lead"><use href="#i-search"/></svg><span class="row-copy"><strong>All courses</strong><span>Every course UIU offers</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="add"><svg class="icon lead"><use href="#i-plus"/></svg><span class="row-copy"><strong>Add a course</strong><span>One that is missing in the catalog</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="catalog"><svg class="icon lead"><use href="#i-search"/></svg><span class="row-copy"><strong>Course catalog</strong><span>Courses of all UIU programs</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="add"><svg class="icon lead"><use href="#i-plus"/></svg><span class="row-copy"><strong>Add missing course</strong><span>One the catalog does not have</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="course-data"><svg class="icon lead"><use href="#i-data"/></svg><span class="row-copy"><strong>Course data</strong><span>Updates, your changes and files</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
@@ -273,7 +273,7 @@
         <div class="col">
         <div class="card empty-state">
           <svg class="icon"><use href="#i-calendar"/></svg>
-          <strong>No classes yet</strong>
+          <strong>No classes saved yet</strong>
           <p>Save your classes from UCAM once. Your week then shows here.</p>
           <button type="button" class="btn btn-primary" id="weekUcamBtn">Save my classes</button>
         </div>
@@ -281,22 +281,22 @@
         </div>
         <div class="col is-aside">
         <button type="button" class="card row" data-open="add-classes">
-          <span class="row-copy"><strong>Other ways to add classes</strong><span>Registration PDF, copied text, or by hand</span></span>
+          <span class="row-copy"><strong>Other ways to add classes</strong><span>Registration PDF, copied text, or manually</span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         </div>
       </div>
       <button type="button" class="card row" id="weekDatesRow" data-open="dates">
-        <span class="row-copy"><strong>All academic dates</strong><span id="weekCalendar"></span></span>
+        <span class="row-copy"><strong>Academic calendar</strong><span id="weekCalendar"></span></span>
         <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
       </button>
     </div>
   </section>
 
-  <section class="view" data-view="dates" aria-label="Academic dates" hidden>
+  <section class="view" data-view="dates" aria-label="Academic calendar" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Academic dates</h1><p id="datesSubtitle"></p></div>
+      <div class="header-text"><h1>Academic calendar</h1><p id="datesSubtitle"></p></div>
     </header>
     <div class="body has-cols plain grouped">
       <div class="col is-aside">
@@ -344,18 +344,18 @@
       <div class="card rows" id="myCoursesList"></div>
       <div class="empty-state" id="myCoursesEmpty">
         <svg class="icon"><use href="#i-calendar"/></svg>
-        <strong>No courses yet</strong>
-        <p>Get your classes from UCAM, or add a course by hand.</p>
-        <button type="button" class="btn btn-primary" data-open="add-classes">Add my classes</button>
+        <strong>No courses saved yet</strong>
+        <p>Import your classes from UCAM, or add a course manually.</p>
+        <button type="button" class="btn btn-primary" data-open="add-classes">Save my classes</button>
       </div>
       <button type="button" class="btn btn-secondary btn-small is-danger" id="removeCoursesBtn">Remove all courses</button>
     </div>
   </section>
 
-  <section class="view is-form" data-view="add-course" aria-label="Add a course" hidden>
+  <section class="view is-form" data-view="add-course" aria-label="Add to My courses" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Add a course</h1><p>To My courses, for this trimester</p></div>
+      <div class="header-text"><h1>Add to My courses</h1><p>For this trimester</p></div>
     </header>
     <div class="body has-cols plain grouped">
       <div class="col">
@@ -402,8 +402,8 @@
       <button type="button" class="btn btn-secondary btn-small is-danger" id="removeExamsBtn">Remove all saved exams</button>
       <div class="empty-state" id="examsEmpty">
         <svg class="icon"><use href="#i-exams"/></svg>
-        <strong>No exams yet</strong>
-        <p>Save your exams from UIU's exam site, or save your classes to see their usual exam days.</p>
+        <strong>No exams saved yet</strong>
+        <p>Save your exams from UIU's exam site, or save your classes to see their tentative exam days.</p>
         <button type="button" class="btn btn-primary" data-save-exams>Save my exams</button>
         <button type="button" class="btn btn-secondary" data-open="add-classes">Save my classes</button>
       </div>
@@ -412,7 +412,7 @@
         <div id="examsDates"></div>
         <section class="card" aria-labelledby="examSearchTitle">
           <div class="card-part">
-            <h2 id="examSearchTitle">When is an exam usually?</h2>
+            <h2 id="examSearchTitle">Find an exam day</h2>
             <div class="search-field">
               <svg class="icon"><use href="#i-search"/></svg>
               <input type="search" id="examSearch" placeholder="Search a course code or name" autocomplete="off" spellcheck="false" aria-label="Search a course code or name">
@@ -438,7 +438,7 @@
           <div class="menu-list card rows" id="planMenu" hidden>
             <button type="button" class="row" data-open="update-plan">Update from UCAM</button>
             <button type="button" class="row" data-info="plan">How this page works</button>
-            <button type="button" class="row is-danger" id="planRemoveAll">Remove all planned courses</button>
+            <button type="button" class="row is-danger" id="planRemoveAll">Clear plan</button>
           </div>
         </div>
       </div>
@@ -463,7 +463,7 @@
         <p class="hint" id="planNote"></p>
       </section>
       <div class="plan-empty" id="planEmpty">
-        <div><h2>Nothing planned yet</h2><p class="hint">Add courses to see their exam days and what each one needs.</p></div>
+        <div><h2>No courses planned</h2><p class="hint">Add courses to see their exam days and prerequisites.</p></div>
         <button type="button" class="btn btn-secondary wide-only" data-open="update-plan">Update from UCAM</button>
       </div>
       <div class="plan-actions phone-only">
@@ -497,7 +497,7 @@
       </section>
       <button type="button" class="btn btn-secondary" id="planElectives" data-open="electives">Electives by major</button>
       <section class="page-parts" id="planProgram" aria-labelledby="planProgramTitle">
-        <div><h2 id="planProgramTitle">Which program are you in?</h2><p class="hint">You then see its courses here and what is offered next.</p></div>
+        <div><h2 id="planProgramTitle">Choose your program</h2><p class="hint">Shows its courses and what is offered next.</p></div>
         <div class="program-cards" id="planPrograms"></div>
       </section>
     </div>
@@ -506,16 +506,16 @@
   <section class="view is-main" data-view="results" aria-labelledby="resultsTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="resultsTitle">Results and progress</h1><p id="resultsSubtitle"></p></div>
+      <div class="header-text"><h1 id="resultsTitle">Results</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Tick courses</button>
+        <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Mark completed courses</button>
         <button type="button" class="btn btn-secondary" id="resultsUpdate" data-open="update-results">Update from UCAM</button>
         <button type="button" class="btn btn-primary" id="resultsSave">Save my results</button>
         <div class="menu is-dots">
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="resultsMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="resultsMenu" hidden>
             <button type="button" class="row phone-only" id="resultsUpdateRow" data-open="update-results">Update from UCAM</button>
-            <button type="button" class="row phone-only" id="tickRow" data-tick-courses>Tick courses</button>
+            <button type="button" class="row phone-only" id="tickRow" data-tick-courses>Mark completed courses</button>
             <button type="button" class="row" data-open="results-paste">Paste my results</button>
             <button type="button" class="row is-danger" id="resultsDelete">Delete my results</button>
           </div>
@@ -534,15 +534,15 @@
           <div class="term-more" id="degreeMore" role="presentation"></div>
         </div>
         <div class="degree-bar">
-          <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Done</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>In my plan</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Open</span></p>
+          <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Completed</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>In my plan</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Remaining</span></p>
           <div id="resultsMajorRow"><select id="resultsMajor" class="input" data-my-major></select></div>
         </div>
         <ul class="progress-facts" id="resultsFigures" role="list"></ul>
       </section>
       <button type="button" class="btn btn-primary phone-only" id="resultsSavePhone">Save my results</button>
       <button type="button" class="btn btn-secondary phone-only" id="tickPhone" data-tick-courses></button>
-      <p class="note" id="resultsStart">No results yet. Press “Save my results” to read them from UCAM once, or “Tick courses” to mark what you have done.</p>
-      <p class="note" id="tickHint">Tick what you have done. Each tick is saved at once. Courses from your UCAM results cannot be changed here.</p>
+      <p class="note" id="resultsStart">No results saved yet. Press “Save my results” to read them from UCAM once, or “Mark completed courses” to select them yourself.</p>
+      <p class="note" id="tickHint">Select your completed courses. Each change is saved at once. Courses from your UCAM results cannot be changed here.</p>
       <div class="note is-warning" id="creditNotes"></div>
       <div class="program-cards" id="resultsProgram"></div>
       <section class="term-panel" id="degreeCards" role="tabpanel"></section>
@@ -583,7 +583,7 @@
           <div id="electivesRows"></div>
           <p class="list-note" id="electivesEmpty"></p>
         </section>
-        <p class="note" id="electivesNone">Your program has no lists of electives.</p>
+        <p class="note" id="electivesNone">No elective courses are listed for your program.</p>
       </div>
     </div>
   </section>
@@ -592,13 +592,13 @@
   <section class="view is-main" data-view="catalog" aria-labelledby="catalogTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="catalogTitle">All courses</h1><p id="catalogText"></p></div>
+      <div class="header-text"><h1 id="catalogTitle">Course catalog</h1><p id="catalogText"></p></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" data-open="add">Add a course</button>
+        <button type="button" class="btn btn-secondary" data-open="add">Add missing course</button>
         <div class="menu">
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="catalogMenu"><span>More</span><svg class="icon"><use href="#i-expand"/></svg><svg class="icon phone-only"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="catalogMenu" hidden>
-            <button type="button" class="row phone-only" data-open="add">Add a course</button>
+            <button type="button" class="row phone-only" data-open="add">Add missing course</button>
             <button type="button" class="row" data-open="course-data">Course data</button>
             <button type="button" class="row" data-open="import-courses">Import courses</button>
             <button type="button" class="row" data-open="export-courses">Export courses</button>
@@ -617,7 +617,7 @@
       <section class="page-parts" id="catalogRest" aria-labelledby="catalogCount">
         <div class="filters" role="group" aria-label="Filter">
           <div class="segmented tabs" id="catalogLists" role="group" aria-label="Show">
-            <button type="button" data-list="">Every course</button>
+            <button type="button" data-list="">All courses</button>
             <button type="button" data-list="mine">My courses</button>
             <button type="button" data-list="draft">My plan</button>
           </div>
@@ -654,7 +654,7 @@
       <div class="course-actions" id="courseActions">
         <button type="button" class="btn" id="planAddBtn">Add to my plan</button>
         <button type="button" class="btn btn-secondary" id="mineAddBtn">Add to this trimester</button>
-        <button type="button" class="btn btn-secondary" id="doneBtn">I have done it</button>
+        <button type="button" class="btn btn-secondary" id="doneBtn">Mark as completed</button>
       </div>
       <section id="courseResults" aria-labelledby="courseResultsTitle">
         <h2 class="group-label" id="courseResultsTitle">My result</h2>
@@ -676,7 +676,7 @@
             <div class="rows" id="needsRows"></div>
           </details>
           <details class="fold" id="mapAfter">
-            <summary>Next courses<span class="count" id="mapAfterCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
+            <summary>Required for<span class="count" id="mapAfterCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
             <div class="rows" id="unlockRows"></div>
           </details>
           <p class="hint" id="mapProgram"></p>
@@ -713,17 +713,17 @@
         <div class="field"><label class="label" for="editName">Course name</label><input type="text" id="editName" class="input" autocomplete="off"></div>
         <div class="field narrow"><label class="label" for="editCredits">Credits</label><input type="number" id="editCredits" class="input" placeholder="For example 3" step="0.5" min="0.5" max="15"></div>
         <div class="field">
-          <label class="label" for="editPrereqs">Courses to pass first</label>
+          <label class="label" for="editPrereqs">Prerequisites</label>
           <input type="text" id="editPrereqs" class="input" placeholder="For example CSE 1110, CSE 1112" autocomplete="off" spellcheck="false">
-          <label class="check"><input type="checkbox" id="editNoPrereqs"><span>No course is needed first</span></label>
+          <label class="check"><input type="checkbox" id="editNoPrereqs"><span>No prerequisites</span></label>
         </div>
-        <div class="field"><label class="label" for="editNote">Other requirement</label><input type="text" id="editNote" class="input" placeholder="For example at least 85 completed credits" autocomplete="off"></div>
+        <div class="field"><label class="label" for="editNote">Additional requirements</label><input type="text" id="editNote" class="input" placeholder="For example at least 85 completed credits" autocomplete="off"></div>
         <div class="field">
           <div class="grid-2" data-error-place>
-            <div class="field"><label class="label" for="editDay">Usual exam day</label><input type="text" id="editDay" class="input" placeholder="For example Day 4" autocomplete="off"></div>
+            <div class="field"><label class="label" for="editDay">Tentative exam day</label><input type="text" id="editDay" class="input" placeholder="For example Day 4" autocomplete="off"></div>
             <div class="field"><label class="label" for="editSlot">Slot</label><select id="editSlot" class="input" data-slot-select></select></div>
           </div>
-          <label class="check"><input type="checkbox" id="editInClass"><span>In class or lab viva, not in the central routine</span></label>
+          <label class="check"><input type="checkbox" id="editInClass"><span>No central exam (assessed in class or by lab viva)</span></label>
         </div>
         <p class="note is-error" id="editMsg" role="alert" hidden></p>
       </form>
@@ -777,7 +777,7 @@
       <div class="header-text"><h1 id="importTitle">Import courses</h1></div>
     </header>
     <div class="body has-cols plain">
-      <p class="hint">From a JSON file, such as one a friend exported here. You see every change before it is saved.</p>
+      <p class="hint">From a JSON file, such as one exported from this extension. You see every change before it is saved.</p>
       <div class="col">
       <div class="drop-zone" id="importDrop">
         <input type="file" id="importFile" accept=".json,application/json" aria-label="File with courses" hidden>
@@ -818,7 +818,7 @@
     </header>
     <div class="body has-cols plain">
       <div class="col">
-      <p class="hint">Saves course details as a JSON file, for another browser or a friend. Your classes and results are not in it.</p>
+      <p class="hint">Saves course details as a JSON file, to use in another browser or share. Your classes and results are not in it.</p>
       <form class="fields" id="exportCoursesForm" aria-labelledby="exportCoursesTitle">
         <div class="field">
           <label class="label" for="exportGroup">Which courses</label>
@@ -841,17 +841,17 @@
   </section>
 
 
-  <section class="view" data-view="timetable-image" aria-label="Week as image" hidden>
+  <section class="view" data-view="timetable-image" aria-label="Routine as image" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Week as image</h1><p>Without your name or ID</p></div>
+      <div class="header-text"><h1>Routine as image</h1><p>Without your name or ID</p></div>
     </header>
     <div class="body">
       <div class="empty-state" id="imageEmpty" hidden>
         <svg class="icon"><use href="#i-clock"/></svg>
-        <strong>No class times yet</strong>
-        <p>Save your classes to make a picture of your week.</p>
-        <button type="button" class="btn btn-primary" data-open="add-classes">Add my classes</button>
+        <strong>No class times saved yet</strong>
+        <p>Save your classes to make a class routine image.</p>
+        <button type="button" class="btn btn-primary" data-open="add-classes">Save my classes</button>
       </div>
       <div class="image-ready" id="imageReady">
         <div class="grid-2">
@@ -865,7 +865,7 @@
           </div>
         </div>
         <button type="button" class="btn btn-primary" id="imageDownload"><svg class="icon"><use href="#i-download"/></svg>Download image</button>
-        <canvas id="imageCanvas" role="img" aria-label="Preview of the timetable image"></canvas>
+        <canvas id="imageCanvas" role="img" aria-label="Preview of the class routine image"></canvas>
         <p class="hint" id="imageHint"></p>
       </div>
     </div>
@@ -1019,12 +1019,12 @@
         </button>
         <button type="button" class="row" data-open="classes-paste">
           <svg class="icon lead"><use href="#i-copy"/></svg>
-          <span class="row-copy"><strong>Paste the class routine</strong><span>Copied from UCAM</span></span>
+          <span class="row-copy"><strong>Paste class routine</strong><span>Copied from UCAM</span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         <button type="button" class="row" data-open="add-course">
           <svg class="icon lead"><use href="#i-search"/></svg>
-          <span class="row-copy"><strong>Search and add by hand</strong></span>
+          <span class="row-copy"><strong>Search and add manually</strong></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         </div>
@@ -1120,7 +1120,7 @@
     <div class="body has-cols plain grouped">
       <section class="card empty-state" id="sheetEmpty">
         <svg class="icon"><use href="#i-plan"/></svg>
-        <strong>Nothing planned yet</strong>
+        <strong>No courses planned</strong>
         <p>Add courses to My plan first. They then stand here as a table to print.</p>
         <button type="button" class="btn btn-primary" data-open="plan">Open My plan</button>
       </section>
@@ -1268,7 +1268,7 @@
           <label class="label" for="programSelect">Program</label>
           <select id="programSelect" class="input" data-program-options data-program-select data-empty-label="Not chosen (guess from the course)" aria-describedby="programHint"></select>
         </div>
-        <p class="hint" id="programHint">Your plan, progress, prerequisites and academic calendar follow it.</p>
+        <p class="hint" id="programHint">It sets your curriculum, prerequisites and academic calendar.</p>
         <select id="programMajor" class="input" data-my-major hidden></select>
       </section>
       <div class="program-cards wide-only" id="programCards"></div>
@@ -1281,12 +1281,12 @@
         </section>
         <section class="day beside" id="programParts" hidden></section>
         <section class="day" aria-labelledby="programUsesTitle">
-          <h2 id="programUsesTitle">What follows your program</h2>
+          <h2 id="programUsesTitle">Based on your program</h2>
           <div class="card rows">
             <button type="button" class="row" data-open="plan"><svg class="icon lead"><use href="#i-plan"/></svg><span class="row-copy"><strong>Plan</strong><span>The courses that fit next</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-            <button type="button" class="row" data-open="electives"><svg class="icon lead"><use href="#i-program"/></svg><span class="row-copy"><strong>Electives</strong><span>The lists of your program and major</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-            <button type="button" class="row" data-open="results"><svg class="icon lead"><use href="#i-success"/></svg><span class="row-copy"><strong>Results</strong><span>What is done and what is left</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-            <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Academic dates</strong><span>The calendar for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+            <button type="button" class="row" data-open="electives"><svg class="icon lead"><use href="#i-program"/></svg><span class="row-copy"><strong>Electives</strong><span>Elective courses of your program and major</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+            <button type="button" class="row" data-open="results"><svg class="icon lead"><use href="#i-success"/></svg><span class="row-copy"><strong>Results</strong><span>Completed and remaining courses</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+            <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Academic calendar</strong><span>The dates for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           </div>
         </section>
       </div>
@@ -1333,7 +1333,7 @@
       <div class="card rows" role="group" aria-labelledby="mineTitle">
         <button type="button" class="row" data-open="add">
           <svg class="icon lead"><use href="#i-plus"/></svg>
-          <span class="row-copy"><strong>Add a course</strong><span>One that is missing in the catalog</span></span>
+          <span class="row-copy"><strong>Add missing course</strong><span>One the catalog does not have</span></span>
           <svg class="icon chevron"><use href="#i-chevron-line"/></svg>
         </button>
         <button type="button" class="row" data-open="trash">
@@ -1353,7 +1353,7 @@
       </div>
       <div class="col">
       <section aria-labelledby="filesTitle">
-      <h2 class="group-label" id="filesTitle">Files with courses</h2>
+      <h2 class="group-label" id="filesTitle">Import and export</h2>
       <div class="card rows" role="group" aria-labelledby="filesTitle">
         <button type="button" class="row" data-open="import-courses">
           <svg class="icon lead"><use href="#i-import"/></svg>
@@ -1368,11 +1368,11 @@
       </div>
       </section>
       <section aria-labelledby="everyoneTitle">
-      <h2 class="group-label" id="everyoneTitle">For everyone</h2>
+      <h2 class="group-label" id="everyoneTitle">Catalog corrections</h2>
       <div class="card rows" role="group" aria-labelledby="everyoneTitle">
         <button type="button" class="row" data-contribute="correction">
           <svg class="icon lead"><use href="#i-feedback"/></svg>
-          <span class="row-copy"><strong>Report a mistake</strong><span>Wrong details of a course or its exam</span></span>
+          <span class="row-copy"><strong>Report an error</strong><span>Wrong details of a course or its exam</span></span>
           <svg class="icon trail"><use href="#i-external"/></svg>
         </button>
         <button type="button" class="row" data-contribute="missing">

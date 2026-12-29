@@ -73,7 +73,7 @@ test("a change that replaces nothing is saved at once", () => {
 test("more than three changes open the review page", () => {
   const many = ["1", "2", "3", "4"].map((digit, index) => course("CSE 111" + digit, "A", at("Sat", 500 + index * 100, 580 + index * 100)));
   const { strip } = step(keep("263", ...many), many.map(item => ({ ...item, section: "B" })));
-  assert.deepEqual([say(strip), labels(strip)], ["4 changes. Check them before saving.", ["Review"]]);
+  assert.deepEqual([say(strip), labels(strip)], ["4 changes. Review them before saving.", ["Review"]]);
   assert.equal(step(keep("263", one, ...many.map((item, index) => ({ ...item, code: "MATH 111" + index }))), [one]).strip.title, "4 courses are not in UCAM any more.");
 });
 
@@ -82,10 +82,10 @@ test("a course that is not in UCAM any more stays without an answer, and its exa
   const saved = keep("263", one, two);
   const { values, strip } = step(saved, [one], { exams });
   assert.deepEqual([values, strip.text, labels(strip)], [undefined,
-    "CSE 1112 is not in UCAM any more. Its saved exam on Mon, 25 Jan goes too if you remove it.", ["Remove it", "Keep it"]]);
+    "CSE 1112 is not in UCAM any more. If you remove it, its saved exam on Mon, 25 Jan is also removed.", ["Remove it", "Keep it"]]);
   assert.equal(strip.buttons[1].act.show.text, "CSE 1112 stays in My courses.");
   const removed = step(saved, [one], { exams, answer: press(strip, "Remove it") });
-  assert.deepEqual([removed.values.courseRecords.order, removed.values.examRecords.exams, say(removed.done("x"))], [["CSE 1111"], [], "CSE 1112 removed. 1 saved exam went too."]);
+  assert.deepEqual([removed.values.courseRecords.order, removed.values.examRecords.exams, say(removed.done("x"))], [["CSE 1111"], [], "CSE 1112 removed. 1 saved exam was also removed."]);
   const both = step(saved, [one, course("CSE 2213", "C", at("Wed", 510, 590))]);
   assert.deepEqual([both.asksMore, both.values.courseRecords.order.length], [true, 3]);
   assert.match(say(both.done("x")), /^CSE 2213 added\. CSE 1112 is not in UCAM any more\.$/);
@@ -168,7 +168,7 @@ test("results set a program that is not chosen yet, and ask about another one on
   const save = (attempts, answer, program = "BSCSE") => send({ type: "SAVE_PAGE", capture: { kind: "results", program, batch: "243", degreeCredits: 138, attempts }, answer });
   const passed = [attempt("243", "CSE 1111", "A"), attempt("251", "CSE 1112", "B")];
   const first = await save(passed);
-  assert.equal(say(first.strip), "2 courses saved in Results and progress. Your program is set to B.Sc. in CSE.");
+  assert.equal(say(first.strip), "2 courses saved in Results. Your program is set to B.Sc. in CSE.");
   assert.equal(state.studentProfile.program, "BSCSE-current");
   await send({ type: "UNDO_SAVE", id: first.undo });
   assert.deepEqual([state.studentProfile, state.academicRecord], [undefined, undefined], "Undo brings both back");

@@ -30,7 +30,7 @@ test("the one line about the extension: access first, then what waits, then the 
   const waiting = homeLine({ ...all, lost: [] });
   assert.deepEqual([waiting.kind, waiting.text, waiting.view], ["waiting", "Your results from UCAM are not saved yet", "review-results"]);
   assert.equal(homeLine({ waiting: "plan" }).text, "Your plan from UCAM is not saved yet");
-  assert.deepEqual([homeLine({ news: all.news }).button, homeLine({ news: all.news }).warning], ["See the dates", true]);
+  assert.deepEqual([homeLine({ news: all.news }).button, homeLine({ news: all.news }).warning], ["Open calendar", true]);
   assert.deepEqual([homeLine({ news: { kind: "announcement", text: "Hello" } }).button, homeLine({ news: { kind: "announcement", text: "Hello" } }).warning], ["", false]);
   assert.equal(homeLine({}), null);
 });
@@ -47,7 +47,7 @@ test("the student at a glance", () => {
   assert.deepEqual(rows(), [
     "program: B.Sc. in CSE / Fall 2026, Batch 251",
     "today: Structured Programming / CSE 1111 · 3 credits · Next class / Room 305 / 8:30 AM",
-    "results: 1 of 138 credits done / Results and progress"
+    "results: 1 of 138 credits completed / Results"
   ]);
   assert.equal(rows({}, new Date(2026, 11, 22, 9))[1], "today: Structured Programming / CSE 1111 · 3 credits · Now / Room 305 / Until 9:50 AM");
   assert.equal(rows({}, new Date(2026, 11, 21, 9))[1], "today: Structured Programming / CSE 1111 · 3 credits · Next class / Room 305 / Tomorrow, 8:30 AM");
@@ -55,11 +55,11 @@ test("the student at a glance", () => {
   const exams = cleanExams({ term: "263", kind: "final", exams: [{ code: "CSE 1111", section: "A", date: "2027-01-26", start: 540, end: 660, room: "402", rooms: [] }] });
   assert.equal(rows({ data: { courses: {}, exams, calendar: null } })[1], "today: Structured Programming / CSE 1111 · 3 credits · Next exam / Room 402 / Tue, 26 Jan, 9:00 AM");
   assert.deepEqual(rows({ program: "", data: { courses: {}, exams: none, calendar: null }, results: noResults }), [
-    "program: Choose your program / Your plan, results and dates follow it",
-    "today: No classes saved / Save them from UCAM",
-    "results: No results saved / Save them to see your progress"
+    "program: Choose your program / It sets your curriculum and calendar",
+    "today: No classes saved yet / Save them from UCAM",
+    "results: No results saved yet / Save them to see your progress"
   ]);
-  assert.equal(rows({ data: { courses: { "CSE 1111": cleanRecord({ section: "A" }) }, exams: none, calendar: null } })[1], "today: 1 course / No class times yet");
+  assert.equal(rows({ data: { courses: { "CSE 1111": cleanRecord({ section: "A" }) }, exams: none, calendar: null } })[1], "today: 1 course / No class times saved yet");
 });
 
 test("Get started stands on Home until classes are saved or it is closed", () => {
@@ -108,7 +108,7 @@ test("Home: a running class, the evening, and a day of exams", () => {
 test("Home: past classes give way to the ones ahead, and holidays are said", () => {
   const full = { ...trimester.courses, "A 1000": weekOf("", ["Tue"], 480, "1"), "B 1000": weekOf("", ["Tue"], 480, "2"), "C 1000": weekOf("", ["Tue"], 480, "3") };
   assert.ok(dayAt("10:00", { courses: full }).rows.every(({ past }) => !past));
-  assert.equal(dayAt("07:00", { courses: full }).texts[0], "A 1000 and B 1000 overlap");
+  assert.equal(dayAt("07:00", { courses: full }).texts[0], "Class clash: A 1000 and B 1000");
   assert.deepEqual(dayAt("10:00", { courses: full }).texts, [], "what is over needs no warning");
   const holiday = dayAt("10:00", { calendar: { events: [{ kind: "classes-begin", title: "Classes begin", from: "2026-10-24" }, { kind: "holiday", title: "Victory Day", from: "2026-12-22" }, { kind: "final", title: "Final Exam", from: "2027-01-25", to: "2027-02-01" }] } });
   assert.equal(holiday.next.when, "Tomorrow, 9:51 AM");
@@ -120,8 +120,8 @@ test("Home: past classes give way to the ones ahead, and holidays are said", () 
 test("Home: two facts below the list, and how codes are decoded", () => {
   const results = { record: cleanAcademicRecord({ source: "ucam", degreeCredits: 138, attempts: [{ term: "262", code: "CSE 1110", credits: 1, grade: "A" }] }), states: {}, completed: 1 };
   const facts = change => homeFacts({ results, planTerm: "271", ...change }, new Date("2026-12-22T10:00")).map(({ view, title, text }) => `${view}: ${title} / ${text}`);
-  assert.deepEqual(facts({ program: "B.Sc. in CSE", planned: 4 }), ["results: 1 of 138 credits done / B.Sc. in CSE", "plan: 4 courses planned / Spring 2027"]);
-  assert.deepEqual(facts({ results: { record: cleanAcademicRecord(), states: {}, completed: 0 } }), ["results: No results saved / Save them to see your progress", "plan: No courses planned / Spring 2027"]);
+  assert.deepEqual(facts({ program: "B.Sc. in CSE", planned: 4 }), ["results: 1 of 138 credits completed / B.Sc. in CSE", "plan: 4 courses planned / Spring 2027"]);
+  assert.deepEqual(facts({ results: { record: cleanAcademicRecord(), states: {}, completed: 0 } }), ["results: No results saved yet / Save them to see your progress", "plan: No courses planned / Spring 2027"]);
   assert.equal(decodeText({ mode: "highlight", sites }), "Highlight on 3 websites");
   assert.equal(decodeText({ mode: "inline", sites, lost: sites.slice(1) }), "Inline on 1 website");
   assert.equal(decodeText({ mode: "tooltip", sites: [] }), "Off on every website");

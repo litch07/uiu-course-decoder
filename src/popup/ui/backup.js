@@ -84,7 +84,7 @@ async function restore() {
     showToast(result + note, "success", { label: "Undo", run: async () => {
       try {
         await send({ type: MESSAGES.restoreBackup, data: before, exact: true });
-        showToast("Everything is back as it was", "success");
+        showToast("Your previous data is restored", "success");
       } catch { showToast("Could not undo. Try again.", "error"); }
     } });
   } catch (error) { fail(error.message); } finally { restoring = false; }

@@ -48,7 +48,7 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
   });
   const leaving = code => {
     const exam = examOf(exams, code);
-    return { code, detail: sectionText(saved.courses[code]), name: normalizeCourse(catalog[code]).name || saved.courses[code].title, state: removeMissing ? "Removed" : "Stays",
+    return { code, detail: sectionText(saved.courses[code]), name: normalizeCourse(catalog[code]).name || saved.courses[code].title, state: removeMissing ? "Removed" : "Kept",
       lines: [removeMissing && exam && `Its saved exam is removed too: ${savedExamLabel(exam)}`].filter(Boolean) };
   };
   const by = status => courses.filter(course => course.status === status).map(row);
@@ -72,7 +72,7 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
       courses.some(({ record }) => record.meetings.length && !recordRooms(record).length) &&
         { text: "Some classes have no room yet. UCAM's class routine does not show rooms, but your registration PDF does." }
     ].filter(Boolean),
-    groups: shown(fresh ? [{ title: "Your classes", closed: false, rows: courses.map(row) }] : [
+    groups: shown(fresh ? [{ title: "My classes", closed: false, rows: courses.map(row) }] : [
       { title: "New", closed: false, rows: by("new") }, { title: "Changed", closed: false, rows: by("changed") },
       { title: "Not in this routine", closed: false, rows: missing.map(leaving) }, { title: "No change", closed: true, rows: by("same") }]),
     choice: missing.length && !replaces ? { text: `Remove what is not in this routine: ${named(missing)}`, on: removeMissing } : null
@@ -85,7 +85,7 @@ export function planReview({ result, saved, catalog, removeMissing = false }) {
   const row = (code, { title, credits }, state = "") => {
     const course = normalizeCourse(catalog[code]);
     return { code, detail: creditsText(course.credits ?? credits), name: course.name || title, state,
-      lines: [examLabel(course.examDay === "In-Class" ? "" : course.examDay, course.examSlot)].filter(Boolean).map(text => "Usual exam: " + text) };
+      lines: [examLabel(course.examDay === "In-Class" ? "" : course.examDay, course.examSlot)].filter(Boolean).map(text => "Tentative exam: " + text) };
   };
   const by = status => courses.filter(course => course.status === status).map(course => row(course.code, course));
   const unknown = plan.order.filter(code => !catalog[code]);
@@ -98,15 +98,15 @@ export function planReview({ result, saved, catalog, removeMissing = false }) {
       !by("new").length && !missing.length && { text: "Nothing changed. Your plan has these courses already." }
     ].filter(Boolean),
     groups: shown([
-      { title: saved.order.length && !replaces ? "New" : "Your plan", closed: false, rows: by("new") },
-      { title: "Not taken in UCAM", closed: false, rows: missing.map(code => row(code, saved.courses[code], removeMissing ? "Removed" : "Stays")) },
+      { title: saved.order.length && !replaces ? "New" : "My plan", closed: false, rows: by("new") },
+      { title: "Not taken in UCAM", closed: false, rows: missing.map(code => row(code, saved.courses[code], removeMissing ? "Removed" : "Kept")) },
       { title: "Already in your plan", closed: true, rows: by("same") }]),
     choice: missing.length ? { text: `Remove what is not taken in UCAM: ${named(missing)}`, on: removeMissing } : null
   };
 }
 
 const ORDER = ["running", "failed", "withdrawn", "dropped", "other", "done"];
-const TITLES = { running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other grades", done: "Done" };
+const TITLES = { running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other grades", done: "Completed" };
 
 /**
  * states and saved: from courseStates, of the new results and of what is kept now
@@ -124,7 +124,7 @@ export function resultsReview({ states, saved, catalog, profile = null }) {
   const gone = Object.keys(saved).filter(code => saved[code].attempts.length && !states[code]);
   const changed = codes.filter(code => changes[code]);
   return {
-    summary: `${plural(codes.length, "course")}, ${completedCredits(states)} credits done`,
+    summary: `${plural(codes.length, "course")}, ${completedCredits(states)} credits completed`,
     notes: [
       gone.length && warning(`${named(gone)} ${isAre(gone)} not in these results. Saving removes ${gone.length === 1 ? "it" : "them"} from your results.`),
       repeat && !changed.length && !gone.length && { text: "Nothing changed since you saved your results." }

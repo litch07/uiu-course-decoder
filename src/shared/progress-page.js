@@ -5,7 +5,7 @@ import { attemptText, stateLabel } from "./record.js";
 import { plural } from "./words.js";
 
 /**
- * The credits: { title: "44 of 141 credits done", done and running: 0 to 1 or null, more: "13 more running", text, note }.
+ * The credits: { title: "44 of 141 credits completed", done and running: 0 to 1 or null, more: "13 credits running", text, note }.
  * text: only when the student ticked courses, because those are not in UCAM
  * record: from cleanAcademicRecord; completed: the credits done
  */
@@ -13,15 +13,15 @@ export function creditCard({ record, states, completed, program = null }) {
   const total = record.degreeCredits ?? program?.credits ?? null;
   const running = sumCredits(Object.values(states).filter(({ state }) => state === "running").map(({ credits }) => credits ?? 0));
   const ticked = Object.values(states).filter(({ marked }) => marked).length;
-  const from = [record.attempts.length && "your UCAM results", ticked && plural(ticked, "course") + " you ticked"].filter(Boolean).join(" and ");
+  const from = [record.attempts.length && "your UCAM results", ticked && plural(ticked, "course") + " you marked"].filter(Boolean).join(" and ");
   const done = total ? Math.min(1, completed / total) : null;
   return {
-    title: total ? `${completed} of ${total} credits done` : plural(completed, "credit") + " done",
+    title: total ? `${completed} of ${total} credits completed` : plural(completed, "credit") + " completed",
     done, running: total ? Math.min(1 - done, running / total) : null,
-    more: running ? `${running} more running` : "",
+    more: running ? plural(running, "credit") + " running" : "",
     text: ticked ? `Counted from ${from}.` : "",
     note: record.degreeCredits && program?.credits && record.degreeCredits !== program.credits
-      ? `UCAM says ${record.degreeCredits} credits and this program has ${program.credits}, so your batch may follow another plan. Check with your department.` : ""
+      ? `UCAM says ${record.degreeCredits} credits and this program has ${program.credits}, so your batch may follow another curriculum. Check with your department.` : ""
   };
 }
 
@@ -56,15 +56,15 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
     const wanted = wantedCourses(program, major);
     return [
       program.credits && { value: plural(program.credits, "credit"), text: "in this program" },
-      program.plan && { value: plural(program.plan.length, termWord(program).toLowerCase()), text: "in its plan" },
-      wanted && { value: plural(wanted, "course"), text: "to choose from lists" }
+      program.plan && { value: plural(program.plan.length, termWord(program).toLowerCase()), text: "in the curriculum" },
+      wanted && { value: plural(wanted, "elective"), text: "required" }
     ].filter(Boolean);
   }
   const now = count ? openSoFar(program, states, count, major) : null;
-  return [now && { value: now.left ? `${now.left} open` : "Nothing open", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
+  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
 }
 
-const NAMES = { planned: "In my plan", open: "Open" };
+const NAMES = { planned: "In my plan", open: "Remaining" };
 
 /** One course: { code, state: "done" | "running" | "planned" | "missed" | "open", label, grade, detail }. detail: every time it was taken */
 function courseItem(code, states, planned) {
@@ -73,8 +73,8 @@ function courseItem(code, states, planned) {
   const attempts = own?.attempts ?? [];
   return {
     code, state, label: NAMES[state] ?? stateLabel(own),
-    grade: own?.marked ? "ticked" : attempts.findLast(({ grade }) => grade)?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
-    detail: own?.marked ? "Marked as done by you" : attempts.map(attemptText).join(", ")
+    grade: own?.marked ? "marked" : attempts.findLast(({ grade }) => grade)?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
+    detail: own?.marked ? "Marked as completed by you" : attempts.map(attemptText).join(", ")
   };
 }
 
@@ -122,7 +122,7 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
   }
   const shown = new Set(cards.flatMap(({ items }) => items.map(({ code }) => code)));
   const others = Object.keys(states).filter(code => !shown.has(code));
-  if (others.length) cards.push({ title: program ? "Other courses" : "My courses in UCAM", credits: "", note: program ? "In your results, but not part of this plan." : "", items: others.map(item) });
+  if (others.length) cards.push({ title: program ? "Other courses" : "Courses from UCAM results", credits: "", note: program ? "In your results, but not part of this curriculum." : "", items: others.map(item) });
   return cards.filter(({ items }) => items.length);
 }
 
@@ -138,7 +138,7 @@ export function cardProgress({ credits, items }, known) {
   const count = wanted => items.filter(({ state }) => state === wanted).length;
   const done = count("done");
   if (done === items.length) return { kind: "done", text: "complete" };
-  return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: `${done} of ${items.length} done` };
+  return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: `${done} of ${items.length} completed` };
 }
 
 /** The card to open first: the one with the most running courses, else the trimester the student has reached, else the first. count: the trimesters reached */

@@ -74,7 +74,7 @@ test("the one line: the most urgent thing first, and never what was closed", () 
   const second = line({ closed: [first.id] });
   assert.deepEqual([second.text, second.warning], ["Last date of 2nd Installment is on Thu, 24 Dec, then a fine of Tk 500", false]);
   const third = line({ closed: [first.id, second.id] });
-  assert.deepEqual([third.text, third.view], ["Spring 2027 courses are out", "plan"]);
+  assert.deepEqual([third.text, third.view], ["Spring 2027 course offering is published", "plan"]);
   assert.equal(line({ closed: [first.id, second.id, third.id] }), null);
 });
 
@@ -88,13 +88,13 @@ test("the one line: missing class times, rooms and exam dates", () => {
   assert.equal(line(unsaved, at(10, 10, 0, 1)), "", "15 days before is too early");
   assert.equal(line(unsaved, at(11, 10, 0, 1)), "Final Exam starts on Mon, 25 Jan");
   assert.equal(line(unsaved, at(24, 10, 0, 1)), "Final Exam starts tomorrow");
-  assert.equal(line(unsaved, at(26, 10, 0, 1)), "Final Exam: your dates are not saved");
+  assert.equal(line(unsaved, at(26, 10, 0, 1)), "Final Exam: your exam routine is not saved");
   assert.equal(line({}, at(11, 10, 0, 1)), "", "they are saved");
 });
 
 test("the one line: the next plan, and nothing before the first classes are saved", () => {
   const line = change => todayLine({ data: { ...data, calendar: null }, term: "263", offered: "271", ...change }, at(22, 10));
-  assert.equal(line({}).button, "Make my plan");
+  assert.equal(line({}).button, "Plan courses");
   assert.equal(line({ planned: true }), null);
   assert.equal(line({ term: "271" }), null, "already registered");
   assert.equal(line({ offered: "263" }), null, "an old list");

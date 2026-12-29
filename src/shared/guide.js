@@ -8,7 +8,7 @@ export const guideUrl = (page, part = "") => `${GUIDE_URL}${page}.html${part && 
 /** name -> { title, text: the paragraphs of the info sheet, part: the section of the guide page it is about } */
 export const GUIDE = {
   classes: { title: "Save your classes", text: [
-    "One press saves your sections and class times from UCAM. UCAM shows no rooms, but the registration PDF has them.",
+    "Saves your sections and class times from UCAM in one step. UCAM shows no rooms, but the registration PDF has them.",
     "If something you saved would be replaced, you are asked first. Undo takes a save back."] },
   week: { title: "Your week", text: [
     "Your week follows UIU's academic calendar. Holidays and exam weeks are marked, and a make-up day shows the classes of the day it replaces.",
@@ -17,14 +17,14 @@ export const GUIDE = {
     "Classes leave out the holidays and include the make-up days. Exams, deadlines and exam weeks have reminders.",
     "The file does not update itself. After a change, delete the UIU calendar in your calendar app and add a new file."] },
   exams: { title: "Exams", text: [
-    "The usual days come from UIU's exam routines and are not dates. Save your real dates, times and rooms once UIU publishes them.",
+    "The tentative days come from UIU's exam routines and are not dates. Save your exam routine once UIU publishes it.",
     "Your room is found with the student ID on the exam site's page. The ID and your password are never saved."] },
   plan: { title: "Plan your next trimester", text: [
-    "The plan is only for you. You register in UCAM.",
-    "Red at the top means two courses have the same usual exam day and slot, amber that one day has more than one exam. What you can take next comes from your saved results; your department decides."] },
-  results: { title: "Results and progress", text: [
-    "Each passed, waived or ticked course counts once. Failed, withdrawn and dropped ones do not. No GPA or CGPA is calculated or read; UCAM shows them.",
-    "The plan is UIU's newest for your program. Your batch's plan can differ."] },
+    "This plan does not register you. Register in UCAM.",
+    "Red at the top means an exam clash, amber more than one exam on a day. Suggested courses come from your saved results; your department decides."] },
+  results: { title: "Results", text: [
+    "Each completed, waived or marked course counts once. Failed, withdrawn and dropped ones do not. No GPA or CGPA is calculated or read; UCAM shows them.",
+    "The curriculum is UIU's newest for your program. Your batch's can differ."] },
   "web-pages": { title: "Website settings", text: [
     "On the websites in your list, point at a course code or press it to see its card. A phone or tablet needs a tap.",
     "The buttons on UCAM and on UIU's exam site are not part of these switches. They read a page only when you press them."] },

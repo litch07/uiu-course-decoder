@@ -26,6 +26,13 @@ export function openRequirements(course, states, credits) {
   return { needs: open.filter(item => !running.includes(item)), running, minimum: minimum !== null && credits < minimum ? minimum : 0 };
 }
 
+/** "Missing prerequisites: CSE 2215 and CSE 3521. Requires 85 completed credits". needs: codes or names; minimum: credits, or 0 */
+export const shortText = ({ needs, minimum }) => [needs.length && `Missing ${needs.length === 1 ? "prerequisite" : "prerequisites"}: ${joined(needs)}`,
+  minimum && `Requires ${minimum} completed credits`].filter(Boolean).join(". ");
+
+/** "Prerequisite running: CSE 2215" */
+export const runningText = running => `${running.length === 1 ? "Prerequisite" : "Prerequisites"} running: ${joined(running)}`;
+
 /**
  * course: a catalog record with the prerequisites of the student's program.
  * { kind, text }, where kind is
@@ -48,15 +55,14 @@ export function eligibility(code, course, states, credits) {
   const result = (kind, text) => ({ kind, text: again + text, more: !!more });
 
   if (needs.length || short) {
-    const parts = [needs.length && "Needs " + joined(needs), short && `${needs.length ? "needs" : "Needs"} ${minimum} completed credits, you have ${credits}`].filter(Boolean);
-    return result("locked", parts.join("; ") + "." + more);
+    return result("locked", shortText({ needs, minimum: short }) + (short ? `, you have ${credits}.` : ".") + more);
   }
-  if (running.length) return result("after", `You can take it after you pass ${joined(running)}.` + more);
+  if (running.length) return result("after", `You can take it once ${joined(running)} ${running.length === 1 ? "is" : "are"} completed.` + more);
   if (!prerequisites.length && minimum === null) {
     return result("unknown", more ? "The catalog lists no prerequisite courses, but it has additional requirements. Check them first."
-      : "The catalog lists no prerequisites. Check with your department.");
+      : "No prerequisites listed. Check with your department.");
   }
-  return result("open", "You can take it." + more);
+  return result("open", "Prerequisites met." + more);
 }
 
 /** A catalog record with the prerequisites of one program. */

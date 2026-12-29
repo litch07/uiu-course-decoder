@@ -51,7 +51,7 @@ export function electiveFigures(program, choices, { states, statusOf, listed }, 
   const runs = offeredIn ? all.filter(code => listed(code)) : all;
   if (!known) {
     const wanted = wantedCourses(program, major);
-    return [wanted && { value: plural(wanted, "course"), text: "to take from these lists" }, all.length && { value: plural(all.length, "course"), text: "to choose from" },
+    return [wanted && { value: plural(wanted, "elective"), text: "required" }, all.length && { value: plural(all.length, "elective"), text: "available" },
       offeredIn && { value: plural(runs.length, "course"), text: "offered in " + termName(offeredIn) }].filter(Boolean);
   }
   const free = runs.filter(code => !isStarted(states, code) && statusOf(code)?.kind !== "locked").length;

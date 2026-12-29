@@ -41,7 +41,7 @@ function hints(hasResults, comparesExams) {
     const address = menuLink(document, isCourseHistory);
     const link = element("a", "", "Save your results");
     if (address) link.href = address;
-    nodes.push(" ", address ? link : "Save your results from Registration, My View, Result History", " to see missing courses too.");
+    nodes.push(" ", address ? link : "Save your results from Registration, My View, Result History", " to see missing prerequisites too.");
   }
   if (!comparesExams && isOpenRequest(location.href)) nodes.push(" Add courses to My plan to see exam clashes.");
   return nodes;

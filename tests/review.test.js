@@ -48,7 +48,7 @@ test("blocks an import that creates a prerequisite cycle", () => {
   assert.equal(diff.blocked, true);
   assert.deepEqual(diff.toAdd, []);
   assert.deepEqual(diff.toUpdate, []);
-  assert.deepEqual(diff.errors, [{ code: "CSE 1111", reason: "These prerequisites go in a circle: CSE 1111 needs CSE 2215, which needs CSE 1111." }]);
+  assert.deepEqual(diff.errors, [{ code: "CSE 1111", reason: "Circular prerequisites: CSE 1111 requires CSE 2215, which requires CSE 1111." }]);
 });
 
 test("lists what a shared catalog update adds, changes and removes", () => {
@@ -74,12 +74,12 @@ test("a reset undoes edits to shared courses and restores removed ones", () => {
   const plan = resetPlan(layers);
   assert.deepEqual(plan.revertedCodes, ["CSE 1111"]);
   assert.deepEqual(plan.restoredCodes, ["CSE 2215"]);
-  assert.deepEqual(plan.revertedDetails, { "CSE 1111": ["Usual exam"] });
+  assert.deepEqual(plan.revertedDetails, { "CSE 1111": ["Tentative exam"] });
   assert.equal(plan.count, 2);
   assert.equal(changeCount(plan.diff), 2);
   assert.equal(typeof plan.revision, "string");
   assert.deepEqual(resetResult(plan), { count: 2, groups: [
-    { key: "reverted", title: "Edits undone", courses: [{ code: "CSE 1111", note: "Changed back: Usual exam" }] },
+    { key: "reverted", title: "Edits undone", courses: [{ code: "CSE 1111", note: "Changed back: Tentative exam" }] },
     { key: "restored", title: "Back in the catalog", courses: [{ code: "CSE 2215", note: "" }] }] });
   assert.deepEqual(resetResult({ ...plan, restoredCodes: [] }).groups.map(({ key }) => key), ["reverted"], "an empty group is left out");
 });

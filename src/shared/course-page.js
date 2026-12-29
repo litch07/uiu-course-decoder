@@ -23,7 +23,7 @@ const timeSpan = (start, end) => `${formatTime(start)} to ${formatTime(end)}`;
  * room is "" while it is not known. missing: the place of the first meeting without a room in the record, or -1.
  */
 export const classTimes = record => meetingGroups(record).map(({ days, start, end, room }) => ({
-  when: [joined(days), start !== null && timeSpan(start, end)].filter(Boolean).join(", ") || "Day and time not set",
+  when: [joined(days), start !== null && timeSpan(start, end)].filter(Boolean).join(", ") || "Class time not set",
   room: room && roomLabel(room),
   missing: room ? -1 : record.meetings.findIndex(meeting => !meeting.room && meeting.start === start && meeting.end === end)
 }));
@@ -34,10 +34,10 @@ export const facultyText = ({ faculty }) => faculty && (/^faculty\b/i.test(facul
 
 /** What the saved results say in one sentence, or "". */
 function resultText({ state, retaking, marked, attempts }) {
-  if (marked) return "Marked as done by you";
+  if (marked) return "Marked as completed by you";
   if (state === "done") {
-    if (retaking) return "You have passed this course and are taking it again.";
-    return attempts.some(({ status }) => status === "waived") ? "This course is waived for you." : "You have passed this course.";
+    if (retaking) return "You have completed this course and are retaking it.";
+    return attempts.some(({ status }) => status === "waived") ? "This course is waived for you." : "You have completed this course.";
   }
   const last = attempts.findLast(({ status, grade }) => ({ running: status === "running", failed: grade === "F",
     withdrawn: status === "withdrawn", dropped: status === "dropped" })[state] ?? true);
@@ -79,8 +79,8 @@ export function examInfo(course, exam = null, today = dateStamp()) {
   }
   const { examDay, examSlot } = normalizeCourse(course);
   const inClass = examDay === "In-Class";
-  const text = inClass ? "Not in UIU's central exam routine" : "Usual exam day";
-  return { title: inClass ? "In class or lab viva" : examLabel(examDay, examSlot) || "Not listed yet",
+  const text = inClass ? "Assessed in class or by lab viva" : "Tentative exam day";
+  return { title: inClass ? "No central exam" : examLabel(examDay, examSlot) || "Not listed yet",
     text: exam ? `${text}. ${examKindName(exam)} was on ${formatDate(exam.date)}.` : text, room: "", rooms: [], saved: !!exam };
 }
 
@@ -91,10 +91,10 @@ export function examInfo(course, exam = null, today = dateStamp()) {
 export function needs(course, states = null, credits = 0) {
   const { prerequisites, prerequisiteNote: note } = normalizeCourse(course);
   const rows = prerequisiteCodes(course).map(code => ({ code, state: !states ? ""
-    : { done: "Done", running: "Running" }[states[code]?.state] ?? "Not done" }));
+    : { done: "Completed", running: "Running" }[states[code]?.state] ?? "Not completed" }));
   const own = states && creditMinimum(note) !== null ? ` You have ${credits}.` : "";
   const sentence = note && !/[.!?]$/.test(note) ? note + "." : note;
-  return { rows, notes: [note ? sentence + own : rows.length ? "" : prerequisites.length ? "No other course." : "The catalog lists none. Check with your department."].filter(Boolean) };
+  return { rows, notes: [note ? sentence + own : rows.length ? "" : prerequisites.length ? "No prerequisites." : "No prerequisites listed. Check with your department."].filter(Boolean) };
 }
 
 /** The courses that need this one, those of the student's program first. */
@@ -105,16 +105,17 @@ export const nextCourses = (codes, inProgram = new Set()) => [...codes].sort((a,
  * stages: from the prerequisite graph. direct: the courses this one needs itself. ownNeeds: code -> what that course needs.
  */
 export const mapSteps = (stages, direct, ownNeeds) => stages.map(({ codes, unresolved }, index) => ({
-  title: unresolved ? "These courses need each other" : stages.length > 1 ? `Step ${index + 1}` : "",
+  title: unresolved ? "Circular prerequisites" : stages.length > 1 ? `Step ${index + 1}` : "",
   unresolved: !!unresolved,
   rows: codes.map(code => {
     const own = ownNeeds(code);
     // The last step is all needed by this course itself; an earlier one says so where it is.
-    const also = index < stages.length - 1 && direct.includes(code) ? "This course needs it too" : "";
-    return { code, note: [own.length ? "Needs " + joined(own) : "", also].filter(Boolean).join(". ") };
+    const also = index < stages.length - 1 && direct.includes(code) ? "Also a direct prerequisite" : "";
+    return { code, note: [own.length ? "Requires " + joined(own) : "", also].filter(Boolean).join(". ") };
   })
 }));
 
 /** What the map holds, in one line. missing: how many of the courses this one needs itself are not passed. */
 export const mapSummary = (before, after, missing) =>
-  `${plural(before, "course")} before it, ${after} after it.` + (missing ? ` ${missing} still to pass first.` : "");
+  `${before ? plural(before, "prerequisite") : "No prerequisites listed"}. ${after ? `Required for ${plural(after, "course")}` : "Not a prerequisite for any other course"}.`
+  + (missing ? ` ${plural(missing, "prerequisite")} not completed.` : "");

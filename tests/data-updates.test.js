@@ -109,7 +109,7 @@ test("refuses an Undo that does not fit a later edit", async () => {
   assert.equal((await send({ type: "EDIT_COURSE", code: first, previous: bundled[first], incoming: reversed })).ok, true);
   const result = await send(undo);
   assert.equal(result.ok, false);
-  assert.match(result.validationError, /Undo does not fit your own courses.*circle/);
+  assert.match(result.validationError, /Undo does not fit your own courses.*Circular prerequisites/);
   assert.deepEqual(state.courses[first].prerequisites, [second]);
 });
 

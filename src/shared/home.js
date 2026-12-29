@@ -37,8 +37,8 @@ export function siteCard({ host, status, wider = "", sites = [] }) {
  */
 export function homeLine({ lost = [], waiting = "", news = null }) {
   if (lost.length) return { kind: "access", warning: true, text: `Course codes are not decoded on ${joined(lost.map(siteName))}`, button: "Give access" };
-  if (waiting) return { kind: "waiting", warning: true, text: `Your ${waiting} from UCAM ${waiting === "plan" ? "is" : "are"} not saved yet`, button: "Check and save", view: "review-" + waiting };
-  if (news) return { kind: "news", warning: news.kind !== "announcement", text: news.text, button: { calendar: "See the dates", mine: "See what changed" }[news.kind] ?? "" };
+  if (waiting) return { kind: "waiting", warning: true, text: `Your ${waiting} from UCAM ${waiting === "plan" ? "is" : "are"} not saved yet`, button: "Review and save", view: "review-" + waiting };
+  if (news) return { kind: "news", warning: news.kind !== "announcement", text: news.text, button: { calendar: "Open calendar", mine: "See what changed" }[news.kind] ?? "" };
   return null;
 }
 
@@ -56,8 +56,8 @@ function nextRow(data, course, now) {
   const count = Object.keys(data.courses).length;
   const next = nextItem(data, now);
   if (!next) {
-    if (!count) return { title: "No classes saved", text: "Save them from UCAM" };
-    return hasClassTimes(data.courses) ? { title: "No classes ahead", text: plural(count, "course") + " saved" } : { title: plural(count, "course"), text: "No class times yet" };
+    if (!count) return { title: "No classes saved yet", text: "Save them from UCAM" };
+    return hasClassTimes(data.courses) ? { title: "No classes ahead", text: plural(count, "course") + " saved" } : { title: plural(count, "course"), text: "No class times saved yet" };
   }
   const { date, start, end, running, exam, code } = next;
   const day = daysBetween(dateStamp(now), date) ? dayName(date, dateStamp(now)) + ", " : "";
@@ -74,10 +74,10 @@ export function homeRows({ program = "", major = "", batch = "", term = "", data
   const credits = hasRecord(results.record) ? creditCard(results) : null;
   return [
     { view: "program", title: program || "Choose your program",
-      text: program ? [major, termName(term || guessTerm(now)), batch && "Batch " + batch].filter(Boolean).join(", ") : "Your plan, results and dates follow it" },
+      text: program ? [major, termName(term || guessTerm(now)), batch && "Batch " + batch].filter(Boolean).join(", ") : "It sets your curriculum and calendar" },
     { view: "today", ...nextRow(data, course, now) },
-    credits ? { view: "results", title: credits.title, text: credits.more || "Results and progress" }
-      : { view: "results", title: "No results saved", text: "Save them to see your progress" }
+    credits ? { view: "results", title: credits.title, text: credits.more || "Results" }
+      : { view: "results", title: "No results saved yet", text: "Save them to see your progress" }
   ];
 }
 
@@ -142,7 +142,7 @@ export function homeDay({ data, course = () => ({}) }, now = new Date()) {
 export function homeFacts({ program = "", results, planned = 0, planTerm = "" }, now = new Date()) {
   const credits = hasRecord(results.record) ? creditCard(results) : null;
   return [
-    { view: "results", title: credits?.title ?? "No results saved", text: !credits ? "Save them to see your progress" : program || credits.more || "Results and progress" },
+    { view: "results", title: credits?.title ?? "No results saved yet", text: !credits ? "Save them to see your progress" : program || credits.more || "Results" },
     { view: "plan", title: planned ? plural(planned, "course") + " planned" : "No courses planned", text: termName(plannedTerm(planTerm, now)) }
   ];
 }
@@ -164,7 +164,7 @@ function dateWords({ from, to = from }, today) {
   return `${from.slice(0, 7) === to.slice(0, 7) ? Number(from.slice(8)) : shortDate(from)} to ${shortDate(to)}`;
 }
 
-/** UIU's next dates: [{ title, when }]. What else there is to know stands on Academic dates. kinds: only these, see EVENT_KINDS */
+/** UIU's next dates: [{ title, when }]. What else there is to know stands on Academic calendar. kinds: only these, see EVENT_KINDS */
 export const homeDates = (calendar, now = new Date(), kinds = null) => datesAhead(calendar, dateStamp(now)).filter(({ kind }) => !kinds || kinds.includes(kind)).slice(0, DATES_SHOWN)
   .map(event => ({ title: event.title, when: dateWords(event, dateStamp(now)) }));
 

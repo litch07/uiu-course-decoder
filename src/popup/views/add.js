@@ -1,4 +1,4 @@
-// Add a course: one that is missing in the catalog, in the form of details-edit.js.
+// Add missing course: one the catalog does not have, in the form of details-edit.js.
 import { courseCode, isCourseCode } from "../../shared/catalog.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, h } from "../dom.js";
@@ -46,7 +46,7 @@ async function save(incoming, saved) {
 export const add = {
   enter(params, before) {
     openForm({
-      title: "Add a course", hint: "For a course that is not in the catalog. Only its code and name are needed. It stays on this device.",
+      title: "Add missing course", hint: "For a course that is not in the catalog. Only its code and name are needed. It stays on this device.",
       newCode: before?.newCode ?? params.code ?? "", course: before?.course ?? { name: params.name ?? "" }, save, check
     });
     showTaken();

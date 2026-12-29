@@ -29,7 +29,7 @@ async function readPdf(file) {
   }
   $("#pdfHint").textContent = "The file stays on this device.";
   if (routine) go("review-classes", { found: routine, source: "pdf" });
-  else fail("No class table was found in this PDF. Open it, copy all its text, and paste it on the page “Paste the class routine”.");
+  else fail("No class table was found in this PDF. Open it, copy all its text, and paste it on the page “Paste class routine”.");
 }
 
 const showPdfSaved = () => showSaved($("#pdfSaved"), "classes");
@@ -46,7 +46,7 @@ export const classesPdf = {
 
 const PASTE = {
   classes: {
-    title: "Paste the class routine", read: parseRoutine,
+    title: "Paste class routine", read: parseRoutine,
     label: "The Class Routine table from your UCAM home page, or all the text of your registration PDF",
     example: "Saturday\nCSE 1111 (A)  08:30 AM-09:50 AM",
     none: "No courses were found. Copy the whole table, with course codes, days and times."

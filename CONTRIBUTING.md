@@ -10,7 +10,7 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 
 ### Report a course error
 
-1. Find the course in **All courses** and open it.
+1. Find the course in the **Course catalog** and open it.
 2. Press **Report an error** at the end of its page.
 3. Describe what is wrong and enter the correct details if you have them.
 
@@ -32,7 +32,7 @@ Each action opens a prefilled GitHub issue. Sign in if prompted, review the deta
 
 ### Suggest a new course
 
-1. Open **Course data** in **All tools** and choose **Add a course**. Enter what you know and save it. The course is now in your own catalog.
+1. Open **Course data** in **All tools** and choose **Add missing course**. Enter what you know and save it. The course is now in your own catalog.
 2. On the page of the course, press **Suggest this course**. Add the department or program and name your source in the issue.
 
 Without adding it first, **Suggest a missing course** on the same page opens an empty draft.

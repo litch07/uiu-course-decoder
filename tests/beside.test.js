@@ -14,7 +14,7 @@ const saved = (kind, data = {}) => savedNow(kind, { ...nothing, ...data });
 test("beside a form: says so when nothing is saved", () => {
   for (const kind of ["classes", "plan", "results"]) {
     const { text, rows } = saved(kind);
-    assert.match(text, /^No .+ yet\.$/);
+    assert.match(text, /^No (.+ saved yet|courses planned)\.$/);
     assert.deepEqual(rows, []);
   }
 });
@@ -34,14 +34,14 @@ test("beside a form: the plan with its credits, and results only as counts", () 
   assert.deepEqual(plan.rows.map(({ code, credits }) => [code, credits]).sort(), [["CSE 1111", 3], ["CSE 1112", 1]]);
   const record = cleanAcademicRecord({ marked: ["CSE 1111"] });
   const results = saved("results", { record, states: { "CSE 1111": { state: "done", marked: true, credits: 3 }, "CSE 1112": { state: "failed", credits: 1 } }, completed: 3 });
-  assert.equal(results.text, "3 credits done");
-  assert.deepEqual(results.rows, [{ title: "Done", meta: "1 course" }, { title: "Failed", meta: "1 course" }]);
+  assert.equal(results.text, "3 credits completed");
+  assert.deepEqual(results.rows, [{ title: "Completed", meta: "1 course" }, { title: "Failed", meta: "1 course" }]);
 });
 
 test("the facts of a program leave out what is not known", () => {
   const program = { curriculum: "Spring 2023 onward", credits: 60, plan: [["A 1"], ["A 2"]], termName: "semester", majors: { word: "Concentration", items: { a: "A", b: "B" } },
     categories: [{ name: "Core", credits: 18 }, { name: "Electives", credits: 3, choose: 1 }, { name: "Bridging", courses: ["A 3"] }] };
-  assert.deepEqual(programFacts(program, { term: "271", courses: ["A 1"] }), [["Curriculum", "Spring 2023 onward"], ["Credits", "60"], ["Length", "2 semesters"],
+  assert.deepEqual(programFacts(program, { term: "271", courses: ["A 1"] }), [["Curriculum", "Spring 2023 onward"], ["Credits", "60"], ["Duration", "2 semesters"],
     ["Concentrations", "2"], ["Offered in Spring 2027", "1 course"]]);
   assert.deepEqual(programFacts({ curriculum: "2023", categories: [] }), [["Curriculum", "2023"]]);
   assert.deepEqual(programParts(program), [{ name: "Core", text: "18 credits" }, { name: "Electives", text: "3 credits, 1 course to choose" }, { name: "Bridging", text: "" }]);

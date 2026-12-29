@@ -74,9 +74,11 @@ export function dayMark(data, date) {
   return ["holiday", "suspended", "midterm", "final"].includes(dayInfo(data.calendar, date).kind) ? "off" : "";
 }
 
-/** "MATH 2205 and CSE 3313 overlap" for each two items of a day that do. */
+const clashWord = (a, b) => a.exam && b.exam ? "Exam" : a.exam || b.exam ? "Time" : "Class";
+
+/** "Class clash: MATH 2205 and CSE 3313" for each two items of a day that overlap. */
 export const overlapTexts = items => items.flatMap((a, index) => items.slice(index + 1)
-  .filter(b => a.code !== b.code && b.start < a.end && a.start < b.end).map(b => `${a.code} and ${b.code} overlap`));
+  .filter(b => a.code !== b.code && b.start < a.end && a.start < b.end).map(b => `${clashWord(a, b)} clash: ${a.code} and ${b.code}`));
 
 /** A day without classes that is neither a holiday nor in an exam week. */
 export const isPlainText = text => /^No (classes|exams)$/.test(text);

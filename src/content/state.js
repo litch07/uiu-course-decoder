@@ -100,7 +100,7 @@ const savedExam = data => examOf(settings.exams, data.cceKey) ?? examOf(settings
 
 /** The usual exam day and slot from the catalog. */
 function usualExam({ examDay, examSlot }) {
-  if (examDay.trim().toLowerCase() === "in-class") return "In-Class Evaluation";
+  if (examDay.trim().toLowerCase() === "in-class") return "No central exam";
   return [examDay, examSlot && "Slot " + examSlot].filter(Boolean).join(", ");
 }
 
@@ -159,7 +159,7 @@ export function ownCourse(data, cell) {
 /** The student has this course in My courses. */
 export const isRunning = data => !!(settings.records[data.cceKey] ?? settings.records[data.cceAliasKey]);
 
-/** "You can take it.", "Done" or what is missing. "" where the card already says it: in the class times or in the list of needed courses. */
+/** "Prerequisites met.", "Completed" or what is missing. "" where the card already says it: in the class times or in the list of needed courses. */
 function statusText(course, data, record) {
   const { kind, text } = eligibility(course.key, course, record.states, record.credits);
   if (isRunning(data) && kind !== "done") return "";
@@ -174,7 +174,7 @@ function courseNeeds(course, record) {
     courses: codes.map(code => {
       const found = resolve(code);
       const state = record?.states[found?.key ?? code]?.state;
-      return { code, name: found?.name ?? "", credits: found?.credits, state: !record ? "" : state === "done" || state === "running" ? state : "not done" };
+      return { code, name: found?.name ?? "", credits: found?.credits, state: !record ? "" : { done: "completed", running: "running" }[state] ?? "not completed" };
     }),
     none: codes.length < course.prerequisites.length, note: course.prerequisiteNote
   };

@@ -29,14 +29,14 @@ function renderMine(open = null) {
   $("#trashName").textContent = title;
   $("#trashText").textContent = next;
   $("#resetRow").hidden = !count;
-  $("#resetText").textContent = `${plural(count, "course")} back to the shared version. Courses you added stay.`;
+  $("#resetText").textContent = `${plural(count, "course")} back to the catalog version. Courses you added stay.`;
 }
 
 /** open: the open groups of the page, or null to keep them */
 function renderResult(open = null) {
   $("#resetResult").hidden = !result;
   if (!result) return $("#resetFolds").replaceChildren();
-  $("#resetTitle").textContent = `${plural(result.count, "course")} ${result.count === 1 ? "is" : "are"} back to the shared version`;
+  $("#resetTitle").textContent = `${plural(result.count, "course")} ${result.count === 1 ? "is" : "are"} back to the catalog version`;
   drawFolds($("#resetFolds"), result.groups.map(({ key, title, courses }) =>
     fold(key, title, plural(courses.length, "course"), ...courses.map(({ code, note }) => courseRow(code, { note, start: "" })))), open);
 }

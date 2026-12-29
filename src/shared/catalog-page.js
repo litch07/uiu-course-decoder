@@ -1,4 +1,4 @@
-// What All courses and the Course data page show: the courses by subject or by program, the student's own changes, the last check and files with courses. Pure functions.
+// What Course catalog and the Course data page show: the courses by subject or by program, the student's own changes, the last check and files with courses. Pure functions.
 import { exportRecord, mergeEntry, normalizeCourse, searchCatalog } from "./catalog.js";
 import { groupName, programCourses, programSections } from "./curriculum.js";
 import { termName } from "./term.js";

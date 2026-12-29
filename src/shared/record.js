@@ -131,8 +131,8 @@ export const completedCredits = states => sumCredits(Object.values(states).filte
 export const attemptText = ({ term, grade, status }) => [termName(term),
   { running: "running", dropped: "dropped", withdrawn: "withdrawn", waived: "waived" }[status] ?? (grade || "no grade yet")].filter(Boolean).join(": ");
 
-export const STATE_LABELS = { done: "Done", running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other" };
-export const stateLabel = ({ state, retaking }) => retaking ? "Done, retaking" : STATE_LABELS[state];
+export const STATE_LABELS = { done: "Completed", running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other" };
+export const stateLabel = ({ state, retaking }) => retaking ? "Completed, retaking" : STATE_LABELS[state];
 
 /** Codes whose state is new or different from the record saved before: { code: "new" | "changed" }. */
 export function changedStates(before, after) {

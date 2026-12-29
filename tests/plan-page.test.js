@@ -9,38 +9,38 @@ const line = facts => { const [found = null] = courseChecks(facts); return found
 
 test("the most important thing about a course comes first", () => {
   const facts = { clash: ["CSE 3411"], own: { state: "failed" }, open: open({ needs: ["CSE 3521", "CSE 2217"], running: ["CSE 2215"] }), notIn: "Spring 2027" };
-  assert.deepEqual(line(facts), ["danger", "Same usual exam slot as CSE 3411"]);
-  assert.deepEqual(line({ ...facts, clash: [] }), ["danger", "Needs CSE 3521 and CSE 2217"]);
-  assert.deepEqual(line({ ...facts, clash: [], open: open({ running: ["CSE 2215"] }) }), ["warning", "Not in the Spring 2027 list"]);
-  assert.deepEqual(line({ ...facts, clash: [], open: open({ running: ["CSE 2215"] }), notIn: "" }), ["", "After you pass CSE 2215"]);
+  assert.deepEqual(line(facts), ["danger", "Exam clash with CSE 3411"]);
+  assert.deepEqual(line({ ...facts, clash: [] }), ["danger", "Missing prerequisites: CSE 3521 and CSE 2217"]);
+  assert.deepEqual(line({ ...facts, clash: [], open: open({ running: ["CSE 2215"] }) }), ["warning", "Not in the Spring 2027 course offering"]);
+  assert.deepEqual(line({ ...facts, clash: [], open: open({ running: ["CSE 2215"] }), notIn: "" }), ["", "Prerequisite running: CSE 2215"]);
   assert.deepEqual(line({ own: { state: "failed" }, open: open() }), ["", "Failed before"]);
   assert.equal(line({ open: open() }), null);
   assert.equal(line({}), null, "nothing is saved, so nothing is claimed");
 });
 
 test("missing credits are named, with or without missing courses", () => {
-  assert.deepEqual(line({ open: open({ minimum: 100 }) }), ["danger", "Needs 100 completed credits"]);
-  assert.deepEqual(line({ open: open({ needs: ["CSE 3411"], minimum: 100 }) }), ["danger", "Needs CSE 3411, and 100 completed credits"]);
+  assert.deepEqual(line({ open: open({ minimum: 100 }) }), ["danger", "Requires 100 completed credits"]);
+  assert.deepEqual(line({ open: open({ needs: ["CSE 3411"], minimum: 100 }) }), ["danger", "Missing prerequisite: CSE 3411. Requires 100 completed credits"]);
 });
 
 test("a course that is done or running never asks for its prerequisites", () => {
   const locked = open({ needs: ["CSE 1111"] });
-  assert.deepEqual(line({ own: { state: "done" }, open: locked }), ["", "Already done"]);
-  assert.deepEqual(line({ own: { state: "done", retaking: true }, open: locked }), ["", "Already done, running again"]);
+  assert.deepEqual(line({ own: { state: "done" }, open: locked }), ["", "Already completed"]);
+  assert.deepEqual(line({ own: { state: "done", retaking: true }, open: locked }), ["", "Completed, retaking"]);
   assert.deepEqual(line({ own: { state: "running" }, open: locked }), ["", "Running now"]);
 });
 
-test("the plan page says everything to check, and Can take only when nothing is missing", () => {
+test("the plan page says everything to check, and Prerequisites met only when nothing is missing", () => {
   const texts = facts => courseChecks(facts).map(({ kind, text }) => [kind, text]);
   const can = { kind: "open", more: false };
   assert.deepEqual(texts({ sameDay: ["CSE 2217"], open: open({ needs: ["CSE 3521"] }), status: { kind: "locked", more: false } }),
-    [["danger", "Needs CSE 3521"], ["warning", "Same exam day as CSE 2217"]]);
-  assert.deepEqual(texts({ open: open(), status: can }), [["success", "Can take"]]);
-  assert.deepEqual(texts({ own: { state: "failed" }, open: open(), status: can }), [["success", "Can take"], ["", "Failed before"]]);
-  assert.deepEqual(texts({ open: open(), status: { kind: "open", more: true } }), [["success", "Can take"], ["", "Read its other requirements"]]);
+    [["danger", "Missing prerequisite: CSE 3521"], ["warning", "Same exam day as CSE 2217"]]);
+  assert.deepEqual(texts({ open: open(), status: can }), [["success", "Prerequisites met"]]);
+  assert.deepEqual(texts({ own: { state: "failed" }, open: open(), status: can }), [["success", "Prerequisites met"], ["", "Failed before"]]);
+  assert.deepEqual(texts({ open: open(), status: { kind: "open", more: true } }), [["success", "Prerequisites met"], ["", "Check additional requirements"]]);
   assert.deepEqual(texts({ open: open(), status: { kind: "unknown", more: false } }), [["", "No prerequisites listed"]]);
-  assert.deepEqual(texts({ open: open({ running: ["CSE 2215"] }), status: { kind: "after", more: false } }), [["", "After you pass CSE 2215"]]);
-  assert.deepEqual(texts({ own: { state: "done" }, open: open(), status: { kind: "done", more: false } }), [["", "Already done"]]);
+  assert.deepEqual(texts({ open: open({ running: ["CSE 2215"] }), status: { kind: "after", more: false } }), [["", "Prerequisite running: CSE 2215"]]);
+  assert.deepEqual(texts({ own: { state: "done" }, open: open(), status: { kind: "done", more: false } }), [["", "Already completed"]]);
   assert.deepEqual(texts({}), [], "nothing is saved, so nothing is claimed");
 });
 
@@ -70,7 +70,7 @@ test("the exam days of the plan, with every day UIU uses and the courses on none
   assert.deepEqual(days.map(({ day }) => day), ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"]);
   assert.deepEqual(days[4].exams, [{ code: "CSE 3411", slot: "T1" }, { code: "CSE 2217", slot: "T2" }]);
   assert.equal(planExamDays(["A 1"], { "A 1": { name: "Late", examDay: "Day 9" } }).length, 9);
-  assert.equal(examDaysNote(["CSE 2217", "CSE 2218", "XYZ 1"], catalog), "XYZ 1 has no usual exam time. CSE 2218 has no central exam. UIU can still change the days.");
+  assert.equal(examDaysNote(["CSE 2217", "CSE 2218", "XYZ 1"], catalog), "XYZ 1 has no tentative exam time. CSE 2218 has no central exam. UIU can still change the days.");
   assert.equal(examDaysNote(["CSE 2217"], catalog), "UIU can still change the days.");
 });
 
@@ -85,20 +85,20 @@ test("the exam days speak of the worst thing first", () => {
   const more = { ...catalog, "A 1": { name: "One", examDay: "Day 5", examSlot: "T1" }, "A 2": { name: "Two", examDay: "Day 2", examSlot: "T3" }, "A 3": { name: "Three", examDay: "Day 2", examSlot: "T3" },
     "A 4": { name: "Four", examDay: "Day 2", examSlot: "T4" }, "A 5": { name: "Five", examDay: "Day 1", examSlot: "T2" } };
   const news = codes => { const { kind, title } = planExamNews(codes, more); return [kind, title]; };
-  assert.deepEqual(news(["CSE 3411", "ACT 1021"]), ["", "Usual exam days"]);
-  assert.deepEqual(news(["CSE 3411", "CSE 2217"]), ["warning", "Two exams usually fall on Day 5"]);
-  assert.deepEqual(news(["CSE 3411", "CSE 2217", "A 1"]), ["danger", "CSE 3411 and A 1 have the same usual exam slot"]);
-  assert.deepEqual(news(["A 2", "A 3", "A 4"]), ["danger", "A 2 and A 3 have the same usual exam slot"]);
-  assert.deepEqual(news(["CSE 3411", "A 1", "A 2", "A 3"]), ["danger", "Exam slots clash on days 2 and 5"]);
-  assert.deepEqual(news(["CSE 3411", "CSE 2217", "ACT 1021", "A 5"]), ["warning", "Days 1 and 5 usually have more than one exam"]);
+  assert.deepEqual(news(["CSE 3411", "ACT 1021"]), ["", "Tentative exam days"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217"]), ["warning", "Two tentative exams on Day 5"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217", "A 1"]), ["danger", "Exam clash: CSE 3411 and A 1"]);
+  assert.deepEqual(news(["A 2", "A 3", "A 4"]), ["danger", "Exam clash: A 2 and A 3"]);
+  assert.deepEqual(news(["CSE 3411", "A 1", "A 2", "A 3"]), ["danger", "Exam clashes on days 2 and 5"]);
+  assert.deepEqual(news(["CSE 3411", "CSE 2217", "ACT 1021", "A 5"]), ["warning", "Days 1 and 5 have more than one tentative exam"]);
   assert.deepEqual(planExamNews(["CSE 2218", "XYZ 1"], more), { kind: "", title: "", days: [] });
 });
 
 test("a planned course says at its end what is not in the exam days", () => {
   const lines = courseChecks({ clash: ["CSE 3411"], sameDay: ["CSE 2217"], own: { state: "failed" }, open: open({ needs: ["CSE 3521"] }), notIn: "Spring 2027" });
-  assert.deepEqual(planStatus(lines).map(({ text }) => text), ["Needs CSE 3521", "Not in the Spring 2027 list", "Failed before"]);
-  assert.deepEqual(planStatus(lines, true).map(({ text }) => text), ["Needs CSE 3521", "Not in the Spring 2027 list", "Taken in UCAM", "Failed before"]);
-  assert.deepEqual(planStatus(courseChecks({ open: open(), status: { kind: "open", more: true } })), [{ kind: "", text: "Read its other requirements" }]);
+  assert.deepEqual(planStatus(lines).map(({ text }) => text), ["Missing prerequisite: CSE 3521", "Not in the Spring 2027 course offering", "Failed before"]);
+  assert.deepEqual(planStatus(lines, true).map(({ text }) => text), ["Missing prerequisite: CSE 3521", "Not in the Spring 2027 course offering", "Taken in UCAM", "Failed before"]);
+  assert.deepEqual(planStatus(courseChecks({ open: open(), status: { kind: "open", more: true } })), [{ kind: "", text: "Check additional requirements" }]);
   assert.deepEqual(planStatus(courseChecks({ open: open(), status: { kind: "unknown", more: false } })), []);
 });
 

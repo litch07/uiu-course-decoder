@@ -65,7 +65,7 @@ export function validateCourse(key, value) {
   if (day && !/^(?:day\s*|d)?[1-9]\d*$/i.test(day) && !/^in-class$/i.test(day)) return "Invalid exam day";
   const slot = (value.examSlot || "").trim();
   if (slot && !/^T[1-4]$/i.test(slot)) return "Invalid exam slot";
-  if (/^in-class$/i.test(day) && slot) return "In-class evaluation cannot have an exam slot";
+  if (/^in-class$/i.test(day) && slot) return "A course without a central exam cannot have an exam slot";
   if (value.prerequisites != null) {
     const list = value.prerequisites;
     if (!Array.isArray(list)) return "Prerequisites must be an array";
@@ -204,8 +204,8 @@ export function anyCycle(catalog) {
   return null;
 }
 
-/** "These prerequisites go in a circle: CSE 1111 needs CSE 1112, which needs CSE 1111." */
-export const cycleText = cycle => `These prerequisites go in a circle: ${cycle[0]} needs ${[...cycle.slice(1), cycle[0]].join(", which needs ")}.`;
+/** "Circular prerequisites: CSE 1111 requires CSE 1112, which requires CSE 1111." */
+export const cycleText = cycle => `Circular prerequisites: ${cycle[0]} requires ${[...cycle.slice(1), cycle[0]].join(", which requires ")}.`;
 
 const ISSUE_TEXT = {
   "self-dependency": "self-dependency",
@@ -298,7 +298,7 @@ export function sameCourse(a, b) {
     variantSignature(a) === variantSignature(b);
 }
 
-const routineText = course => course.examDay === "In-Class" ? "In-class / lab viva"
+const routineText = course => course.examDay === "In-Class" ? "No central exam"
   : [course.examDay, course.examSlot].filter(Boolean).join(" · ") || "Not listed";
 const prerequisiteText = list => list.some(p => NONE.test(p)) ? "No prerequisites" : list.join(", ") || "Not listed";
 
@@ -310,9 +310,9 @@ export function describeChanges(before, after) {
   const add = (field, oldVal, newVal) => { if (oldVal !== newVal) changes.push({ field, oldVal, newVal }); };
   add("Course name", old.name, next.name);
   add("Credits", String(old.credits ?? "Not listed"), String(next.credits ?? "Not listed"));
-  add("Usual exam", routineText(old), routineText(next));
+  add("Tentative exam", routineText(old), routineText(next));
   add("Prerequisites", prerequisiteText(old.prerequisites), prerequisiteText(next.prerequisites));
-  add("Prerequisite note", old.prerequisiteNote || "None", next.prerequisiteNote || "None");
+  add("Additional requirements", old.prerequisiteNote || "None", next.prerequisiteNote || "None");
   const variants = value => new Map(JSON.parse(variantSignature(value)).map(([name, codes, source]) =>
     [name, prerequisiteText(codes) + (source ? "\nSource: " + source : "")]));
   const oldVariants = variants(before);

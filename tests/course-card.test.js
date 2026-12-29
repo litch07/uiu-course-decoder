@@ -22,7 +22,7 @@ test("card: section, next class with its room, exam and what the course needs", 
   assert.deepEqual(card.rows, [
     row("Next class", "Sat, 11:11 AM", "", "602"),
     row("Final exam", "Sat, 30 Jan", "9:00 – 11:00 AM", "604"),
-    row("Needs", "Digital Logic Design", "CSE 1325 · 3 credits · Done")
+    row("Prerequisites", "Digital Logic Design", "CSE 1325 · 3 credits · Done")
   ]);
 });
 
@@ -30,8 +30,8 @@ test("card: a course the student does not have shows only what is switched on", 
   assert.deepEqual(courseCard({ course }, today), { name: "Computer Architecture", code: "CSE 3313", facts: ["3 credits"], rows: [] });
   assert.equal(courseCard({ course: { ...course, credits: 1 } }, today).facts[0], "1 credit");
   assert.deepEqual(courseCard({ course, usual: "", needs: needs([]), oldCode: "CSI 313" }, today).rows,
-    [row("Usual exam", "Not listed"), row("Needs", "Not listed"), row("Old code", "CSI 313")]);
-  assert.deepEqual(courseCard({ course, needs: needs([], { none: true }) }, today).rows, [row("Needs", "No other course")]);
+    [row("Tentative exam", "Not listed"), row("Prerequisites", "Not listed"), row("Previous code", "CSI 313")]);
+  assert.deepEqual(courseCard({ course, needs: needs([], { none: true }) }, today).rows, [row("Prerequisites", "No prerequisites")]);
 });
 
 test("card: another section names the student's own, without rooms", () => {
@@ -49,7 +49,7 @@ test("card: an unknown room is said, online classes have none, and rooms without
 
 test("card: after the exam the usual day comes back, and a room by student ID is said", () => {
   assert.deepEqual(courseCard({ course, usual: "Day 4", exam: { ...final, date: "2026-12-05", kind: "midterm" } }, today).rows,
-    [row("Usual exam", "Day 4", "Mid-term was on Sat, 5 Dec")]);
+    [row("Tentative exam", "Day 4", "Mid-term was on Sat, 5 Dec")]);
   assert.deepEqual(courseCard({ course, exam: { ...exam, kind: "", room: "", rooms: ["501 (x)"] } }, today).rows,
     [row("Exam", "Sat, 30 Jan", "9:00 – 11:00 AM. Room by student ID", "")]);
 });
@@ -58,5 +58,5 @@ test("card: more than three courses are one line, and a note stands with them", 
   const many = needs([["A 1", "a", "done"], ["B 2", "b", "not done"], ["C 3", "c", ""], ["D 4", "d", ""]], { note: "Minimum 85 credits" });
   assert.deepEqual(courseCard({ course, needs: many }, today).rows[0].items,
     [{ main: "A 1 (done), B 2 (not done), C 3, D 4", sub: "" }, { main: "", sub: "Minimum 85 credits" }]);
-  assert.deepEqual(courseCard({ course, needs: needs([], { note: "Minimum 85 credits" }) }, today).rows, [row("Needs", "Minimum 85 credits")]);
+  assert.deepEqual(courseCard({ course, needs: needs([], { note: "Minimum 85 credits" }) }, today).rows, [row("Prerequisites", "Minimum 85 credits")]);
 });

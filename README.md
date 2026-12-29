@@ -52,8 +52,8 @@ The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has t
 
 - Save your courses, sections, and class times from UCAM with one press. Your registration PDF adds the rooms.
 - See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar.
-- See the usual exam days at once, and save your real dates, times, and rooms from UIU’s exam site.
-- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your week as a picture, or turn on an evening reminder.
+- See the tentative exam days at once, and save your exam routine with dates, times, and rooms from UIU’s exam site.
+- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your class routine as an image, or turn on an evening reminder.
 
 | Classes | Exams | Add to my calendar |
 | :---: | :---: | :---: |
@@ -61,14 +61,14 @@ The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has t
 
 ### Your next trimester
 
-- Collect courses under **Plan** to see their credits and exam clashes before you register. You can take over what you chose in UCAM’s Pre Advising.
-- Save your results from UCAM once. You then see your credits, what is left in your program, the electives of your major, and what you can take next.
-- On UCAM’s Pre Advising page, see exam clashes and missing courses under the course titles.
+- Collect courses under **Plan** to see their credits and exam clashes before you register. You can also save the courses you chose in UCAM’s Pre Advising.
+- Save your results from UCAM once. You then see your completed credits, your remaining courses, the electives of your major, and suggested courses.
+- On UCAM’s Pre Advising page, see exam clashes and missing prerequisites under the course titles.
 - Print an advising sheet with your planned courses, exam slots, and credits.
 
-| Plan | Results and progress | Course page |
+| Plan | Results | Course page |
 | :---: | :---: | :---: |
-| <img src="assets/img/extension/light/plan.png" width="230" alt="A plan with its credits and an exam clash" /> | <img src="assets/img/extension/light/results.png" width="230" alt="Completed credits and the courses that are still to complete" /> | <img src="assets/img/extension/light/course.png" width="230" alt="A course with what to pass first and what it opens" /> |
+| <img src="assets/img/extension/light/plan.png" width="230" alt="A plan with its credits and an exam clash" /> | <img src="assets/img/extension/light/results.png" width="230" alt="Completed credits and the remaining courses" /> | <img src="assets/img/extension/light/course.png" width="230" alt="A course with its prerequisites and the courses that require it" /> |
 
 ### Course codes on web pages
 

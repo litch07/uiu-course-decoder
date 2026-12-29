@@ -105,7 +105,7 @@ export function programSections(program, courses, major = "") {
     const own = groups.some(group => group.major === major) && major;
     // The plan above already has the courses of a whole group.
     if (own && !category.choose && placed.has(groups.find(group => group.major).courses[0])) return null;
-    return { title: category.name + (partly ? ", not in the plan" : own ? ": " + program.majors.items[major] : ""), category: category.name, credits: partly ? null : category.credits ?? null, choose: category.choose ?? null,
+    return { title: category.name + (partly ? ", not in the trimester plan" : own ? ": " + program.majors.items[major] : ""), category: category.name, credits: partly ? null : category.credits ?? null, choose: category.choose ?? null,
       note: [category.after && capital(category.after), category.note].filter(Boolean).join(". "),
       courses: left(category.courses ?? []), picks: [], groups };
   }).filter(section => section && (section.courses.length || section.groups.length || (section.note && !plan.length)));
@@ -145,5 +145,5 @@ export function offeringStatus(offering, code, from) {
   if (offering.courses.includes(code)) {
     return { listed: true, text: `Offered in ${name}`, note: offering.notes?.[code] ?? "" };
   }
-  return offering.complete && offering.term >= from ? { listed: false, text: `Not in the ${name} list`, note: "" } : null;
+  return offering.complete && offering.term >= from ? { listed: false, text: `Not in the ${name} course offering`, note: "" } : null;
 }

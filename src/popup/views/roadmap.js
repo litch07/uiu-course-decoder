@@ -20,7 +20,7 @@ export function renderMap(code, guessFrom) {
   $("#mapBtn").setAttribute("aria-expanded", String(open));
   $("#mapBtnText").textContent = open ? "Hide prerequisite map" : "View prerequisite map";
   $("#mapSummary").hidden = open;
-  $("#mapSummary").textContent = mapSummary(before, unlocks.length, direct.filter(row => row.state === "Not done").length);
+  $("#mapSummary").textContent = mapSummary(before, unlocks.length, direct.filter(row => row.state === "Not completed").length);
   if (!open) return;
 
   const stateOf = target => direct.find(row => row.code === target)?.state || (state.states[target] ? stateLabel(state.states[target]) : "");
@@ -28,7 +28,7 @@ export function renderMap(code, guessFrom) {
   const steps = mapSteps(graph.stages(code), direct.map(item => item.code), target => graph.catalog[target] ? prerequisiteCodes(graph.catalog[target]) : []);
   $("#needsRows").replaceChildren(...steps.flatMap(step => [
     step.title ? h("h3", { class: "list-head", text: step.title }) : null,
-    step.unresolved ? h("p", { class: "list-note is-warning", text: "So they have no order. Check them with your department before you plan." }) : null,
+    step.unresolved ? h("p", { class: "list-note is-warning", text: "They have no order. Check them with your department before you plan." }) : null,
     ...step.rows.map(item => row(item.code, item.note))
   ]).filter(Boolean), ...notes.map(text => h("p", { class: "list-note", text })));
   $("#mapBeforeCount").textContent = before ? plural(before, "course") : "None";
@@ -36,8 +36,8 @@ export function renderMap(code, guessFrom) {
   const program = state.programs[state.profile.program];
   $("#unlockRows").replaceChildren(...nextCourses(unlocks, program ? programCourses(program, state.major) : new Set()).map(target => {
     const others = prerequisiteCodes(graph.catalog[target]).filter(item => item !== code);
-    return row(target, others.length ? "Also needs " + joined(others) : "");
-  }), ...(unlocks.length ? [] : [h("p", { class: "list-note", text: "No later course needs it." })]));
+    return row(target, others.length ? "Also requires " + joined(others) : "");
+  }), ...(unlocks.length ? [] : [h("p", { class: "list-note", text: "Not a prerequisite for any other course." })]));
   $("#mapAfterCount").textContent = unlocks.length ? plural(unlocks.length, "course") : "None";
 
   const reachable = new Set([code, ...graph.chain(code).levels.flatMap(level => level.codes)]);

@@ -51,7 +51,7 @@ For UIU, this is a normal visit to its page with the sign-in your browser alread
 | Display mode, appearance, enabled websites, websites whose access message you closed, whether course alerts show on UCAM, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
 | My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
 | My plan: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
-| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you ticked as done | Shows what you have done, what is missing, and which courses you can take. Deleted when you select **More**, then **Delete my results** on **Results and progress**. |
+| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you marked as completed | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results and progress**. |
 | Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as over, until you save the next routine or remove them in **My exams**. Removing a course from **My courses** removes its saved exam too. |
 | Evening reminder: on or off, its time, and the day it was last shown | Shows one notification a day about tomorrow. |
 | Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
@@ -96,8 +96,8 @@ Before sharing an issue, export, or screenshot, remove any student information y
 
 ## Remove saved data
 
-- Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all courses** in My courses and **Remove all planned courses** in Plan clear those lists.
-- **Delete my results** under **More** on **Results and progress** deletes your results and the courses you ticked as done.
+- Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all courses** in My courses and **Clear plan** in Plan clear those lists.
+- **Delete my results** under **More** on **Results** deletes your results and the courses you marked as completed.
 - **Reset my changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.
 

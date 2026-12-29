@@ -49,8 +49,8 @@ export const confirmLeave = () => confirm({ title: "Discard your changes?", desc
 const REVIEW_TEXT = {
   import: ["Review the courses", "Nothing is saved yet. A course you have already gets the details of the file.", ["Now", "In the file"]],
   update: ["What the last update changed", "Your own courses and edits were kept.", ["Before", "Now"]],
-  reset: ["Reset my changes?", "Courses you edited or removed get the shared version back. Courses you added stay.",
-    ["Your version", "Shared version"]]
+  reset: ["Reset my changes?", "Courses you edited or removed return to the catalog version. Courses you added stay.",
+    ["Your version", "Catalog version"]]
 };
 
 function renderReview(diff, kind) {

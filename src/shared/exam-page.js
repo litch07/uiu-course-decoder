@@ -7,7 +7,7 @@ import { termName } from "./term.js";
 import { dateStamp, formatDate, formatTime } from "./time.js";
 import { joined, plural } from "./words.js";
 
-const SITTINGS = { midterm: "Mid-terms", final: "Finals" };
+const SITTINGS = { midterm: "Mid-term exams", final: "Final exams" };
 
 /** "Day 5, Slot T3", "No central exam" or "Exam time not listed" */
 export function usualExamText(course) {
@@ -15,24 +15,24 @@ export function usualExamText(course) {
   return examDay === "In-Class" ? "No central exam" : examLabel(examDay, examSlot) || "Exam time not listed";
 }
 
-/** Saved exams of one day that run at the same time, two by two: ["CSE 2215 and CSE 3313 are at the same time"]. */
+/** Saved exams of one day that run at the same time, two by two: ["Exam clash: CSE 2215 and CSE 3313"]. */
 const overlaps = exams => exams.flatMap((exam, index) => exams.slice(index + 1)
   .filter(other => exam.start < other.end && other.start < exam.end)
-  .map(other => `${joined([exam.code, other.code])} are at the same time`));
+  .map(other => `Exam clash: ${joined([exam.code, other.code])}`));
 
 /** Same slots first, then days with more than one exam in other slots: [{ kind: "danger" | "warning", text }]. */
 export function usualWarnings(codes, catalog) {
   const clashes = examClashes(codes, catalog);
   const clashDays = new Set(clashes.map(({ day }) => day));
   return [
-    ...clashes.map(({ courses }) => ({ kind: "danger", text: `Same usual exam slot: ${joined(courses)}` })),
+    ...clashes.map(({ courses }) => ({ kind: "danger", text: `Exam clash: ${joined(courses)}` })),
     ...sameDayExams(codes, catalog).filter(({ day }) => !clashDays.has(day))
       .map(({ day, count, courses }) => ({ kind: "warning", text: `${count} exams on ${day}: ${joined(courses.map(({ code }) => code))}` }))
   ];
 }
 
-const NOT_DATES = "These are UIU's usual days and slots, not dates.";
-const SAVE_THEM = "Save your real dates and rooms when UIU publishes them.";
+const NOT_DATES = "These are UIU's tentative days and slots, not dates.";
+const SAVE_THEM = "Save your exam routine when UIU publishes it.";
 
 /**
  * saved: the exam records, codes: My courses, term: the trimester of My courses
@@ -67,7 +67,7 @@ export function examPage({ saved, codes, catalog, term = "" }, now = new Date())
     .map(({ code, name }) => ({ code, name, text: usualExamText(catalog[code]) }));
   const usual = ahead ? { title: "No exam saved", note: NOT_DATES }
     : !others.length ? { title: "Your next exams", note: SAVE_THEM }
-    : { title: nextFinals ? "Usual days for the finals" : "Usual exam days", note: `${NOT_DATES} ${SAVE_THEM}` };
+    : { title: nextFinals ? "Tentative final exam days" : "Tentative exam days", note: `${NOT_DATES} ${SAVE_THEM}` };
 
   return {
     ahead,
@@ -76,6 +76,6 @@ export function examPage({ saved, codes, catalog, term = "" }, now = new Date())
       date, title: formatDate(date), when: daysLeft(date, today), tag: exams.length > 1 ? `${exams.length} exams on this day` : "", clashes: overlaps(exams), items: exams.map(item)
     })),
     usual: rows.length || (!ahead && saved.exams.length) ? { ...usual, warnings: usualWarnings(others, catalog), rows } : null,
-    past: over.length ? { title: ahead ? "Exams that are over" : examsTitle(saved) + ", over", count: plural(over.length, "exam"), items: over } : null
+    past: over.length ? { title: ahead ? "Past exams" : "Past " + examsTitle(saved).toLowerCase(), count: plural(over.length, "exam"), items: over } : null
   };
 }

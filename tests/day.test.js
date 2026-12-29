@@ -88,7 +88,7 @@ test("week: marks for classes, exams and days off", () => {
 
 test("day card: classes that overlap", () => {
   const item = (code, start, end) => ({ code, start, end });
-  assert.deepEqual(overlapTexts([item("A 1", 500, 600), item("A 2", 590, 700), item("A 3", 700, 800)]), ["A 1 and A 2 overlap"]);
+  assert.deepEqual(overlapTexts([item("A 1", 500, 600), item("A 2", 590, 700), item("A 3", 700, 800)]), ["Class clash: A 1 and A 2"]);
   assert.deepEqual(overlapTexts(itemsOn(data, "2026-12-22")), []);
 });
 

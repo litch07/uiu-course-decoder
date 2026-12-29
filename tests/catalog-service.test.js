@@ -32,10 +32,10 @@ test("prerequisites that go in a circle are refused in every program, also throu
   const program = { ...bundled, [second]: { name: "Second course", prerequisites: ["None"],
     prerequisiteVariants: { "BSDS-233": { prerequisites: [first], source: "Syllabus" } } } };
   const edit = { type: "EDIT_COURSE", code: first, previous: bundled[first], incoming: reversed };
-  assert.match((await testService({}, { bundled: program }).send(edit)).validationError, /circle: CSE 9100 needs CSE 9200, which needs CSE 9100/);
+  assert.match((await testService({}, { bundled: program }).send(edit)).validationError, /Circular prerequisites: CSE 9100 requires CSE 9200, which requires CSE 9100/);
   const inTrash = testService({ softDeletedCourses: [second] }, { bundled: shared });
-  assert.match((await inTrash.send(edit)).validationError, /circle/);
-  assert.match((await inTrash.send({ type: "ADD_COURSES", importBatch: true, entries: [{ code: first, incoming: reversed }] })).validationError, /circle/);
+  assert.match((await inTrash.send(edit)).validationError, /Circular prerequisites/);
+  assert.match((await inTrash.send({ type: "ADD_COURSES", importBatch: true, entries: [{ code: first, incoming: reversed }] })).validationError, /Circular prerequisites/);
   const deleted = testService({ hardDeletedCourses: [second] }, { bundled: shared });
   assert.equal((await deleted.send(edit)).ok, true);
 });
@@ -49,7 +49,7 @@ test("imports name-only entries without losing details, and rejects new cycles",
   assert.equal(state.courses[second].name, "Renamed");
   const cycle = await send({ type: "ADD_COURSES", importBatch: true, entries: [{ code: first, incoming: reversed }] });
   assert.equal(cycle.ok, false);
-  assert.match(cycle.validationError, /circle/);
+  assert.match(cycle.validationError, /Circular prerequisites/);
 });
 
 test("moves to Trash, restores, and deletes permanently", async () => {

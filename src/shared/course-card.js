@@ -13,7 +13,7 @@ function examRow(usual, exam, today) {
       sub: formatTimeRange(exam.start, exam.end) + (!exam.room && exam.rooms.length ? ". Room by student ID" : "") }] };
   }
   if (usual === null) return null;
-  return { label: "Usual exam", items: [{ main: usual || "Not listed", sub: exam ? `${examKindName(exam)} was on ${formatDate(exam.date)}` : "" }] };
+  return { label: "Tentative exam", items: [{ main: usual || "Not listed", sub: exam ? `${examKindName(exam)} was on ${formatDate(exam.date)}` : "" }] };
 }
 
 /** needs: { courses: [{ code, name, credits, state }], none, note } or null. state is "" when the student's results are not known here. */
@@ -27,8 +27,8 @@ function needsRow(needs) {
       return name ? { main: name, sub: courseLine(code, credits, word) } : { main: code, sub: word };
     });
   if (note) items.push({ main: courses.length ? "" : note, sub: courses.length ? note : "" });
-  if (!items.length) items.push({ main: none ? "No other course" : "Not listed", sub: "" });
-  return { label: "Needs", items };
+  if (!items.length) items.push({ main: none ? "No prerequisites" : "Not listed", sub: "" });
+  return { label: "Prerequisites", items };
 }
 
 /** The next class, or without class times every room that is known. */
@@ -54,7 +54,7 @@ export function courseCard({ course, own = null, usual = null, exam = null, need
     code: course.key,
     facts: courseFacts(course.credits, own?.section && "Section " + own.section),
     rows: [
-      text("Your section", own?.yourSection), classRow(own), examRow(usual, exam, today), needsRow(needs), text("For you", status), text("Old code", oldCode)
+      text("Your section", own?.yourSection), classRow(own), examRow(usual, exam, today), needsRow(needs), text("Your status", status), text("Previous code", oldCode)
     ].filter(Boolean)
   };
 }

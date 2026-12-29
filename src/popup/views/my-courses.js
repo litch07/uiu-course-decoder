@@ -16,7 +16,7 @@ import { requestRemove } from "../ui/my-courses.js";
 function daysText(code, noTime) {
   const record = state.records.courses[code];
   const { group } = record;
-  return meetingDays(record) || (group ? "Group " + group : noTime.has(code) ? "No class time" : "");
+  return meetingDays(record) || (group ? "Group " + group : noTime.has(code) ? "Class time not set" : "");
 }
 
 function courseRow(code, noTime) {

@@ -19,7 +19,7 @@ export function courseSearch(list, { row = null, shown = 5, onChange = () => {} 
   function result([code, course], query) {
     if (row) return row(code, query);
     const data = normalizeCourse(course);
-    const exam = [data.examDay, data.examSlot].filter(Boolean).join(" ");
+    const exam = data.examDay === "In-Class" ? "No central exam" : [data.examDay, data.examSlot].filter(Boolean).join(" ");
     return h("div", { class: "row" },
       h("button", { type: "button", class: "row-copy", onclick: () => go("course", { code }) },
         courseCopy(code, { query, status: [exam] })),

@@ -26,7 +26,7 @@ function render() {
       h("tbody", {}, myPlan(codes, state.catalog, state.plan.courses).rows.map(row)),
       h("tfoot", {}, h("tr", {}, h("th", { scope: "row", text: "Total, " + plural(codes.length, "course") }),
         h("td", { class: "sheet-credits", colSpan: 2, text: creditSummary(codes, state.catalog, state.plan.courses).label })))),
-    h("p", { class: "sheet-note", text: "Made with UIU Course Decoder. Exam slots are the usual ones. This is not a UIU document." }));
+    h("p", { class: "sheet-note", text: "Made with UIU Course Decoder. Exam slots are tentative. This is not a UIU document." }));
 }
 
 export const advisingSheet = { enter: render, refresh: render };

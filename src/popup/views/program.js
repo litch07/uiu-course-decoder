@@ -20,7 +20,7 @@ function render() {
   $("#programFactsList").replaceChildren(...programFacts(chosen, state.offerings[name]).map(([fact, value]) =>
     h("div", {}, h("dt", { text: fact }), h("dd", { text: value }))));
   $("#programSource").href = chosen.source;
-  fillList($("#programParts"), "What the degree is made of", "", programParts(chosen).map(({ name: title, text }) => ({ title, meta: text })));
+  fillList($("#programParts"), "Degree requirements", "", programParts(chosen).map(({ name: title, text }) => ({ title, meta: text })));
 }
 
 export const program = { enter: render, refresh: render };

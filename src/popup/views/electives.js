@@ -63,8 +63,8 @@ function render() {
   const program = state.programs[state.profile.program];
   drawProgramCards($("#electivesProgram"), "h2");
   $("#electivesPanes").hidden = !program;
-  $("#electivesTitle").textContent = program ? "Plan for " + termName(plannedTerm(state.plan.term)) : "Which program are you in?";
-  $("#electivesSubtitle").textContent = program ? "" : "You then see its majors and every list of electives.";
+  $("#electivesTitle").textContent = program ? "Plan for " + termName(plannedTerm(state.plan.term)) : "Choose your program";
+  $("#electivesSubtitle").textContent = program ? "" : "Shows its majors and elective courses.";
   if (!program) {
     showFigures($("#electivesFigures"), []);
     return showActions();
@@ -83,7 +83,7 @@ function render() {
   const known = hasRecord(state.record);
   const facts = { states: state.states, statusOf, listed: code => isListed(offering, code, term) };
   showFigures($("#electivesFigures"), electiveFigures(program, choices, facts, { known, major: state.major, offeredIn: full ? term : "" }));
-  $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("See what you can take", "Save your results once. Each course then says if you can take it, or what is missing.")]));
+  $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("Check prerequisites", "Save your results once. Each course then says whether its prerequisites are met.")]));
   $("#electivesHint").textContent = [
     program.majors && !state.major && `Open a ${majorWord(program)} and press “This is my ${majorWord(program)}” to see it first next time. It is only a filter here and does not declare one.`,
     full && `The ${termName(term)} list can still change, so check UCAM too.`

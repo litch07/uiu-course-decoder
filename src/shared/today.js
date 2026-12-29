@@ -86,10 +86,10 @@ export function todayLine({ data, term = "", offered = "", planned = false, clos
     missing && { id: `times ${term} ${missing.title}`, text: missing.title, button: missing.button, view: missing.view, warning: true },
     needsRooms(courses) && { id: "rooms " + term, text: "Your classes have no rooms yet", button: "Add rooms", view: "classes-pdf" },
     hasCourses && deadline && { id: `deadline ${deadline.from} ${deadline.title}`, text: `${deadline.title} is ${dayWord(deadline.days, deadline.from)}${deadline.fine}`,
-      button: "All dates", view: "dates", warning: deadline.days <= 1 },
-    hasCourses && week && daysBetween(today, week.from) <= EXAM_DAYS && { id: "exams " + week.from, button: "Save my dates", view: "exams",
-      text: week.from <= today ? `${week.title}: your dates are not saved` : `${week.title} starts ${dayWord(daysBetween(today, week.from), week.from)}` },
-    hasCourses && offered > guessTerm(now) && offered > term && !planned && { id: "plan " + offered, text: termName(offered) + " courses are out", button: "Make my plan", view: "plan" }
+      button: "Open calendar", view: "dates", warning: deadline.days <= 1 },
+    hasCourses && week && daysBetween(today, week.from) <= EXAM_DAYS && { id: "exams " + week.from, button: "Save my exams", view: "exams",
+      text: week.from <= today ? `${week.title}: your exam routine is not saved` : `${week.title} starts ${dayWord(daysBetween(today, week.from), week.from)}` },
+    hasCourses && offered > guessTerm(now) && offered > term && !planned && { id: "plan " + offered, text: termName(offered) + " course offering is published", button: "Plan courses", view: "plan" }
   ];
   return lines.filter(Boolean).map(line => ({ warning: false, ...line })).find(({ id }) => !closed.includes(id)) ?? null;
 }
