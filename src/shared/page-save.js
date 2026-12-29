@@ -14,7 +14,7 @@ import { cleanExams, examOf, examProgress, examsLost, examsTitle, withoutExams }
 import { changeProfile, PROGRAM_LABELS, programFromUcam } from "./programs.js";
 import { changedStates, cleanAcademicRecord, courseStates } from "./record.js";
 import { mergeRoutine } from "./routine-import.js";
-import { noClassTime } from "./save-review.js";
+import { noClassTime, removedTimes, savedDetails } from "./save-review.js";
 import { KEYS } from "./storage.js";
 import { termName } from "./term.js";
 import { dateStamp, formatDate, formatTime, shortDate } from "./time.js";
@@ -63,20 +63,29 @@ function whenText(record, ends) {
 }
 
 const starts = record => record.meetings.map(({ day, start }) => day + start).join();
-const times = record => record.meetings.map(({ day, start, end }) => [day, start, end].join()).join();
+const times = record => record.meetings.map(({ day, start, end }) => [day, start, end].join()).join(";");
 
-/** What a course has now, and which of the student's details go with the old section or time. */
+/** What a course has now, and which of the student's details and class times go with the old section or time. */
 function changeText({ code, record, lostRooms }, saved) {
   const when = whenText(record, starts(record) === starts(saved));
+  const removes = (rooms = true) => {
+    const gone = removedTimes(saved, record, rooms);
+    return gone && `Saving removes your ${code} class time: ${gone}.`;
+  };
   if (saved.section && saved.section !== record.section) {
     const rooms = recordRooms(saved).length;
     const old = [rooms && plural(rooms, "room").replace(/^\d+ /, ""), saved.faculty && "faculty", saved.note && "note"].filter(Boolean);
     const single = old.length === 1 && rooms < 2;
     return [`${code} is now in section ${[record.section, when].filter(Boolean).join(", ")}.`,
-      old.length && `Its ${joined(old)} ${single ? "belongs" : "belong"} to the old section and ${single ? "is" : "are"} not kept.`].filter(Boolean).join(" ");
+      old.length && `Its ${joined(old)} ${single ? "belongs" : "belong"} to the old section and ${single ? "is" : "are"} not kept.`,
+      removes()].filter(Boolean).join(" ");
   }
-  if (saved.group && saved.group !== record.group) return `${code} is now in group ${record.group}.`;
-  return [`${code} moved to ${when}.`, lostRooms.length &&
+  if (saved.group && saved.group !== record.group) return [`${code} is now in group ${record.group}.`, removes()].filter(Boolean).join(" ");
+  // Nothing new: the class did not move, a time only leaves.
+  const before = times(saved).split(";");
+  if (removes() && times(record).split(";").every(time => before.includes(time))) return removes();
+  // The sentence about lost rooms names them, so the times do not repeat them.
+  return [`${code} moved to ${when}.`, removes(!lostRooms.length), lostRooms.length &&
     `Its old ${lostRooms.length === 1 ? "room was" : "rooms were"} ${joined(lostRooms)}. Add the new one.`].filter(Boolean).join(" ");
 }
 
@@ -111,6 +120,7 @@ export function classesStep({ saved, routine, missed = 0, exams, now }, answer =
   const things = !routine.term + missed + noClassTime(courses).length + clashes.length;
   if (things) return { strip: makeStrip("warning", "", `Please check ${plural(things, "thing")} before saving.`, REVIEW) };
 
+  if (replaces > records.term) return askOlder(saved, records, answer) ?? save(plural(courses.length, "course") + " saved.");
   if (replaces) {
     const asks = `This replaces your ${termName(replaces)} classes with ${termName(records.term)}.`;
     return agreed(answer, asks) ? save(plural(courses.length, "course") + " saved.") : question("", asks, "Replace");
@@ -146,6 +156,16 @@ function removeClasses(saved, exams, codes) {
     done: undo => makeStrip("done", joined(codes) + " removed.", gone ? `${plural(gone, "saved exam")} ${gone === 1 ? "was" : "were"} also removed.` : "", [...undoButton(undo), viewButton("View classes", "week")]),
     asksMore: false
   };
+}
+
+/** An older trimester is more likely a mistake, so keeping what is saved is the main button. */
+function askOlder(saved, records, answer) {
+  const [shown, old] = [termName(records.term), termName(saved.term)];
+  const asks = `UCAM shows ${shown}, which is older than your saved ${old} classes. Replacing removes them with their class times, ` +
+    `including any course you added yourself: ${savedDetails(saved).join(", ")}.`;
+  if (agreed(answer, asks)) return null;
+  const kept = makeStrip("same", "", `Your ${old} classes are kept.`, [viewButton("View classes", "week")]);
+  return { strip: makeStrip("warning", "Older trimester.", asks, [button("Replace", { answer: "save", asks }), button("Keep saved", { show: kept }, true)]) };
 }
 
 /* ---------- Plan ---------- */

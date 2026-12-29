@@ -3,9 +3,10 @@
 // Each review: { summary, notes: [{ text, warning }], groups: [{ title, closed, rows }], choice }
 // row: { code, detail, name, lines: [text], state }  closed groups only show how many there are
 // choice: a tick box { text, on }, or null
+// older: the classes review would replace a newer trimester, so keeping what is saved is the main action
 import { normalizeCourse } from "./catalog.js";
-import { classTimes, creditsText, resultRows, sectionText } from "./course-page.js";
-import { recordRooms } from "./course-records.js";
+import { classTimes, creditsText, facultyText, resultRows, sectionText } from "./course-page.js";
+import { realSection, recordRooms, roomLabel } from "./course-records.js";
 import { examLabel as savedExamLabel, examOf } from "./exam-records.js";
 import { creditSummary, examClashes, examLabel } from "./plan.js";
 import { changedStates, completedCredits, stateLabel } from "./record.js";
@@ -30,6 +31,39 @@ function before(saved, record, changes) {
   return parts.length ? "Before: " + parts.join("; ") : "";
 }
 
+/**
+ * The saved class times that the new record has no class for, such as a lab the student added by hand: "" when none leave.
+ * rooms: also name their rooms
+ */
+export function removedTimes(saved, record, rooms = true) {
+  const fits = (old, next) => (!old.day || old.day === next.day) && (old.start === null || old.start === next.start);
+  const meetings = saved.meetings.filter(old => (old.day || old.start !== null) && !record.meetings.some(next => fits(old, next)));
+  return classTimes({ meetings }).map(({ when, room }) => [when, rooms && room].filter(Boolean).join(", ")).join("; ");
+}
+
+/**
+ * Each saved course with what goes with it: "CSE 1111 (section A, room 301, faculty, note)".
+ * Faculty and notes are only named, because a strip stands on UCAM's page.
+ */
+export const savedDetails = ({ order, courses }) => order.map(code => {
+  const record = courses[code];
+  const rooms = recordRooms(record).map(room => roomLabel(room).replace(/^Room/, "room"));
+  const has = [realSection(record) && "section " + realSection(record), ...rooms, record.faculty && "faculty", record.note && "note"].filter(Boolean);
+  return has.length ? `${code} (${has.join(", ")})` : code;
+});
+
+/** What a changed course does not keep, in one warning, or null. */
+function lostDetails({ code, record, lostRooms }, saved) {
+  const details = [saved.faculty && !record.faculty && `faculty (${saved.faculty})`, saved.note && !record.note && `note (${saved.note})`].filter(Boolean);
+  const gone = removedTimes(saved, record, !lostRooms.length);
+  if (!lostRooms.length && !details.length && !gone) return null;
+  return warning([
+    lostRooms.length ? `${code} changed, so its old room is not kept: ${lostRooms.join(", ")}. Add the new one after saving.` : `${code} changed.`,
+    details.length && `Its ${joined(details)} ${details.length === 1 ? "is" : "are"} not kept.`,
+    gone && `Saving removes this class time: ${gone}.`
+  ].filter(Boolean).join(" "));
+}
+
 /** The courses without a class time that should have one. Projects have none. courses: from mergeRoutine */
 export const noClassTime = courses =>
   courses.filter(({ record }) => !record.meetings.length && !record.group && record.section !== "X").map(({ code }) => code);
@@ -42,6 +76,8 @@ export const noClassTime = courses =>
 export function classesReview({ result, saved, catalog, exams, termKnown = true, missed = 0, removeMissing = false }, today = dateStamp()) {
   const { records, courses, missing, replaces } = result;
   const fresh = !!replaces || !saved.order.length;
+  // An older trimester is more likely a mistake than a new one, so everything it would remove is listed.
+  const older = replaces > records.term;
   const row = ({ code, record, changes, status }) => ({
     code, detail: sectionText(record), name: normalizeCourse(catalog[code]).name || record.title, state: "",
     lines: [...timeLines(record), status === "changed" && before(saved.courses[code], record, changes)].filter(Boolean)
@@ -52,6 +88,11 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
       lines: [removeMissing && exam && `Its saved exam is removed too: ${savedExamLabel(exam)}`].filter(Boolean) };
   };
   const by = status => courses.filter(course => course.status === status).map(row);
+  const lost = code => {
+    const record = saved.courses[code];
+    return { code, detail: sectionText(record), name: normalizeCourse(catalog[code]).name || record.title, state: "",
+      lines: [...timeLines(record), facultyText(record), record.note && "Note: " + record.note].filter(Boolean) };
+  };
   const unknown = courses.filter(({ code }) => !catalog[code]).map(({ code }) => code);
   const noTime = noClassTime(courses);
   const clashes = classClashes(records.courses);
@@ -59,20 +100,23 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
   return {
     summary: `${plural(courses.length, "course")} found`,
     notes: [
-      replaces && warning(`This replaces your ${termName(replaces)} classes with ${termName(records.term)}.`),
+      replaces && warning(older
+        ? `${termName(records.term)} is older than your saved ${termName(replaces)} classes. Replacing them removes every saved course, including any you added yourself.`
+        : `This replaces your ${termName(replaces)} classes with ${termName(records.term)}.`),
       ahead.length && { text: `Your saved exams of ${joined(ahead)} stay in My exams.` },
       !termKnown && warning("The trimester was not found. Check it above."),
       missed && warning(`${plural(missed, "row")} of the class routine could not be read. Compare this list with UCAM.`),
       noTime.length && warning(`No class time was found for ${joined(noTime)}.`),
       clashes.length && warning(clashes.map(clashText).join(" ")),
-      ...courses.filter(({ lostRooms }) => lostRooms.length).map(({ code, lostRooms }) =>
-        warning(`${code} changed, so its old room is not kept: ${lostRooms.join(", ")}. Add the new one after saving.`)),
+      ...courses.filter(({ status }) => status === "changed").map(course => lostDetails(course, saved.courses[course.code])),
       unknown.length && warning(`${joined(unknown)} ${isAre(unknown)} not in the course catalog, so exams and prerequisites are not known.`),
       !fresh && courses.every(({ status }) => status === "same") && !missing.length && { text: "Nothing changed" + (saved.importedAt ? ` since ${shortDate(dateStamp(new Date(saved.importedAt)))}` : "") + "." },
       courses.some(({ record }) => record.meetings.length && !recordRooms(record).length) &&
         { text: "Some classes have no room yet. UCAM's class routine does not show rooms, but your registration PDF does." }
     ].filter(Boolean),
-    groups: shown(fresh ? [{ title: "My classes", closed: false, rows: courses.map(row) }] : [
+    older,
+    groups: shown(fresh ? [...(older ? [{ title: `Your saved ${termName(replaces)} classes`, closed: false, rows: saved.order.map(lost) }] : []),
+      { title: older ? `${termName(records.term)} classes` : "My classes", closed: false, rows: courses.map(row) }] : [
       { title: "New", closed: false, rows: by("new") }, { title: "Changed", closed: false, rows: by("changed") },
       { title: "Not in this routine", closed: false, rows: missing.map(leaving) }, { title: "No change", closed: true, rows: by("same") }]),
     choice: missing.length && !replaces ? { text: `Remove what is not in this routine: ${named(missing)}`, on: removeMissing } : null

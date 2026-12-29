@@ -48,6 +48,28 @@ test("another trimester replaces the classes, and exams ahead stay", () => {
   assert.equal(next.choice, null);
 });
 
+test("an older trimester lists every saved course with what it has", () => {
+  const before = cleanRecords({ term: "271", importedAt: 1, order: ["CSE 1111", "MATH 1151"], courses: {
+    "CSE 1111": { section: "A", faculty: "ABC", note: "bring a calculator", meetings: [at("Sat", 510, 590, "305")] }, "MATH 1151": {} } });
+  const old = review({ term: "263", courses: [course("CSE 2213", "C", at("Sun", 630, 710))] }, { before, kept: none });
+  assert.equal(old.older, true);
+  assert.match(texts(old), /Fall 2026 is older than your saved Spring 2027 classes.*including any you added yourself/);
+  assert.deepEqual(titles(old), [["Your saved Spring 2027 classes", "CSE 1111,MATH 1151"], ["Fall 2026 classes", "CSE 2213"]]);
+  assert.deepEqual(old.groups[0].rows[0].lines, ["Sat, 8:30 AM to 9:50 AM, Room 305", "Faculty ABC", "Note: bring a calculator"]);
+  assert.equal(review({ term: "272", courses: [course("CSE 2213", "C")] }, { before, kept: none }).older, false);
+});
+
+test("the classes review names the faculty, note and class times that are not kept", () => {
+  const before = cleanRecords({ term: "263", importedAt: 1, order: ["CSE 1111"], courses: { "CSE 1111": {
+    section: "A", faculty: "ABC", note: "bring a calculator", meetings: [at("Sat", 510, 590, "305"), at("Thu", 660, 760, "Lab 4")] } } });
+  const moved = review({ term: "263", courses: [course("CSE 1111", "B", at("Sat", 510, 590))] }, { before, kept: none });
+  assert.match(texts(moved), /Its faculty \(ABC\) and note \(bring a calculator\) are not kept\./);
+  assert.match(texts(moved), /Saving removes this class time: Thu, 11:00 AM to 12:40 PM\./);
+  const lab = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590))] }, { before, kept: none });
+  assert.equal(texts(lab).includes("faculty ("), false, "they stay with the same section");
+  assert.match(texts(lab), /Saving removes this class time: Thu, 11:00 AM to 12:40 PM, Lab 4\./);
+});
+
 test("a routine without changes says so", () => {
   const same = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590, "305")), course("CSE 1112", "A", at("Tue", 510, 590, "306"))] });
   assert.match(texts(same), /^Nothing changed/);

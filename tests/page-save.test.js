@@ -59,7 +59,7 @@ test("a change that replaces something is named and asked about", () => {
   assert.deepEqual([answered.values.courseRecords.courses["CSE 1111"].section, say(answered.done("x"))], ["B", "1 change saved. UCAM shows no rooms."]);
   assert.ok(step(saved, [{ ...one, section: "C" }, two], { answer: press(strip, "Save change") }).strip, "the page changed after the question");
   const moved = { ...one, meetings: [at("Sat", 610, 690), at("Tue", 610, 690)] };
-  assert.equal(say(step(saved, [moved, two]).strip), "1 change: CSE 1111 moved to Sat and Tue, 10:10 AM. Its old room was 305. Add the new one.");
+  assert.equal(say(step(saved, [moved, two]).strip), "1 change: CSE 1111 moved to Sat and Tue, 10:10 AM. Saving removes your CSE 1111 class time: Sat and Tue, 8:30 AM to 9:50 AM. Its old room was 305. Add the new one.");
 });
 
 test("a change that replaces nothing is saved at once", () => {
@@ -96,6 +96,29 @@ test("another trimester asks before it replaces the classes", () => {
   const { strip } = step(saved, [two], { term: "271" });
   assert.deepEqual([strip.text, labels(strip)], ["This replaces your Fall 2026 classes with Spring 2027.", ["Not now", "Replace"]]);
   assert.deepEqual(step(saved, [two], { term: "271", answer: press(strip, "Replace") }).values.courseRecords.order, ["CSE 1112"]);
+});
+
+test("an older trimester lists what would be lost, and keeping it is the main button", () => {
+  const saved = keep("271", roomy(one, "305", { faculty: "ABC", note: "bring a calculator" }), course("MATH 1151", ""));
+  const { values, strip } = step(saved, [two], { term: "263" });
+  assert.equal(values, undefined);
+  assert.equal(say(strip), "Older trimester. UCAM shows Fall 2026, which is older than your saved Spring 2027 classes. Replacing removes them with their class times, " +
+    "including any course you added yourself: CSE 1111 (section A, room 305, faculty, note), MATH 1151.");
+  assert.equal(JSON.stringify(strip).includes("calculator"), false, "a note is not put on UCAM's page");
+  assert.deepEqual(strip.buttons.map(({ label, main }) => [label, main]), [["Replace", false], ["Keep saved", true]]);
+  assert.equal(strip.buttons[1].act.show.text, "Your Spring 2027 classes are kept.");
+  assert.deepEqual(step(saved, [two], { term: "263", answer: press(strip, "Replace") }).values.courseRecords.order, ["CSE 1112"]);
+});
+
+test("a class time added by hand is named before it is removed", () => {
+  const lab = at("Thu", 660, 760, "Lab 4");
+  const saved = keep("263", { ...roomy(one, "305"), meetings: [...roomy(one, "305").meetings, lab] });
+  const { values, strip } = step(saved, [one]);
+  assert.equal(values, undefined);
+  assert.equal(say(strip), "1 change: Saving removes your CSE 1111 class time: Thu, 11:00 AM to 12:40 PM, Lab 4.");
+  assert.match(say(step(saved, [{ ...one, section: "B" }]).strip), /Saving removes your CSE 1111 class time: Thu, 11:00 AM to 12:40 PM, Lab 4\.$/);
+  const answered = step(saved, [one], { answer: press(strip, "Save change") });
+  assert.deepEqual(answered.values.courseRecords.courses["CSE 1111"].meetings.map(({ day }) => day), ["Sat", "Tue"]);
 });
 
 test("rows of the class routine that were not understood are counted", () => {

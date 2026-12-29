@@ -20,10 +20,10 @@ export function cancelDialog() {
 }
 
 /**
- * Asks before an action. tone "danger" paints the confirm button red.
+ * Asks before an action. tone "danger" paints the confirm button red. safe: the way back is the highlighted button instead.
  * courses: optional [{ code, name }] the question is about, listed under coursesTitle.
  */
-export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", courses = [], coursesTitle = "", focusConfirm = false }) {
+export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", safe = false, courses = [], coursesTitle = "", focusConfirm = false }) {
   const dialog = $("#confirmDialog");
   $("#confirmTitle").textContent = title;
   const description = $("#confirmDesc");
@@ -36,9 +36,10 @@ export async function confirm({ title, desc = "", warning = "", confirmLabel = "
   $("#confirmCourses").hidden = !courses.length;
   const ok = $("#confirmOk");
   ok.textContent = confirmLabel;
-  ok.className = "btn " + (tone === "danger" ? "btn-danger" : "btn-primary");
+  ok.className = "btn " + (safe ? "btn-secondary is-danger" : tone === "danger" ? "btn-danger" : "btn-primary");
   const cancel = $("#confirmCancel");
   cancel.textContent = cancelLabel;
+  cancel.className = "btn " + (safe ? "btn-primary" : "btn-secondary");
   return (await openDialog(dialog, focusConfirm ? ok : cancel)) === "confirm";
 }
 

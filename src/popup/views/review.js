@@ -116,7 +116,12 @@ function group({ title, closed, rows }) {
 }
 
 function render() {
-  const { summary, notes, groups, choice } = kind.review();
+  const { summary, notes, groups, choice, older = false } = kind.review();
+  // Replacing a newer trimester is not the highlighted button.
+  $("#checkCancelBtn").textContent = older ? "Keep saved" : "Cancel";
+  $("#checkCancelBtn").className = "btn " + (older ? "btn-primary" : "btn-secondary");
+  $("#checkSaveBtn").textContent = older ? "Replace" : "Save";
+  $("#checkSaveBtn").className = "btn " + (older ? "btn-secondary is-danger" : "btn-primary");
   const open = $("#checkGroups details")?.open;
   $("#checkTitle").textContent = kind.title;
   $("#checkSummary").textContent = summary;
@@ -157,7 +162,10 @@ const clearCapture = () => state.capture ? save({ [KEYS.pendingImport]: null }) 
 async function saveReview() {
   if (saving || $("dialog[open]")) return;
   const old = kind.replaces?.();
-  if (old && !(await confirm({ title: `Replace your ${termName(old)} ${kind.list}?`, desc: "The new trimester takes its place. You can undo it right after saving.", confirmLabel: "Replace" }))) return;
+  const older = old && kind.review().older;
+  if (old && !(await confirm({ title: `Replace your ${termName(old)} ${kind.list}?`, confirmLabel: "Replace", cancelLabel: older ? "Keep saved" : "Cancel", safe: older,
+    desc: (older ? "An older trimester takes its place, and everything listed for the saved one is removed." : "The new trimester takes its place.") +
+      " You can undo it right after saving." }))) return;
   if (!found) return;
   saving = true;
   try {
