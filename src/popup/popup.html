@@ -1164,7 +1164,11 @@
     </header>
     <div class="body">
       <div class="paper-tools" id="printTools">
-        <button type="button" class="btn btn-primary" id="printBtn"><svg class="icon"><use href="#i-doc"/></svg>Print / Save as PDF</button>
+        <div class="paper-actions" id="printActions">
+          <button type="button" class="btn btn-primary" id="printBtn"><svg class="icon"><use href="#i-doc"/></svg>Print</button>
+          <button type="button" class="btn btn-secondary" id="printPng"><svg class="icon"><use href="#i-image"/></svg>Download PNG</button>
+          <button type="button" class="btn btn-secondary" id="printHtml"><svg class="icon"><use href="#i-download"/></svg>Download HTML</button>
+        </div>
         <div class="segmented" id="printExams" role="radiogroup" aria-label="Exams">
           <label><input type="radio" name="printExams" value="midterm">Midterm exam</label>
           <label><input type="radio" name="printExams" value="final">Final exam</label>

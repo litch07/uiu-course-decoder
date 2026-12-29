@@ -1,7 +1,8 @@
-// My week, the class routine, My exams and the academic calendar as pages to print or save as PDF. The first two as a visual grid or as a table. They share one page of the popup, like the advising sheet.
+// My week, the class routine, My exams and the academic calendar as pages to print or download. The first two as a visual grid or as a table. They share one page of the popup, like the advising sheet.
 import { sheetLines } from "../../shared/advising-sheet.js";
 import { calendarVersion, DAY_NAMES, fullDate, isFullCalendar } from "../../shared/academic-calendar.js";
 import { placeText } from "../../shared/day.js";
+import { exportName } from "../../shared/export-page.js";
 import { calendarPage, examSets, examSheetTitle, gridPage, routineGrid, routinePage, weekPage, weekRange } from "../../shared/print-pages.js";
 import { guessTerm, termName } from "../../shared/term.js";
 import { clockRange, dateStamp, formatDate, formatTimeRange, shortDate, weekdayOf } from "../../shared/time.js";
@@ -9,6 +10,8 @@ import { hasClassTimes } from "../../shared/timetable.js";
 import { $, $$, h, plural } from "../dom.js";
 import { courseName, dayData, state } from "../store.js";
 import { codeOf, examWord, nameOf } from "../ui/class-rows.js";
+import { downloadHtml, downloadPng } from "../ui/export-page.js";
+import { showToast } from "../ui/toast.js";
 
 const NAME = "UIU Course Code Decoder";
 const NO_CLASSES = ["No class times saved yet", "Save your classes first. They then stand here as a page to print."];
@@ -126,7 +129,7 @@ function examsSheet() {
   $("#printExamOther").hidden = !sets.exam;
   $(`input[name="printExams"][value="${kind}"]`).checked = true;
   return {
-    heading: "Print my exams", title: examSheetTitle(kind), paper: "portrait", empty: NO_EXAMS[kind], needsClasses: kind === "tentative",
+    heading: "Print my exams", title: examSheetTitle(kind), kind, paper: "portrait", empty: NO_EXAMS[kind], needsClasses: kind === "tentative",
     parts: () => set && (kind === "tentative" ? tentativeExams : savedExams)(set), term: () => termName(set?.term),
     about: () => [termName(set.term), plural(set.count, kind === "tentative" ? "course" : "exam"), set.dates].filter(Boolean).join(" · "),
     footer: kind === "tentative" ? "UIU can change these days and slots."
@@ -166,21 +169,21 @@ const PAGES = {
 
 const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "") && !Number.isNaN(Date.parse(value));
 
-/** exams: the kind of exams that was picked, or "" */
-let open = { name: "", date: "", exams: "" };
+/** exams: the kind of exams that was picked, or "". file: the name of a download */
+let open = { name: "", date: "", exams: "", file: "" };
 let usualTitle = "";
 
 function render() {
   const page = PAGES[open.name];
   const isExams = page === examsSheet;
-  const { heading, title, paper, parts, grid: gridParts, empty, needsClasses, term, about, footer, narrowMargins } = isExams ? examsSheet() : page;
+  const { heading, title, paper, parts, grid: gridParts, empty, needsClasses, term, about, footer, narrowMargins, kind } = isExams ? examsSheet() : page;
   const layout = gridParts ? $('input[name="printLayout"]:checked').value : "";
   const isGrid = layout === "grid";
   const content = (isGrid ? gridParts : parts)(open.date);
   const details = sheetLines(state.sheet);
   $("#printHeading").textContent = heading;
   $("#printTools").hidden = !content && !isExams;
-  $("#printBtn").hidden = $("#printPaper").hidden = !content;
+  $("#printActions").hidden = $("#printPaper").hidden = !content;
   $("#printExams").hidden = !isExams; // stays without exams, to pick others
   $("#printEmpty").hidden = !!content;
   $("#printEmptyTitle").textContent = empty[0];
@@ -192,6 +195,7 @@ function render() {
   // The direction of the paper belongs to this page alone, see leave.
   $("#paperSize").textContent = `@page { size: A4 ${isGrid ? "landscape" : paper};${isGrid || narrowMargins ? " margin: 10mm;" : ""} }`;
   document.title = [title, term()].filter(Boolean).join(", "); // the name of the PDF file
+  open.file = exportName(open.name, { date: open.date, term: term(), kind });
   if (!content) return;
   $("#printPaper").className = `paper is-${isGrid ? "landscape" : paper} ${layout && "is-" + layout}`.trim();
   $("#printPaper").replaceChildren(
@@ -207,7 +211,7 @@ function render() {
 export const printPage = name => ({
   enter({ code } = {}) {
     usualTitle ||= document.title;
-    open = { name, date: isDate(code) ? code : dateStamp(), exams: "" };
+    open = { name, date: isDate(code) ? code : dateStamp(), exams: "", file: "" };
     render();
   },
   leave() {
@@ -217,8 +221,18 @@ export const printPage = name => ({
   refresh: render
 });
 
+async function download(button, save, problem) {
+  button.disabled = true;
+  try {
+    showToast("Download started: " + await save($("#printPaper"), open.file));
+  } catch { showToast(problem, "error"); }
+  button.disabled = false;
+}
+
 export function setupPrintPages() {
   $("#printBtn").addEventListener("click", () => print());
+  $("#printPng").addEventListener("click", event => download(event.currentTarget, downloadPng, "This browser cannot make the picture. Press Download HTML."));
+  $("#printHtml").addEventListener("click", event => download(event.currentTarget, downloadHtml, "Could not make the file. Try again."));
   $("#printDetails").addEventListener("change", render);
   for (const input of $$('input[name="printExams"]')) {
     input.addEventListener("change", () => { open.exams = input.value; render(); });

@@ -83,7 +83,7 @@ A **timetable image** is made on your device and saved to your downloads. It sho
 
 A **calendar file** is made on your device and saved to your downloads. It holds only the parts you chose. If you import it into an online calendar, that service receives what is in the file.
 
-The **pages to print** of My week, your class routine, My exams, and the Academic calendar are made on your device. They leave your browser only if you print them or save them as a PDF. They show your courses, sections, times, rooms, and exams, or UIU’s dates, and your name and student ID if you typed them on the advising sheet and leave them ticked.
+The **pages to print** of My week, your class routine, My exams, and the Academic calendar are made on your device. They leave your browser only if you print them, save them as a PDF, or download them as a picture or a web page. A downloaded file goes to your downloads and loads nothing from the internet. The pages show your courses, sections, times, rooms, and exams, or UIU’s dates, and your name and student ID if you typed them on the advising sheet and leave them ticked.
 
 An **advising sheet** is made on your device. It leaves your browser only if you print it or save it as a PDF. It shows your planned courses, their exam slots, and credits, and your name and student ID if you typed them.
 

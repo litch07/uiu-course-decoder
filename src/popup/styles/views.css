@@ -676,6 +676,14 @@
 .sheet-table :is(.sheet-credits, thead th:last-child) { text-align: right; }
 /* Pages to print: white paper with dark text, also in the dark theme, so the page looks as it will be printed */
 .paper-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) 16px; }
+/* The buttons have a line of their own. On a phone, Print stands above the two downloads. */
+.paper-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 0 100%; }
+.paper-actions > .btn { min-height: 44px; padding-inline: 8px; }
+#printBtn { grid-column: 1 / -1; }
+@media (width >= 760px) {
+  .paper-actions { display: flex; }
+  .paper-actions > .btn { min-height: var(--control); padding-inline: 16px; }
+}
 .paper-tools > .segmented { flex: 0 1 240px; }
 .paper-tools > #printExams { flex-basis: 440px; }
 .paper {
@@ -810,7 +818,7 @@
   .paper-exam-when { width: auto; flex: 1 0 auto; }
   .paper-table .paper-place { width: 84px; }
   /* The kind of a date stands below its name */
-  .paper-month tr { display: grid; grid-template-columns: 96px minmax(0, 1fr); padding-block: 5px; border-top: 1px solid var(--border); }
+  .paper-month tr { display: grid; grid-template: auto 1fr / 96px minmax(0, 1fr); padding-block: 5px; border-top: 1px solid var(--border); }
   .paper-month .paper-table td { padding: 0; border: 0; }
   .paper-month .paper-weekdays { grid-area: 2 / 1; }
   .paper-weekdays + td { grid-area: 1 / 2 / 3; }
