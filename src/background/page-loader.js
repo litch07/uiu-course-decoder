@@ -6,9 +6,13 @@ import { UIU_PAGES } from "../shared/uiu-pages.js";
 const LOOK_EVERY = 300;
 /** A page that is there but shows neither the table nor a sign-in form may still be filling in. */
 const SETTLE = 3000;
+/** A sign-in form counts once its page has loaded and stayed: a page on the way to another one can show it for a moment. */
+const SIGN_IN_STAYS = 1000;
 const GIVE_UP = 25_000;
 /** A sleeping tab, or one with an open message box, never answers. */
 const NO_ANSWER = 3000;
+/** From the home page to the page of a section, and from there to the page with the table. */
+const MAX_LINKS = 2;
 
 const later = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -33,18 +37,20 @@ export function createPageLoader({ browser, save, wait = later, now = () => Date
       .sort((a, b) => isPage(b.url) - isPage(a.url) || (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
   }
 
-  /** Looks at a loading tab until it is clear what it shows. followed: the link that led here; the page before it still has it. */
+  /** Looks at a loading tab until it is clear what it shows. followed: the links that led here; the page before still has its own. */
   async function settle(tabId, name, followed) {
     const end = now() + GIVE_UP;
-    let since = null;
+    let since = null; // when the page at this address was first seen loaded
+    let address = "";
     while (now() < end) {
       await wait(LOOK_EVERY);
       const tab = await browser.tabs.get(tabId).catch(() => null);
       if (!tab) return { status: "closed" };
       const found = await look(tabId, name);
-      if (found.status === "ok" || found.status === "signed-out" || (found.status === "link" && found.link !== followed)) return found;
-      if (tab.status !== "complete") since = null;
-      else if (now() - (since ??= now()) >= SETTLE) return found;
+      if (found.status === "ok" || (found.status === "link" && !followed.has(found.link))) return found;
+      if (tab.status !== "complete" || tab.url !== address) since = null;
+      address = tab.url;
+      if (tab.status === "complete" && now() - (since ??= now()) >= (found.status === "signed-out" ? SIGN_IN_STAYS : SETTLE)) return found;
     }
     return { status: "slow" };
   }
@@ -55,16 +61,23 @@ export function createPageLoader({ browser, save, wait = later, now = () => Date
     if (tab && !tab.active) await browser.tabs.remove(tabId).catch(() => {});
   }
 
-  /** Opens the page in a new tab behind the others. address: the page itself, or where the website begins and its menu leads on */
-  async function openAndRead(name, address) {
+  /**
+   * Opens the page in a new tab behind the others. address: the page itself, or where the website begins and its menus lead on
+   * waiting: a tab of the student that already asks to sign in, shown instead of a second one
+   */
+  async function openAndRead(name, address, waiting) {
     const { start } = UIU_PAGES[name];
     const { id } = await browser.tabs.create({ url: address, active: false });
-    let followed = address === start ? "" : address;
+    const followed = new Set(address === start ? [] : [address]);
     let found = await settle(id, name, followed);
-    if (found.status === "link") {
-      followed = found.link;
-      await browser.tabs.update(id, { url: followed });
+    for (let links = 0; links < MAX_LINKS && found.status === "link" && !followed.has(found.link); links++) {
+      followed.add(found.link);
+      await browser.tabs.update(id, { url: found.link });
       found = await settle(id, name, followed);
+    }
+    if (found.status === "signed-out" && waiting !== null) {
+      await close(id);
+      return { ...found, tabId: waiting };
     }
     // The student signs in there, or the page needs more time: it stays open.
     if (found.status === "signed-out" || found.status === "slow") return { ...found, tabId: id };
@@ -74,15 +87,17 @@ export function createPageLoader({ browser, save, wait = later, now = () => Date
 
   async function read(name) {
     let link = "";
+    let step = "";
     let signIn = null;
     for (const { id } of await openTabs(UIU_PAGES[name])) {
       const found = await look(id, name);
       if (found.status === "ok") return found;
-      link ||= found.link ?? "";
+      if (found.section) step ||= found.link;
+      else link ||= found.link ?? "";
       if (found.status === "signed-out") signIn ??= id;
     }
-    if (signIn !== null && !link) return { status: "signed-out", tabId: signIn };
-    return openAndRead(name, link || UIU_PAGES[name].start);
+    // A tab that still shows the sign-in form says nothing about now: the student may have signed in since. A new load does.
+    return openAndRead(name, link || step || UIU_PAGES[name].start, signIn);
   }
 
   /**

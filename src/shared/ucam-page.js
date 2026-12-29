@@ -11,7 +11,8 @@ import { parseWeekday } from "./time.js";
 
 export const UCAM_HOST = "ucam.uiu.ac.bd";
 export const UCAM_PATTERN = `*://${UCAM_HOST}/*`;
-export const UCAM_HOME = `https://${UCAM_HOST}/`;
+// Not the bare address: that one is the sign-in form. This one is the home page, and only leads to the form when signed out.
+export const UCAM_HOME = `https://${UCAM_HOST}/Security/StudentHome.aspx`;
 
 const TABLE_ID = "ctl00_MainContainer_Class_Schedule";
 const TERM_ID = "ctl00_lblCurrent";
@@ -27,6 +28,7 @@ const MAX_CAPTURE = 20_000;
 
 export const isUcam = url => /^https?:\/\/ucam\.uiu\.ac\.bd\//i.test(url ?? "");
 export const isUcamHome = url => isUcam(url) && /\/StudentHome\.aspx$/i.test(new URL(url).pathname);
+export const isRegistrationHome = url => isUcam(url) && /\/RegistrationHome\.aspx$/i.test(new URL(url).pathname);
 export const isPreAdvising = url => isUcam(url) && /\/PreAdvising\.aspx$/i.test(new URL(url).pathname);
 export const isOpenRequest = url => isUcam(url) && /\/CourseOpenRequestStudent\.aspx$/i.test(new URL(url).pathname);
 export const isCourseHistory = url => isUcam(url) && /\/StudentCourseHistory\.aspx$/i.test(new URL(url).pathname);

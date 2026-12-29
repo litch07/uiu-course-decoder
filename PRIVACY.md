@@ -33,8 +33,8 @@ For **Undo**, the browser keeps what your last save replaced until you close the
 
 This happens only after you press **Save my classes**, **Save my plan**, **Save my results**, or **Save my exams** in the extension, or **Update** on the page **My exams**. It never happens on a schedule or by itself.
 
-1. The extension looks at your open tabs of UCAM, or of the exam site. If one shows the right page, it reads the table listed above there. On any other UCAM page, it only takes the address of UCAM’s own menu link to the right page, and checks whether the page is a sign-in form.
-2. If the right page is not open, the extension opens it in a new tab behind the one you are looking at. Without a UCAM tab, it opens UCAM’s first page and follows the menu link from there. Your own tabs stay on their pages.
+1. The extension looks at your open tabs of UCAM, or of the exam site. If one shows the right page, it reads the table listed above there. On any other UCAM page, it only takes the address of UCAM’s own menu link to the right page, or to the Registration page that leads there, and checks whether the page is a sign-in form.
+2. If the right page is not open, the extension opens it in a new tab behind the one you are looking at. When no open tab leads there, it opens UCAM’s home page and follows the menu links from there. Result History and Pre Advising are reached through the Registration page. Your own tabs stay on their pages.
 3. It reads the table there and closes that tab again. This also finishes if you close the popup in the meantime.
 4. If UIU asks for a sign-in, nothing is read or saved. The tab stays open, and the extension tells you to sign in there yourself and which button to press afterwards. If the page is too slow, its tab stays open too.
 
@@ -67,6 +67,8 @@ Tags and details are written into the page you are looking at, so that website�
 | --- | --- |
 | Automatic update check, when the browser starts and every 12 hours, or **Check now** | Downloads a public list of files from `raw.githubusercontent.com`, and then the course catalog, the program and offering lists, or an academic calendar if they changed. The request carries none of your data. As with any download, GitHub sees your IP address. The calendar file it asks for is the undergraduate or the graduate one, depending on your program. |
 | Open a **GitHub issue draft** | Opens GitHub with the course code, title, and relevant catalog details or proposed changes in the URL. GitHub receives those draft details when the page opens. You decide whether to submit the issue. |
+
+**Check UCAM for changes** on **My exams** contacts UCAM and Google Sheets, only when you press it: it downloads UIU’s public exam routines without your sign-in, so UIU and Google see your IP address but none of your data.
 
 **Open the exam site** and **Open UCAM** open these websites in a new tab. The extension passes nothing to them.
 

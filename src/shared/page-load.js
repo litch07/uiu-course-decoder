@@ -29,22 +29,24 @@ export const loadText = name => name === "exams"
   : `Opens ${LOADS[name].shows} in UCAM, reads it and closes the page again. If you are not signed in, you sign in on UCAM yourself.`;
 
 /**
- * What to say when nothing was saved: { error, text, steps, button }. button: { label, act: "tab" } shows the tab that waits,
+ * What to say when nothing was saved: { title, text, steps, button }. button: { label, act: "tab" } shows the tab that waits,
  * { label, act: "open" } the website; null for none.
- * status: from page-loader.js or "no-access". stays: the page with this message stays open beside UIU's, as in a browser tab.
+ * status: from page-loader.js, "no-access" or "not-saved". stays: the page with this message stays open beside UIU's, as in a browser tab.
  * strips: the buttons of the extension show on the website
  */
 export function loadProblem(name, status, { stays = true, strips = true } = {}) {
-  const { site, signIn, open, save, above, way, ...texts } = LOADS[name];
-  const say = (text, more = {}) => ({ error: true, text, steps: [], button: null, ...more });
+  const { site, signIn, open, save, shows, above, way, ...texts } = LOADS[name];
+  const say = (text, more = {}) => ({ title: "Not saved.", text, steps: [], button: null, ...more });
   if (status === "signed-out") {
     // The home page and the exam site show the table right after signing in. The others are further away.
     const there = strips && (name === "classes" || name === "exams");
-    return { error: false, text: `${site} asks you to sign in.`, button: { label: signIn, act: "tab" }, steps: [
+    // In the past tense, because the message is still there when the student comes back.
+    return say(name === "exams" ? "You were not signed in on the exam site." : `You were not signed in to ${site}.`, { button: { label: signIn, act: "tab" }, steps: [
       `Press “${signIn}” and sign in there.`,
-      there ? `Then press “${save}” above ${above} on that page.` : `Come back ${stays ? "to this page" : "to the extension"} and press “${save}” again.`] };
+      there ? `Then press “${save}” above ${above} on that page.` : `Come back ${stays ? "to this page" : "to the extension"} and press “${save}” again.`] });
   }
   if (status === "slow") return say(`${site} is slow at the moment. The page is still open in another tab. Wait until it has loaded, then press “${save}” again.`, { button: { label: "Show the page", act: "tab" } });
+  if (status === "not-saved") return say(`The extension could not save ${shows}. Press “${save}” again.`);
   if (status === "closed") return say(`The page was closed before it was read. Press “${save}” again.`);
   if (status === "no-access") return say(`The browser did not allow reading ${site === "UCAM" ? site : "the exam site"}. Allow it, then try again.`);
   if (status === "other-page") return say(`The extension did not find the page with ${above}. You can open it yourself:`, { steps: way, button: { label: open, act: "open" } });

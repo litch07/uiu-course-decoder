@@ -51,7 +51,8 @@ const REVIEW_TEXT = {
   import: ["Review the courses", "Nothing is saved yet. A course you have already gets the details of the file.", ["Now", "In the file"]],
   update: ["What the last update changed", "Your own courses and edits were kept.", ["Before", "Now"]],
   reset: ["Reset my changes?", "Courses you edited or removed return to the catalog version. Courses you added stay.",
-    ["Your version", "Catalog version"]]
+    ["Your version", "Catalog version"]],
+  exams: ["New tentative exam slots", "Your saved exams, rooms, notes, and course edits stay as they are.", ["Now", "On UCAM"]]
 };
 
 function renderReview(diff, kind) {
@@ -104,9 +105,11 @@ function renderReview(diff, kind) {
       h("dd", { class: "review-pair" }, value(labels[0], change.oldVal), value(labels[1], change.newVal))))));
     return impacts(card, item);
   };
-  const mine = kind === "update" ? toUpdate.filter(item => isMine(item.code)) : [];
-  section("In My courses", "in My courses", mine, updateCard);
-  section(kind === "reset" ? "Edits to reset" : "Updates", kind === "reset" ? "edit to reset" : "update",
+  const mine = kind === "update" || kind === "exams" ? toUpdate.filter(item => isMine(item.code)) : [];
+  if (kind === "exams") section("In your courses or plan", "in your courses or plan", mine, updateCard);
+  else section("In My courses", "in My courses", mine, updateCard);
+  const [title, singular] = { reset: ["Edits to reset", "edit to reset"], exams: ["Other courses", "other course"] }[kind] ?? ["Updates", "update"];
+  section(title, singular,
     toUpdate.filter(item => !mine.includes(item)), updateCard);
   section("Additions", "addition", toAdd, item => {
     const card = courseCard(item);
@@ -150,7 +153,7 @@ export async function review(diff, kind, apply, onEdit = null) {
   const count = renderReview(diff, kind);
   const confirmButton = $("#reviewConfirm");
   const label = confirmButton.querySelector("span");
-  const idle = { import: "Save " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes" }[kind];
+  const idle = { import: "Save " + count + (count === 1 ? " change" : " changes"), update: "Undo update", reset: "Reset changes", exams: "Update exam slots" }[kind];
   label.textContent = idle;
   confirmButton.hidden = !count;
   confirmButton.disabled = false;
@@ -171,7 +174,7 @@ export async function review(diff, kind, apply, onEdit = null) {
     closers.forEach(button => { button.disabled = true; });
     confirmButton.disabled = true;
     confirmButton.setAttribute("aria-busy", "true");
-    label.textContent = { import: "Saving…", update: "Undoing…", reset: "Resetting…" }[kind];
+    label.textContent = { import: "Saving…", update: "Undoing…", reset: "Resetting…", exams: "Updating…" }[kind];
     message.hidden = true;
     try {
       await apply();

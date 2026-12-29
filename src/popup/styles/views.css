@@ -332,6 +332,8 @@
 /* Exams */
 .in-tab #examSite > .btn { align-self: flex-start; min-width: 200px; }
 .exam-intro { display: flex; flex-direction: column; gap: 2px; padding-inline: 2px; }
+/* Stays on the page while it is empty, so screen readers hear what a check found. */
+#examCheck:empty { margin-top: calc(-1 * var(--gap)); }
 .exam-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--gap-small); padding: 0 8px 8px; }
 .exam-more > .line { flex: 1 1 100%; }
 .exam-more > .line.is-warning { flex: 1 1 0; }

@@ -9,6 +9,7 @@ import { $, $$, announce, h, plural } from "../dom.js";
 import { current, go, hasTop } from "../router.js";
 import { dayData, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
+import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
 import { pageLoader, showSaved } from "../ui/page-load.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
@@ -20,8 +21,8 @@ const loader = pageLoader({
 function drawButtons() {
   for (const button of $$("[data-save-exams]")) {
     button.disabled = loader.busy();
-    // Signing in comes first then. Its button stands with the steps.
-    if (button.matches(".btn:not(.btn-small)")) button.className = "btn " + (loader.waits() ? "btn-secondary" : "btn-primary");
+    // Signing in, or the changes on UCAM, come first then. Their buttons stand with the message.
+    if (button.matches(".btn:not(.btn-small)")) button.className = "btn " + (loader.waits() || hasChanges() ? "btn-secondary" : "btn-primary");
   }
 }
 
@@ -91,6 +92,7 @@ function render() {
   const data = dayData();
   $("#examsDates").replaceChildren(...(top ? [datesCard(data.calendar, ["midterm", "final", "next-term"])] : []));
   renderFound();
+  renderExamCheck();
 }
 
 export const exams = {
@@ -98,7 +100,7 @@ export const exams = {
     $("#examsOver").open = !!restored?.over;
     $("#examSearch").value = restored?.query ?? "";
     loader.reset("exams");
-    drawButtons();
+    resetExamCheck();
     render();
   },
   save: () => ({ over: $("#examsOver").open, query: $("#examSearch").value }),
@@ -106,6 +108,7 @@ export const exams = {
 };
 
 export function setupExams() {
+  setupExamCheck(drawButtons);
   $("#examSearch").addEventListener("input", () => announce(renderFound()));
   $("#examsLoadText").textContent = loadText("exams");
   $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));

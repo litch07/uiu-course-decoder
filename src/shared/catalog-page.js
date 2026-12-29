@@ -93,6 +93,12 @@ export function checkStatus({ checkedAt, error }, checking = false, now = Date.n
 export const updateCounts = ({ added, updated, removed }) =>
   [[added, "new"], [updated, "changed"], [removed, "removed"]].filter(([count]) => count).map(([count, word]) => count + " " + word).join(", ");
 
+/** "Tentative exam slots from UCAM: 3 courses, updated 2 hours ago", or "" without any. live: see cleanLiveExams in catalog.js */
+export function liveSlotsText({ savedAt, slots }, now = Date.now()) {
+  const count = Object.keys(slots).length;
+  return count ? `Tentative exam slots from UCAM: ${plural(count, "course")}, updated ${timeAgo(savedAt, now)}` : "";
+}
+
 /**
  * The courses for an export file: { file, courses }.
  * group: "all", "mine", "added", "edited" or a program. query: text in the code or the name

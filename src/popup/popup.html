@@ -374,7 +374,11 @@
       <div class="note load-note" id="examsMsg" role="status" hidden></div>
       <div class="page-parts" id="examDays"></div>
       <section class="page-parts" id="usualExams" aria-labelledby="usualTitle">
-        <div class="exam-intro"><h2 id="usualTitle"></h2><p class="hint" id="usualNote"></p></div>
+        <div class="exam-intro">
+          <div class="section-toolbar"><h2 id="usualTitle"></h2><button type="button" class="btn btn-secondary btn-small" id="examCheckBtn">Check UCAM for changes</button></div>
+          <p class="hint" id="usualNote"></p>
+        </div>
+        <div id="examCheck" role="status"></div>
         <div class="page-parts" id="examSite">
           <button type="button" class="btn btn-primary" data-save-exams>Save my exams</button>
           <p class="hint" id="examsLoadText"></p>
@@ -1290,7 +1294,7 @@
     <div class="body has-cols plain grouped">
       <div class="col">
       <section aria-labelledby="updatesTitle">
-      <h2 class="group-label" id="updatesTitle">Updates</h2>
+      <h2 class="group-label" id="updatesTitle" tabindex="-1">Updates</h2>
       <div class="card form-card">
         <div class="section-toolbar">
           <div class="row-copy" role="status"><strong data-check-title></strong><span data-check-detail></span></div>
@@ -1304,6 +1308,11 @@
             <button type="button" class="btn btn-secondary btn-small" id="showUpdateBtn">See what changed</button>
             <button type="button" class="btn btn-secondary btn-small" id="undoUpdateBtn">Undo</button>
           </div>
+        </div>
+        <div class="part" id="liveExams" hidden>
+          <p id="liveExamsText"></p>
+          <p class="hint">When a newer course catalog changes one of these slots, the catalog is used.</p>
+          <button type="button" class="btn btn-secondary btn-small" id="revertExamsBtn">Revert to catalog</button>
         </div>
         <p class="hint" id="undoneHint" hidden>You undid the last update. The next one installs as usual. Check now gets this one again.</p>
       </div>

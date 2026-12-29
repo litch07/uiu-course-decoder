@@ -1,7 +1,7 @@
 // Popup state: everything read from storage, plus the bundled catalog.
 // Writes to the catalog and My courses go through the background worker (send).
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
-import { catalogLayers, cleanAliases, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
+import { catalogLayers, cleanAliases, cleanLiveExams, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
 import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { cleanOfferings, cleanPrograms, majorOf, OFFERINGS_FILE, PROGRAMS_FILE } from "../shared/curriculum.js";
@@ -18,7 +18,7 @@ import { cleanCapture } from "../shared/ucam-page.js";
 
 export const state = {
   bundled: {},
-  layers: { shared: {}, user: {}, trash: [], deleted: [] },
+  layers: { shared: {}, live: cleanLiveExams(), user: {}, trash: [], deleted: [] },
   catalog: {},
   programs: {},  // see curriculum.js
   offerings: {}, // the newest list of offered courses per program
@@ -73,7 +73,8 @@ function apply(stored) {
     userCourses: stored[KEYS.userCourses],
     remoteCourses: stored[KEYS.remoteCourses],
     softDeletedCourses: stored[KEYS.trash],
-    hardDeletedCourses: stored[KEYS.deleted]
+    hardDeletedCourses: stored[KEYS.deleted],
+    liveExams: stored[KEYS.liveExams]
   });
   state.catalog = mergeLayers(state.layers);
   const { programs, offerings } = { ...packaged, ...stored[KEYS.programData] };

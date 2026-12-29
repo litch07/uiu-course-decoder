@@ -15,6 +15,26 @@ export function usualExamText(course) {
   return examDay === "In-Class" ? "No central exam" : examLabel(examDay, examSlot) || "Exam time not listed";
 }
 
+/**
+ * What a check of UCAM's exam routines found: { title, text }. result: see compareRoutines; isMine(code): the student has that course
+ * "3 courses changed" and "UCAM's exam routines for Spring 2027. 1 is in your courses.", or "No changes found."
+ */
+export function checkText({ term, read, failed, changes }, isMine) {
+  const missed = failed ? `${plural(failed, "exam routine")} could not be read.` : "";
+  if (!read) return { title: "UCAM has no newer exam routine.", text: missed };
+  const mine = changes.filter(({ code }) => isMine(code)).length;
+  const own = !mine ? "None is in your courses or plan." : `${mine} ${mine === 1 ? "is" : "are"} in your courses or plan.`;
+  return changes.length
+    ? { title: `${plural(changes.length, "course")} changed`, text: [`In UCAM's exam routines for ${termName(term)}.`, own, missed].filter(Boolean).join(" ") }
+    : { title: "No changes found.", text: [`Checked ${plural(read, "exam routine")} for ${termName(term)}.`, missed].filter(Boolean).join(" ") };
+}
+
+/** "3 exam slots are from UCAM. You can revert them in Course data.", or "" */
+export function liveText({ slots }) {
+  const count = Object.keys(slots).length;
+  return count ? `${plural(count, "exam slot")} ${count === 1 ? "is" : "are"} from UCAM. You can revert ${count === 1 ? "it" : "them"} in Course data.` : "";
+}
+
 /** Saved exams of one day that run at the same time, two by two: ["Exam clash: CSE 2215 and CSE 3313"]. */
 const overlaps = exams => exams.flatMap((exam, index) => exams.slice(index + 1)
   .filter(other => exam.start < other.end && other.start < exam.end)

@@ -475,18 +475,57 @@ export const catalogRevision = ({ shared, user, trash, deleted }) => JSON.string
 
 const uniqueCodes = list => [...new Set((Array.isArray(list) ? list : []).filter(c => typeof c === "string").map(courseCode))];
 
+/** The tentative exam of a course: ["Day 5", "T3"], with "" for what it does not say. */
+export function examPair(course) {
+  const { examDay, examSlot } = normalizeCourse(course);
+  return [examDay, examSlot];
+}
+
+export const samePair = (a, b) => a[0] === b[0] && a[1] === b[1];
+
+/** A course with another tentative exam. */
+export const withExam = (course, [examDay, examSlot]) => ({ ...(typeof course === "string" ? { name: course } : course), examDay, examSlot });
+
+/**
+ * The exam slots the student took over from UCAM's exam routines: { term, savedAt, slots: { code: { was, now } } }.
+ * was: what the shared catalog said then, now: what UCAM said, both as examPair writes them. Broken entries are left out.
+ */
+export function cleanLiveExams(value) {
+  const pair = item => Array.isArray(item) ? examPair({ examDay: item[0], examSlot: item[1] }) : ["", ""];
+  const slots = Object.entries(value?.slots ?? {}).filter(([code]) => isCourseCode(code))
+    .map(([code, entry]) => [courseCode(code), { was: pair(entry?.was), now: pair(entry?.now) }])
+    .filter(([, { was, now }]) => now[0] && !samePair(was, now));
+  return {
+    term: /^\d{2}[123]$/.test(value?.term) ? value.term : "", savedAt: Number.isFinite(value?.savedAt) ? value.savedAt : 0,
+    slots: Object.fromEntries(slots)
+  };
+}
+
+/** Without the slots of courses whose exam the shared catalog changed since: the newer catalog wins. */
+export const currentLive = (live, shared) => ({ ...live, slots: Object.fromEntries(Object.entries(live.slots)
+  .filter(([code, { was }]) => Object.hasOwn(shared, code) && samePair(examPair(shared[code]), was))) });
+
 /** The shared catalog in use: the downloaded one, or the one in the package until there is one. */
 export const sharedCatalog = (bundled, remote) => normalizeCatalog(Object.keys(remote || {}).length ? remote : bundled);
 
 /** Catalog layers from stored values (current key names), all normalized. */
-export function catalogLayers(bundled, { userCourses, remoteCourses, softDeletedCourses, hardDeletedCourses }) {
+export function catalogLayers(bundled, { userCourses, remoteCourses, softDeletedCourses, hardDeletedCourses, liveExams }) {
+  const shared = sharedCatalog(bundled, remoteCourses);
   return {
-    shared: sharedCatalog(bundled, remoteCourses),
+    shared,
+    live: currentLive(cleanLiveExams(liveExams), shared),
     user: normalizeCatalog(userCourses),
     trash: uniqueCodes(softDeletedCourses),
     deleted: uniqueCodes(hardDeletedCourses)
   };
 }
 
-export const mergeLayers = layers => mergeCatalog(layers.shared, layers.user, layers.trash, layers.deleted);
+/** The catalog the student sees. An exam they changed themselves stays theirs; other courses show the slot from UCAM. */
+export function mergeLayers({ shared, live, user, trash, deleted }) {
+  const merged = mergeCatalog(shared, user, trash, deleted);
+  for (const [code, { was, now }] of Object.entries(live?.slots ?? {})) {
+    if (Object.hasOwn(merged, code) && samePair(examPair(merged[code]), was)) merged[code] = withExam(merged[code], now);
+  }
+  return merged;
+}
 export { uniqueCodes };

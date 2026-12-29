@@ -3,10 +3,13 @@ import { createCatalogService } from "./catalog-service.js";
 import { injectIntoOpenTabs, injectIntoTab, syncRegistration } from "./content-scripts.js";
 import { createDataUpdates, DATA_URL } from "./data-updates.js";
 import { defaultSettings } from "./defaults.js";
+import { createExamCheck } from "./exam-check.js";
 import { migrate } from "./migrate.js";
 import { createPageLoader } from "./page-loader.js";
 import { listenForClicks, REMINDER_ALARM, runReminder } from "./reminder.js";
 import { banner, CATALOG_FILE, cleanNotice } from "../shared/data-feed.js";
+import { OFFERINGS_FILE } from "../shared/curriculum.js";
+import { createLoadNotes } from "../shared/load-notes.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { hostFromOrigin } from "../shared/sites.js";
 import { KEYS, LOOKUP_KEY, MESSAGES, OPEN_KEY } from "../shared/storage.js";
@@ -41,6 +44,19 @@ const readJson = async path => JSON.parse(await readPackaged(path));
 const catalog = createCatalogService({ storage, session: chrome.storage.session, loadBundled: () => readJson(CATALOG_FILE), loadAliases: () => readJson("data/aliases.json") });
 const updates = createDataUpdates({ storage, catalog, loadPackaged: readPackaged, fetchBytes });
 
+/** A public page or file of UIU or Google, loaded without any sign-in. */
+async function fetchPublic(address) {
+  const response = await fetch(address, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  return response.text();
+}
+
+const examCheck = createExamCheck({
+  fetchText: fetchPublic, readLayers: catalog.readLayers,
+  readOfferings: async () => (await storage.get(KEYS.programData))[KEYS.programData]?.offerings ?? readJson(OFFERINGS_FILE)
+});
+
+const loadNotes = createLoadNotes(chrome.storage.session);
 const loader = createPageLoader({ browser: chrome, save: capture => catalog.handle({ type: MESSAGES.savePage, capture, safeOnly: true }) });
 
 /** A dot on the toolbar icon while something read on UCAM waits for a review or Classes has a new message. */
@@ -127,7 +143,11 @@ chrome.alarms.get(UPDATE_ALARM).then(alarm => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Opens tabs and answers with what was read, so only the extension's own pages can ask for it.
   if (message?.type === MESSAGES.loadPage && sender.url?.startsWith(chrome.runtime.getURL(""))) {
-    loader.load(message.page).then(sendResponse);
+    // Kept here too, because the popup may be closed before the answer is there.
+    loader.load(message.page).then(async response => {
+      await loadNotes.keep(message.page, response);
+      sendResponse(response);
+    });
     return true;
   }
   if (message?.type === MESSAGES.enableTab && Number.isInteger(message.tabId)) {
@@ -142,10 +162,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     openInTab("calendar-guide").then(() => sendResponse({ ok: true }));
     return true;
   }
-  const service = [catalog, updates].find(item => item.handles(message?.type));
+  const service = [catalog, updates, examCheck].find(item => item.handles(message?.type));
   if (!service) return false;
   service.handle(message).then(response => {
     sendResponse(response);
+    // A save button on a page of UIU that found nothing new changes no data.
+    if (message.type === MESSAGES.savePage && response.ok) loadNotes.drop(message.capture?.kind ?? "classes");
     if (message.type === MESSAGES.saveCapture && response.ok) openAt("review-" + (message.capture.kind ?? "classes"));
   });
   return true;
@@ -153,6 +175,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
+  loadNotes.saved(Object.keys(changes));
   if (changes[KEYS.allowedSites]) syncRegistration();
   if (changes[KEYS.updateNotice] || changes[KEYS.pendingImport]) showBadge();
   const reminder = changes[KEYS.eveningReminder];

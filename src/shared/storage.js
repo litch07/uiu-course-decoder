@@ -5,6 +5,7 @@ export const KEYS = Object.freeze({
   catalogDiagnostics: "catalogDiagnostics",
   userCourses: "userCourses",             // courses added or edited on this device
   remoteCourses: "remoteCourses",         // last applied shared catalog from GitHub
+  liveExams: "liveExams",                 // exam slots taken over from UCAM's exam routines, see cleanLiveExams in catalog.js
   trash: "softDeletedCourses",            // codes in Trash
   deleted: "hardDeletedCourses",          // codes deleted permanently
   dataFeed: "dataFeed",                   // update checks and file checksums, see data-feed.js
@@ -38,6 +39,9 @@ export const LOOKUP_KEY = "lookup";
 /** The view the popup opens with, such as "exams", kept the same way. */
 export const OPEN_KEY = "open";
 
+/** Why the last load of a page saved nothing, by page, in chrome.storage.session, see load-notes.js. */
+export const LOAD_NOTES_KEY = "loadNotes";
+
 /** What the last save of each kind replaced, for Undo, see catalog-service.js. Also in chrome.storage.session, which no page can read. */
 export const UNDO_KEY = "undo";
 
@@ -65,6 +69,9 @@ export const MESSAGES = Object.freeze({
   openCalendarGuide: "OPEN_CALENDAR_GUIDE",
   checkForUpdates: "CHECK_FOR_UPDATES",
   undoUpdate: "UNDO_UPDATE",
+  checkExams: "CHECK_EXAMS",
+  saveExamSlots: "SAVE_EXAM_SLOTS",
+  revertExamSlots: "REVERT_EXAM_SLOTS",
   answerBanner: "ANSWER_BANNER",
   enableTab: "ENABLE_TAB"
 });
