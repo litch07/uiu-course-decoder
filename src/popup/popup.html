@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/views.css">
+  <style id="paperSize"></style>
   <script src="boot.js"></script>
   <script type="module" src="popup.js"></script>
 </head>
@@ -60,6 +61,7 @@
   <button type="button" data-open="home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></button>
   <button type="button" data-open="week"><svg class="icon"><use href="#i-week"/></svg><span>Week</span></button>
   <button type="button" data-open="exams"><svg class="icon"><use href="#i-exams"/></svg><span>Exams</span></button>
+  <button type="button" data-open="dates"><svg class="icon"><use href="#i-calendar"/></svg><span>Calendar</span></button>
   <button type="button" data-open="plan"><svg class="icon"><use href="#i-plan"/></svg><span>Plan</span></button>
   <button type="button" data-open="results"><svg class="icon"><use href="#i-success"/></svg><span>Results</span></button>
   <button type="button" data-open="catalog"><svg class="icon"><use href="#i-catalog"/></svg><span>Courses</span></button>
@@ -196,6 +198,7 @@
           <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-clock"/></svg><span class="row-copy"><strong>Academic calendar</strong><span>UIU’s dates for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="calendar-export"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Add to calendar</strong><span>Classes and exams in your calendar app</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="timetable-image"><svg class="icon lead"><use href="#i-image"/></svg><span class="row-copy"><strong>Routine as image</strong><span>To keep on your phone or share</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="print-routine"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Routine as PDF</strong><span>Your weekly classes as a page to print</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsDegree">
@@ -239,6 +242,7 @@
       <div class="links" id="weekLinks">
         <span class="hint" id="weekSaved"></span>
         <button type="button" class="text-btn" data-open="my-courses">My courses</button>
+        <button type="button" class="btn btn-secondary btn-small" id="weekPrint" aria-label="Print my week">Print</button>
         <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" aria-label="Update my classes">Update</button>
       </div>
       <div class="note is-warning" id="weekMissing" hidden>
@@ -281,7 +285,7 @@
     </div>
   </section>
 
-  <section class="view" data-view="dates" aria-label="Academic calendar" hidden>
+  <section class="view is-main" data-view="dates" aria-label="Academic calendar" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Academic calendar</h1><p id="datesSubtitle"></p></div>
@@ -293,6 +297,7 @@
         <div class="fields" data-calendar-check>
           <div class="section-toolbar">
             <span class="hint" data-check-time role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-secondary btn-small" id="datesPrint" data-open="print-calendar" aria-label="Print the academic calendar">Print</button>
             <button type="button" class="btn btn-secondary btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
           </div>
           <p class="note is-error" data-check-error role="alert" hidden></p>
@@ -872,6 +877,7 @@
           </div>
         </div>
         <button type="button" class="btn btn-primary" id="imageDownload"><svg class="icon"><use href="#i-download"/></svg>Download image</button>
+        <button type="button" class="btn btn-secondary" data-open="print-routine">Routine as PDF</button>
         <canvas id="imageCanvas" role="img" aria-label="Preview of the class routine image"></canvas>
         <p class="hint" id="imageHint"></p>
       </div>
@@ -1137,7 +1143,7 @@
           <div class="field"><label class="label" for="sheetName">Name (optional)</label><input type="text" id="sheetName" class="input" maxlength="80" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label class="label" for="sheetStudentId">Student ID (optional)</label><input type="text" id="sheetStudentId" class="input" maxlength="20" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
         </section>
-        <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print or save as PDF</button>
+        <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print / Save as PDF</button>
         <section class="card form-card beside" data-about="plan"></section>
       </div>
       <div class="col">
@@ -1146,6 +1152,31 @@
     </div>
   </section>
 
+
+  <!-- Pages to print: My week, the class routine and the academic calendar, see print-pages.js -->
+  <section class="view sheet-view is-printable" data-view="print" aria-label="Page to print" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
+      <div class="header-text"><h1 id="printHeading"></h1><p>Made on this device, never sent anywhere</p></div>
+    </header>
+    <div class="body">
+      <section class="card empty-state" id="printEmpty">
+        <svg class="icon"><use href="#i-calendar"/></svg>
+        <strong id="printEmptyTitle"></strong>
+        <p id="printEmptyText"></p>
+        <button type="button" class="btn btn-primary" id="printSaveClasses" data-open="add-classes">Save my classes</button>
+      </section>
+      <div class="paper-tools" id="printTools">
+        <button type="button" class="btn btn-primary" id="printBtn"><svg class="icon"><use href="#i-doc"/></svg>Print / Save as PDF</button>
+        <div class="segmented" id="printLayout" role="radiogroup" aria-label="Layout">
+          <label><input type="radio" name="printLayout" value="grid" checked>Visual grid</label>
+          <label><input type="radio" name="printLayout" value="table">Table / list</label>
+        </div>
+        <label class="check" id="printDetailsRow"><input type="checkbox" id="printDetails" checked><span>With my details from the Advising sheet</span></label>
+      </div>
+      <article class="paper" id="printPaper"></article>
+    </div>
+  </section>
 
   <!-- Website settings -->
   <section class="view" data-view="web-pages" aria-label="Website settings" hidden>

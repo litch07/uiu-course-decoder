@@ -31,6 +31,7 @@ import { addCourse, myCourses, setupMyCourses } from "./views/my-courses.js";
 import { classesPaste, classesPdf, resultsPaste, setupOtherWays } from "./views/other-ways.js";
 import { planAdd, setupNext } from "./views/next.js";
 import { plan, setupPlan } from "./views/plan.js";
+import { printPage, setupPrintPages } from "./views/print-pages.js";
 import { program, setupProgram } from "./views/program.js";
 import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
 import { results, setupResults } from "./views/results.js";
@@ -51,7 +52,9 @@ const PAGES = [
   ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
   ["my-courses", myCourses, "week"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
-  ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "week"], ["timetable-image", timetableImage, "tools"],
+  ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "tools"],
+  ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
+  ["print-calendar", printPage("print-calendar"), "dates", "print"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
@@ -64,7 +67,7 @@ const PAGES = [
 ];
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles,
-  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupProgram,
+  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
   setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {

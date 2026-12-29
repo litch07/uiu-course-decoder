@@ -19,7 +19,7 @@ export function openItem({ code, exam }) {
   return exam ? go("exams") : go("class-edit", { code });
 }
 
-const examWord = () => state.exams.kind ? examKindName(state.exams) + " exam" : "Exam";
+export const examWord = () => state.exams.kind ? examKindName(state.exams) + " exam" : "Exam";
 
 /** One of shownItems. `when` stands in place of the times, for an exam on another day under a heading that says it is one. */
 export function classRow(item, when = null) {

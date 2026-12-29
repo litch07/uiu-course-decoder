@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { guessTerm, plannedTerm, shiftTerm, parseTerm, termName } from "../src/shared/term.js";
-import { formatTime, parseTime, parseTimeRange, parseWeekday } from "../src/shared/time.js";
+import { clockRange, formatTime, parseTime, parseTimeRange, parseWeekday } from "../src/shared/time.js";
 
 test("reads the time formats UIU uses", () => {
   for (const [text, minutes] of [["08:30:AM", 510], ["01:51 PM", 831], ["1:51pm", 831], ["12:00 AM", 0], ["12:30 PM", 750],
@@ -11,6 +11,7 @@ test("reads the time formats UIU uses", () => {
   }
   assert.equal(formatTime(831), "1:51 PM");
   assert.equal(formatTime(0), "12:00 AM");
+  assert.equal(clockRange(671, 750), "11:11–12:30");
   assert.deepEqual(parseTimeRange("01:51 PM-03:10 PM"), { start: 831, end: 910 });
   assert.deepEqual(parseTimeRange("02:30 PM - 04:30 PM"), { start: 870, end: 990 });
   assert.equal(parseTimeRange("03:10 PM-01:51 PM"), null);

@@ -18,7 +18,9 @@ function row({ code, name, credits, exam }) {
 function draw() {
   const codes = state.draft;
   $("#sheetEmpty").hidden = !!codes.length;
-  $("#sheetSide").hidden = $("#sheet").hidden = !codes.length;
+  $("#sheet").hidden = $("#sheetPrint").hidden = !codes.length;
+  // The typed details are on other pages to print too, so they can be changed without a plan.
+  $("#sheetSide").hidden = !codes.length && !storedSheet(state.sheet);
   if (!codes.length) return;
   const term = plannedTerm(state.plan.term);
   const { title, lines } = sheetHead(state.sheet, term, termName(term));

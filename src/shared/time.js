@@ -35,6 +35,9 @@ export function formatTimeRange(start, end) {
   return (from.slice(-2) === to.slice(-2) ? from.slice(0, -3) : from) + " – " + to;
 }
 
+/** 831, 910 -> "1:51–3:10", for a class on a grid, where the hours at the side say whether it is morning or afternoon. */
+export const clockRange = (start, end) => [start, end].map(value => formatTime(value).replace(/ [AP]M$/, "")).join("–");
+
 /** "Saturday", "SAT", "Tues" or "Thurs" -> "Sat", "Tue", "Thu". Returns "" when it is not a day name. */
 export function parseWeekday(text) {
   const name = String(text ?? "").trim().toLowerCase().replace(/\.$/, "");

@@ -60,11 +60,12 @@ function render() {
   $("#weekSubtitle").textContent = termName(records.term || data.exams.term || guessTerm());
   $("#weekSaved").textContent = records.importedAt ? `Saved on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
   $("#weekLinks").hidden = !state.mine.length;
-  $("#weekTabBtn").hidden = !hasDays;
+  $("#weekTabBtn").hidden = $("#weekPrint").hidden = !hasDays;
   const empty = !hasDays && !state.mine.length;
   const top = hasTop();
   $("#weekEmpty").hidden = !empty;
-  $("#weekDatesRow").hidden = top && empty; // the card leads there
+  // The card leads there, or the menu of a wide tab. Without UIU's calendar the row says what is missing.
+  $("#weekDatesRow").hidden = (top && empty) || (isWide() && isFullCalendar(state.calendar));
   $("#weekMonth").replaceChildren(...(top && empty ? [(isWide() && monthCard(data.calendar)) || datesCard(data.calendar)] : []));
   $("#week").hidden = !hasDays;
   const missing = noTime(data.courses);
@@ -109,5 +110,6 @@ export function setupWeek() {
   $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
   $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));
   for (const button of [$("#dayToday"), $("#weekToday")]) button.addEventListener("click", backToToday);
+  $("#weekPrint").addEventListener("click", () => go("print-week", { code: day }));
   $("#weekTabBtn").addEventListener("click", () => chrome.tabs.create({ url: location.pathname + "#week" }));
 }

@@ -10,12 +10,18 @@ export function cleanSheet(value) {
   return { ...sheet, forTerm: sheet.term ? text(value?.forTerm, 10) : "" };
 }
 
+/** The filled in details of the student: [["Name", "…"], ["Student ID", "…"]]. */
+export function sheetLines(value) {
+  const { name, studentId } = cleanSheet(value);
+  return [["Name", name], ["Student ID", studentId]].filter(([, filled]) => filled);
+}
+
 /** The top of the printed sheet. A typed trimester counts until the planned one changes. Empty fields have no line. */
 export function sheetHead(value, plannedTerm, plannedName) {
-  const { term, name, studentId, forTerm } = cleanSheet(value);
+  const { term, forTerm } = cleanSheet(value);
   return {
     title: "Course plan, " + (term && forTerm === plannedTerm ? term : plannedName),
-    lines: [["Name", name], ["Student ID", studentId]].filter(([, filled]) => filled)
+    lines: sheetLines(value)
   };
 }
 

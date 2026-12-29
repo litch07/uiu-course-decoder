@@ -2,7 +2,7 @@
 import { roomLabel } from "../../shared/course-records.js";
 import { downloadFile } from "../../shared/download.js";
 import { termName } from "../../shared/term.js";
-import { formatTime } from "../../shared/time.js";
+import { clockRange } from "../../shared/time.js";
 import { IMAGE_SHAPES, imageLayout, wrapLines } from "../../shared/timetable-image.js";
 import { withoutClassTime } from "../../shared/timetable.js";
 import { $, $$, plural } from "../dom.js";
@@ -33,8 +33,7 @@ function drawBlock(context, theme, { code, section, room, start, end, x, y, widt
   context.fill();
   context.fillStyle = theme.edge;
   context.fillRect(box.x, box.y + 12, 6, box.height - 24);
-  // The hours on the left say whether it is morning or afternoon.
-  const time = [start, end].map(value => formatTime(value).replace(/ [AP]M$/, "")).join("–");
+  const time = clockRange(start, end);
   const place = room ? roomLabel(room) : "";
   const facts = (big ? [[[code, section && "Sec " + section].filter(Boolean).join(" · "), 20, 400, theme.muted], [[place, time].filter(Boolean).join(" · "), 22, 600, theme.text]]
     : [[code, 24, 400, theme.muted], [place, 27, 600, theme.text], [time, 23, 400, theme.text], [section ? "Sec " + section : "", 22, 400, theme.muted]])

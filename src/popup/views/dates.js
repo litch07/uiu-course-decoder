@@ -1,5 +1,6 @@
 // All academic dates: what is still ahead in UIU's calendar, and which calendar is in use.
 import { datesAhead } from "../../shared/academic-calendar.js";
+import { calendarPage } from "../../shared/print-pages.js";
 import { termName } from "../../shared/term.js";
 import { $ } from "../dom.js";
 import { state } from "../store.js";
@@ -12,6 +13,7 @@ function render() {
   $("#datesEmpty").hidden = $("#datesHint").hidden = false;
   $("#datesEmpty").hidden = events.length > 0;
   $("#datesHint").hidden = !events.length;
+  $("#datesPrint").hidden = !calendarPage(state.calendar).length;
   $("#datesList").replaceChildren(...events.map(dateRow));
   renderChecks();
 }

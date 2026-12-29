@@ -11,7 +11,7 @@ import { closeMenu } from "./ui/menu.js";
 const TABS = ["home", "today", "tools"];
 const PHONE_TABS = [...TABS, "plan", "results"];
 /** The menu beside the pages in a wide browser tab. */
-const MENU = ["week", "exams", "plan", "results", "catalog", "settings"];
+const MENU = ["week", "exams", "dates", "plan", "results", "catalog", "settings"];
 /** Pages that stand beside the page they were opened from when the window has room for both: page -> the page below. Add course is a drawer. */
 const BESIDE = { course: "catalog", "plan-add": "plan" };
 const wide = matchMedia("(width >= 760px)");
@@ -168,9 +168,13 @@ async function leaveCurrent() {
 const addressOf = ({ name, params }, area) => area && area !== name && !isTabPage(name) ? area + "/" + (BESIDE[name] === area ? params.code : "")
   : name + (params?.code ? "/" + params.code : "");
 
+/** Other addresses of a page. */
+const ALIASES = { calendar: "dates", "academic-calendar": "dates" };
+
 /** The page of an address: "exams" or "class-edit/CSE 1111". */
 export function pageOf(address) {
-  const [name, code] = decodeURIComponent(address).split("/");
+  const [text, code] = decodeURIComponent(address).split("/");
+  const name = ALIASES[text] ?? text;
   return { name: pages.has(name) ? name : "", params: code ? { code } : {} };
 }
 
@@ -227,16 +231,16 @@ async function show(direction) {
 }
 
 /** Leaves the popup for a page that needs a browser tab. Returns false when the page can open here. */
-function leavePopup(name) {
+function leavePopup(name, params) {
   if (inTab() || !isTabPage(name)) return false;
-  openInTab(name).then(() => window.close());
+  openInTab(addressOf({ name, params })).then(() => window.close());
   return true;
 }
 
 /** Opens a page on top of the current one, or in its place. A tab opens at its first page. */
 export async function go(page, params = {}, { replace = false } = {}) {
   const name = placeOf(page);
-  if (leavePopup(name) || !(await leaveCurrent())) return false;
+  if (leavePopup(name, params) || !(await leaveCurrent())) return false;
   stack.go(name, params, replace);
   follow(visits.add(stack.entries(), replace));
   await show(isTab(name) ? "" : "forward");
@@ -277,7 +281,7 @@ function stackUp(page, params) {
 
 /** Opens a page from outside, for example from a notification: Back then leads to the page above it. */
 export async function open(name, params = {}) {
-  if (leavePopup(name) || !(await leaveCurrent())) return;
+  if (leavePopup(name, params) || !(await leaveCurrent())) return;
   stackUp(name, params);
   follow(visits.add(stack.entries()));
   await show("");
@@ -294,7 +298,7 @@ async function openAddress(address) {
 
 /** Opens the page with the result of a job. The pages of the job, which stand below that page in PAGES, are gone from the way back. */
 export async function finish(name, params = {}) {
-  if (leavePopup(name) || !(await leaveCurrent())) return;
+  if (leavePopup(name, params) || !(await leaveCurrent())) return;
   const isStep = page => {
     for (let above = pages.get(page).parent; above; above = pages.get(above).parent) if (above === name) return true;
     return false;

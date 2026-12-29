@@ -141,7 +141,7 @@ export function eventRow({ from, to, kind, title, note }) {
 }
 
 /** "24 Oct 2026" */
-const fullDate = stamp => `${shortDate(stamp)} ${stamp.slice(0, 4)}`;
+export const fullDate = stamp => `${shortDate(stamp)} ${stamp.slice(0, 4)}`;
 
 /** Why UIU's calendar of the student's trimester is not here, or "" when it is. */
 export function calendarMissing(calendar, program = "", today = dateStamp()) {

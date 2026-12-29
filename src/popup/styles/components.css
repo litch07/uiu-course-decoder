@@ -49,6 +49,7 @@ button.card.row:focus-visible { outline-offset: 2px; }
 .date-day > span { display: block; margin-top: 2px; font-size: var(--text-12); line-height: 18px; color: var(--muted); }
 .date-row .tag { display: inline-block; margin-right: 4px; }
 #datesHint { padding-inline: 8px; }
+#datesPrint { margin-left: auto; }
 button.row-copy { padding: 0; border: 0; border-radius: 4px; background: none; text-align: left; }
 button.row-copy:hover strong { color: var(--accent); }
 .lead, .trail, .chevron { color: var(--muted); }

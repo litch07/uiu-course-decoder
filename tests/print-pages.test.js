@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { sheetLines } from "../src/shared/advising-sheet.js";
+import { cleanRecord } from "../src/shared/course-records.js";
+import { cleanExams } from "../src/shared/exam-records.js";
+import { calendarPage, gridPage, routineGrid, routinePage, weekPage, weekRange } from "../src/shared/print-pages.js";
+
+const meeting = (day, start, end, room = "") => ({ day, start, end, room });
+const courses = {
+  "CSE 3711": cleanRecord({ section: "E", meetings: [meeting("Sat", 831, 910, "328"), meeting("Tue", 831, 910, "330")] }),
+  "MATH 1151": cleanRecord({ section: "B", meetings: [meeting("Sat", 591, 670)] }),
+  "CSE 4889": cleanRecord({ section: "A" })
+};
+const event = (from, kind, title, more = {}) => ({ from, kind, title, ...more });
+/** 19 December 2026 is a Saturday. */
+const calendar = { term: "263", audience: "ug", events: [
+  event("2026-10-27", "classes-begin", "Classes Begin"),
+  event("2026-12-16", "holiday", "Holiday: Victory Day"),
+  event("2026-12-20", "deadline", "Last date of 2nd Installment."),
+  event("2026-12-24", "makeup", "Regular Tuesday Class (online)", { runs: "Tue", online: true }),
+  event("2026-12-25", "holiday", "Holiday: Christmas Day", { tentative: true }),
+  event("2027-01-02", "grades", "Last day of Grade Submission"),
+  event("2027-01-09", "final", "Final Exam", { to: "2027-01-18", note: "Room list on the website." })
+] };
+const data = { courses, exams: cleanExams(), calendar };
+
+test("print: a week from Saturday with its holidays, make-up days and deadlines", () => {
+  const days = weekPage(data, "2026-12-22");
+  assert.deepEqual(days.map(({ date }) => date.slice(8)), ["19", "20", "21", "22", "23", "24", "25"]);
+  assert.deepEqual(days[0].items.map(({ code }) => code), ["MATH 1151", "CSE 3711"]);
+  assert.deepEqual([days[1].notes, days[1].more], [["No classes"], ["Last date of 2nd Installment"]]);
+  assert.deepEqual([days[2].isPlain, days[2].notes], [true, ["No classes"]]);
+  assert.deepEqual([days[5].notes, days[5].items.map(({ code, online }) => [code, online])], [["Regular Tuesday classes, online"], [["CSE 3711", true]]]);
+  assert.deepEqual(days[6].notes, ["No classes: Christmas Day (date may change)"]);
+});
+
+test("print: an ordinary Friday without anything is left out", () => {
+  assert.equal(weekPage(data, "2026-11-10").length, 6);
+});
+
+test("print: exams stand in place of the classes of a week", () => {
+  const exams = cleanExams({ term: "263", kind: "final", savedAt: 1, exams: [{ code: "CSE 3711", section: "E", date: "2027-01-09", start: 540, end: 660, room: "402" }] });
+  const [saturday] = weekPage({ ...data, exams }, "2027-01-09");
+  assert.deepEqual(saturday.items.map(({ code, exam, room }) => [code, exam, room]), [["CSE 3711", true, "402"]]);
+  assert.deepEqual(saturday.notes, ["Final Exam"]);
+});
+
+test("print: the dates of a week, also around New Year", () => {
+  assert.equal(weekRange("2027-02-15"), "13 Feb to 19 Feb 2027");
+  assert.equal(weekRange("2026-12-29"), "26 Dec 2026 to 1 Jan 2027");
+});
+
+test("print: the routine has a row for each class time and a column for each day with classes", () => {
+  const page = routinePage(courses);
+  assert.deepEqual(page.days, ["Sat", "Tue"]);
+  assert.deepEqual(page.rows, [
+    { time: "9:51 – 11:10 AM", cells: [[{ code: "MATH 1151", section: "B", place: "" }], []] },
+    { time: "1:51 – 3:10 PM", cells: [[{ code: "CSE 3711", section: "E", place: "Room 328" }], [{ code: "CSE 3711", section: "E", place: "Room 330" }]] }
+  ]);
+  assert.deepEqual([page.notes, page.without], [[], ["CSE 4889"]]);
+  assert.equal(routinePage({ "CSE 4889": courses["CSE 4889"] }), null);
+});
+
+test("print: two classes at one time share a cell and are named as a clash", () => {
+  const page = routinePage({ ...courses, "PHY 2105": cleanRecord({ section: "C", meetings: [meeting("Sat", 591, 670, "501")] }) });
+  assert.deepEqual(page.rows[0].cells[0].map(({ code }) => code), ["MATH 1151", "PHY 2105"]);
+  assert.deepEqual(page.notes, ["Class clash: MATH 1151 and PHY 2105 on Sat."]);
+});
+
+test("print: the visual grid runs over full hours, with each class at its place", () => {
+  const { minutes, hours, columns, without } = routineGrid(courses);
+  assert.deepEqual([minutes, hours.map(({ label }) => label).join(" ")], [420, "9 AM 10 AM 11 AM 12 PM 1 PM 2 PM 3 PM 4 PM"]);
+  assert.deepEqual([hours[0].top, hours.at(-1).top], [0, 100]);
+  assert.deepEqual(columns.map(({ day, items }) => [day, items.map(({ code, place }) => code + " " + place)]), [["Sat", ["MATH 1151 ", "CSE 3711 Room 328"]], ["Tue", ["CSE 3711 Room 330"]]]);
+  const [first] = columns[0].items;
+  assert.deepEqual([first.top, first.height, first.left, first.width], [51 / 420 * 100, 79 / 420 * 100, 0, 100]);
+  assert.deepEqual(without, ["CSE 4889"]);
+  assert.equal(routineGrid({ "CSE 4889": courses["CSE 4889"] }), null);
+});
+
+test("print: two classes at one time stand side by side on the visual grid", () => {
+  const { columns, notes } = routineGrid({ ...courses, "PHY 2105": cleanRecord({ section: "C", meetings: [meeting("Sat", 600, 670, "501")] }) });
+  assert.deepEqual(columns[0].items.map(({ code, left, width }) => [code, left, width]), [["MATH 1151", 0, 50], ["PHY 2105", 50, 50], ["CSE 3711", 0, 100]]);
+  assert.deepEqual(notes, ["Class clash: MATH 1151 and PHY 2105 on Sat."]);
+});
+
+test("print: a week on the visual grid keeps its notes, and one without classes has the usual hours", () => {
+  const { columns } = gridPage(weekPage(data, "2026-12-22"));
+  assert.deepEqual([columns.length, columns[6].items, columns[6].notes], [7, [], ["No classes: Christmas Day (date may change)"]]);
+  assert.deepEqual(gridPage([{ items: [] }]).minutes, 540);
+});
+
+test("print: the clashes of a day stand apart from its holiday or exam week", () => {
+  const more = { ...courses, "PHY 2105": cleanRecord({ section: "C", meetings: [meeting("Tue", 840, 900, "501")] }) };
+  const days = weekPage({ ...data, courses: more }, "2026-12-22");
+  assert.deepEqual([days[3].notes, days[3].more.length], [[], 1]);
+});
+
+test("print: the calendar has all dates of the trimester by month, without the grade days", () => {
+  const months = calendarPage(calendar);
+  assert.deepEqual(months.map(({ month, events }) => [month, events.length]), [["October 2026", 1], ["December 2026", 4], ["January 2027", 1]]);
+  assert.deepEqual(months[1].events[0], { dates: "Wed, 16 Dec", title: "Victory Day", tag: "Holiday", note: "" });
+  assert.equal(months[1].events[3].note, "The date may change.");
+  assert.deepEqual(months[2].events[0], { dates: "Sat, 9 Jan – Mon, 18 Jan", title: "Final Exam", tag: "Exam", note: "Room list on the website." });
+  assert.deepEqual(calendarPage(null), []);
+});
+
+test("print: only the filled in details of the student are on the page", () => {
+  assert.deepEqual(sheetLines({ studentId: "000 000 000", term: "Spring 2027" }), [["Student ID", "000 000 000"]]);
+  assert.deepEqual(sheetLines(null), []);
+});

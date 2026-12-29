@@ -53,7 +53,7 @@ The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has t
 - Save your courses, sections, and class times from UCAM with one press. Your registration PDF adds the rooms.
 - See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar.
 - See the tentative exam days at once, and save your exam routine with dates, times, and rooms from UIU’s exam site.
-- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your class routine as an image, or turn on an evening reminder.
+- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your class routine as an image or a PDF, or turn on an evening reminder.
 
 | Classes | Exams | Add to my calendar |
 | :---: | :---: | :---: |
