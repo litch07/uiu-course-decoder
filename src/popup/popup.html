@@ -27,7 +27,7 @@
 <symbol id="i-look" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500" /><path d="M12 3.500v17" /></symbol>
 <symbol id="i-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.500" ry="3" /><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3" /></symbol>
 <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></symbol>
-<symbol id="i-doc" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" /></symbol>
+<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" /></symbol>
 <symbol id="i-x" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></symbol>
 <symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" /></symbol>
 <symbol id="i-feedback-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 10h8M12 6v8" /></symbol>
@@ -235,6 +235,7 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My week</h1><p id="weekSubtitle"></p></div>
+      <div class="header-actions paper-buttons" id="weekPaper"></div>
       <button type="button" class="icon-btn" id="weekTabBtn" title="See the whole week in a tab" aria-label="See the whole week in a tab"><svg class="icon"><use href="#i-external"/></svg></button>
       <button type="button" class="icon-btn" data-info="week" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
@@ -242,7 +243,6 @@
       <div class="links" id="weekLinks">
         <span class="hint" id="weekSaved"></span>
         <button type="button" class="text-btn" data-open="my-courses">My courses</button>
-        <button type="button" class="btn btn-secondary btn-small" id="weekPrint" aria-label="Print my week">Print</button>
         <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" aria-label="Update my classes">Update</button>
       </div>
       <div class="note is-warning" id="weekMissing" hidden>
@@ -289,6 +289,7 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Academic calendar</h1><p id="datesSubtitle"></p></div>
+      <div class="header-actions paper-buttons" id="datesPaper"></div>
     </header>
     <div class="body has-cols plain grouped">
       <div class="col is-aside">
@@ -297,7 +298,6 @@
         <div class="fields" data-calendar-check>
           <div class="section-toolbar">
             <span class="hint" data-check-time role="status" aria-live="polite"></span>
-            <button type="button" class="btn btn-secondary btn-small" id="datesPrint" data-open="print-calendar" aria-label="Print the academic calendar">Print</button>
             <button type="button" class="btn btn-secondary btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
           </div>
           <p class="note is-error" data-check-error role="alert" hidden></p>
@@ -372,8 +372,8 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary btn-small" id="examsPrint" data-open="print-exams" aria-label="Print my exams">Print</button>
-        <button type="button" class="btn btn-secondary btn-small" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
+        <div class="paper-buttons" id="examsPaper"></div>
+        <button type="button" class="btn btn-secondary" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
       </div>
       <button type="button" class="icon-btn" data-info="exams" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
@@ -1132,6 +1132,7 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Advising sheet</h1><p>Made on this device, never sent anywhere</p></div>
+      <div class="header-actions paper-buttons" id="sheetButtons"></div>
     </header>
     <div class="body has-cols plain grouped">
       <section class="card empty-state" id="sheetEmpty">
@@ -1149,13 +1150,6 @@
         <section class="card form-card beside" data-about="plan"></section>
       </div>
       <div class="col" id="sheetPage">
-        <div class="paper-tools">
-          <div class="paper-actions">
-            <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print</button>
-            <button type="button" class="btn btn-secondary" id="sheetPng"><svg class="icon"><use href="#i-image"/></svg>Download PNG</button>
-            <button type="button" class="btn btn-secondary" id="sheetHtml"><svg class="icon"><use href="#i-download"/></svg>Download HTML</button>
-          </div>
-        </div>
         <article class="paper is-portrait" id="sheet"></article>
       </div>
     </div>
@@ -1167,14 +1161,10 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="printHeading"></h1><p>Made on this device, never sent anywhere</p></div>
+      <div class="header-actions paper-buttons" id="printButtons"></div>
     </header>
     <div class="body">
       <div class="paper-tools" id="printTools">
-        <div class="paper-actions" id="printActions">
-          <button type="button" class="btn btn-primary" id="printBtn"><svg class="icon"><use href="#i-doc"/></svg>Print</button>
-          <button type="button" class="btn btn-secondary" id="printPng"><svg class="icon"><use href="#i-image"/></svg>Download PNG</button>
-          <button type="button" class="btn btn-secondary" id="printHtml"><svg class="icon"><use href="#i-download"/></svg>Download HTML</button>
-        </div>
         <div class="segmented" id="printExams" role="radiogroup" aria-label="Exams">
           <label><input type="radio" name="printExams" value="midterm">Midterm exam</label>
           <label><input type="radio" name="printExams" value="final">Final exam</label>

@@ -8,7 +8,7 @@ import { KEYS } from "../../shared/storage.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, h, plural } from "../dom.js";
 import { save, state } from "../store.js";
-import { closePaper, openPaper, paperFoot, paperHead, setupPaperButtons } from "../ui/paper.js";
+import { closePaper, openPaper, paperFoot, paperButtons, paperHead, usePaper } from "../ui/paper.js";
 
 const FIELDS = { term: "#sheetTerm", name: "#sheetName", studentId: "#sheetStudentId" };
 
@@ -21,7 +21,7 @@ function row({ code, name, credits, exam }) {
 function draw() {
   const codes = state.draft;
   $("#sheetEmpty").hidden = !!codes.length;
-  $("#sheetPage").hidden = !codes.length;
+  $("#sheetPage").hidden = $("#sheetButtons").hidden = !codes.length;
   // The typed details are on other pages to print too, so they can be changed without a plan.
   $("#sheetSide").hidden = !codes.length && !storedSheet(state.sheet);
   if (!codes.length) return closePaper();
@@ -59,6 +59,6 @@ function type(key, value) {
 export const advisingSheet = { enter: render, refresh: render, leave: closePaper };
 
 export function setupAdvisingSheet() {
-  setupPaperButtons({ print: "#sheetPrint", png: "#sheetPng", html: "#sheetHtml" }, "#sheet");
+  paperButtons("#sheetButtons", "the advising sheet", action => usePaper($("#sheet"), action));
   for (const [key, id] of Object.entries(FIELDS)) $(id).addEventListener("input", event => type(key, event.target.value));
 }

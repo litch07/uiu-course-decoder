@@ -12,6 +12,7 @@ import { courseText } from "../ui/course-copy.js";
 import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
 import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { pageLoader, showSaved } from "../ui/page-load.js";
+import { previewButtons } from "../ui/paper.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
 
@@ -23,7 +24,7 @@ function drawButtons() {
   for (const button of $$("[data-save-exams]")) {
     button.disabled = loader.busy();
     // Signing in, or the changes on UCAM, come first then. Their buttons stand with the message.
-    if (button.matches(".btn:not(.btn-small)")) button.className = "btn " + (loader.waits() || hasChanges() ? "btn-secondary" : "btn-primary");
+    if (button.matches(".btn:not(.btn-small, #examUpdate)")) button.className = "btn " + (loader.waits() || hasChanges() ? "btn-secondary" : "btn-primary");
   }
 }
 
@@ -94,7 +95,7 @@ function render(open = null) {
   $("#savedExamsMissing").hidden = !main?.missing;
   $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
   $("#examUpdate").hidden = !main;
-  $("#examsPrint").hidden = !tentative;
+  $("#examsPaper").hidden = !tentative;
   placeTentative(tentative);
   drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
     items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))))), open);
@@ -121,6 +122,7 @@ export const exams = {
 
 export function setupExams() {
   setupExamCheck(drawButtons);
+  previewButtons("#examsPaper", "my exams", "print-exams");
   $("#examSearch").addEventListener("input", () => announce(renderFound()));
   $("#examsLoadText").textContent = loadText("exams");
   $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));

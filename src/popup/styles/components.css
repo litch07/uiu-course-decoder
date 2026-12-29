@@ -49,7 +49,6 @@ button.card.row:focus-visible { outline-offset: 2px; }
 .date-day > span { display: block; margin-top: 2px; font-size: var(--text-12); line-height: 18px; color: var(--muted); }
 .date-row .tag { display: inline-block; margin-right: 4px; }
 #datesHint { padding-inline: 8px; }
-#datesPrint { margin-left: auto; }
 button.row-copy { padding: 0; border: 0; border-radius: 4px; background: none; text-align: left; }
 button.row-copy:hover strong { color: var(--accent); }
 .lead, .trail, .chevron { color: var(--muted); }
@@ -214,11 +213,16 @@ select.input { padding-right: 6px; text-overflow: ellipsis; }
 .notes { display: flex; flex-direction: column; gap: var(--gap-small); }
 .notes:empty { display: none; }
 
-/* The list of a More button, see ui/menu.js */
-.menu { position: relative; }
-.menu > .btn .icon { margin-right: -4px; }
+/* The list of a More button or of Download, see ui/menu.js */
+.menu, .download-menu { position: relative; }
+.menu > .btn .icon, .download-menu > .btn > .icon:last-child { margin-right: -4px; }
 .menu-list { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; width: 228px; box-shadow: var(--shadow); }
 .menu-list > .row { min-height: 40px; }
+/* Print and Download at the right of a title, see ui/paper.js */
+.paper-buttons { display: flex; align-items: center; gap: var(--gap-small); }
+.paper-buttons .btn { white-space: nowrap; }
+.download-menu > .menu-list { width: 200px; }
+@media (width < 340px) { .download-menu > .btn > .icon:first-child { display: none; } } /* My exams has a third button beside them */
 
 /* Closed groups: the title says what is inside and how many */
 .fold { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }

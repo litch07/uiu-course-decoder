@@ -171,11 +171,11 @@ const addressOf = ({ name, params }, area) => area && area !== name && !isTabPag
 /** Other addresses of a page. */
 const ALIASES = { calendar: "dates", "academic-calendar": "dates" };
 
-/** The page of an address: "exams" or "class-edit/CSE 1111". */
+/** The page of an address: "exams" or "class-edit/CSE 1111". The popup adds what a page to print should do at once: "print-exams//png". */
 export function pageOf(address) {
-  const [text, code] = decodeURIComponent(address).split("/");
+  const [text, code, action] = decodeURIComponent(address).split("/");
   const name = ALIASES[text] ?? text;
-  return { name: pages.has(name) ? name : "", params: code ? { code } : {} };
+  return { name: pages.has(name) ? name : "", params: { ...(code && { code }), ...(action && { action }) } };
 }
 
 /** Draws the list beside the open page, when it does not stand there already. */
@@ -233,7 +233,7 @@ async function show(direction) {
 /** Leaves the popup for a page that needs a browser tab. Returns false when the page can open here. */
 function leavePopup(name, params) {
   if (inTab() || !isTabPage(name)) return false;
-  openInTab(addressOf({ name, params })).then(() => window.close());
+  openInTab(addressOf({ name, params }) + (params.action ? (params.code ? "/" : "//") + params.action : "")).then(() => window.close());
   return true;
 }
 

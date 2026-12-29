@@ -663,21 +663,12 @@
 
 /* Pages to print: white paper with dark text, also in the dark theme, so the page looks as it will be printed */
 .paper-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) 16px; }
-/* The buttons have a line of their own. On a phone, Print stands above the two downloads. */
-.paper-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 0 100%; }
-.paper-actions > .btn { min-height: 44px; padding-inline: 8px; }
-.paper-actions > .btn-primary { grid-column: 1 / -1; }
-@media (width >= 760px) {
-  .paper-actions { display: flex; }
-  .paper-actions > .btn { min-height: var(--control); padding-inline: 16px; }
-}
-/* A switch is as wide as the buttons above it on a phone */
+/* A switch is as wide as the paper on a phone */
 .paper-tools > .segmented { flex: 1 0 100%; }
 @media (width >= 760px) {
   .paper-tools > .segmented { flex: 0 1 240px; }
   .paper-tools > #printExams { flex-basis: 440px; }
 }
-#sheetPage .paper-tools { margin-bottom: var(--gap); }
 .paper {
   color-scheme: light; --border: #cbc6ba;
   width: 100%; max-width: 760px; padding: 32px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--text); line-height: 1.4;

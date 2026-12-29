@@ -1,6 +1,8 @@
-// The More button of a page: a short list of rare actions that opens under it.
-// Markup: .menu with a button that has aria-controls, and the list it names.
+// The More button of a page and the Download button of a paper: a short list of actions that opens under it.
+// Markup: .menu or .download-menu with a button that has aria-controls, and the list it names.
 import { $, $$ } from "../dom.js";
+
+const MENUS = ".menu, .download-menu";
 
 function setOpen(menu, open) {
   $("[aria-controls]", menu).setAttribute("aria-expanded", String(open));
@@ -9,13 +11,13 @@ function setOpen(menu, open) {
 
 /** Closes the open menu. Returns false when there is none. */
 export function closeMenu() {
-  const open = $$(".menu").find(menu => !$(".menu-list", menu).hidden);
+  const open = $$(MENUS).find(menu => !$(".menu-list", menu).hidden);
   if (open) setOpen(open, false);
   return !!open;
 }
 
 export function setupMenus() {
-  for (const menu of $$(".menu")) {
+  for (const menu of $$(MENUS)) {
     const button = $("[aria-controls]", menu);
     const list = $(".menu-list", menu);
     button.addEventListener("click", () => setOpen(menu, list.hidden));
@@ -26,6 +28,14 @@ export function setupMenus() {
       button.focus();
     }, { capture: true });
     menu.addEventListener("keydown", event => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step) {
+        event.preventDefault();
+        if (list.hidden) setOpen(menu, true);
+        const items = $$("button", list).filter(item => item.checkVisibility());
+        const at = items.indexOf(document.activeElement);
+        return items.at(at < 0 ? Math.min(step, 0) : (at + step) % items.length).focus();
+      }
       if (event.key !== "Escape" || list.hidden) return;
       event.preventDefault();
       setOpen(menu, false);

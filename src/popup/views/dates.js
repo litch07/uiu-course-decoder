@@ -5,6 +5,7 @@ import { termName } from "../../shared/term.js";
 import { $ } from "../dom.js";
 import { state } from "../store.js";
 import { dateRow } from "../ui/class-rows.js";
+import { previewButtons } from "../ui/paper.js";
 import { renderChecks } from "../ui/update.js";
 
 function render() {
@@ -13,9 +14,11 @@ function render() {
   $("#datesEmpty").hidden = $("#datesHint").hidden = false;
   $("#datesEmpty").hidden = events.length > 0;
   $("#datesHint").hidden = !events.length;
-  $("#datesPrint").hidden = !calendarPage(state.calendar).length;
+  $("#datesPaper").hidden = !calendarPage(state.calendar).length;
   $("#datesList").replaceChildren(...events.map(dateRow));
   renderChecks();
 }
 
 export const dates = { enter: render, refresh: render };
+
+export const setupDates = () => previewButtons("#datesPaper", "the academic calendar", "print-calendar");

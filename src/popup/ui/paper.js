@@ -1,7 +1,8 @@
-// What the pages to print and the advising sheet share: the header and footer of the white page, its downloads, and its name as a PDF.
+// What the pages to print and the advising sheet share: the header and footer of the white page, its buttons Print and Download, and its name as a PDF.
 import { fullDate } from "../../shared/academic-calendar.js";
 import { dateStamp } from "../../shared/time.js";
-import { $, h } from "../dom.js";
+import { $, h, icon } from "../dom.js";
+import { go } from "../router.js";
 import { downloadHtml, downloadPng } from "./export-page.js";
 import { showToast } from "./toast.js";
 
@@ -51,17 +52,35 @@ export function setupPaper() {
   });
 }
 
-async function download(button, save, paper, problem) {
-  button.disabled = true;
+let isBusy = false;
+
+async function download(save, paper, problem) {
+  if (isBusy) return;
+  isBusy = true;
   try {
     showToast("Download started: " + await save(paper, file));
   } catch { showToast(problem, "error"); }
-  button.disabled = false;
+  isBusy = false;
 }
 
-/** The buttons Print, Download PNG and Download HTML for a paper. */
-export function setupPaperButtons({ print: printButton, png, html }, paper) {
-  $(printButton).addEventListener("click", () => print());
-  $(png).addEventListener("click", event => download(event.currentTarget, downloadPng, $(paper), "This browser cannot make the picture. Press Download HTML."));
-  $(html).addEventListener("click", event => download(event.currentTarget, downloadHtml, $(paper), "Could not make the file. Try again."));
+/** action: "print", "pdf", "png" or "html", for the paper of the open page. A PDF is made by the print window of the browser. */
+export function usePaper(paper, action) {
+  if (action === "png") download(downloadPng, paper, "This browser cannot make the picture. Choose Download HTML.");
+  else if (action === "html") download(downloadHtml, paper, "Could not make the file. Try again.");
+  else print();
 }
+
+/** Print and Download for the header of a page. what: "my week", for screen readers; run(action): see usePaper */
+export function paperButtons(holder, what, run) {
+  const id = holder.slice(1) + "Menu";
+  const item = (action, text, hint) => h("button", { type: "button", class: "row", onclick: () => run(action) },
+    h("span", { class: "row-copy" }, h("span", { class: "title-row", text }), hint && h("span", { text: hint })));
+  $(holder).replaceChildren(
+    h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Print " + what, onclick: () => run("print") }, icon("print"), "Print"),
+    h("div", { class: "download-menu" },
+      h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Download " + what, "aria-expanded": "false", "aria-controls": id }, icon("download"), "Download", icon("expand")),
+      h("div", { class: "menu-list card rows", id, hidden: true }, item("pdf", "Save as PDF", "Choose Save as PDF"), item("png", "Download PNG"), item("html", "Download HTML"))));
+}
+
+/** The same buttons on a page that has no paper itself. They open its page to print, and a choice of Download starts there. code: a day of the week to print */
+export const previewButtons = (holder, what, page, code = () => "") => paperButtons(holder, what, action => go(page, { code: code(), action: action === "print" ? "" : action }));

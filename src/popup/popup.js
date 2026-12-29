@@ -23,7 +23,7 @@ import { courseData, setupCourseData } from "./views/course-data.js";
 import { exportPage, importCourses, setupCourseFiles } from "./views/course-files.js";
 import { classEdit, setupClassEdit } from "./views/class-edit.js";
 import { course, setupCourse } from "./views/course.js";
-import { dates } from "./views/dates.js";
+import { dates, setupDates } from "./views/dates.js";
 import { detailsEdit, setupDetailsEdit } from "./views/details-edit.js";
 import { electives, setupElectives } from "./views/electives.js";
 import { exams, setupExams } from "./views/exams.js";
@@ -68,7 +68,7 @@ const PAGES = [
 ];
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles, setupPaper,
-  setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
+  setupClassEdit, setupCourse, setupDates, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
   setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {

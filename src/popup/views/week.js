@@ -9,6 +9,7 @@ import { $, h, plural } from "../dom.js";
 import { go, hasTop, isWide } from "../router.js";
 import { dayData, state } from "../store.js";
 import { codeOf, daySection, nameOf, openItem } from "../ui/class-rows.js";
+import { previewButtons } from "../ui/paper.js";
 import { startSaving } from "./from-ucam.js";
 import { renderGrid } from "./week-grid.js";
 import { card, datesCard } from "./wide-cards.js";
@@ -60,7 +61,7 @@ function render() {
   $("#weekSubtitle").textContent = termName(records.term || data.exams.term || guessTerm());
   $("#weekSaved").textContent = records.importedAt ? `Saved on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
   $("#weekLinks").hidden = !state.mine.length;
-  $("#weekTabBtn").hidden = $("#weekPrint").hidden = !hasDays;
+  $("#weekTabBtn").hidden = $("#weekPaper").hidden = !hasDays;
   const empty = !hasDays && !state.mine.length;
   const top = hasTop();
   $("#weekEmpty").hidden = !empty;
@@ -110,6 +111,6 @@ export function setupWeek() {
   $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
   $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));
   for (const button of [$("#dayToday"), $("#weekToday")]) button.addEventListener("click", backToToday);
-  $("#weekPrint").addEventListener("click", () => go("print-week", { code: day }));
+  previewButtons("#weekPaper", "my week", "print-week", () => day);
   $("#weekTabBtn").addEventListener("click", () => chrome.tabs.create({ url: location.pathname + "#week" }));
 }
