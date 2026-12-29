@@ -112,8 +112,8 @@ export function examSets(input, now = new Date()) {
   return { active: main ? kind : ["tentative", "final", "exam", "midterm"].find(name => sets[name]) ?? "tentative", sets };
 }
 
-/** "Midterm exam schedule", "Final exam schedule", "Tentative exam schedule" or "Exam schedule" */
-export const examSheetTitle = kind => [EXAM_KINDS[kind] ?? (kind === "tentative" && "Tentative"), "exam schedule"].filter(Boolean).join(" ").replace(/^e/, "E");
+/** "Midterm exam routine", "Final exam routine", "Tentative exam routine" or "Exam routine" */
+export const examSheetTitle = kind => [EXAM_KINDS[kind] ?? (kind === "tentative" && "Tentative"), "exam routine"].filter(Boolean).join(" ").replace(/^e/, "E");
 
 /** The days of an event for two narrow columns: ["16 Dec", "Wed"], ["5 – 12 Dec", "Sat – Sat"] or ["25 Jan – 1 Feb", "Mon – Mon"]. */
 export function eventDays({ from, to }) {

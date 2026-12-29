@@ -16,13 +16,10 @@ export function sheetLines(value) {
   return [["Name", name], ["Student ID", studentId]].filter(([, filled]) => filled);
 }
 
-/** The top of the printed sheet. A typed trimester counts until the planned one changes. Empty fields have no line. */
+/** The top of the sheet: { title, term, lines }. A typed trimester counts until the planned one changes. Empty fields have no line. */
 export function sheetHead(value, plannedTerm, plannedName) {
   const { term, forTerm } = cleanSheet(value);
-  return {
-    title: "Course plan, " + (term && forTerm === plannedTerm ? term : plannedName),
-    lines: sheetLines(value)
-  };
+  return { title: "Course plan", term: term && forTerm === plannedTerm ? term : plannedName, lines: sheetLines(value) };
 }
 
 /** What is stored: null when every field is empty. */

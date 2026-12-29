@@ -92,5 +92,8 @@ export function calendarParts({ courses, exams, calendar }, program, nameOf, now
   ];
 }
 
-/** "uiu-fall-2026.ics", "uiu-midterm-fall-2026.ics" */
-export const calendarFileName = (term, kind = "") => ["uiu", kind, slug(termName(term))].filter(Boolean).join("-") + ".ics";
+const fileName = (...parts) => ["uiu", ...parts].filter(Boolean).join("-") + ".ics";
+/** "uiu-events-fall-2026.ics", the file of Add to calendar */
+export const calendarFileName = term => fileName("events", slug(termName(term)));
+/** "uiu-exams-midterm-fall-2026.ics", the file from the exam site. kind: "midterm", "final" or "" */
+export const examFileName = (term, kind = "") => fileName("exams", kind, slug(termName(term)));

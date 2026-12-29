@@ -75,8 +75,8 @@ test("day card: the line under the date", () => {
   assert.equal(text("2026-12-16"), "No classes: Victory Day");
   assert.equal(text("2026-12-17"), "Regular Wednesday classes, online");
   assert.equal(text("2026-12-31"), "Regular Sunday classes, online. You have none.");
-  assert.equal(text("2027-01-26"), "Final Exam");
-  assert.equal(text("2027-01-25"), "No classes: Final Exam");
+  assert.equal(text("2027-01-26"), "Final exam");
+  assert.equal(text("2027-01-25"), "No classes: Final exam");
   assert.equal(text("2026-10-20"), "Classes begin on Tue, 27 Oct");
   assert.equal(text("2026-12-25", { courses: {} }), "No exams", "only exams are saved");
 });
@@ -110,7 +110,7 @@ test("my week: the chosen day, then the six days after it that have something to
   assert.deepEqual(days("2026-12-25")[0], ["Friday", "25 Dec", "No classes", [], 0], "the chosen day always shows");
   // The exam week is named once, and then only the student's own exams.
   assert.deepEqual(days("2027-01-25").map(([title, , text, , count]) => [title, text, count]),
-    [["Monday", "No classes: Final Exam", 0], ["Tuesday", "Final Exam", 1], ["Saturday", "Final Exam", 1]]);
+    [["Monday", "No classes: Final exam", 0], ["Tuesday", "Final exam", 1], ["Saturday", "Final exam", 1]]);
   assert.deepEqual(days("2026-12-22", at(22, 10), { calendar: null }).map(([title]) => title), ["Today", "Tomorrow", "Saturday"]);
 });
 

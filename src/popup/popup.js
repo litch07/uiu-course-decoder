@@ -10,6 +10,7 @@ import { backup, setupBackup } from "./ui/backup.js";
 import { setupHome, home } from "./views/home.js";
 import { setupInfo } from "./ui/info.js";
 import { setupMenus } from "./ui/menu.js";
+import { setupPaper } from "./ui/paper.js";
 import { readSite, checkSite } from "./ui/site.js";
 import { setupToast } from "./ui/toast.js";
 import { setupChecks } from "./ui/update.js";
@@ -66,7 +67,7 @@ const PAGES = [
   ["course-data", courseData, "settings"], ["backup", backup, "settings"]
 ];
 
-const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles,
+const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles, setupPaper,
   setupClassEdit, setupCourse, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
   setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 

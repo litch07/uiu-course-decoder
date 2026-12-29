@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calendarFileName, calendarParts, classEvents, dateEvents, examEvents } from "../src/shared/calendar-events.js";
+import { calendarFileName, calendarParts, classEvents, dateEvents, examEvents, examFileName } from "../src/shared/calendar-events.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { buildIcs } from "../src/shared/ics.js";
@@ -64,14 +64,15 @@ test("calendar file: academic dates leave out what teachers do and what is over"
   const events = dateEvents(fall, "2026-12-13");
   assert.ok(!events.some(({ title }) => /grade submission/i.test(title)));
   assert.ok(events.every(({ date, until }) => (until ?? date) >= "2026-12-13"));
-  const final = events.find(({ title }) => title === "Final Exam");
+  const final = events.find(({ title }) => title === "Final exam");
   assert.deepEqual([final.date, final.until, final.remind], ["2027-01-25", "2027-02-01", [21060, 9540]]);
   assert.equal(new Set(events.map(({ id }) => id)).size, events.length);
   assert.deepEqual(dateEvents(null), []);
 });
 
 test("calendar file: names", () => {
-  assert.deepEqual([calendarFileName("263"), calendarFileName("263", "midterm"), calendarFileName("")], ["uiu-fall-2026.ics", "uiu-midterm-fall-2026.ics", "uiu.ics"]);
+  assert.deepEqual([calendarFileName("263"), examFileName("263", "midterm"), examFileName("263"), calendarFileName("")],
+    ["uiu-events-fall-2026.ics", "uiu-exams-midterm-fall-2026.ics", "uiu-exams-fall-2026.ics", "uiu-events.ics"]);
 });
 
 test("the parts of a calendar file say what they hold, or why they are empty", () => {

@@ -63,8 +63,8 @@ export function makeBackup(stored, { withRecord = false, now = Date.now() } = {}
 /** Reads a backup file: { createdAt, data }. Throws a message for the student when it is not one. */
 export function readBackup(text) {
   let file;
-  try { file = JSON.parse(text); } catch { throw new Error("This file is not a backup from UIU Course Decoder."); }
-  if (file?.app !== APP || !Number.isInteger(file.backup) || !isObject(file.data)) throw new Error("This file is not a backup from UIU Course Decoder.");
+  try { file = JSON.parse(text); } catch { throw new Error("This file is not a backup from UIU Course Code Decoder."); }
+  if (file?.app !== APP || !Number.isInteger(file.backup) || !isObject(file.data)) throw new Error("This file is not a backup from UIU Course Code Decoder.");
   if (file.backup > VERSION) throw new Error("This backup is from a newer version. Update the extension first.");
   const data = cleanBackup(file.data);
   if (!Object.keys(data).length) throw new Error("This backup is empty.");

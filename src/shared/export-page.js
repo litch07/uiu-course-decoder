@@ -34,8 +34,8 @@ export function lightOnly(css) {
   }
 }
 
-/** "uiu-week-2026-12-29", "uiu-routine-fall-2026", "uiu-exams-midterm-fall-2026" or "uiu-calendar-fall-2026". page: "print-week"; term: "Fall 2026"; kind: of the exams */
+/** "uiu-week-2026-12-29", "uiu-routine-fall-2026", "uiu-exams-midterm-fall-2026", "uiu-calendar-fall-2026" or "uiu-advising-sheet-spring-2027". page: "print-week"; term: "Fall 2026"; kind: of the exams */
 export function exportName(page, { date = "", term = "", kind = "" }) {
   const about = page === "print-week" ? [date] : [kind === "exam" ? "" : kind, term.toLowerCase()];
-  return ["uiu", page.replace("print-", ""), ...about].filter(Boolean).join("-").replace(/[^a-z0-9]+/g, "-");
+  return ["uiu", page.replace("print-", ""), ...about].filter(Boolean).join("-").replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""); // a typed trimester can end in a sign
 }

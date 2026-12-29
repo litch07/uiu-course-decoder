@@ -46,10 +46,10 @@ test("tomorrow: 14 and 15 Dec, an installment date and a holiday", () => {
 });
 
 test("tomorrow: 4 Dec, mid-terms start, with and without saved exams", () => {
-  assert.deepEqual(texts("2026-12-04"), ["Mid-Term Exam: starts tomorrow. Check your rooms"]);
-  assert.deepEqual(texts("2026-12-04", { exams }), ["Exam: Machine Learning, 2:30 PM, Room 403", "Mid-Term Exam: starts tomorrow"]);
+  assert.deepEqual(texts("2026-12-04"), ["Midterm exam: starts tomorrow. Check your rooms"]);
+  assert.deepEqual(texts("2026-12-04", { exams }), ["Exam: Machine Learning, 2:30 PM, Room 403", "Midterm exam: starts tomorrow"]);
   assert.deepEqual(texts("2026-12-08", { exams }), ["Exam: Computer Networks, 9:00 AM, find your room by student ID"]);
-  assert.ok(texts("2026-11-28").includes("Mid-Term Exam: starts Sat, 5 Dec, in 7 days"));
+  assert.ok(texts("2026-11-28").includes("Midterm exam: starts Sat, 5 Dec, in 7 days"));
 });
 
 test("tomorrow: days that are not worth a notification, and nothing to say", () => {

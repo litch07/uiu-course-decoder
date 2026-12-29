@@ -7,10 +7,12 @@ import { termName } from "./term.js";
 import { dateStamp, formatDate, formatTime } from "./time.js";
 import { joined, plural } from "./words.js";
 
+export const EXAM_NOT_LISTED = "Exam time not listed";
+
 /** "Day 5, Slot T3", "No central exam" or "Exam time not listed" */
 export function usualExamText(course) {
   const { examDay, examSlot } = normalizeCourse(course);
-  return examDay === "In-Class" ? "No central exam" : examLabel(examDay, examSlot) || "Exam time not listed";
+  return examDay === "In-Class" ? "No central exam" : examLabel(examDay, examSlot) || EXAM_NOT_LISTED;
 }
 
 /**

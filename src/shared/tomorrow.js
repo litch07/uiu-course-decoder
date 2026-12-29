@@ -60,7 +60,7 @@ export function tomorrowBrief({ courses, exams, calendar, nameOf }, today = date
   const examsNext = examsOn(exams, date);
   const day = examsNext.length ? examsNext.map(exam => examLine(exam, nameOf))
     : hasClassTimes(courses) ? classLines(courses, calendar, date, nameOf) : [];
-  // "Mid-Term Exam: starts tomorrow" already says why there are no classes.
+  // "Midterm exam: starts tomorrow" already says why there are no classes.
   const starts = weeks.some(({ text }) => text.includes("starts tomorrow"));
   const lines = [...day.filter(({ kind }) => !(starts && (kind === "midterm" || kind === "final"))), ...weeks, ...deadlineLines(calendar, today)];
   return lines.length ? { date, lines, quiet: lines.every(({ kind }) => QUIET.includes(kind)) } : null;

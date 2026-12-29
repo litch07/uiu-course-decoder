@@ -107,7 +107,7 @@ test("print exams: tentative exams by day and slot, and those without one last",
 });
 
 test("print exams: titles and dates", () => {
-  assert.deepEqual(["midterm", "final", "tentative", "exam"].map(examSheetTitle), ["Midterm exam schedule", "Final exam schedule", "Tentative exam schedule", "Exam schedule"]);
+  assert.deepEqual(["midterm", "final", "tentative", "exam"].map(examSheetTitle), ["Midterm exam routine", "Final exam routine", "Tentative exam routine", "Exam routine"]);
   assert.deepEqual([dateRange("2026-12-05", "2026-12-05"), dateRange("2026-12-30", "2027-01-02")], ["5 Dec 2026", "30 Dec 2026 to 2 Jan 2027"]);
 });
 

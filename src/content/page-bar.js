@@ -58,7 +58,7 @@ export function buildStrip(id) {
   const bar = element("div", "cce-strip");
   bar.id = id;
   bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", "UIU Course Decoder");
+  bar.setAttribute("aria-label", "UIU Course Code Decoder");
   bar.tabIndex = -1;
   const text = element("span", "cce-strip-text");
   text.setAttribute("role", "status");

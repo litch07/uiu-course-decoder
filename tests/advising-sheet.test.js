@@ -4,7 +4,7 @@ import { cleanSheet, sheetHead, storedSheet } from "../src/shared/advising-sheet
 
 test("an advising sheet without typed details has the planned trimester and no lines", () => {
   for (const nothing of [undefined, null, {}, { name: "   ", studentId: 12, term: "" }]) {
-    assert.deepEqual(sheetHead(nothing, "271", "Spring 2027"), { title: "Course plan, Spring 2027", lines: [] });
+    assert.deepEqual(sheetHead(nothing, "271", "Spring 2027"), { title: "Course plan", term: "Spring 2027", lines: [] });
     assert.equal(storedSheet(nothing), null, "nothing is kept");
   }
 });
@@ -17,8 +17,8 @@ test("only the filled details are on the sheet", () => {
 
 test("a typed trimester counts until the planned one changes", () => {
   const typed = storedSheet({ term: "Summer 2027", forTerm: "271" });
-  assert.equal(sheetHead(typed, "271", "Spring 2027").title, "Course plan, Summer 2027");
-  assert.equal(sheetHead(typed, "272", "Summer 2027 planned").title, "Course plan, Summer 2027 planned");
+  assert.equal(sheetHead(typed, "271", "Spring 2027").term, "Summer 2027");
+  assert.equal(sheetHead(typed, "272", "Summer 2027 planned").term, "Summer 2027 planned");
 });
 
 test("long or odd values are cut down", () => {

@@ -183,8 +183,6 @@
 .plain .form-card > .about-list { border-bottom: 0; }
 .plain .meeting-rows { row-gap: 0; border-top: 1px solid var(--border); }
 .plain .meeting-row { padding: 12px 8px; border-bottom: 1px solid var(--border); }
-/* The advising sheet is a page to print, so it keeps its edge */
-.plain .card.sheet { padding: var(--pad); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 
 /* All courses: what to show, then every subject with its rows */
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-small); }
@@ -663,29 +661,23 @@
   /* The steps below each other, the name of each beside its courses */
 }
 
-/* Advising sheet */
-.sheet { display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); font-size: var(--text-12); }
-.sheet-note { color: var(--muted); }
-.sheet-lines { display: flex; flex-wrap: wrap; gap: 4px 24px; overflow-wrap: anywhere; }
-.sheet-table { width: 100%; border-collapse: collapse; }
-.sheet-table :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.sheet-table :is(thead, tfoot) :is(th, td) { font-weight: 600; }
-.sheet-table tr { break-inside: avoid; }
-.sheet-table td > strong { display: block; font-weight: 600; }
-.sheet-table .sheet-code { display: block; color: var(--muted); }
-.sheet-table :is(.sheet-credits, thead th:last-child) { text-align: right; }
 /* Pages to print: white paper with dark text, also in the dark theme, so the page looks as it will be printed */
 .paper-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) 16px; }
 /* The buttons have a line of their own. On a phone, Print stands above the two downloads. */
 .paper-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 0 100%; }
 .paper-actions > .btn { min-height: 44px; padding-inline: 8px; }
-#printBtn { grid-column: 1 / -1; }
+.paper-actions > .btn-primary { grid-column: 1 / -1; }
 @media (width >= 760px) {
   .paper-actions { display: flex; }
   .paper-actions > .btn { min-height: var(--control); padding-inline: 16px; }
 }
-.paper-tools > .segmented { flex: 0 1 240px; }
-.paper-tools > #printExams { flex-basis: 440px; }
+/* A switch is as wide as the buttons above it on a phone */
+.paper-tools > .segmented { flex: 1 0 100%; }
+@media (width >= 760px) {
+  .paper-tools > .segmented { flex: 0 1 240px; }
+  .paper-tools > #printExams { flex-basis: 440px; }
+}
+#sheetPage .paper-tools { margin-bottom: var(--gap); }
 .paper {
   color-scheme: light; --border: #cbc6ba;
   width: 100%; max-width: 760px; padding: 32px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--text); line-height: 1.4;
@@ -726,6 +718,11 @@
 .paper-weekdays { width: 72px; color: var(--muted); white-space: nowrap; }
 .paper-month .paper-table .paper-kind { width: 88px; padding-right: 0; }
 .paper-kind .tag { display: inline-block; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+/* The advising sheet: the courses of the plan */
+.paper-plan { margin-top: 12px; }
+.paper-plan :is(thead, tfoot) :is(th, td) { font-weight: 600; }
+.paper-plan thead th { border-top: 0; }
+.paper-plan :is(.paper-credits, thead th:last-child) { padding-right: 0; text-align: right; }
 .paper-time { width: 160px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .paper-table .paper-place { width: 130px; padding-right: 0; text-align: right; }
 .paper-place { font-weight: 600; }
@@ -808,7 +805,8 @@
 .paper-foot { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-12); break-before: avoid; break-inside: avoid; }
 @media screen and (width < 760px) {
   .paper { padding: 16px; }
-  .paper-wide { overflow-x: auto; }
+  /* Without overflow-y, a pixel of rounding shows a second scrollbar */
+  .paper-wide { overflow: auto hidden; }
   .paper-routine { min-width: 720px; }
   .paper-grid { min-width: calc(var(--columns) * 130px + 46px); }
   .paper-title { flex-basis: 100%; }
@@ -838,7 +836,6 @@
   .is-printable :is(.btn, .icon-btn, .text-btn, .search-field, input, select), .is-printable > .header .icon-btn, .toast, #tabs, .in-tab #side, .in-tab #weekToday { display: none; }
 
   .sheet-view .header, #sheetSide { display: none; }
-  .sheet, .plain .card.sheet { padding: 0; border: 0; background: none; }
   .paper-tools { display: none; }
   .paper-head { padding-bottom: 8px; }
   .paper-day, .paper-wide { margin-top: 14px; }
@@ -851,7 +848,7 @@
   .paper-routine :is(td, th) { padding: 4px 6px; }
   .paper-routine strong { font-size: var(--text-12); line-height: 1.25; }
   .paper-class > span { display: inline-block; margin-right: 6px; font-size: 11px; }
-  .is-printable > .body > .paper { max-width: none; margin: 0; padding: 0; border: 0; }
+  .is-printable > .body .paper { max-width: none; margin: 0; padding: 0; border: 0; }
   /* The visual grid takes what the rest leaves of one sideways page: 210mm less its margins, see print-pages.js */
   .is-printable > .body > .paper.is-grid { height: 189mm; overflow: hidden; break-inside: avoid; }
   .is-grid .paper-wide { flex-basis: calc(var(--minutes) * 1.6px + 48px); margin-top: 10px; }

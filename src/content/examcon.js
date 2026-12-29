@@ -1,5 +1,5 @@
 // The strip above the student's routine on UIU's exam site: save the exams, or download them as a calendar file.
-import { calendarFileName, examEvents } from "../shared/calendar-events.js";
+import { examFileName, examEvents } from "../shared/calendar-events.js";
 import { downloadFile } from "../shared/download.js";
 import { cleanExams, examsTitle } from "../shared/exam-records.js";
 import { findExams, readExams } from "../shared/examcon.js";
@@ -29,7 +29,7 @@ async function download() {
   const { records, catalog } = await read();
   if (!records.exams.length) return NONE;
   const name = ["UIU", examsTitle(records), termName(records.term)].filter(Boolean).join(" ");
-  downloadFile(calendarFileName(records.term, records.kind), buildIcs(name, examEvents(records, code => catalog[code]?.name ?? "")), "text/calendar;charset=utf-8");
+  downloadFile(examFileName(records.term, records.kind), buildIcs(name, examEvents(records, code => catalog[code]?.name ?? "")), "text/calendar;charset=utf-8");
   await chrome.runtime.sendMessage({ type: MESSAGES.openCalendarGuide });
   const { buttons } = await firstStrip();
   return { kind: "done", title: `Calendar file with ${plural(records.exams.length, "exam")} downloaded.`, text: "The guide shows how to add it.", buttons };

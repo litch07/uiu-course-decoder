@@ -101,14 +101,14 @@ function draw() {
 
   context.textAlign = "center";
   context.fillStyle = theme.muted;
-  fitText(context, "UIU Course Decoder", size.width / 2, grid.y + grid.height + 22, size.width, 24, 400);
+  fitText(context, "UIU Course Code Decoder", size.width / 2, grid.y + grid.height + 22, size.width, 24, 400);
 }
 
 async function download() {
   const canvas = $("#imageCanvas");
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   const term = termName(state.records.term).toLowerCase().replace(/\s+/g, "-");
-  downloadFile(["uiu-timetable", term].filter(Boolean).join("-") + ".png", blob, "image/png");
+  downloadFile(["uiu-routine-image", term].filter(Boolean).join("-") + ".png", blob, "image/png");
 }
 
 export const timetableImage = {

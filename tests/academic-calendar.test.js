@@ -24,8 +24,8 @@ test("importer: reads UIU's Fall 2026 calendar", () => {
   assert.deepEqual(notes, ['Unknown kind of event, shown as it is: "Open Day Orientation" (2026-10-26)', "Dec 25, 2027 is not a Fri. Read as 2026."]);
   const event = title => calendar.events.find(item => item.title.includes(title));
   assert.equal(event("Christmas").from, "2026-12-25");
-  assert.deepEqual([event("Mid-Term").from, event("Mid-Term").to], ["2026-12-05", "2026-12-12"]);
-  assert.deepEqual([event("Final Exam").from, event("Final Exam").to], ["2027-01-25", "2027-02-01"]);
+  assert.deepEqual([event("Midterm").from, event("Midterm").to], ["2026-12-05", "2026-12-12"]);
+  assert.deepEqual([event("Final exam").from, event("Final exam").to], ["2027-01-25", "2027-02-01"]);
   assert.match(event("1st Installment").note, /40%.*this date\. For 252 and onwards/);
   assert.equal(event("Spring 2027").from, "2027-02-09");
   assert.equal(calendar.events.filter(item => item.from === "2026-11-09").length, 3);
@@ -65,10 +65,10 @@ test("calendar: Fall 2026 has no classes on Victory Day and Saturday's classes o
 test("calendar: exam weeks, suspended days and days outside the trimester have no classes", () => {
   assert.deepEqual([codes("2026-10-25"), note("2026-10-25")], [[], "Classes begin on Tue, 27 Oct"]);
   assert.deepEqual([codes("2026-10-27"), note("2026-10-27")], [["CSE 3711"], ""]);
-  assert.deepEqual([codes("2026-12-08"), note("2026-12-08")], [[], "No classes: Mid-Term Exam"]);
+  assert.deepEqual([codes("2026-12-08"), note("2026-12-08")], [[], "No classes: Midterm exam"]);
   assert.equal(note("2027-01-23"), "No classes: suspended by UIU");
   assert.equal(note("2027-01-24"), "No classes: Shab-e-Barat");
-  assert.equal(note("2027-01-30"), "No classes: Final Exam");
+  assert.equal(note("2027-01-30"), "No classes: Final exam");
   assert.deepEqual([codes("2027-02-02"), note("2027-02-02")], [[], "Fall 2026 is over"]);
   assert.deepEqual(classesOn(courses, "2026-12-16").map(item => item.code), ["CSE 3421"], "without a calendar it is a normal Wednesday");
 });
@@ -118,7 +118,7 @@ test("calendar: picks the student's trimester, lists what is ahead and finds cha
   assert.equal(eventDates(fall.events.find(event => event.kind === "midterm")), "Sat, 5 Dec – Sat, 12 Dec");
 
   const moved = { ...fall, events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };
-  assert.deepEqual(calendarChanges(fall, moved, "2026-12-22"), ["Final Exam"]);
+  assert.deepEqual(calendarChanges(fall, moved, "2026-12-22"), ["Final exam"]);
   assert.deepEqual(calendarChanges(fall, moved, "2027-03-01"), [], "past events are not news");
   assert.deepEqual(calendarChanges(fall, fall, "2026-12-22"), []);
 });
@@ -176,9 +176,9 @@ test("calendar: says which version is in use, and tells about new and revised on
 
   const moved = { ...fall, revised: "2027-01-05", events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };
   const revision = news({ 263: fall }, { 263: moved });
-  assert.equal(newsText(revision), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final Exam.");
-  const merged = mergeNews(revision, [{ term: "263", isNew: false, revised: "", titles: ["Final Exam", "Victory Day"] }, { term: "271", isNew: true, revised: "", titles: [] }]);
-  assert.equal(newsText(merged), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final Exam, Victory Day. " +
+  assert.equal(newsText(revision), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final exam.");
+  const merged = mergeNews(revision, [{ term: "263", isNew: false, revised: "", titles: ["Final exam", "Victory Day"] }, { term: "271", isNew: true, revised: "", titles: [] }]);
+  assert.equal(newsText(merged), "UIU revised the Fall 2026 academic calendar on 5 Jan 2027: Final exam, Victory Day. " +
     "UIU's academic calendar for Spring 2027 is here, with holidays, exam weeks and deadlines.");
   assert.equal(newsText([{ ...revision[0], revised: "", titles: ["A", "B", "C"] }]), "The Fall 2026 academic calendar changed: A, B and 1 more.");
 });

@@ -198,7 +198,7 @@
           <button type="button" class="row" data-open="dates"><svg class="icon lead"><use href="#i-clock"/></svg><span class="row-copy"><strong>Academic calendar</strong><span>UIU’s dates for your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="calendar-export"><svg class="icon lead"><use href="#i-calendar"/></svg><span class="row-copy"><strong>Add to calendar</strong><span>Classes and exams in your calendar app</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="timetable-image"><svg class="icon lead"><use href="#i-image"/></svg><span class="row-copy"><strong>Routine as image</strong><span>To keep on your phone or share</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="print-routine"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Routine as PDF</strong><span>Your weekly classes as a page to print</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="print-routine"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Print class routine</strong><span>Your weekly classes as a page to print</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
       <section aria-labelledby="toolsDegree">
@@ -372,7 +372,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary btn-small" id="examsPrint" data-open="print-exams" aria-label="Print my exams or save them as PDF">Print / Save as PDF</button>
+        <button type="button" class="btn btn-secondary btn-small" id="examsPrint" data-open="print-exams" aria-label="Print my exams">Print</button>
         <button type="button" class="btn btn-secondary btn-small" id="examUpdate" data-save-exams aria-label="Update from the exam site">Update</button>
       </div>
       <button type="button" class="icon-btn" data-info="exams" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
@@ -846,7 +846,7 @@
           <input type="text" id="exportQuery" class="input" placeholder="Optional, for example EEE" autocomplete="off" spellcheck="false">
         </div>
         <p class="hint" id="exportCount" role="status"></p>
-        <button type="submit" class="btn btn-primary" id="exportCoursesBtn"><svg class="icon"><use href="#i-download"/></svg>Save the file</button>
+        <button type="submit" class="btn btn-primary" id="exportCoursesBtn"><svg class="icon"><use href="#i-download"/></svg>Download file</button>
       </form>
       </div>
       <div class="col is-aside beside">
@@ -879,8 +879,8 @@
             <label><input type="radio" name="imageTheme" value="dark">Dark</label>
           </div>
         </div>
-        <button type="button" class="btn btn-primary" id="imageDownload"><svg class="icon"><use href="#i-download"/></svg>Download image</button>
-        <button type="button" class="btn btn-secondary" data-open="print-routine">Routine as PDF</button>
+        <button type="button" class="btn btn-primary" id="imageDownload"><svg class="icon"><use href="#i-download"/></svg>Download PNG</button>
+        <button type="button" class="btn btn-secondary" data-open="print-routine">Print class routine</button>
         <canvas id="imageCanvas" role="img" aria-label="Preview of the class routine image"></canvas>
         <p class="hint" id="imageHint"></p>
       </div>
@@ -1137,7 +1137,7 @@
       <section class="card empty-state" id="sheetEmpty">
         <svg class="icon"><use href="#i-plan"/></svg>
         <strong>No courses planned</strong>
-        <p>Add courses to My plan first. They then stand here as a table to print.</p>
+        <p>Add courses to My plan first. They then show here as a table to print.</p>
         <button type="button" class="btn btn-primary" data-open="plan">Open My plan</button>
       </section>
       <div class="col is-aside" id="sheetSide">
@@ -1146,11 +1146,17 @@
           <div class="field"><label class="label" for="sheetName">Name (optional)</label><input type="text" id="sheetName" class="input" maxlength="80" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label class="label" for="sheetStudentId">Student ID (optional)</label><input type="text" id="sheetStudentId" class="input" maxlength="20" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
         </section>
-        <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print / Save as PDF</button>
         <section class="card form-card beside" data-about="plan"></section>
       </div>
-      <div class="col">
-        <article class="card sheet" id="sheet"></article>
+      <div class="col" id="sheetPage">
+        <div class="paper-tools">
+          <div class="paper-actions">
+            <button type="button" class="btn btn-primary" id="sheetPrint"><svg class="icon"><use href="#i-doc"/></svg>Print</button>
+            <button type="button" class="btn btn-secondary" id="sheetPng"><svg class="icon"><use href="#i-image"/></svg>Download PNG</button>
+            <button type="button" class="btn btn-secondary" id="sheetHtml"><svg class="icon"><use href="#i-download"/></svg>Download HTML</button>
+          </div>
+        </div>
+        <article class="paper is-portrait" id="sheet"></article>
       </div>
     </div>
   </section>

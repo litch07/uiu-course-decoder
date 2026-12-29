@@ -35,9 +35,9 @@ test("the day: today while something is left, then the next day with classes", (
   assert.deepEqual(card(at(24, 9)), ["Classes on Sat, 26 Dec", ["No classes today"], ["CSE 1111 Next"]]);
   assert.deepEqual(card(at(16, 9)), ["Classes tomorrow", ["No classes: Victory Day", "Regular Wednesday classes, online"], ["CSE 2222 Next"]]);
   assert.deepEqual(card(at(17, 9)), ["Classes", ["Regular Wednesday classes, online"], ["CSE 2222 Next"]]);
-  assert.deepEqual(card(at(25, 9, 0, 1)), ["Exam tomorrow", ["No classes: Final Exam", "Final Exam"], ["CSE 1111 Next"]]);
-  assert.deepEqual(card(at(26, 9, 30, 1)), ["Exam", ["Final Exam"], ["CSE 1111 Now"]]);
-  assert.deepEqual(card(at(26, 12, 0, 1)), ["Exam on Sat, 30 Jan", ["No more exams today", "Final Exam"], ["CSE 2222 Next"]]);
+  assert.deepEqual(card(at(25, 9, 0, 1)), ["Exam tomorrow", ["No classes: Final exam", "Final exam"], ["CSE 1111 Next"]]);
+  assert.deepEqual(card(at(26, 9, 30, 1)), ["Exam", ["Final exam"], ["CSE 1111 Now"]]);
+  assert.deepEqual(card(at(26, 12, 0, 1)), ["Exam on Sat, 30 Jan", ["No more exams today", "Final exam"], ["CSE 2222 Next"]]);
   assert.deepEqual(card(at(22, 9), { courses: {}, exams: none }), ["Classes", ["No exams today"], []]);
 });
 
@@ -61,8 +61,8 @@ test("the next exam is one the day does not show already, or the exam week witho
   assert.deepEqual(card(at(22, 10)), ["Next exam, in 35 days", "Tue, 26 Jan", "CSE 1111"]);
   assert.deepEqual(card(at(25, 9, 0, 1)), ["Next exam, in 5 days", "Sat, 30 Jan", "CSE 2222"], "tomorrow's exam is above it");
   assert.equal(card(at(30, 9, 30, 1)), null);
-  assert.deepEqual(card(at(22, 10), { exams: none }), ["Next exams, in 34 days", "From Mon, 25 Jan", "Final Exam"]);
-  assert.deepEqual(card(at(27, 10, 0, 1), { exams: none }), ["Exam week", "Since Mon, 25 Jan", "Final Exam"]);
+  assert.deepEqual(card(at(22, 10), { exams: none }), ["Next exams, in 34 days", "From Mon, 25 Jan", "Final exam"]);
+  assert.deepEqual(card(at(27, 10, 0, 1), { exams: none }), ["Exam week", "Since Mon, 25 Jan", "Final exam"]);
   assert.equal(card(at(22, 10), { exams: none, calendar: null }), null);
 });
 
@@ -86,9 +86,9 @@ test("the one line: missing class times, rooms and exam dates", () => {
   assert.equal(line({ data: { ...data, courses: only("CSE 1111", meeting("Sat", 510, 590)) } }), "Your classes have no rooms yet");
   const unsaved = { data: { ...data, exams: none } };
   assert.equal(line(unsaved, at(10, 10, 0, 1)), "", "15 days before is too early");
-  assert.equal(line(unsaved, at(11, 10, 0, 1)), "Final Exam starts on Mon, 25 Jan");
-  assert.equal(line(unsaved, at(24, 10, 0, 1)), "Final Exam starts tomorrow");
-  assert.equal(line(unsaved, at(26, 10, 0, 1)), "Final Exam: your exam routine is not saved");
+  assert.equal(line(unsaved, at(11, 10, 0, 1)), "Final exam starts on Mon, 25 Jan");
+  assert.equal(line(unsaved, at(24, 10, 0, 1)), "Final exam starts tomorrow");
+  assert.equal(line(unsaved, at(26, 10, 0, 1)), "Final exam: your exam routine is not saved");
   assert.equal(line({}, at(11, 10, 0, 1)), "", "they are saved");
 });
 

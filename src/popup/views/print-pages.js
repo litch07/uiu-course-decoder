@@ -10,11 +10,9 @@ import { hasClassTimes } from "../../shared/timetable.js";
 import { $, $$, h, plural } from "../dom.js";
 import { courseName, dayData, state } from "../store.js";
 import { codeOf, examWord, nameOf } from "../ui/class-rows.js";
-import { downloadHtml, downloadPng } from "../ui/export-page.js";
-import { showToast } from "../ui/toast.js";
+import { closePaper, openPaper, paperFoot, paperHead, setupPaperButtons } from "../ui/paper.js";
 
-const NAME = "UIU Course Code Decoder";
-const NO_CLASSES = ["No class times saved yet", "Save your classes first. They then stand here as a page to print."];
+const NO_CLASSES = ["No class times saved yet", "Save your classes first. They then show here as a page to print."];
 
 const table = (label, ...parts) => h("table", { class: "paper-table", "aria-label": label }, parts);
 
@@ -115,10 +113,10 @@ const savedExams = ({ days, missing }) => [
 const tentativeExams = ({ about, groups }) => [note([about]), ...groups.map(({ title, clashes, items }) => examDay(title, "", items.map(item => examCard(item, item.slot)), clashes))];
 
 const NO_EXAMS = {
-  midterm: ["No midterm exams saved", "They stand here after you save your exam routine while UIU shows the midterm exams."],
-  final: ["No final exams saved", "They stand here after you save your exam routine once UIU has published the final exams."],
-  exam: ["No exams saved", "They stand here after you save your exam routine."],
-  tentative: ["No tentative exams", "Save your classes first. Their tentative exam days then stand here as a page to print."]
+  midterm: ["No midterm exams saved", "They show here after you save your exam routine while UIU shows the midterm exams."],
+  final: ["No final exams saved", "They show here after you save your exam routine once UIU has published the final exams."],
+  exam: ["No exams saved", "They show here after you save your exam routine."],
+  tentative: ["No tentative exams", "Save your classes first. Their tentative exam days then show here as a page to print."]
 };
 
 /** The exams of the kind that is picked. Until one is picked, those on top in My exams. */
@@ -159,19 +157,18 @@ const weekTerm = () => termName(state.records.term || state.exams.term || guessT
 const PAGES = {
   "print-week": { heading: "Print my week", title: "My week", paper: "portrait", parts: weekParts, grid: weekGrid, empty: NO_CLASSES, needsClasses: true,
     term: weekTerm, about: date => [weekTerm(), weekRange(date)].filter(Boolean).join(" · ") },
-  "print-routine": { heading: "Routine as PDF", title: "Class routine", paper: "landscape", parts: routineParts, grid: routineWeek, empty: NO_CLASSES, needsClasses: true,
+  "print-routine": { heading: "Print class routine", title: "Class routine", paper: "landscape", parts: routineParts, grid: routineWeek, empty: NO_CLASSES, needsClasses: true,
     term: () => termName(state.records.term), about: () => termName(state.records.term) },
   "print-exams": examsSheet,
-  "print-calendar": { heading: "Print academic calendar", title: "Academic calendar", paper: "portrait", narrowMargins: true, parts: calendarParts,
-    empty: ["No dates yet", "The dates of a trimester stand here once UIU has published its calendar."],
+  "print-calendar": { heading: "Print calendar", title: "Academic calendar", paper: "portrait", narrowMargins: true, parts: calendarParts,
+    empty: ["No dates yet", "The dates of a trimester show here once UIU has published its calendar."],
     term: () => termName(state.calendar?.term), about: calendarAbout, footer: "UIU can change dates. Check its official website for the latest ones." }
 };
 
 const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "") && !Number.isNaN(Date.parse(value));
 
-/** exams: the kind of exams that was picked, or "". file: the name of a download */
-let open = { name: "", date: "", exams: "", file: "" };
-let usualTitle = "";
+/** exams: the kind of exams that was picked, or "" */
+let open = { name: "", date: "", exams: "" };
 
 function render() {
   const page = PAGES[open.name];
@@ -192,47 +189,29 @@ function render() {
   $("#printOpenExams").hidden = !isExams || needsClasses;
   $("#printLayout").hidden = !gridParts || !content;
   $("#printDetailsRow").hidden = !details.length || !content;
-  // The direction of the paper belongs to this page alone, see leave.
-  $("#paperSize").textContent = `@page { size: A4 ${isGrid ? "landscape" : paper};${isGrid || narrowMargins ? " margin: 10mm;" : ""} }`;
-  document.title = [title, term()].filter(Boolean).join(", "); // the name of the PDF file
-  open.file = exportName(open.name, { date: open.date, term: term(), kind });
-  if (!content) return;
+  if (!content) return closePaper();
+  // The direction of the paper and the file name belong to this page alone, see leave.
+  openPaper({ size: "A4 " + (isGrid ? "landscape" : paper), margins: isGrid || narrowMargins ? "10mm" : "", title: [title, term()].filter(Boolean).join(", "),
+    name: exportName(open.name, { date: open.date, term: term(), kind }) });
   $("#printPaper").className = `paper is-${isGrid ? "landscape" : paper} ${layout && "is-" + layout}`.trim();
   $("#printPaper").replaceChildren(
-    h("header", { class: "paper-head" },
-      h("div", { class: "paper-title" }, h("h2", { text: title }), h("p", { text: about(open.date) })),
-      details.length > 0 && $("#printDetails").checked && h("div", { class: "paper-details" }, details.map(([label, value]) => h("p", {}, label + ": ", h("strong", { text: value })))),
-      h("div", { class: "paper-brand" }, h("img", { src: "../../icons/icon.svg", alt: "", width: "22", height: "22" }), h("span", { text: NAME }))),
+    paperHead(title, about(open.date), $("#printDetails").checked ? details : []),
     ...content.filter(Boolean),
-    h("footer", { class: "paper-foot" }, h("p", { text: `Generated with ${NAME} · ${fullDate(dateStamp())}` }), footer && h("p", { text: footer })));
+    paperFoot(footer));
 }
 
 /** One of PAGES. params.code: a day of the week to print, as it stands in the address */
 export const printPage = name => ({
   enter({ code } = {}) {
-    usualTitle ||= document.title;
-    open = { name, date: isDate(code) ? code : dateStamp(), exams: "", file: "" };
+    open = { name, date: isDate(code) ? code : dateStamp(), exams: "" };
     render();
   },
-  leave() {
-    $("#paperSize").textContent = "";
-    document.title = usualTitle;
-  },
+  leave: closePaper,
   refresh: render
 });
 
-async function download(button, save, problem) {
-  button.disabled = true;
-  try {
-    showToast("Download started: " + await save($("#printPaper"), open.file));
-  } catch { showToast(problem, "error"); }
-  button.disabled = false;
-}
-
 export function setupPrintPages() {
-  $("#printBtn").addEventListener("click", () => print());
-  $("#printPng").addEventListener("click", event => download(event.currentTarget, downloadPng, "This browser cannot make the picture. Press Download HTML."));
-  $("#printHtml").addEventListener("click", event => download(event.currentTarget, downloadHtml, "Could not make the file. Try again."));
+  setupPaperButtons({ print: "#printBtn", png: "#printPng", html: "#printHtml" }, "#printPaper");
   $("#printDetails").addEventListener("change", render);
   for (const input of $$('input[name="printExams"]')) {
     input.addEventListener("change", () => { open.exams = input.value; render(); });

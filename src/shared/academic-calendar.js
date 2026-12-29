@@ -17,12 +17,15 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const DAY_NAMES = { Sat: "Saturday", Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
 const isDate = value => typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
 
+/** UIU writes "Mid-Term Exam" and "Final Exam". The extension says "Midterm exam" and "Final exam" everywhere. */
+const inOurWords = text => text.replace(/\bmid[- ]?term exam\b/gi, "Midterm exam").replace(/\bfinal exam\b/gi, "Final exam");
+
 function checkEvent({ from, to, kind, title, note, runs, online, tentative } = {}) {
   if (!isDate(from) || (to !== undefined && (!isDate(to) || to <= from)) || !EVENT_KINDS.includes(kind) ||
     typeof title !== "string" || !title.trim() || (kind === "makeup" && !WEEKDAYS.includes(runs))) {
     throw new Error("The academic calendar has an event that is not valid: " + (title || from));
   }
-  return { from, ...(to && { to }), kind, title, ...(typeof note === "string" && note && { note }),
+  return { from, ...(to && { to }), kind, title: inOurWords(title), ...(typeof note === "string" && note && { note: inOurWords(note) }),
     ...(kind === "makeup" && { runs, online: online === true }), ...(tentative === true && { tentative }) };
 }
 
