@@ -1,14 +1,24 @@
 <section id="styles">
 <h2>Display mode</h2>
-[[shot web-pages|Home with the switch for UCAM and the three display modes]]
+<div class="guide-text">
 <p>Open the extension on UCAM. <strong>Home</strong> names the website and has a switch for it. Below it, choose the <strong>Display mode</strong>. It counts for every website.</p>
-<dl>
-<dt><strong>Highlight</strong></dt><dd>A soft color behind the code.</dd>
-<dt><strong>Tooltip</strong></dt><dd>A thin dotted line below the code. The name shows when you point at it.</dd>
-<dt><strong>Inline</strong></dt><dd>The name is written below the code, so you can read a whole routine at once.</dd>
-</dl>
-[[wide ucam/style-highlight|A class routine with highlighted course codes]]
-[[wide ucam/style-name|The same class routine with the course names and rooms written in it]]
+<p>In every mode you can point at a code to open <a href="#card">its card</a>. The three pictures below show the same class routine.</p>
+</div>
+[[shot web-pages|Home with the switch for UCAM and the three display modes]]
+<div class="modes">
+<figure class="mode">
+<figcaption><h3><strong>Highlight</strong></h3><p>A soft color behind the code. The page stays as it is.</p></figcaption>
+<a class="mode-picture" href="../assets/img/extension/ucam/class-routine/highlight.png"><img src="../assets/img/extension/ucam/class-routine/highlight.png" width="918" height="920" alt="A class routine with highlighted course codes" loading="lazy"></a>
+</figure>
+<figure class="mode is-tooltip">
+<figcaption><h3><strong>Tooltip</strong></h3><p>A thin dotted line below the code. The name shows when you point at it.</p></figcaption>
+<a class="mode-picture" href="../assets/img/site/ucam-tooltip.png"><img src="../assets/img/site/ucam-tooltip.png" width="1600" height="1040" alt="The class routine with lines below the codes and the open card of CSE 2215" loading="lazy"></a>
+</figure>
+<figure class="mode is-inline">
+<figcaption><h3><strong>Inline</strong></h3><p>The name is written below the code. In your class routine on UCAM, the room is too, once it is saved.</p></figcaption>
+<a class="mode-picture" href="../assets/img/extension/ucam/class-routine/inline.png"><img src="../assets/img/extension/ucam/class-routine/inline.png" width="918" height="884" alt="The class routine with the course names and rooms written in it" loading="lazy"></a>
+</figure>
+</div>
 </section>
 
 <section id="card">
@@ -38,16 +48,17 @@
 
 <section id="sites">
 <h2>Choose the websites</h2>
-<p>Course codes are decoded on UCAM, eLMS and Google Sheets. To add another website, open it and turn it on in <strong>Home</strong>, or use <strong>Add a website</strong> in <strong>Website settings</strong>. Your browser asks for access to it. Press <strong>Remove</strong> beside a website in that list to stop decoding codes there.</p>
+<p>Course codes are decoded on UCAM, eLMS and published Google Sheets, such as UIU's exam routines. To add another website, open it and turn it on in <strong>Home</strong>, or use <strong>Add a website</strong> in <strong>Website settings</strong>. Your browser asks for access to it. Press <strong>Remove</strong> beside a website in that list to stop decoding codes there.</p>
 <p>For a code on any other page, select it, right-click and choose <strong>Decode course code</strong>.</p>
 </section>
 
 <section id="problems">
 <h2>If it does not work</h2>
 <dl>
-<dt>No codes are marked</dt><dd>Open the extension on that page and check that the website is on. Give access if the browser asks, then reload the page.</dd>
-<dt>Only one code is not marked</dt><dd>Search it on <strong>Home</strong>. If it is missing there, <a href="catalog.html#share">suggest it</a> or add it yourself.</dd>
-<dt>An embedded sheet shows no names</dt><dd>The sheet is a website of its own. Check that Google Sheets is in your list.</dd>
-<dt>There are no course alerts</dt><dd>Press <strong>Show</strong> above the list. A course with nothing to point out has no line.</dd>
+<div><dt>No codes are marked</dt><dd>Open the extension on that page and check that the website is on. Give access if the browser asks, then reload the page.</dd></div>
+<div><dt>Only one code is not marked</dt><dd>Search it on <strong>Home</strong>. If it is missing there, <a href="catalog.html#share">suggest it</a> or add it yourself.</dd></div>
+<div><dt>A Google Sheet shows no names</dt><dd>Only published sheets are decoded. A sheet that opens in the editor of Google Sheets stays as it is, even if you can only view it.</dd></div>
+<div><dt>An embedded sheet shows no names</dt><dd>The sheet is a website of its own. Check that Google Sheets is in your list.</dd></div>
+<div><dt>There are no course alerts</dt><dd>Press <strong>Show</strong> above the list. A course with nothing to point out has no line.</dd></div>
 </dl>
 </section>

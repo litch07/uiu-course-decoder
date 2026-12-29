@@ -7,6 +7,8 @@ The [landing page](index.html) helps students choose an installation method, com
 - Edit `index.html`, or a page of the guide in `guide/`. A guide page holds only its sections; `guide/_page.html` is the frame around them. The titles and the order are in the [build script](../scripts/build_website.py).
 - In the guide, write a name from the extension in `<strong>` and a name from another website or app in `<b>`. A test checks that every `<strong>` name exists in the extension.
 - Place a picture of the extension with `[[shot classes|What it shows]]` and a wide one with `[[wide ucam/card|What it shows]]` or `[[wide light/plan|What it shows]]`. They are in the [repository’s image folder](../assets/img/extension/), and every picture in `light` needs one in `dark`.
+- Write the steps first and place the picture after them. Put the text beside a `shot` in `<div class="guide-text">`, and short parts with their own title in `<div class="guide-parts">`.
+- A phone shows only a part of a wide picture. When `assets/img/site/` has a `<name>-phone.png`, the phone shows that one. Otherwise set the part under `pic-<name>` at the end of `manual.css`.
 - `manual.html` only leads to the guide. Version 2.2.0 of the extension and older links still open it.
 - The picture for shared links is `assets/img/site/share.png`, 1200 × 630.
 - Use only made-up student data in pictures.

@@ -1,9 +1,15 @@
 .manual-page {
   --manual-header: 4.8rem;
+  /* The color of text to read: steps and paragraphs look the same. */
+  --reading: #403c35;
+}
+
+.manual-page[data-theme="dark"] {
+  --reading: #d8d3ca;
 }
 
 .manual-hero {
-  padding-block: calc(clamp(0.75rem, 2.5vw, 2.25rem) - 10px) clamp(1.3rem, 2.75vw, 2.45rem);
+  padding-block: clamp(1.1rem, 2.2vw, 2rem);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
@@ -12,14 +18,9 @@
   font-size: clamp(2rem, 3.2vw, 2.75rem);
 }
 
-/* The header, the page and the footer start at the same line. */
-.manual-page .container {
-  max-width: 90rem;
-}
-
 .manual-hero p {
-  max-width: 50ch;
-  margin-top: 0.85rem;
+  max-width: 60ch;
+  margin-top: 0.6rem;
   color: var(--muted);
   font-size: 1.12rem;
 }
@@ -32,12 +33,21 @@
   padding-block: clamp(1rem, 2vw, 2rem) clamp(2.5rem, 5vw, 4rem);
 }
 
+/* The first page of the guide lists every page itself. */
+.manual-layout:has(.guide-pages) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.manual-layout:has(.guide-pages) .manual-toc {
+  display: none;
+}
+
 .manual-toc {
   position: sticky;
   top: calc(var(--manual-header) + 1rem);
   padding: 0.75rem;
   border: 1px solid var(--line);
-  border-radius: 0.85rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
 }
 
@@ -51,7 +61,7 @@
 }
 
 .manual-toc a {
-  padding: 0.4rem 0.65rem;
+  padding: 0.35rem 0.65rem;
   border-radius: 0.45rem;
   line-height: 1.3;
 }
@@ -63,55 +73,52 @@
 
 .manual-content {
   display: grid;
-  gap: clamp(1rem, 2.8vw, 2rem);
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
 
-/* A section of the guide: text, with its picture at the right */
+/* A section of the guide. The title and the text start at the same line in every section, a small picture of the
+   extension stands at the right, and everything else below them takes the whole width. */
 .manual-content > section {
-  display: flow-root;
-  padding: clamp(1rem, 2.8vw, 2.2rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: clamp(1rem, 2.6vw, 2rem);
   border: 1px solid var(--line);
-  border-radius: 1.2rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
 }
 
 .manual-content > section > h2 {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
 }
 
-.manual-content > section > :is(p, ol, ul, dl) {
+.manual-content > section > :is(p, ol, ul),
+.guide-text {
   max-width: 74ch;
-  margin-block: 0.9rem 0;
 }
 
-/* On a wide screen, the title of a section without a picture at its side stands beside the text. */
-@media (min-width: 75rem) {
-  .manual-content > section:not(:has(> .guide-shot)) {
-    display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    column-gap: clamp(1.5rem, 3vw, 3rem);
-  }
-
-  .manual-content > section:not(:has(> .guide-shot)) > * {
-    grid-column: 2;
-  }
-
-  .manual-content > section:not(:has(> .guide-shot)) > h2 {
-    grid-area: 1 / 1 / span 30;
-  }
-
-  .manual-content > section:not(:has(> .guide-shot)) > h2 + * {
-    margin-top: 0.3rem;
-  }
+.guide-text {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
 }
 
-.manual-content > section > :is(p, dl),
-.guide-pages p {
-  color: var(--muted);
-}
-
-.manual-content > section > :is(ol, ul) {
+.manual-content > section :is(ol, ul) {
+  margin: 0;
   padding-inline-start: 1.4rem;
+}
+
+.manual-content > section {
+  color: var(--reading);
+}
+
+.manual-content > section h2,
+.manual-content :is(strong, b, dt, h3) {
+  color: var(--ink);
+}
+
+.manual-content :is(strong, b, dt, h3) {
+  font-weight: 650;
 }
 
 .manual-content li + li {
@@ -123,79 +130,143 @@
   font-weight: 700;
 }
 
-.manual-content :is(strong, b, dt) {
-  color: var(--ink);
-  font-weight: 650;
+/* Short parts with a small title, two in a row when there is room */
+.guide-parts,
+.manual-content dl {
+  display: grid;
+  gap: 1.25rem clamp(1.5rem, 3vw, 2.75rem);
 }
 
-.manual-content dd + dt {
-  margin-top: 0.8rem;
+.manual-content :is(h3, dt) {
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
-.manual-content kbd {
-  padding: 0.1rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 0.35rem;
-  background: var(--soft);
-  font: inherit;
-  font-size: 0.88em;
+.guide-parts p,
+.manual-content dd {
+  margin-top: 0.2rem;
 }
 
-.guide-shot {
-  float: right;
-  width: min(38%, 19rem);
-  margin: 0.3rem 0 1rem clamp(1.15rem, 3vw, 2.25rem);
+.guide-parts p + p {
+  margin-top: 0.6rem;
 }
 
-.guide-wide {
-  max-width: 46rem;
-  margin-top: 1.4rem;
+@media (min-width: 62rem) {
+  :is(.guide-parts, .manual-content > section > dl) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is(.guide-parts, .manual-content > section > dl):not(:nth-child(2)) {
+    margin-top: 0.6rem;
+  }
 }
 
-:is(.guide-shot, .guide-wide) img {
-  width: 100%;
-  border: 1px solid var(--image-edge);
-  border-radius: 0.75rem;
+.manual-content > section > .guide-shot ~ * {
+  margin-top: 0.6rem;
 }
 
 :is(.guide-shot, .guide-wide) a {
   display: block;
-  border-radius: 0.75rem;
+  border: 1px solid var(--image-edge);
+  border-radius: var(--picture-radius);
+  overflow: hidden;
 }
 
-:is(.guide-shot, .guide-wide) a:hover img {
+:is(.guide-shot, .guide-wide) img {
+  width: 100%;
+}
+
+:is(.guide-shot, .guide-wide, .mode) a:hover {
   border-color: var(--accent);
+}
+
+.guide-wide {
+  margin-top: 0.5rem;
+}
+
+/* A small picture is as tall as the text beside it, and shows its upper part. The whole picture opens with a click. */
+@media not all and (max-width: 50rem) {
+  .manual-content > section:has(> .guide-shot) {
+    --shot: clamp(15rem, 25vw, 19rem);
+    grid-template-columns: minmax(0, 1fr) var(--shot);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .manual-content > section > .guide-shot {
+    position: relative;
+    grid-area: 1 / 2 / span 2;
+    min-height: min(17.5rem, var(--shot) * 1.388);
+    max-height: calc(var(--shot) * 1.388);
+  }
+
+  .manual-content > section > .guide-shot a {
+    position: absolute;
+    inset: 0;
+  }
+
+  .manual-content > section > .guide-shot img {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .manual-content > section > .guide-shot ~ * {
+    grid-column: 1 / -1;
+  }
+
+  /* Below its buttons the page is empty. */
+  .manual-content > section > .pic-backup {
+    min-height: 0;
+    max-height: calc(var(--shot) * 0.747);
+  }
+}
+
+.manual-content .modes {
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.manual-content .mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* The same part of the three pictures, as on the landing page */
+.manual-content a.mode-picture {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+/* The larger picture of the open card: 830 px of it, from 22, 222 */
+.manual-content .is-tooltip .mode-picture img {
+  top: -34.2%;
+  left: -2.65%;
+  width: 192.8%;
 }
 
 /* The first page of the guide: a card for each page. The whole card opens it. */
 .guide-pages {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 19rem), 40%), 1fr));
-  gap: clamp(0.8rem, 1.4vw, 1.25rem);
+  grid-auto-rows: 1fr;
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: page;
 }
 
 .manual-content .guide-pages li {
   position: relative;
-  counter-increment: page;
   margin: 0;
-  padding: 1.1rem 1.3rem 1.25rem;
+  padding: 1.1rem 1.3rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
 }
 
 .manual-content .guide-pages li:hover {
   border-color: var(--accent);
-}
-
-.guide-pages li::before {
-  content: counter(page);
-  color: var(--muted);
-  font-size: 0.88rem;
 }
 
 .guide-pages a {
@@ -213,12 +284,13 @@
 
 .guide-pages p {
   margin-top: 0.2rem;
+  color: var(--muted);
 }
 
+/* The page before at the left, the next one at the right, in equal halves */
 .guide-steps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -226,9 +298,10 @@
   display: block;
   padding: 0.7rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
   font-weight: 650;
+  line-height: 1.4;
   text-decoration: none;
 }
 
@@ -237,7 +310,7 @@
 }
 
 .guide-steps [rel="next"] {
-  margin-inline-start: auto;
+  grid-column: 2;
   text-align: right;
 }
 
@@ -253,10 +326,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
+  gap: 1rem 2rem;
+  padding: clamp(1rem, 2.6vw, 1.5rem) clamp(1rem, 2.6vw, 2rem);
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--card-radius);
   background: var(--accent-soft);
 }
 
@@ -265,18 +338,41 @@
 }
 
 .manual-report p {
-  max-width: 52ch;
+  max-width: 60ch;
+  margin-top: 0.45rem;
 }
 
-/* A menu taller than the window scrolls by itself, so the last pages stay in reach. */
-@media not all and (max-width: 50rem) {
+/* A menu taller than the window scrolls by itself. A shadow at its edge says that there is more in that direction. */
+@media not all and (max-width: 62rem) {
   .manual-toc {
+    --cover: linear-gradient(var(--surface), var(--surface));
+    --more: rgb(60 45 30 / 0.2);
     max-height: calc(100dvh - var(--manual-header) - 2rem);
     overflow-y: auto;
+    background:
+      var(--cover) top / 100% 1.25rem local,
+      var(--cover) bottom / 100% 1.25rem local,
+      linear-gradient(var(--more), transparent) top / 100% 1.1rem scroll,
+      linear-gradient(transparent, var(--more)) bottom / 100% 1.1rem scroll,
+      var(--surface);
+    background-repeat: no-repeat;
+    scrollbar-color: var(--control) transparent;
+    scrollbar-width: thin;
+  }
+
+  :root[data-theme="dark"] .manual-toc {
+    --more: rgb(0 0 0 / 0.7);
   }
 }
 
-@media (max-width: 50rem) {
+@media (pointer: fine) and (min-width: 62.01rem) {
+  .manual-toc a {
+    min-height: 2.1rem;
+  }
+}
+
+/* The menu beside the text needs a wide window. Below that it is a closed list above the text. */
+@media (max-width: 62rem) {
   .manual-page {
     scroll-padding-top: calc(var(--manual-header) + 4.25rem);
   }
@@ -284,6 +380,10 @@
   .manual-layout {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 0;
+  }
+
+  .manual-layout:has(.guide-pages) {
+    padding-top: 1rem;
   }
 
   .manual-toc {
@@ -359,18 +459,109 @@
   }
 }
 
+/* A phone: the text comes first, and a picture shows the part that matters, large enough to read. */
+@media (max-width: 50rem) {
+  .guide-shot {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+
+  .guide-shot a {
+    aspect-ratio: 720 / 780;
+  }
+
+  .pic-backup a {
+    aspect-ratio: 720 / 480;
+  }
+}
+
 @media (max-width: 34rem) {
   .manual-page {
     --manual-header: 6.65rem;
   }
 
-  .manual-hero {
-    padding-top: 1.1rem;
+  .guide-pages {
+    grid-auto-rows: auto;
   }
 
-  .guide-shot {
-    float: none;
-    width: min(100%, 15rem);
-    margin: 1.2rem auto;
+  /* --w: width of the picture, --seen: width of the part, --x and --y: where the part starts, all in the picture's
+     own pixels on the screen */
+  .guide-wide:not(.has-phone) a {
+    position: relative;
+    aspect-ratio: 1 / 0.8;
+  }
+
+  .guide-wide:not(.has-phone) img {
+    --w: 1280;
+    --seen: 474;
+    position: absolute;
+    top: calc(var(--y, 0) / var(--seen) / -0.8 * 100%);
+    left: calc(var(--x, 0) / var(--seen) * -100%);
+    width: calc(var(--w) / var(--seen) * 100%);
+    max-width: none;
+  }
+
+  .guide-wide.is-ucam img {
+    --w: 772;
+    --seen: 430;
+  }
+
+  .guide-wide.pic-week-tab img {
+    --w: 1100;
+    --x: 190;
+    --y: 60;
+  }
+
+  .guide-wide.pic-print-week img {
+    --x: 225;
+  }
+
+  .guide-wide.pic-electives img {
+    --x: 480;
+    --y: 130;
+    --seen: 520;
+  }
+
+  .guide-wide.pic-advising-sheet img {
+    --x: 225;
+    --y: 60;
+    --seen: 500;
+  }
+
+  .guide-wide.pic-tick img {
+    --x: 235;
+    --y: 330;
+  }
+
+  .guide-wide.pic-catalog img {
+    --x: 235;
+  }
+
+  .guide-wide.pic-save-classes img {
+    --x: 330;
+  }
+
+  .guide-wide.pic-save-classes a {
+    aspect-ratio: 1 / 0.6;
+  }
+
+  .guide-wide.pic-save-exams img {
+    --w: 700;
+    --x: 270;
+  }
+
+  .guide-wide.pic-card img {
+    --y: 80;
+  }
+
+  .guide-wide.pic-attendance img {
+    --x: 290;
+    --y: 215;
+  }
+
+  .guide-wide.pic-alerts img {
+    --w: 1102;
+    --seen: 500;
+    --y: 330;
   }
 }

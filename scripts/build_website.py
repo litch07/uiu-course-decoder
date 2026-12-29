@@ -4,6 +4,8 @@ A guide page is website/guide/<name>.html and holds only its sections. website/g
 them. Two short forms place a picture:
   [[shot name|What it shows]]   a page of the extension, from assets/img/extension/light and dark
   [[wide path|What it shows]]   a wide picture, from assets/img/extension
+A phone gets assets/img/site/<name>-phone.png instead of a wide picture, if there is one. The class pic-<name> lets
+manual.css choose the part of the other wide pictures that a phone shows.
 The build stops when a link, a section or a picture is missing.
 """
 import re
@@ -50,8 +52,16 @@ def picture(match):
     width, height = picture_size(light)
     source = f'src="../{light}"' + (f' data-dark-src="../{dark}"' if dark != light else "")
     link = "" if dark == light else " data-image-link"
-    return (f'<figure class="guide-{kind}"><a{link} href="../{light}">'
-            f'<img {source} width="{width}" height="{height}" alt="{alt}" loading="lazy"></a></figure>')
+    name = name.rsplit("/", 1)[-1]
+    style = f"guide-{kind} pic-{name}" + (" is-ucam" if light.startswith(EXTENSION + "ucam/") else "")
+    image = f'<img {source} width="{width}" height="{height}" alt="{alt}" loading="lazy">'
+    phone = f"assets/img/site/{name}-phone.png"
+    if kind == "wide" and (ROOT / phone).is_file():
+        width, height = picture_size(phone)
+        image = (f'<picture><source media="(max-width: 34rem)" srcset="../{phone}" data-dark-src="../{phone.replace(".png", "-dark.png")}" '
+                 f'width="{width}" height="{height}">{image}</picture>')
+        style += " has-phone"
+    return f'<figure class="{style}"><a{link} href="../{light}">{image}</a></figure>'
 
 
 def guide_menu(current, sections):

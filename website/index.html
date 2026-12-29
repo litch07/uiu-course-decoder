@@ -104,7 +104,7 @@
             <h3>How many classes have I missed?</h3>
             <p>Point at a bar in UCAM’s attendance chart. The card tells you how many classes you attended, missed and have left.</p>
             <a class="text-link" href="guide/web-pages.html#own">More about UCAM pages</a>
-            <div class="answer-picture crop-attendance"><img src="assets/img/extension/ucam/attendance.png" width="1544" height="1160" alt="The course card on UCAM’s attendance chart, with 10 classes remaining, 1 absent and 13 present" loading="lazy"></div>
+            <div class="answer-picture crop-attendance"><span><img src="assets/img/extension/ucam/attendance.png" width="1544" height="1160" alt="The course card on UCAM’s attendance chart, with 10 classes remaining, 1 absent and 13 present" loading="lazy"></span></div>
           </article>
           <article class="answer">
             <h3>Is there class that day?</h3>
@@ -128,7 +128,7 @@
             <div class="mode-picture"><img src="assets/img/extension/ucam/class-routine/highlight.png" width="918" height="920" alt="UCAM’s class routine with a soft color behind each course code" loading="lazy"></div>
           </figure>
           <figure class="mode is-tooltip">
-            <figcaption><h3>Tooltip</h3><p>Puts a thin line below each code. Point at one and its card opens.</p></figcaption>
+            <figcaption><h3>Tooltip</h3><p>Puts a thin dotted line below each code. Point at one and its card opens.</p></figcaption>
             <div class="mode-picture"><img src="assets/img/extension/ucam/class-routine/tooltip.png" width="1130" height="920" alt="The open card of CSE 2215 on UCAM: Data Structure and Algorithms I, next class in Room 305, final exam in Room 402 and the prerequisite" loading="lazy"></div>
           </figure>
           <figure class="mode is-inline">
@@ -144,7 +144,7 @@
         <div class="split">
           <div class="split-text">
             <h2 id="plan-title">Plan your next trimester</h2>
-            <p>Add the courses you’re thinking of taking. You’ll see exam clashes and missing prerequisites before you register, and on UCAM’s Pre Advising page too.</p>
+            <p>Add the courses you’re thinking of taking. You’ll see exam clashes before you register, and on UCAM’s Pre Advising page too. To see missing prerequisites as well, <a href="guide/results.html#save">save your results</a> first.</p>
             <p>When you meet your advisor, take the <strong>Advising sheet</strong>. It has your whole plan on one page.</p>
             <a class="text-link" href="guide/plan.html">More about the plan</a>
           </div>
@@ -190,6 +190,21 @@
             <p>Add your classes and exams to Google, Apple, Outlook or Samsung calendar, or save your <a href="guide/week.html#image">class routine as an image</a>.</p>
             <a class="text-link" href="guide/calendar.html">See the steps</a>
           </div>
+          <div>
+            <h3>Know about tomorrow</h3>
+            <p>Turn on the <strong>Evening reminder</strong>. It names your first class and its room, your exams and close deadlines.</p>
+            <a class="text-link" href="guide/settings.html#reminder">More about the reminder</a>
+          </div>
+          <div>
+            <h3>Decode a code on any page</h3>
+            <p>Select it, right-click and choose <strong>Decode course code</strong>. <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> opens the extension.</p>
+            <a class="text-link" href="guide/web-pages.html#sites">More about websites</a>
+          </div>
+          <div>
+            <h3>Keep a copy</h3>
+            <p><strong>Save a backup</strong> puts your courses, plan, exams and settings in one file, for a new computer or browser.</p>
+            <a class="text-link" href="guide/settings.html#backup">More about backups</a>
+          </div>
         </div>
       </div>
     </section>
@@ -204,54 +219,57 @@
         <div class="store-grid">
           <a id="edge-store" class="store-link" href="https://microsoftedge.microsoft.com/addons/detail/uiu-course-code-decoder/dnahpleadipkgknggmeeljcnmhcodpgk">
             <span><strong>Microsoft Edge</strong><small>From Edge Add-ons</small></span>
-            <span class="store-arrow" aria-hidden="true">↗</span>
+            <svg class="store-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
           <a id="firefox-store" class="store-link" href="https://addons.mozilla.org/en-US/firefox/addon/uiu-course-code-decoder/">
             <span><strong>Mozilla Firefox</strong><small>From Firefox Add-ons</small></span>
-            <span class="store-arrow" aria-hidden="true">↗</span>
+            <svg class="store-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
-          <a class="store-link" href="#manual-install">
-            <span><strong>Chrome, Brave, Opera</strong><small>From a ZIP file, in six steps</small></span>
-            <span class="store-arrow" aria-hidden="true">↓</span>
-          </a>
-        </div>
-        <details class="manual-install" id="manual-install">
-          <summary>
-            <span>
-              <span class="manual-title">Manual installation</span>
-              <span class="manual-browsers">The six steps for Chrome, Brave and Opera</span>
-            </span>
-          </summary>
-          <div class="manual-guide">
-            <ol class="manual-steps">
-              <li>Open the <a href="https://github.com/litch07/uiu-course-decoder/releases/latest">latest GitHub release</a>. Under <strong>Assets</strong>, download the Chromium ZIP and extract it.</li>
-              <li>
-                Open the extensions page for your browser.
-                <dl class="browser-addresses">
-                  <dt>Chrome</dt><dd><code>chrome://extensions/</code></dd>
-                  <dt>Brave</dt><dd><code>brave://extensions/</code></dd>
-                  <dt>Opera</dt><dd><code>opera://extensions/</code></dd>
-                </dl>
-              </li>
-              <li>Turn on <strong>Developer mode</strong>.</li>
-              <li>Click <strong>Load unpacked</strong>.</li>
-              <li>Choose the extracted folder that contains <code>manifest.json</code>.</li>
-              <li>Confirm the folder. On Windows, click <strong>Select Folder</strong>.</li>
-            </ol>
-            <div class="manual-screenshots">
-              <h3>Chrome screenshots</h3>
-              <p>Select an image to view it at full size.</p>
-              <a href="assets/img/installation/chrome-developer-mode-enable.png" aria-label="View the Chrome Extensions screenshot at full size">
-                <img src="assets/img/installation/chrome-developer-mode-enable.png" width="1200" height="400"
-                  alt="Chrome Extensions with Developer mode and Load unpacked highlighted" loading="lazy">
-              </a>
-              <a href="assets/img/installation/chrome-developer-mode-load-unpacked.png" aria-label="View the Windows folder picker screenshot at full size">
-                <img src="assets/img/installation/chrome-developer-mode-load-unpacked.png" width="1200" height="400"
-                  alt="Windows folder picker with the extension folder and Select Folder button highlighted" loading="lazy">
-              </a>
+          <details class="manual-install" id="manual-install">
+            <summary>
+              <span>
+                <span class="manual-title">Chrome, Brave, Opera</span>
+                <span class="manual-browsers">From a ZIP file, in six steps</span>
+              </span>
+            </summary>
+            <div class="manual-guide">
+              <div>
+                <ol class="manual-steps">
+                  <li>Open the <a href="https://github.com/litch07/uiu-course-decoder/releases/latest">latest GitHub release</a>. Under <strong>Assets</strong>, download the Chromium ZIP and extract it.</li>
+                  <li>
+                    Open the extensions page for your browser.
+                    <dl class="browser-addresses">
+                      <dt>Chrome</dt><dd><code>chrome://extensions/</code></dd>
+                      <dt>Brave</dt><dd><code>brave://extensions/</code></dd>
+                      <dt>Opera</dt><dd><code>opera://extensions/</code></dd>
+                    </dl>
+                  </li>
+                  <li>Turn on <strong>Developer mode</strong>.</li>
+                  <li>Click <strong>Load unpacked</strong>.</li>
+                  <li>Choose the extracted folder that contains <code>manifest.json</code>.</li>
+                  <li>Confirm the folder. On Windows, click <strong>Select Folder</strong>.</li>
+                </ol>
+                <div class="manual-notes">
+                  <p><strong>Browser version.</strong> Your browser needs to be based on Chromium 123 or newer.</p>
+                  <p><strong>Keep the folder.</strong> The browser runs the extension from it. If you move or delete the folder, the extension stops working.</p>
+                  <p><strong>To update later,</strong> download the new ZIP, replace the files in the same folder and press <strong>Reload</strong> on the extensions page. What you saved stays.</p>
+                </div>
+              </div>
+              <div class="manual-screenshots">
+                <h3>Chrome screenshots</h3>
+                <p>Select an image to view it at full size.</p>
+                <a href="assets/img/installation/chrome-developer-mode-enable.png" aria-label="View the Chrome Extensions screenshot at full size">
+                  <img src="assets/img/installation/chrome-developer-mode-enable.png" width="1200" height="400"
+                    alt="Chrome Extensions with Developer mode and Load unpacked highlighted" loading="lazy">
+                </a>
+                <a href="assets/img/installation/chrome-developer-mode-load-unpacked.png" aria-label="View the Windows folder picker screenshot at full size">
+                  <img src="assets/img/installation/chrome-developer-mode-load-unpacked.png" width="1200" height="400"
+                    alt="Windows folder picker with the extension folder and Select Folder button highlighted" loading="lazy">
+                </a>
+              </div>
             </div>
-          </div>
-        </details>
+          </details>
+        </div>
         <section class="privacy" aria-labelledby="privacy-title">
           <h2 id="privacy-title">Your data stays with you</h2>
           <dl>
@@ -265,33 +283,40 @@
     </section>
 
     <section class="section" id="help" aria-labelledby="help-title">
-      <div class="container help-layout">
+      <div class="container">
         <div class="help-copy">
-          <h2 id="help-title">Common questions</h2>
-          <details>
-            <summary>Why aren’t course names appearing?</summary>
-            <p>Open the extension while you’re on that page and check that the website is on. If your browser asks for access, allow it, then reload the page. If only one code is missing, search for it in the <strong>Course catalog</strong>. <a href="guide/web-pages.html#problems">More about web pages</a></p>
-          </details>
-          <details>
-            <summary>Can I use it on my phone?</summary>
-            <p>The extension itself runs in a browser on a computer, and it hasn’t been tested in a phone’s browser yet. You can still put these on your phone: <a href="guide/calendar.html">your classes and exams in its calendar</a>, and <a href="guide/week.html#image">your class routine as an image</a> for the lock screen.</p>
-          </details>
-          <details>
-            <summary>Why do the prerequisites differ from my friend’s?</summary>
-            <p>Some courses have different prerequisites in different programs. If your friend is in another program, theirs may not match yours. Choose your own program in <strong>Settings</strong>, under <strong>My program</strong>.</p>
-          </details>
-          <details>
-            <summary>Where are my exam dates and times?</summary>
-            <p>At first you only see the tentative exam day and slot of each course. When UIU has published your exam routine, open <strong>My exams</strong>, press <strong>Save my exams</strong> and sign in on UIU’s exam site to save the dates, times and rooms. <a href="guide/exams.html">More about exams</a></p>
-          </details>
-          <details>
-            <summary>How do I report a missing or incorrect course?</summary>
-            <p><a href="#report">Email the course code and what needs to change</a>, or press <strong>Report an error</strong> on the course’s page to open a GitHub draft. If you have an official UIU source, include it. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">Read the contribution guide.</a></p>
-          </details>
+          <div class="help-intro">
+            <h2 id="help-title">Common questions</h2>
+            <p>The <a href="guide/index.html">guide</a> has the longer answers, with pictures.</p>
+          </div>
+          <div class="questions">
+            <details>
+              <summary>Why aren’t course names appearing?</summary>
+              <p>Open the extension while you’re on that page and check that the website is on. If your browser asks for access, allow it, then reload the page. If only one code is missing, search for it on <strong>Home</strong>. In Google Sheets, only published sheets get names, not one that is open for editing. <a href="guide/web-pages.html#problems">More about web pages</a></p>
+            </details>
+            <details>
+              <summary>Can I use it on my phone?</summary>
+              <p>The extension itself runs in a browser on a computer, and it hasn’t been tested in a phone’s browser yet. You can still put these on your phone: <a href="guide/calendar.html">your classes and exams in its calendar</a>, and <a href="guide/week.html#image">your class routine as an image</a> for the lock screen.</p>
+            </details>
+            <details>
+              <summary>Why do the prerequisites differ from my friend’s?</summary>
+              <p>Some courses have different prerequisites in different programs. If your friend is in another program, theirs may not match yours. Choose your own program in <strong>Settings</strong>, under <strong>My program</strong>.</p>
+            </details>
+            <details>
+              <summary>Where are my exam dates and times?</summary>
+              <p>At first you only see the tentative exam day and slot of each course. When UIU has published your exam routine, open <strong>My exams</strong>, press <strong>Save my exams</strong> and sign in on UIU’s exam site to save the dates, times and rooms. <a href="guide/exams.html">More about exams</a></p>
+            </details>
+            <details>
+              <summary>How do I report a missing or incorrect course?</summary>
+              <p><a href="#report">Email the course code and what needs to change</a>, or press <strong>Report an error</strong> on the course’s page to open a GitHub draft. If you have an official UIU source, include it. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md">Read the contribution guide.</a></p>
+            </details>
+          </div>
         </div>
         <section class="report" id="report" aria-labelledby="report-title">
-          <h2 id="report-title">Report a problem</h2>
-          <p>Say what happened, which page you were on and which browser you use. If you add a screenshot, remove student IDs and grades from it first.</p>
+          <div>
+            <h2 id="report-title">Report a problem</h2>
+            <p>Say what happened, which page you were on and which browser you use. If you add a screenshot, remove student IDs and grades from it first.</p>
+          </div>
           <div class="report-option">
             <h3>By email</h3>
             <p>This one is private. Use Gmail or your usual email app.</p>

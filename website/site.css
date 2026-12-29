@@ -15,6 +15,9 @@
   --control: #8e8678;
   --picture: #faf9f5;
   --image-edge: #d9d3c6;
+  --card-radius: 0.9rem;
+  --picture-radius: 0.65rem;
+  --ucam-light: none;
   --shadow: 0 14px 36px rgb(65 44 28 / 0.13);
   --title-font: Inter, system-ui, sans-serif;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -37,6 +40,7 @@
   --control: #77716a;
   --picture: #191919;
   --image-edge: #46413d;
+  --ucam-light: brightness(0.84);
   --shadow: 0 14px 38px rgb(0 0 0 / 0.3);
 }
 
@@ -182,9 +186,18 @@ nav a:hover {
 }
 
 .header-page-link {
+  position: relative;
   display: flex;
   padding-inline-start: var(--nav-gap);
-  border-inline-start: 1px solid var(--line);
+}
+
+.header-page-link::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.6rem;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--line);
 }
 
 :is(.site-header nav, .manual-toc nav) a {
@@ -274,8 +287,15 @@ h3 {
   line-height: 1.3;
 }
 
-/* The code in the title is marked as Highlight marks it on UCAM. */
+.hero h1 {
+  line-height: 1.3;
+}
+
+/* The code in the title is marked as Highlight marks it on UCAM. As a block of its own line height, the mark is
+   equally tall in every font and leaves a gap below the line above. */
 h1 mark {
+  display: inline-block;
+  line-height: 1.12;
   padding: 0 0.14em;
   margin-inline: -0.06em;
   border-radius: 0.16em;
@@ -345,10 +365,18 @@ h1 mark {
 .hero-picture {
   position: relative;
   border: 1px solid var(--image-edge);
-  border-radius: 0.9rem;
+  border-radius: var(--card-radius);
   background: #f3f4f6;
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+
+/* UCAM is always white. In dark mode its pictures are a little darker, so they do not glare. */
+.hero-picture img:first-child,
+.mode-picture img,
+.crop-attendance > span,
+.is-ucam img {
+  filter: var(--ucam-light);
 }
 
 .hero-picture img:first-child {
@@ -410,7 +438,7 @@ h1 mark {
   grid-column: span 2;
   padding: 1.5rem 1.5rem 0;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
   overflow: hidden;
 }
@@ -500,14 +528,26 @@ h1 mark {
   transform: translate(-50%, -34.2%);
 }
 
+/* Only the card of the course: 604 x 568 px of the picture, from 726, 498. */
 .crop-attendance {
-  background: #fff;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+}
+
+.crop-attendance > span {
+  position: relative;
+  width: min(100% - 2rem, 15.6rem);
+  aspect-ratio: 604 / 568;
+  border-radius: 0.7rem;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
+  overflow: hidden;
 }
 
 .crop-attendance img {
-  bottom: -1.55rem;
-  left: calc(50% - 28rem);
-  width: 42rem;
+  top: -87.68%;
+  left: -120.2%;
+  width: 255.63%;
 }
 
 .modes {
@@ -527,8 +567,7 @@ h1 mark {
   aspect-ratio: 860 / 672;
   margin-top: 1rem;
   border: 1px solid var(--image-edge);
-  border-radius: 0.75rem;
-  background: #fff;
+  border-radius: var(--picture-radius);
   overflow: hidden;
 }
 
@@ -578,7 +617,7 @@ h1 mark {
 .split-picture img {
   width: 100%;
   border: 1px solid var(--image-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--picture-radius);
 }
 
 .pages {
@@ -628,6 +667,7 @@ h1 mark {
 .store-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 1rem;
   margin-top: 1.75rem;
 }
@@ -640,10 +680,15 @@ h1 mark {
   min-height: 5rem;
   padding: 0.9rem 1.25rem;
   border: 1px solid var(--image-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
   text-decoration: none;
   transition: border-color 150ms ease;
+}
+
+.store-arrow {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .store-link:hover {
@@ -672,11 +717,19 @@ details summary:hover {
   color: var(--accent);
 }
 
+/* The third browser card. Its steps open below the cards, over the whole width. */
 .manual-install {
-  margin-top: 1rem;
   border: 1px solid var(--image-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
+}
+
+.manual-install[open] {
+  grid-column: 1 / -1;
+}
+
+.manual-install:hover {
+  border-color: var(--accent);
 }
 
 .manual-install summary,
@@ -689,8 +742,9 @@ details summary:hover {
 }
 
 .manual-install summary {
+  min-height: calc(5rem - 2px);
   padding: 0.9rem 1.25rem;
-  border-radius: 0.7rem;
+  border-radius: calc(var(--card-radius) - 1px);
 }
 
 .manual-install summary::-webkit-details-marker,
@@ -721,7 +775,9 @@ details summary:hover {
 }
 
 .manual-title {
+  color: var(--accent);
   font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .manual-browsers {
@@ -770,9 +826,27 @@ details summary:hover {
   font-weight: 650;
 }
 
+kbd {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88em;
+}
+
 code {
   overflow-wrap: anywhere;
   font-size: 0.92em;
+}
+
+.manual-notes {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
 }
 
 .manual-screenshots p {
@@ -820,15 +894,16 @@ code {
   color: var(--muted);
 }
 
-.help-layout {
+.help-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr);
   align-items: start;
-  gap: clamp(2rem, 4vw, 4rem);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
 }
 
-.help-copy h2 {
-  margin-bottom: 1rem;
+.help-intro p {
+  max-width: 34ch;
+  margin-top: 0.6rem;
 }
 
 .help-copy details {
@@ -849,9 +924,13 @@ code {
 }
 
 .report {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: clamp(2rem, 4vw, 3.25rem);
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--card-radius);
   background: var(--surface);
 }
 
@@ -863,10 +942,8 @@ code {
   margin-top: 0.4rem;
 }
 
-.report-option {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+.report-option h3 {
+  margin-top: 0.2rem;
 }
 
 .support-actions {
@@ -927,10 +1004,8 @@ code {
     height: 14.25rem;
   }
 
-  .crop-attendance img {
-    bottom: -1.3rem;
-    left: calc(50% - 24rem);
-    width: 36rem;
+  .crop-attendance > span {
+    width: min(100% - 2rem, 13.2rem);
   }
 }
 
@@ -959,13 +1034,23 @@ code {
   .modes,
   .store-grid,
   .privacy dl,
-  .help-layout,
+  .help-copy,
+  .report,
   .manual-guide {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .store-link {
     min-height: 4.25rem;
+  }
+
+  .manual-install summary {
+    min-height: calc(4.25rem - 2px);
+  }
+
+  .report-option {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -998,7 +1083,49 @@ code {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.15rem 0.65rem;
-    padding-top: 0.6rem;
+    padding-block: 0.6rem 0.4rem;
+  }
+
+  .header-inner nav a {
+    min-height: 2.6rem;
+  }
+
+  .section {
+    padding-block: 2.5rem;
+  }
+
+  .answers,
+  .modes,
+  .store-grid,
+  .more {
+    margin-top: 1.5rem;
+  }
+
+  .answers {
+    gap: 1rem;
+  }
+
+  .modes {
+    gap: 1.75rem;
+  }
+
+  .split + .split {
+    margin-top: 2.5rem;
+  }
+
+  .more {
+    gap: 1.35rem;
+    padding-top: 1.5rem;
+  }
+
+  .more .text-link {
+    margin-top: 0.35rem;
+  }
+
+  .footer-inner nav {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0 1.75rem;
   }
 
   .header-inner nav {
@@ -1034,12 +1161,22 @@ code {
     display: none;
   }
 
-  .answer {
-    padding-inline: 1.15rem;
+  .answer,
+  .answer.is-wide {
+    padding: 1.15rem;
+  }
+
+  .answer:not(.is-wide) {
+    padding-bottom: 0;
   }
 
   .answer-picture {
+    height: 12rem;
     margin-inline: -1.15rem;
+  }
+
+  .crop-attendance {
+    height: 14.25rem;
   }
 
   .slip {
@@ -1057,9 +1194,9 @@ code {
 
   /* The buttons and the start of the page */
   .is-flipped .split-picture {
-    aspect-ratio: 300 / 260;
+    aspect-ratio: 300 / 230;
     border: 1px solid var(--image-edge);
-    border-radius: 0.75rem;
+    border-radius: var(--picture-radius);
     overflow: hidden;
   }
 
@@ -1071,11 +1208,21 @@ code {
     border-radius: 0;
   }
 
-  /* The pictures of UCAM go to the edges of the screen, so their text is large enough. */
   .mode-picture {
-    margin-inline: calc(-1 * var(--gutter));
-    border-inline: 0;
-    border-radius: 0;
+    aspect-ratio: 860 / 560;
+    margin-top: 0.75rem;
+  }
+
+  .mode:not(.is-tooltip, .is-inline) .mode-picture img {
+    top: -40.3%;
+  }
+
+  .is-tooltip .mode-picture {
+    aspect-ratio: 860 / 672;
+  }
+
+  .is-inline .mode-picture img {
+    top: -38%;
   }
 
   .pages > div {

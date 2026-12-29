@@ -106,6 +106,17 @@ function configureSectionNavigation() {
     active = current;
     active?.link.setAttribute("aria-current", "location");
     if (topicLabel) topicLabel.textContent = active?.link.textContent.trim() ?? pageName;
+    showInMenu(active?.link);
+  }
+
+  // The menu of the guide can be taller than the window. The current section stays in sight there.
+  function showInMenu(link) {
+    const menu = link?.closest(".manual-toc");
+    if (!menu || menu.scrollHeight <= menu.clientHeight + 1) return;
+    const { top, bottom } = link.getBoundingClientRect();
+    const box = menu.getBoundingClientRect();
+    if (top < box.top + 48) menu.scrollTop -= box.top + 48 - top;
+    else if (bottom > box.bottom - 48) menu.scrollTop += bottom - box.bottom + 48;
   }
 
   function schedule() {
@@ -119,7 +130,7 @@ function configureSectionNavigation() {
   document.addEventListener("toggle", schedule, true);
 
   if (topicMenu) {
-    const compact = matchMedia("(max-width: 50rem)");
+    const compact = matchMedia("(max-width: 62rem)");
     const summary = topicMenu.querySelector("summary");
     const syncMenu = () => { topicMenu.open = !compact.matches; };
 
