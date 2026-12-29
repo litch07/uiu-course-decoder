@@ -37,12 +37,10 @@ function openSoFar(program, states, count, major) {
   return { left: courses.length + picks.reduce((sum, pick) => sum + pick.count, 0), range: count === 1 ? `${termWord(program)} 1` : `${termWord(program)}s 1 to ${count}` };
 }
 
-const LISTS_SHOWN = 3;
-
 /** How many courses a program asks for from its lists. */
 export const wantedCourses = (program, major = "") => electiveProgress(program, {}, major).reduce((sum, { needed, part }) => sum + (part ? 0 : needed ?? 0), 0);
 
-/** How far the student is with each list to choose from, on Results and Electives: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
+/** How far the student is with each list to choose from, on Electives: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
 export function listFigures(program, states, major = "") {
   const started = electiveProgress(program, states, major);
   const figures = [];
@@ -58,7 +56,7 @@ export function listFigures(program, states, major = "") {
 }
 
 /**
- * The numbers at the top of Results: [{ value, text, warning }]. With results: what is open up to now, and the lists to choose from.
+ * The numbers at the top of Results: [{ value, text, warning }]. With results: what is open up to now. The chips say how far each list is.
  * Without: what the program asks for. known: there are results; count: the trimesters reached
  */
 export function resultFigures(program, { states, known, count = 0, major = "" }) {
@@ -71,7 +69,7 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
     ].filter(Boolean);
   }
   const now = count ? openSoFar(program, states, count, major) : null;
-  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
+  return now ? [{ value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }] : [];
 }
 
 const NAMES = { planned: "Planned", open: "Remaining" };
@@ -107,7 +105,7 @@ const ORDER = ["done", "running", "planned", "missed"];
 
 /**
  * The card of a list to choose from: every course of it that the student has or plans, then how many are still to choose. Null when it has nothing to say.
- * list: { done, needed }, courses and their labs counted as one; needed is null when UIU gives no number
+ * list: { done, running, needed }, courses and their labs counted as one; needed is null when UIU gives no number
  * placed: the trimesters have places for the list. A list of one course says nothing more than its place until the student has a course of it.
  * whole: one group of the list is taken as a whole: "open" when any can be taken, "placed" when the trimesters have the one of the major
  * elsewhere: courses that other cards account for. A list without a number, or one that is not required, leaves them out.
@@ -118,9 +116,11 @@ function listCard(category, { program, states, planned, major, note, placed, who
   if (!codes.length && (optional || whole === "placed" || (placed && choose === 1))) return null;
   const items = codes.map(code => courseItem(code, states, planned)).sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
   const later = withPlanned(states, planned);
-  let [done, needed, open] = [items.filter(({ state }) => state === "done").length, null, items.length ? "" : `Choose from ${name}`];
+  const count = wanted => items.filter(({ state }) => state === wanted).length;
+  let [done, running, needed, open] = [count("done"), count("running"), null, items.length ? "" : `Choose from ${name}`];
   if (choose) {
     done = choiceProgress(category, completedOnly(states), major).taken;
+    running = choiceProgress(category, states, major).taken - done;
     needed = choose;
     const left = choose - choiceProgress(category, later, major).taken;
     open = left ? pickText(name, program, left) : "";
@@ -131,7 +131,7 @@ function listCard(category, { program, states, planned, major, note, placed, who
     open = !left ? "" : left === needed ? pickText(name, program) : `${plural(left, "course")} from ${name}`;
   }
   if (open) items.push({ category: name, text: open });
-  return { title: name, credits: "", note, items, list: { done, needed } };
+  return { title: name, credits: "", note, items, list: { done, running, needed } };
 }
 
 /**

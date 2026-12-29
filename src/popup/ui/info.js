@@ -1,7 +1,7 @@
 // The info sheet: two or three sentences about a page and a link to its page in the guide.
 // Every button with data-info="<name in GUIDE>" opens it. In a wide browser tab, a page with data-about shows the same text beside the form.
 import { GUIDE, guideUrl } from "../../shared/guide.js";
-import { $, $$, h } from "../dom.js";
+import { $, $$, h, icon } from "../dom.js";
 import { openDialog } from "./dialogs.js";
 
 function show(name) {
@@ -16,7 +16,7 @@ function show(name) {
 export function showAbout(card, name) {
   const { title, text, part } = GUIDE[name];
   card.replaceChildren(h("h2", { text: title }), ...text.map(line => h("p", { class: "hint", text: line })),
-    h("a", { href: guideUrl(name, part), target: "_blank", rel: "noopener noreferrer", text: "Open the guide" }));
+    h("a", { class: "text-btn", href: guideUrl(name, part), target: "_blank", rel: "noopener noreferrer" }, "Open the guide", icon("external")));
 }
 
 export function setupInfo() {

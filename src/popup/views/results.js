@@ -36,14 +36,15 @@ function itemNode({ code, state: kind, label, grade, detail, category, text }) {
 
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
 function degreeTab(card, index, known) {
-  const { text } = cardProgress(card, known);
+  const running = known && card.list?.running;
+  const text = [cardProgress(card, known).text, running && `${running} running`].filter(Boolean).join(" · ");
   const planned = card.items.filter(item => item.state === "planned").length;
   const label = [card.title, text, planned && `${planned} planned`].filter(Boolean).join(", ");
   const selected = card.title === chosen;
   const share = cardShares(card);
   return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip",
     "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": label,
-    title: label, onclick: () => choose(card.title) },
+    title: label, onclick: ({ detail }) => choose(card.title, detail > 0) },
     card.term ? [h("span", { class: "term-meter", "aria-hidden": "true" }, Object.entries(share).map(([kind, part]) => h("i", { class: "is-" + kind, style: `width: ${part * 100}%` }))),
       h("span", { text: card.term })]
       : [h("span", { text: card.title }), text && h("span", { class: "meta", text }), planned ? dot("planned") : null]);
@@ -67,17 +68,20 @@ function renderDegree(program, known) {
   if (!card) return panel.replaceChildren();
   if (cards.length < 2) panel.removeAttribute("aria-labelledby");
   else panel.setAttribute("aria-labelledby", "degree-tab-" + at);
-  const facts = [card.credits, known && cardProgress(card, known).text].filter(Boolean).join(" · ");
+  // The chip of a list already says how far it is.
+  const facts = [card.credits, known && (card.term || cards.length < 2) && cardProgress(card, known).text].filter(Boolean).join(" · ");
   panel.replaceChildren(h("div", { class: "section-toolbar" }, h("h2", { text: card.title }), facts ? h("span", { class: "meta", text: facts }) : null),
     ...(card.note ? [h("p", { class: "hint", text: card.note })] : []), h("ul", { class: "degree-list" }, card.items.map(itemNode)));
 }
 
-/** The tabs are drawn again, so the focus is put back on the one that is chosen. */
-function choose(title) {
+/** The tabs are drawn again, so the focus is put back on the one that is chosen. pressed: with a finger or the mouse, not with the arrow keys */
+function choose(title, pressed) {
   const inTabs = $("#degreeTabs").contains(document.activeElement);
   chosen = title;
   render();
-  if (inTabs) $('#degreeTabs [aria-selected="true"]').focus();
+  if (inTabs) $('#degreeTabs [aria-selected="true"]').focus({ preventScroll: pressed });
+  // On a phone the courses stand below the screen.
+  if (pressed && isPhone()) $("#degreeCards").scrollIntoView();
 }
 
 /** The arrow keys walk along the tabs, as in every row of tabs. */
@@ -97,7 +101,7 @@ function renderSummary(program, known) {
   $("#resultsSummary").hidden = !known && !program;
   showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count: reached(), major: state.major }) : []);
   $("#creditTitle").textContent = known ? title : "Your degree";
-  $("#creditPercent").textContent = known && percent ? `(${percent})` : "";
+  $("#creditPercent").textContent = known && percent ? `(${percent})${more ? " ·" : ""}` : "";
   $("#creditMore").textContent = known ? more : "";
   $("#creditText").textContent = known ? text : "";
   $("#creditText").hidden = !known || !text;
@@ -126,6 +130,10 @@ function render() {
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
   renderMajorNote("results", !ticking);
+  // On a phone the courses come before the major that is suggested.
+  const note = $('[data-view="results"] [data-major-note]');
+  const before = $(phone ? "#degreeCards" : "#resultsSummary");
+  if (note.previousElementSibling !== before) before.after(note);
   for (const button of $$("[data-tick-courses]")) {
     button.hidden = !program;
     button.setAttribute("aria-pressed", String(ticking));

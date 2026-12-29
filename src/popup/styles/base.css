@@ -107,6 +107,8 @@ h1:focus, h2[tabindex="-1"]:focus { outline: none; }
   .in-tab .header { min-height: 68px; padding-block: 28px 12px; border: 0; background: none; }
   .in-tab .header > img { display: none; }
   .in-tab .is-main > .header > [data-back] { display: none; }
+  /* As high as the header of Plan with its buttons, so the tabs of both stand at one place. */
+  .in-tab [data-view="electives"] > .header { min-height: 76px; }
   .in-tab .header > [data-back] { margin-left: -8px; }
   .in-tab .header h1 { font-size: var(--text-22); font-weight: 700; }
   .in-tab .header .header-text > p { font-size: var(--text-14); }

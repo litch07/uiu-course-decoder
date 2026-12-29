@@ -239,7 +239,7 @@
       <div class="links" id="weekLinks">
         <span class="hint" id="weekSaved"></span>
         <button type="button" class="text-btn" data-open="my-courses">My courses</button>
-        <button type="button" class="text-btn" data-open="add-classes" aria-label="Update my classes">Update</button>
+        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" aria-label="Update my classes">Update</button>
       </div>
       <div class="note is-warning" id="weekMissing" hidden>
         <p id="weekMissingText"></p>
@@ -327,7 +327,7 @@
       <div class="links">
         <p class="hint" id="updateText"></p>
         <button type="button" class="btn btn-secondary btn-small" data-open="add-course">Add course</button>
-        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" id="updateBtn">Update from UCAM</button>
+        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" id="updateBtn" aria-label="Update my classes">Update</button>
       </div>
       <div class="card rows" id="myCoursesList"></div>
       <div class="empty-state" id="myCoursesEmpty">
@@ -1247,10 +1247,10 @@
         <h2 class="group-label" id="aboutTitle">About</h2>
         <dl class="about-list">
           <div><dt>Version</dt><dd id="version"></dd></div>
-          <div><dt>Developer</dt><dd><a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer">Sadid Ahmed ↗</a></dd></div>
-          <div><dt>Website</dt><dd><a href="https://litch07.github.io/uiu-course-decoder/" target="_blank" rel="noopener noreferrer">Visit site ↗</a></dd></div>
-          <div><dt>Source code</dt><dd><a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer">GitHub project ↗</a></dd></div>
-          <div><dt>Privacy</dt><dd><a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">What is kept, and where ↗</a></dd></div>
+          <div><dt>Developer</dt><dd><a href="https://github.com/litch07" target="_blank" rel="noopener noreferrer">Sadid Ahmed<svg class="icon"><use href="#i-external"/></svg></a></dd></div>
+          <div><dt>Website</dt><dd><a href="https://litch07.github.io/uiu-course-decoder/" target="_blank" rel="noopener noreferrer">Visit site<svg class="icon"><use href="#i-external"/></svg></a></dd></div>
+          <div><dt>Source code</dt><dd><a href="https://github.com/litch07/uiu-course-decoder" target="_blank" rel="noopener noreferrer">GitHub project<svg class="icon"><use href="#i-external"/></svg></a></dd></div>
+          <div><dt>Privacy</dt><dd><a href="https://github.com/litch07/uiu-course-decoder/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">What is kept, and where<svg class="icon"><use href="#i-external"/></svg></a></dd></div>
         </dl>
       </section>
       </div>
@@ -1278,7 +1278,7 @@
         <section class="card form-card" id="programFacts" aria-labelledby="programFactsTitle" hidden>
           <h2 id="programFactsTitle">Your program</h2>
           <dl class="about-list" id="programFactsList"></dl>
-          <a id="programSource" target="_blank" rel="noopener noreferrer">Open UIU's page</a>
+          <a class="text-btn" id="programSource" target="_blank" rel="noopener noreferrer">Open UIU's page<svg class="icon"><use href="#i-external"/></svg></a>
         </section>
         <section class="day beside" id="programParts" hidden></section>
         <section class="day" aria-labelledby="programUsesTitle">
@@ -1387,7 +1387,8 @@
           <svg class="icon trail"><use href="#i-external"/></svg>
         </button>
       </div>
-      <p class="hint">Both open a draft on GitHub, where you need an account. <a href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">How it works</a></p>
+      <p class="hint">Both open a draft on GitHub, where you need an account.</p>
+      <a class="text-btn" href="https://github.com/litch07/uiu-course-decoder/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read the contribution guide<svg class="icon"><use href="#i-external"/></svg></a>
       </section>
       </div>
     </div>

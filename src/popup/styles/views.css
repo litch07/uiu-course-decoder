@@ -12,7 +12,7 @@
 .day { display: flex; flex-direction: column; gap: 6px; }
 .day > :is(.section-toolbar, .line) { padding-inline: 8px; }
 :is(.day > .rows, #usualCard) { border-block: 1px solid var(--border); }
-:is(.day > .rows, #usualCard) > :is(.row, .list-note, div > .row) { padding-inline: 8px; }
+:is(.day > .rows, #usualCard) :is(.row, .list-note) { padding-inline: 8px; }
 /* Today's strip: when, then the room, then the course, as on Home on a phone */
 [data-view="today"] .next-strip { flex-direction: column; align-items: stretch; gap: 4px; }
 [data-view="today"] .next-strip > .row-when { display: flex; justify-content: space-between; gap: 12px; width: auto; }
@@ -52,10 +52,10 @@
 
 /* Home as a page: one column, and the next class as an enlarged course row */
 .next-strip, .day-row {
-  display: flex; align-items: center; gap: 24px; width: 100%; padding: 12px 16px; border: 0; background: none; line-height: 1.4; text-align: left;
+  display: flex; align-items: center; gap: 24px; width: 100%; padding: 12px 8px; border: 0; background: none; line-height: 1.4; text-align: left;
   transition: background-color var(--motion-fast);
 }
-.next-strip { padding-block: 16px; border-radius: var(--radius-card); background: var(--accent-tint); }
+.next-strip { padding: 16px; border-radius: var(--radius-card); background: var(--accent-tint); }
 .next-strip:hover { background: var(--accent-tint-hover); }
 .day-row { border-top: 1px solid var(--border); }
 .day-row:hover { background: var(--surface-2); }
@@ -69,12 +69,12 @@
 .next-strip > .row-place:not(.is-unknown) { font-size: var(--text-32); font-weight: 700; line-height: 1.25; }
 .is-past > :is(.row-when, .row-copy, .row-place), .is-past strong { font-weight: 400; color: var(--muted); }
 #homeNext:empty, #homeTexts:empty { display: none; }
-#homeTexts, #homeDayRows > .hint { padding: 0 16px 12px; }
+#homeTexts, #homeDayRows > .hint { padding: 0 8px 12px; }
 #homeDayRows > .hint { padding-top: 12px; border-top: 1px solid var(--border); }
-.day-list > .section-toolbar { padding-bottom: 4px; }
+.day-list > .section-toolbar { padding: 0 8px 4px; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--border); }
-.facts > button { padding: 12px 16px; border: 0; background: none; line-height: 1.4; text-align: left; }
-.facts > button + button { border-left: 1px solid var(--border); }
+.facts > button { padding: 12px 8px; border: 0; background: none; line-height: 1.4; text-align: left; }
+.facts > button + button { padding-left: 16px; border-left: 1px solid var(--border); }
 .facts > button:hover { background: var(--surface-2); }
 .facts > button:focus-visible { outline-offset: -2px; }
 .facts :is(strong, span) { display: block; }
@@ -124,11 +124,8 @@
     & .next-strip > .row-when { display: flex; justify-content: space-between; gap: 12px; width: auto; }
     & .next-strip > .row-place { order: 1; max-width: none; text-align: left; }
     & .next-strip > .row-copy { order: 2; }
-    & .day-row { gap: 12px; padding-inline: 0; }
+    & .day-row { gap: 12px; }
     & .day-row > .row-when { width: 78px; }
-    & .facts > button { padding-inline: 0 8px; }
-    & .facts > button + button { padding-left: 16px; }
-    & :is(#homeTexts, #homeDayRows > .hint) { padding-inline: 0; }
     & .setup .btn { flex: 1; }
   }
 }
@@ -170,6 +167,7 @@
 .grouped .col > section.page-parts > .group-label { margin-bottom: calc(var(--gap-small) - var(--gap)); }
 .grouped :is(.about-list, #mineFolds, .col > section:not(.card) > .hint) { margin-top: var(--gap-small); }
 .grouped .col > section:not(.card) > :is(.hint, form, #siteSearchRow) { padding-inline: 8px; }
+.grouped .col > section:not(.card) > .text-btn { margin: 12px 4px 0; }
 
 .plain .card.row { border-block: 1px solid var(--border); }
 .plain .card-part { padding-block: 12px; border-block: 1px solid var(--border); }
@@ -271,7 +269,7 @@
 
 @media (pointer: coarse), (width < 760px) {
   :is(.in-tab, .on-phone) .week-nav > .icon-btn { width: 44px; }
-  :is(.in-tab, .on-phone) .about-list a { display: block; margin-block: -6px; padding-block: 12px; }
+  :is(.in-tab, .on-phone) .about-list a { display: flex; margin-block: -6px; padding-block: 12px; }
 }
 
 /* On a phone the seven days have the whole width, below the dates of the week and its arrows. */
@@ -292,9 +290,11 @@
   .in-tab .week-nav { gap: var(--gap-small); }
   .in-tab #weekTitle { display: block; min-width: 128px; text-align: center; }
   .in-tab #weekToday { display: inline-flex; }
-  .in-tab .week-grid { display: grid; grid-template-columns: 46px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--gap-tiny); }
+  .in-tab .week-grid { display: grid; grid-template: auto auto / 46px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0 var(--gap-tiny); }
+  /* The heads of all days are as high as the tallest, so the hours of the days stay side by side. */
+  .in-tab .grid-column { display: grid; grid-row: 1 / -1; grid-template: subgrid / minmax(0, 1fr); }
 }
-.grid-head { height: 48px; padding: 2px 4px; overflow: hidden; }
+.grid-head { min-height: 48px; padding: 2px 4px; }
 .grid-head span { display: block; font-size: var(--text-12); line-height: 1.25; color: var(--warning); }
 .grid-column.is-today .grid-head strong { color: var(--accent); }
 .grid-hours, .grid-track { position: relative; }
@@ -331,14 +331,14 @@
 
 /* Exams */
 .in-tab #examSite > .btn { align-self: flex-start; min-width: 200px; }
-.exam-intro { display: flex; flex-direction: column; gap: 2px; padding-inline: 2px; }
+.exam-intro { display: flex; flex-direction: column; gap: 2px; padding-inline: 8px; }
 /* Stays on the page while it is empty, so screen readers hear what a check found. */
 #examCheck:empty { margin-top: calc(-1 * var(--gap)); }
 .exam-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--gap-small); padding: 0 8px 8px; }
 .exam-more > .line { flex: 1 1 100%; }
 .exam-more > .line.is-warning { flex: 1 1 0; }
 
-#examUpdateText { padding-inline: 8px; }
+:is(#examUpdateText, #examSite > .hint) { padding-inline: 8px; }
 /* The dates and the search beside the exams are parts of the page too, without a card around them */
 [data-view="exams"] .is-aside .card { border: 0; border-radius: 0; background: none; }
 [data-view="exams"] .is-aside :is(.card-part, .row, .list-note) { padding-inline: 8px; }
@@ -410,7 +410,6 @@
   .in-tab :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .body { gap: 24px; }
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
-.plan-tabs > button { font-size: var(--text-14); }
 .plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
 .plan-bar > .plan-tabs { flex: 0 1 auto; }
 .electives-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) var(--edge); }
@@ -440,23 +439,23 @@
 /* My plan: each course, what to check at its end, and the button that removes it */
 .plan-list { container-type: inline-size; }
 .plan-rows { margin: 0; padding: 0; list-style: none; }
-.plan-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 0; }
+.plan-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px; }
 .plan-row + .plan-row { border-top: 1px solid var(--border); }
 .plan-row > .row-copy { justify-content: center; min-height: 44px; }
 .plan-status { flex: none; max-width: 40%; text-align: right; }
 .plan-status > .line { font-size: var(--text-14); }
 .plan-row > .icon-btn { width: 44px; height: 44px; margin-right: -12px; }
-#planNote { padding-top: 12px; border-top: 1px solid var(--border); }
+#planNote { padding: 12px 8px 0; border-top: 1px solid var(--border); }
 /* The lists to add from: a heading, and rows as in My plan */
 .plan-list h2 { font-size: var(--text-15); font-weight: 600; }
-.plan-list > :is(h2, .section-toolbar) { padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.plan-list > :is(h2, .section-toolbar) { padding: 0 8px 6px; border-bottom: 1px solid var(--border); }
 .plan-list > .section-toolbar { align-items: baseline; }
-.plan-part h3 { padding: 16px 0 4px; border-bottom: 1px solid var(--border); font-size: var(--text-14); font-weight: 600; }
-.plan-list > .list-note { padding-inline: 0; }
+.plan-part h3 { padding: 16px 8px 4px; border-bottom: 1px solid var(--border); font-size: var(--text-14); font-weight: 600; }
+.plan-list > .list-note { padding-inline: 8px; }
 #suggestAll { margin-top: var(--gap-small); }
 #draftResults > .list-note { border-bottom: 1px solid var(--border); }
 /* Where the search looks, and the button that changes it */
-.search-scope { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: var(--text-12); color: var(--muted); }
+.search-scope { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 0 8px 8px; border-bottom: 1px solid var(--border); font-size: var(--text-12); color: var(--muted); }
 .search-scope:not([hidden]) + .plan-list { margin-top: calc(-1 * var(--gap)); }
 @container (width < 520px) {
   .plan-row { flex-wrap: wrap; gap: 2px 8px; }
@@ -577,8 +576,9 @@
 
 .degree-list { margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
 .degree-list > li + li { border-top: 1px solid var(--border); }
-.term-panel > .hint { margin-top: 4px; }
-.degree-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 4px; border: 0; background: none; text-align: left; }
+.term-panel > .section-toolbar { padding-inline: 8px; }
+.term-panel > .hint { margin-top: 4px; padding-inline: 8px; }
+.degree-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px; border: 0; background: none; text-align: left; }
 :is(button, label).degree-row { cursor: pointer; }
 :is(button, label).degree-row:hover { background: var(--surface-2); }
 .degree-row:focus-visible { outline-offset: -2px; }
@@ -638,14 +638,16 @@
 
 /* Settings */
 .row > .segmented { flex: none; }
-:is(.in-tab, .on-phone) .row:has(> .segmented) { flex-wrap: wrap; }
-:is(.in-tab, .on-phone) .row:has(> .segmented) > .row-copy { min-width: max-content; }
+.row:has(> .segmented) { flex-wrap: wrap; }
+.row:has(> .segmented) > .row-copy { min-width: max-content; }
 .row > .segmented > button { padding-inline: clamp(5px, 100vw - 335px, 10px); }
 .site-add-row { display: flex; gap: var(--gap-small); }
 #siteList .row-copy { overflow-wrap: anywhere; }
 .about-list > div { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); padding-block: 6px; }
 .about-list > div + div { border-top: 1px solid var(--border); }
 .about-list dt { color: var(--muted); }
+.about-list a { display: inline-flex; align-items: center; gap: 4px; }
+.about-list a > .icon { width: 14px; height: 14px; }
 #reminderTime { width: 130px; }
 
 /* Timetable as an image */
