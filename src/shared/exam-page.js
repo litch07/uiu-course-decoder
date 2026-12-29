@@ -35,6 +35,36 @@ export function checkText({ term, read, failed, changes }, isMine) {
     : { title: "No changes found.", text: [`Checked ${plural(read, "exam routine")} for ${termName(term)}.`, missed].filter(Boolean).join(" ") };
 }
 
+/**
+ * What the strip on UCAM's exam routine page says: { title, text }. changes: those that are left, see slotChanges; updated: how many were taken over
+ * isMine(code): the student has that course; null when the page is not to say it
+ */
+export function slotStrip(changes, updated, isMine) {
+  const edited = changes.filter(({ own }) => own).length;
+  const others = changes.filter(({ own }) => !own);
+  const mine = isMine ? others.filter(({ code }) => isMine(code)).length : 0;
+  const differs = `${plural(edited, "course")} you edited ${edited === 1 ? "differs" : "differ"}`;
+  const say = (title, ...parts) => ({ title, text: parts.filter(Boolean).join(" ") });
+  if (others.length) {
+    return say(`${plural(others.length, "tentative exam slot")} here ${others.length === 1 ? "differs" : "differ"} from the extension.`,
+      mine && `${mine} ${mine === 1 ? "is" : "are"} in your courses or plan.`, edited && `${differs} too.`);
+  }
+  if (updated) return say(`${plural(updated, "exam slot")} updated.`, `You can revert ${updated === 1 ? "it" : "them"} in Course data.`, edited && `${differs} from this page.`);
+  return say(`${differs} from this page.`, `Your exam ${edited === 1 ? "slot stays" : "slots stay"} unless you choose UCAM's in the review.`);
+}
+
+/**
+ * The review in that strip, the student's courses first, then those they edited: [{ code, title, was, now, own }].
+ * courseOf(code): the course as the student sees it: { name, examDay, examSlot }
+ */
+export function slotReview(changes, courseOf, isMine) {
+  const rank = ({ code, own }) => own ? 1 : isMine?.(code) ? 0 : 2;
+  return changes.toSorted((a, b) => rank(a) - rank(b)).map(({ code, now: [examDay, examSlot], own }) => {
+    const { name, ...course } = courseOf(code);
+    return { code, own, title: `${name} (${code})`, was: `${own ? "Your edit" : "Now"}: ${usualExamText(course)}`, now: `On UCAM: ${usualExamText({ examDay, examSlot })}` };
+  });
+}
+
 /** "3 exam slots are from UCAM. You can revert them in Course data.", or "" */
 export function liveText({ slots }) {
   const count = Object.keys(slots).length;

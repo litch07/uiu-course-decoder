@@ -1,4 +1,4 @@
-// Downloads the public exam routines that UCAM shows after a press on "Check UCAM for changes", and compares them with the catalog.
+// Downloads the public exam routines that UCAM shows after a press on "Check UCAM for changes" or when the student opens that page, and compares them with the catalog.
 // Nothing is saved here, and no sign-in goes along with the downloads.
 import { cleanOfferings } from "../shared/curriculum.js";
 import { compareRoutines, ROUTINE_PAGE, routineLinks } from "../shared/exam-check.js";

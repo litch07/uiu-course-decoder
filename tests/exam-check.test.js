@@ -3,7 +3,8 @@ import test from "node:test";
 import { createExamCheck } from "../src/background/exam-check.js";
 import { catalogLayers, catalogRevision, mergeLayers } from "../src/shared/catalog.js";
 import { compareRoutines, readCsv, readSheet, ROUTINE_PAGE, routineLinks } from "../src/shared/exam-check.js";
-import { checkText } from "../src/shared/exam-page.js";
+import { checkText, slotReview, slotStrip } from "../src/shared/exam-page.js";
+import { isExamRoutine } from "../src/shared/ucam-page.js";
 import { testService } from "./helpers.js";
 
 // Made-up routines in the three layouts of UIU's sheets.
@@ -158,6 +159,29 @@ test("exam check: an edited exam that differs is found while UCAM and the catalo
   assert.deepEqual(both, { title: "1 course changed", text: "In UCAM's exam routines for Spring 2027. 1 is in your courses or plan. 1 course you edited differs too. Review to choose." });
 });
 
+test("exam strip: only on the exam routine page, and in the words of what is left to update", () => {
+  assert.ok(isExamRoutine(ROUTINE_PAGE) && isExamRoutine(ROUTINE_PAGE + "?x=1"));
+  assert.ok(!isExamRoutine("https://ucam.uiu.ac.bd/Student/Other.aspx") && !isExamRoutine("https://example.com/Student/ExamRoutineViewer.aspx"));
+  const [plain, mine, own] = [{ code: "A 1", own: false }, { code: "A 2", own: false }, { code: "B 1", own: true }];
+  const isMine = code => code === "A 2";
+  const say = (...args) => Object.values(slotStrip(...args)).join(" ");
+  assert.equal(say([plain, mine, own], 0, isMine), "2 tentative exam slots here differ from the extension. 1 is in your courses or plan. 1 course you edited differs too.");
+  assert.equal(say([plain], 0, isMine), "1 tentative exam slot here differs from the extension. ");
+  assert.equal(say([mine], 0, null), "1 tentative exam slot here differs from the extension. ", "My courses is switched off for websites");
+  assert.equal(say([own], 0, isMine), "1 course you edited differs from this page. Your exam slot stays unless you choose UCAM's in the review.");
+  assert.equal(say([own], 2, isMine), "2 exam slots updated. You can revert them in Course data. 1 course you edited differs from this page.");
+  assert.equal(say([], 1, isMine), "1 exam slot updated. You can revert it in Course data.");
+});
+
+test("exam strip: the review names both slots, the student's courses first and those they edited next", () => {
+  const changes = [{ code: "A 1", now: ["Day 1", "T1"], own: false }, { code: "A 2", now: ["Day 2", ""], own: false }, { code: "B 1", now: ["Day 5", "T3"], own: true }];
+  const courses = { "A 1": { name: "One" }, "A 2": { name: "Two", examDay: "Day 3", examSlot: "T2" }, "B 1": { name: "Three", examDay: "Day 5", examSlot: "T1" } };
+  assert.deepEqual(slotReview(changes, code => courses[code], code => code === "A 2").map(row => Object.values(row)), [
+    ["A 2", false, "Two (A 2)", "Now: Day 3, Slot T2", "On UCAM: Day 2"],
+    ["B 1", true, "Three (B 1)", "Your edit: Day 5, Slot T1", "On UCAM: Day 5, Slot T3"],
+    ["A 1", false, "One (A 1)", "Now: Exam time not listed", "On UCAM: Day 1, Slot T1"]]);
+});
+
 test("exam check: a course the student added is compared as well", () => {
   const { "CCC 1002": _, ...shared } = catalogOf(cse);
   const find = course => compareRoutines([cse], layersOf(shared, { userCourses: { "CCC 1002": course } }), spring).changes;
@@ -180,7 +204,7 @@ test("live slots: saved apart from everything the student has, and reverted with
   const { send, service, state } = testService(own, { bundled });
   await service.rebuild();
   const before = structuredClone(state);
-  assert.deepEqual(await send(take), { ok: true, count: 1 });
+  assert.deepEqual(await send(take), { ok: true, codes: [A] });
   assert.deepEqual(exam(state.courses[A]), now);
   assert.deepEqual(state.liveExams, { term: spring, savedAt: 1000, slots: { [A]: { was: ["Day 2", "T1"], now } } });
   for (const key of Object.keys(own)) assert.deepEqual(state[key], before[key], key);
@@ -234,8 +258,8 @@ const typed = { [A]: { ...bundled[A], examDay: "Day 5", examSlot: "T1" } };
 test("live slots: an edited exam gives way only when the student chooses it, and comes back with a revert", async () => {
   const { send, service, state } = testService({ userCourses: typed }, { bundled });
   await service.rebuild();
-  assert.deepEqual([await send(take), exam(state.courses[A])], [{ ok: true, count: 0 }, ["Day 5", "T1"]]);
-  assert.deepEqual([await send(chosen), exam(state.courses[A])], [{ ok: true, count: 1 }, now]);
+  assert.deepEqual([await send(take), exam(state.courses[A])], [{ ok: true, codes: [] }, ["Day 5", "T1"]]);
+  assert.deepEqual([await send(chosen), exam(state.courses[A])], [{ ok: true, codes: [A] }, now]);
   assert.deepEqual(state.userCourses, typed, "their edit is kept below");
   await service.rebuild();
   assert.deepEqual(exam(state.courses[A]), now, "also after a restart");

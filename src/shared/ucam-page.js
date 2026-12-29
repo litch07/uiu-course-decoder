@@ -31,6 +31,7 @@ export const isUcamHome = url => isUcam(url) && /\/StudentHome\.aspx$/i.test(new
 export const isRegistrationHome = url => isUcam(url) && /\/RegistrationHome\.aspx$/i.test(new URL(url).pathname);
 export const isPreAdvising = url => isUcam(url) && /\/PreAdvising\.aspx$/i.test(new URL(url).pathname);
 export const isOpenRequest = url => isUcam(url) && /\/CourseOpenRequestStudent\.aspx$/i.test(new URL(url).pathname);
+export const isExamRoutine = url => isUcam(url) && /\/ExamRoutineViewer\.aspx$/i.test(new URL(url).pathname);
 export const isCourseHistory = url => isUcam(url) && /\/StudentCourseHistory\.aspx$/i.test(new URL(url).pathname);
 
 /** Only says whether a sign-in form is there. Its fields are never read. */

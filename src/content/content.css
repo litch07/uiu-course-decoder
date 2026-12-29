@@ -227,12 +227,22 @@ svg .cce-highlight { background: none; box-shadow: none; }
 .cce-strip-button:focus-visible { outline: 2px solid #a8492c; outline-offset: 1px; }
 .cce-strip-button.is-info { display: inline-flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
 .cce-strip-button.is-info span { width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/17px Georgia, serif; text-align: center; }
+.cce-strip-button:disabled { opacity: .5; cursor: default; }
+/* The review of new exam slots, one course below the other. */
+.cce-strip-list { box-sizing: border-box; flex: 1 1 100%; max-height: 280px; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid #e3dfd4; list-style: none; }
+.cce-strip-list li { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 0; color: #24221e; overflow-wrap: anywhere; }
+.cce-strip-list li + li { border-top: 1px solid #e3dfd4; }
+.cce-strip-list strong { color: inherit; font-weight: 600; }
+.cce-strip-list span { color: #68645a; }
+.cce-strip-list label { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 24px; margin: 0; color: #24221e; font: inherit; cursor: pointer; }
+.cce-strip-list input { width: 16px; height: 16px; margin: 0; accent-color: #a8492c; }
 .cce-strip-more { flex: 1 1 100%; padding: 6px 0 4px; border-top: 1px solid #e3dfd4; color: #68645a; }
 /* A finger needs more room than a mouse. */
 @media (pointer: coarse) {
   .cce-room { min-height: 44px; line-height: 44px; }
   .cce-strip-button { min-height: 44px; }
   .cce-strip-button.is-info { width: 44px; }
+  .cce-strip-list label { min-height: 44px; }
 }
 /* One short line under a course title. Red is only for an exam clash or a missing course. */
 .cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; }

@@ -7,11 +7,12 @@ import { cleanProfile } from "../shared/programs.js";
 import { cleanAcademicRecord } from "../shared/record.js";
 import { isHostEnabled } from "../shared/sites.js";
 import { KEYS } from "../shared/storage.js";
-import { isCourseHistory, isOpenRequest, isPreAdvising, isUcamHome } from "../shared/ucam-page.js";
+import { isCourseHistory, isExamRoutine, isOpenRequest, isPreAdvising, isUcamHome } from "../shared/ucam-page.js";
 import {
   isInsideSkipped, normalizeCourseSplits, processNode, processTextInPlace, refreshDecorations, refreshInlineTitles, undecorate
 } from "./decorate.js";
 import { removeCourseAlerts, showCourseAlerts } from "./course-alerts.js";
+import { removeExamStrip, showExamStrip } from "./exam-strip.js";
 import { refreshStrips } from "./page-bar.js";
 import { hasCourses, setAcademicRecord, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
@@ -261,12 +262,12 @@ async function onStorageChange(changes, area) {
   if (changes[KEYS.draftCourses]) settings.planned = cleanPlan(value(KEYS.draftCourses)).order;
 
   if (!settings.enabled) return;
-  if (hasAlerts()) showPageTools();
+  if (hasAlerts() || isExamRoutine(location.href)) showPageTools();
   if (redecorate) decorateAll();
   else if (refresh) refreshAll();
 }
 
-/** The strip on the UCAM pages with something to save, and the course alerts where courses are picked. */
+/** The strip on the UCAM pages with something to save, the course alerts where courses are picked, and new exam slots on the exam routine page. */
 function showPageTools() {
   const page = isUcamHome(location.href) ? "classes" : isPreAdvising(location.href) ? "plan" : isCourseHistory(location.href) ? "results" : "";
   const shown = settings.enabled && window === window.top;
@@ -274,6 +275,8 @@ function showPageTools() {
   else removeSaveStrip();
   if (shown && hasAlerts() && hasCourses()) showCourseAlerts();
   else removeCourseAlerts();
+  if (shown && isExamRoutine(location.href) && hasCourses()) showExamStrip();
+  else removeExamStrip();
 }
 
 export async function start() {

@@ -177,7 +177,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     const wanted = slotChanges(slots, layers).filter(({ code, own }) => !own || chosen.has(code));
     const next = { ...layers, live: takeSlots(layers, wanted, term, now()) };
     await save(next, liveUpdate(next));
-    return { ok: true, count: wanted.length };
+    return { ok: true, codes: wanted.map(({ code }) => code) };
   }
 
   async function revertExamSlots() {

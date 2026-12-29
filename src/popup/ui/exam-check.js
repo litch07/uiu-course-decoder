@@ -49,11 +49,11 @@ function fail({ message }) {
 async function update(chosen = []) {
   const { term, changes } = found;
   const isWanted = ({ code, own }) => !own || chosen.includes(code);
-  const { count } = await send({ type: MESSAGES.saveExamSlots, term, changes: changes.filter(isWanted) });
+  const { codes } = await send({ type: MESSAGES.saveExamSlots, term, changes: changes.filter(isWanted) });
   const left = changes.filter(change => !isWanted(change));
   found = left.length ? { ...found, changes: left } : null;
   render();
-  showToast(count ? `${plural(count, "exam slot")} updated from UCAM` : "Your exam slots already match UCAM", "success");
+  showToast(codes.length ? `${plural(codes.length, "exam slot")} updated from UCAM` : "Your exam slots already match UCAM", "success");
 }
 
 async function showChanges() {
