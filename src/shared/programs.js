@@ -52,18 +52,35 @@ export function calendarAudience(program) {
   return GRADUATE.includes(program) ? "grad" : "ug";
 }
 
-/** The stored student profile with unknown values dropped. `major` is only checked for its form, see majorOf in curriculum.js. */
+const isMajorId = value => typeof value === "string" && /^[a-z0-9-]{1,40}$/.test(value);
+
+/** Majors the student does not want suggested, for each program: { "ENG": ["elt"] }. */
+const cleanDismissed = value => Object.fromEntries(Object.entries(value ?? {}).filter(([program, majors]) => isProgram(program) && Array.isArray(majors))
+  .map(([program, majors]) => [program, [...new Set(majors.filter(isMajorId))]]).filter(([, majors]) => majors.length));
+
+/**
+ * The stored student profile with unknown values dropped: { program, batch, major, dismissedMajors? }.
+ * `major` is only checked for its form, see majorOf in curriculum.js. dismissedMajors: only when there are some, see dismissMajor
+ */
 export function cleanProfile(value) {
+  const dismissedMajors = cleanDismissed(value?.dismissedMajors);
   return {
     program: isProgram(value?.program) ? value.program : "",
     batch: typeof value?.batch === "string" ? value.batch.trim() : "",
-    major: isProgram(value?.program) && typeof value.major === "string" && /^[a-z0-9-]{1,40}$/.test(value.major) ? value.major : ""
+    major: isProgram(value?.program) && isMajorId(value.major) ? value.major : "",
+    ...(Object.keys(dismissedMajors).length ? { dismissedMajors } : {})
   };
 }
 
 /** The profile after a change. A major belongs to its program, so another program clears it. */
 export const changeProfile = (profile, change) =>
   cleanProfile({ ...profile, ...(change.program !== undefined && change.program !== profile?.program ? { major: "" } : {}), ...change });
+
+/** The majors of the student's program that are not suggested any more. */
+export const dismissedMajors = profile => profile.dismissedMajors?.[profile.program] ?? [];
+
+/** The profile once a major is not to be suggested any more. */
+export const dismissMajor = (profile, major) => changeProfile(profile, { dismissedMajors: { ...profile.dismissedMajors, [profile.program]: [...dismissedMajors(profile), major] } });
 
 /** UCAM's short program names, without spaces and dots. */
 const UCAM_PROGRAMS = {

@@ -136,6 +136,28 @@ export function electiveProgress(program, states, major = "") {
   });
 }
 
+const MAJOR_COURSES = 3; // so many courses of a major say something
+const MAJOR_LEAD = 2; // and so many more than any other major has
+
+/**
+ * The major a student seems to follow, or "": the one with clearly the most completed, running and planned courses. A course and its lab count once.
+ * major: the saved one, which is never questioned; dismissed: majors the student said no to
+ */
+export function likelyMajor(program, states, { planned = [], major = "", dismissed = [] } = {}) {
+  if (!program?.majors || major) return "";
+  const taken = Object.fromEntries(Object.keys(program.majors.items).map(id => [id, new Set()]));
+  for (const category of program.categories) {
+    for (const group of (category.groups ?? []).filter(item => item.major)) {
+      group.courses.forEach((code, index) => {
+        // With labs, every second course is the lab of the one before it.
+        if (isStarted(states, code) || planned.includes(code)) taken[group.major].add(category.withLab ? group.courses[index - index % 2] : code);
+      });
+    }
+  }
+  const [first, second] = Object.entries(taken).map(([id, codes]) => ({ id, count: codes.size })).sort((a, b) => b.count - a.count);
+  return first.count >= MAJOR_COURSES && first.count - (second?.count ?? 0) >= MAJOR_LEAD && !dismissed.includes(first.id) ? first.id : "";
+}
+
 /**
  * The electives of a program as lists to choose from: [{ category, title, own, courses }].
  * With a major its own lists come first (own), one for each category or part. Without one, each major is a list. Lists for everyone come last.

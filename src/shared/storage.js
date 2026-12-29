@@ -29,7 +29,7 @@ export const KEYS = Object.freeze({
   academicRecord: "academicRecord",       // results and courses marked as done, see record.js
   examRecords: "examRecords",             // exams saved from UIU's exam site, see exam-records.js
   pendingImport: "pendingImport",         // what a UCAM page showed, kept for the review page
-  studentProfile: "studentProfile",       // { program, batch }
+  studentProfile: "studentProfile",       // see cleanProfile in programs.js
   welcomeDismissed: "welcomeDismissed",   // the card of the first visit on Home was closed
   migratedFrom: "migratedFrom"            // set by migrate.js
 });

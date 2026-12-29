@@ -10,7 +10,7 @@ import { go, isPhone } from "../router.js";
 import { courseCredits, reached, save, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
 import { courseText } from "../ui/course-copy.js";
-import { renderMajor } from "../ui/major.js";
+import { renderMajor, renderMajorNote } from "../ui/major.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { showToast } from "../ui/toast.js";
 import { startSaving } from "./from-ucam.js";
@@ -125,6 +125,7 @@ function render() {
   $("#resultsDelete").hidden = !filled;
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
+  renderMajorNote("results", !ticking);
   for (const button of $$("[data-tick-courses]")) {
     button.hidden = !program;
     button.setAttribute("aria-pressed", String(ticking));

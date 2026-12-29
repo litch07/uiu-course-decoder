@@ -1,8 +1,9 @@
-// The list to choose a major in, and My major, which is saved with My program.
+// The list to choose a major in, the line that suggests one, and My major, which is saved with My program.
 import { majorOf, majorWord } from "../../shared/curriculum.js";
-import { changeProfile } from "../../shared/programs.js";
+import { likelyMajor } from "../../shared/eligibility.js";
+import { changeProfile, dismissedMajors, dismissMajor } from "../../shared/programs.js";
 import { KEYS } from "../../shared/storage.js";
-import { $$, h } from "../dom.js";
+import { $, $$, h } from "../dom.js";
 import { save, state } from "../store.js";
 import { showToast } from "./toast.js";
 
@@ -25,10 +26,32 @@ export function fillMajors(select, program, major) {
 /** Shows My major in one of the selects with data-my-major. */
 export const renderMajor = select => fillMajors(select, state.programs[state.profile.program], state.major);
 
-/** Saves My major, or "" for none. */
+const suggested = () => likelyMajor(state.programs[state.profile.program], state.states, { planned: state.draft, major: state.major, dismissed: dismissedMajors(state.profile) });
+
+/** The line with data-major-note on a page, when the student's courses point to a major that is not saved. */
+export function renderMajorNote(view, shown = true) {
+  const program = state.programs[state.profile.program];
+  const major = shown ? suggested() : "";
+  const note = $(`[data-view="${view}"] [data-major-note]`);
+  note.hidden = !major;
+  if (!major) return;
+  $("p", note).textContent = `It looks like your ${majorWord(program)} is ${program.majors.items[major]}. This does not declare it with UIU.`;
+  $("[data-major-save]", note).textContent = "Save " + majorWord(program);
+}
+
+async function dismiss() {
+  const [before, major] = [state.profile, suggested()];
+  if (!major) return;
+  const name = state.programs[before.program].majors.items[major];
+  await save({ [KEYS.studentProfile]: dismissMajor(before, major) });
+  showToast(`${name} is not suggested again.`, "info", { label: "Undo", run: () => save({ [KEYS.studentProfile]: before }) });
+}
+
+/** Saves My major, or "" for none. The one that is taken away is not suggested again. */
 export async function saveMajor(major) {
   const program = state.programs[state.profile.program];
-  await save({ [KEYS.studentProfile]: changeProfile(state.profile, { major }) });
+  const before = !major && state.major ? dismissMajor(state.profile, state.major) : state.profile;
+  await save({ [KEYS.studentProfile]: changeProfile(before, { major }) });
   showToast(major ? `My ${majorWord(program)} is now ${program.majors.items[major]}` : `No ${majorWord(program)} is chosen now`, "success");
 }
 
@@ -36,4 +59,6 @@ export function setupMajors() {
   for (const select of $$("[data-my-major]")) {
     select.addEventListener("change", () => saveMajor(select.value));
   }
+  for (const button of $$("[data-major-save]")) button.addEventListener("click", () => { const major = suggested(); if (major) saveMajor(major); });
+  for (const button of $$("[data-major-dismiss]")) button.addEventListener("click", dismiss);
 }

@@ -8,6 +8,7 @@ import { goFrom, goOnce } from "../router.js";
 import { save, state } from "../store.js";
 import { courseCopy } from "../ui/course-copy.js";
 import { requestRemove } from "../ui/my-courses.js";
+import { renderMajorNote } from "../ui/major.js";
 import { checksOf, lineNode } from "../ui/plan-rows.js";
 import { showToast } from "../ui/toast.js";
 import { datesCard } from "./wide-cards.js";
@@ -51,6 +52,7 @@ function render() {
   $("#planSheet").hidden = $("#planSheetPhone").hidden = !draft.length;
   $("#planUpdatePhone").hidden = !!draft.length;
   $("#planRemoveAll").hidden = draft.length < 2;
+  renderMajorNote("plan");
   renderExams(draft);
   $("#planEmpty").hidden = !!rows.length;
   $(".plan-list").hidden = !rows.length;

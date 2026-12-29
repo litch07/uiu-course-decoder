@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildAll } from "../scripts/catalog-files.js";
 import { cleanPrograms, coursePlace, majorOf, majorPlan, programCourses, programSections, shownGroups } from "../src/shared/curriculum.js";
-import { electiveLists, electiveProgress, missingCourses, reachedTrimesters, suggestedCourses } from "../src/shared/eligibility.js";
-import { calendarAudience, changeProfile, cleanProfile, programFields, PROGRAM_GROUPS, PROGRAM_LABELS } from "../src/shared/programs.js";
+import { electiveLists, electiveProgress, likelyMajor, missingCourses, reachedTrimesters, suggestedCourses } from "../src/shared/eligibility.js";
+import { calendarAudience, changeProfile, cleanProfile, dismissedMajors, dismissMajor, programFields, PROGRAM_GROUPS, PROGRAM_LABELS } from "../src/shared/programs.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
 const programs = cleanPrograms(file("data/programs.json"));
 const done = (...codes) => Object.fromEntries(codes.flat().map(code => [code, { state: "done" }]));
 const group = (key, category, major, name) => programs[key].categories.find(item => item.name === category).groups
   .find(item => item.major === major && item.name === name).courses;
+const programCoursesOf = key => [...programCourses(programs[key])];
 /** The lines of the categories that have majors. */
 const progress = (key, states, major) => {
   const other = programs[key].categories.filter(item => !item.groups?.some(({ major: id }) => id)).map(({ name }) => name);
@@ -161,6 +162,72 @@ test("eight programs have majors, and every program stands under one department"
   assert.deepEqual([cards.find(({ key }) => key === "MBA-211").credits, cards.find(({ key }) => key === "BGE").credits], [60, null]);
   assert.equal(Object.keys(PROGRAM_LABELS).length, 19);
   assert.deepEqual(["MSCSE", "MDS", "BSCSE-current", "BPHARM"].map(calendarAudience), ["grad", "grad", "ug", ""]);
+});
+
+const cse = programs["BSCSE-current"];
+/** Courses that only one major of CSE has. */
+const only = (major, count) => group("BSCSE-current", "Electives", major)
+  .filter(code => cse.categories.find(({ name }) => name === "Electives").groups.filter(({ courses: list }) => list.includes(code)).length === 1).slice(0, count);
+
+test("a major is suggested with three courses and two more than any other", () => {
+  const [ai, software] = [only("ai-data", 4), only("software", 2)];
+  assert.equal(likelyMajor(cse, done(ai.slice(0, 2))), "", "two courses say too little");
+  assert.equal(likelyMajor(cse, done(ai.slice(0, 3))), "ai-data");
+  assert.equal(likelyMajor(cse, done(ai.slice(0, 3), software[0])), "ai-data", "3 and 1");
+  assert.equal(likelyMajor(cse, done(ai.slice(0, 3), software)), "", "3 and 2");
+  assert.equal(likelyMajor(cse, done(ai, software)), "ai-data", "4 and 2");
+  assert.equal(likelyMajor(cse, {}), "");
+});
+
+test("completed, running and planned courses count for a major, each once, and failed ones do not", () => {
+  const [one, two, three] = only("ai-data", 3);
+  assert.equal(likelyMajor(cse, { ...done(one), [two]: { state: "running" } }, { planned: [three] }), "ai-data");
+  assert.equal(likelyMajor(cse, { ...done(one), [two]: { state: "failed" } }, { planned: [three] }), "");
+  assert.equal(likelyMajor(cse, done(one, two), { planned: [one, two] }), "", "planned again");
+  assert.equal(likelyMajor(cse, {}, { planned: [one, two, three] }), "ai-data");
+});
+
+test("a course that several majors have counts for each of them", () => {
+  const shared = Object.keys(cse.majors.items).map(id => group("BSCSE-current", "Electives", id)).reduce((all, codes) => all.filter(code => codes.includes(code)));
+  assert.ok(shared.length);
+  assert.equal(likelyMajor(cse, done(shared, only("ai-data", 1))), "");
+  assert.equal(likelyMajor(cse, done(shared.slice(0, 1), only("ai-data", 2))), "ai-data");
+});
+
+test("a course and its lab count once for a major", () => {
+  const labs = group("EEE-231", "Elective II with lab", "electronics").slice(0, 4);
+  const [single] = group("EEE-231", "Elective I", "electronics").filter(code => !labs.includes(code));
+  assert.equal(likelyMajor(programs["EEE-231"], done(labs)), "", "two courses with their labs are two");
+  assert.equal(likelyMajor(programs["EEE-231"], done(labs, single)), "electronics");
+  assert.equal(likelyMajor(programs["EEE-231"], done(labs[0], labs[2], single)), "electronics", "a lab can still be missing");
+});
+
+test("nothing is suggested with a saved or dismissed major, without a program or without majors", () => {
+  const states = done(only("ai-data", 3));
+  assert.equal(likelyMajor(cse, states, { major: "ai-data" }), "");
+  assert.equal(likelyMajor(cse, states, { major: "software" }), "", "the saved major is not questioned");
+  assert.equal(likelyMajor(cse, states, { dismissed: ["ai-data"] }), "");
+  assert.equal(likelyMajor(cse, done(only("software", 3)), { dismissed: ["ai-data"] }), "software", "another one can still come up");
+  assert.equal(likelyMajor(undefined, states), "");
+  assert.equal(likelyMajor(programs["BSDS-233"], done(programCoursesOf("BSDS-233"))), "");
+});
+
+test("every major can be suggested", () => {
+  for (const [key, value] of Object.entries(programs).filter(([, item]) => item.majors)) {
+    const courses = id => [...new Set(value.categories.flatMap(({ groups = [] }) => groups.filter(item => item.major === id).flatMap(item => item.courses)))];
+    for (const id of Object.keys(value.majors.items)) assert.equal(likelyMajor(value, done(courses(id))), id, `${key} ${id}`);
+  }
+});
+
+test("dismissed majors belong to their program, and stay when the program changes or a backup is read", () => {
+  const profile = dismissMajor({ program: "BSCSE-current", batch: "243", major: "" }, "ai-data");
+  assert.deepEqual(profile, { program: "BSCSE-current", batch: "243", major: "", dismissedMajors: { "BSCSE-current": ["ai-data"] } });
+  assert.deepEqual(dismissedMajors(dismissMajor(dismissMajor(profile, "software"), "software")), ["ai-data", "software"]);
+  const other = changeProfile(profile, { program: "ENG" });
+  assert.deepEqual([dismissedMajors(other), dismissedMajors(changeProfile(other, { program: "BSCSE-current" }))], [[], ["ai-data"]]);
+  assert.deepEqual(cleanProfile(JSON.parse(JSON.stringify(profile))), profile);
+  assert.deepEqual(cleanProfile({ program: "ENG", dismissedMajors: { ENG: ["<b>", 5], XYZ: ["elt"], BGE: "elt" } }), { program: "ENG", batch: "", major: "" });
+  assert.deepEqual(dismissedMajors(cleanProfile()), []);
 });
 
 test("mistakes with majors stop the build", () => {

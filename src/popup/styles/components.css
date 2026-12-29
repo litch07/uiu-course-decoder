@@ -197,6 +197,10 @@ select.input { padding-right: 6px; text-overflow: ellipsis; }
 .note.is-warning { background: var(--warning-tint); color: var(--warning); }
 .note.is-error { background: var(--danger-tint); color: var(--danger); }
 .note > .icon-btn { margin: -8px -8px -8px 0; color: inherit; }
+/* The line that suggests a major */
+.major-note { flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: var(--text-14); }
+.major-note > p { flex: 1 1 280px; }
+.major-note > div { display: flex; align-items: center; gap: 16px; }
 .note-copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .notes { display: flex; flex-direction: column; gap: var(--gap-small); }
 .notes:empty { display: none; }
