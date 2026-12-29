@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { catalogLayers, mergeLayers, searchCatalog } from "../src/shared/catalog.js";
 import { cleanOfferings, cleanPrograms } from "../src/shared/curriculum.js";
-import { courseChecks, courseList, examDaysNote, myPlan, planExamDays, planExamNews, planStatus } from "../src/shared/plan-page.js";
+import { courseChecks, courseList, examDaysNote, myPlan, planExamDays, planExamNews, planStatus, programScope, scopedSearch } from "../src/shared/plan-page.js";
 
 const open = (more = {}) => ({ needs: [], running: [], minimum: 0, ...more });
 const line = facts => { const [found = null] = courseChecks(facts); return found && [found.kind, found.text]; };
@@ -121,4 +122,55 @@ test("the courses to choose from are the department's list, or else the whole pr
     assert.ok(real.rows.length > 5, key);
     assert.equal(new Set(real.rows.map(({ code }) => code)).size, real.rows.length, key + " has no course twice");
   }
+});
+
+const record = name => ({ name, examDay: "", examSlot: "", prerequisites: [] });
+const codesOf = ({ matches }) => matches.map(([code]) => code);
+
+test("Add course searches the program with every major, the offered courses, the results and the student's own courses", () => {
+  const program = { majors: { word: "Major", items: { ai: "AI", web: "Web" } }, plan: [["CSE 1111"], ["@Electives"]], categories: [
+    { name: "GED", choose: 1, courses: ["ECO 4101"] },
+    { name: "Electives", choose: 1, groups: [{ major: "ai", courses: ["CSE 4883"] }, { major: "web", courses: ["CSE 4165"] }] }] };
+  const layers = catalogLayers({ "CSE 1111": record("Programming"), "MKT 2320": record("Marketing") },
+    { userCourses: { "XYZ 1234": record("My own course"), "MKT 2320": record("Marketing, edited") } });
+  const scope = programScope(program, { term: "271", courses: ["TEC 2499"] }, { "SOC 2101": { state: "failed" } }, layers);
+  assert.deepEqual([...scope].sort(), ["CSE 1111", "CSE 4165", "CSE 4883", "ECO 4101", "SOC 2101", "TEC 2499", "XYZ 1234"], "an edited course is not the student's own");
+  assert.ok(programScope(program, undefined, {}, layers).has("ECO 4101"), "a program without a list of offered courses");
+  assert.equal(programScope(undefined, undefined, {}, layers), null, "without a program, every course is searched");
+});
+
+test("a search in the program says how many courses it leaves out, and one press shows them", () => {
+  const found = ["ECO 4101", "ECO 1101", "ECO 1102"].map(code => [code, record("Economics")]);
+  const scope = new Set(["ECO 4101", "CSE 1111"]);
+  const inside = scopedSearch(found, scope);
+  assert.deepEqual([codesOf(inside), inside.text, inside.link], [["ECO 4101"], "1 course found in your program", "Show all UIU courses (2 more)"]);
+  const every = scopedSearch(found, scope, { all: true });
+  assert.deepEqual([codesOf(every).length, every.text, every.link], [3, "3 courses found", "Show only your program"]);
+  assert.equal(scopedSearch(found, new Set(found.map(([code]) => code)), { shown: 2 }).text, "3 courses found in your program, the first 2 are shown");
+  assert.equal(scopedSearch(found, new Set(found.map(([code]) => code))).link, "", "nothing is left out");
+});
+
+test("a search without a match in the program still leads to the other courses", () => {
+  const found = [["ECO 1101", record("Economics")]];
+  const none = scopedSearch(found, new Set(["CSE 1111"]));
+  assert.deepEqual([none.matches, none.text, none.link], [[], "No course of your program matches", "Show all UIU courses (1 more)"]);
+  assert.equal(scopedSearch(found, new Set(["ECO 4101"]), { planned: true }).text, "No other course of your program matches", "the one that matches is planned");
+  const nothing = scopedSearch([], new Set(["CSE 1111"]));
+  assert.deepEqual([nothing.text, nothing.link], ["No other course found. It may be in My plan already.", ""]);
+});
+
+test("every program finds its own courses first in the real catalog", () => {
+  const read = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
+  const layers = catalogLayers(read("courses.json"), {});
+  const all = mergeLayers(layers);
+  const [programs, offerings] = [cleanPrograms(read("data/programs.json")), cleanOfferings(read("data/offerings.json"))];
+  const scopes = Object.fromEntries(Object.entries(programs).map(([key, program]) => [key, programScope(program, offerings[key], {}, layers)]));
+  for (const [key, scope] of Object.entries(scopes)) {
+    const known = [...scope].filter(code => Object.hasOwn(all, code));
+    assert.ok(known.length > 10 && known.length < Object.keys(all).length / 2, key);
+  }
+  for (const code of ["BIO 3105", "EEE 4261", "MATH 1151", "TEC 2499"]) assert.ok(scopes["BSCSE-current"].has(code), code);
+  const economics = searchCatalog(all, "economics");
+  assert.deepEqual(codesOf(scopedSearch(economics, scopes["BSCSE-current"])), ["ECO 4101"]);
+  assert.ok(codesOf(scopedSearch(economics, scopes["BSECO-263"])).length > 20);
 });

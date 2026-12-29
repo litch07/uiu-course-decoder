@@ -455,6 +455,9 @@
 .plan-list > .list-note { padding-inline: 0; }
 #suggestAll { margin-top: var(--gap-small); }
 #draftResults > .list-note { border-bottom: 1px solid var(--border); }
+/* Where the search looks, and the button that changes it */
+.search-scope { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: var(--text-12); color: var(--muted); }
+.search-scope:not([hidden]) + .plan-list { margin-top: calc(-1 * var(--gap)); }
 @container (width < 520px) {
   .plan-row { flex-wrap: wrap; gap: 2px 8px; }
   .plan-row > .row-copy { flex: 1 1 0; }

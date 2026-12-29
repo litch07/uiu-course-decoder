@@ -1,5 +1,6 @@
 // The search box that adds courses to My courses or My plan.
 import { normalizeCourse, searchCatalog } from "../../shared/catalog.js";
+import { scopedSearch } from "../../shared/plan-page.js";
 import { $, announce, h, plural } from "../dom.js";
 import { state } from "../store.js";
 import { go } from "../router.js";
@@ -9,11 +10,15 @@ import { LISTS, requestAdd } from "./my-courses.js";
 /**
  * list: "mine" or "draft". The markup is #<list>Search, #<list>SearchClear and #<list>Results.
  * row(code, query): makes the row of a course, when the page has its own. shown: how many at most. onChange: the search is new
+ * scope(): the codes to search first, or null for every course. It needs #<list>Scope with a text and the button that shows all.
  */
-export function courseSearch(list, { row = null, shown = 5, onChange = () => {} } = {}) {
+export function courseSearch(list, { row = null, shown = 5, onChange = () => {}, scope = () => null } = {}) {
   const input = $(`#${list}Search`);
   const clearButton = $(`#${list}SearchClear`);
   const box = $(`#${list}Results`);
+  const scopeLine = $(`#${list}Scope`);
+  const scopeButton = scopeLine && $("button", scopeLine);
+  let all = false; // the student asked for the courses outside the scope too
   let timer = 0;
 
   function result([code, course], query) {
@@ -32,12 +37,26 @@ export function courseSearch(list, { row = null, shown = 5, onChange = () => {} 
     clearButton.hidden = !query;
     box.hidden = !query;
     onChange(query);
-    if (!query) { box.replaceChildren(); return; }
-    const matches = searchCatalog(state.catalog, query, LISTS[list].codes(), state.aliases);
-    const summary = !matches.length ? `No other course found. It may be in ${LISTS[list].title} already.`
-      : plural(matches.length, "course") + " found" + (matches.length > shown ? `, the first ${shown} are shown` : "");
+    if (!query) {
+      if (scopeLine) scopeLine.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    const found = searchCatalog(state.catalog, query, LISTS[list].codes(), state.aliases);
+    const codes = scope();
+    const scoped = codes && scopedSearch(found, codes, { all, shown,
+      planned: searchCatalog(state.catalog, query, [], state.aliases).some(([code]) => codes.has(code) && LISTS[list].codes().includes(code)) });
+    const matches = scoped?.matches ?? found;
+    const summary = scoped?.text ?? (!matches.length ? `No other course found. It may be in ${LISTS[list].title} already.`
+      : plural(matches.length, "course") + " found" + (matches.length > shown ? `, the first ${shown} are shown` : ""));
+    if (scopeLine) {
+      scopeLine.hidden = !scoped;
+      $("span", scopeLine).textContent = summary;
+      scopeButton.hidden = !scoped?.link;
+      scopeButton.textContent = scoped?.link ?? "";
+    }
     const rows = matches.slice(0, shown).map(match => result(match, query));
-    box.replaceChildren(h("p", { class: "list-note", text: summary }), ...row ? [h("ul", { class: "plan-rows", role: "list" }, rows)] : rows);
+    box.replaceChildren(...scoped ? [] : [h("p", { class: "list-note", text: summary })], ...row ? [h("ul", { class: "plan-rows", role: "list" }, rows)] : rows);
     clearTimeout(timer);
     timer = setTimeout(() => announce(summary), 400);
   }
@@ -53,10 +72,13 @@ export function courseSearch(list, { row = null, shown = 5, onChange = () => {} 
     if (first) { event.preventDefault(); first.click(); }
   });
   clearButton.addEventListener("click", () => { set(""); input.focus(); });
+  scopeButton?.addEventListener("click", () => { all = !all; render(); });
 
   return {
     render, set,
     query: () => input.value,
+    /** The search starts in its scope again. */
+    narrow() { all = false; },
     /** Escape clears the search first. Returns false when there was nothing to clear. */
     escape() {
       if (!input.value) return false;

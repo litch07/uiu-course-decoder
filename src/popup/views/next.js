@@ -1,8 +1,8 @@
-// Add course: a search for any course, and below it the courses the student can take next, or without results those of the program.
+// Add course: a search in the courses of the program, or in every course after a press, and below it the courses the student can take next, or without results those of the program.
 import { termWord } from "../../shared/curriculum.js";
 import { isStarted, suggestedCourses } from "../../shared/eligibility.js";
 import { usualExamText } from "../../shared/exam-page.js";
-import { courseList } from "../../shared/plan-page.js";
+import { courseList, programScope } from "../../shared/plan-page.js";
 import { hasRecord } from "../../shared/record.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, h } from "../dom.js";
@@ -79,6 +79,7 @@ function render() {
 export const planAdd = {
   enter(params, saved) {
     all = saved?.all ?? false;
+    search.narrow();
     search.set(saved?.query ?? "");
     render();
   },
@@ -91,7 +92,9 @@ export const planAdd = {
 
 export function setupNext() {
   // While searching, the results stand in place of the list.
-  search = courseSearch("draft", { row: addableRow, shown: 12, onChange: query => { $("#suggestCard").hidden = !!query.trim() || !state.programs[state.profile.program]; } });
+  search = courseSearch("draft", { row: addableRow, shown: 12,
+    scope: () => programScope(state.programs[state.profile.program], state.offerings[state.profile.program], state.states, state.layers),
+    onChange: query => { $("#suggestCard").hidden = !!query.trim() || !state.programs[state.profile.program]; } });
   $("#suggestAll").addEventListener("click", () => {
     const first = $("#suggestRows").children.length;
     all = true;
