@@ -8,6 +8,8 @@ On an enabled website, the decoder matches page text against course codes in you
 
 For the course alerts on UCAM’s Pre Advising and Course Open Request pages, it reads the course codes in the tables of offered, taken, and requestable courses, and shows exam clashes and missing prerequisites. Nothing from this is saved. If your results are not saved yet, it also reads the address of UCAM’s own menu link to Result History, to link to it. **Hide** beside the alerts turns them off.
 
+When you open UCAM’s exam routine page while UCAM is on, the extension loads UIU’s public exam routines, as described [below](#exam-routine-requests), and compares them with the tentative exam slots you see. If a slot differs, a line at the top of the page says so. It can name your courses with their exam slots. Nothing is saved until you press **Update exam slots**.
+
 The extension never reads or fills in your UCAM ID or password, and never signs in for you. It opens a UIU page by itself only after you press a save button in the extension, as described [below](#when-the-extension-opens-a-uiu-page).
 
 ### When you load your classes
@@ -48,13 +50,13 @@ For UIU, this is a normal visit to its page with the sign-in your browser alread
 
 | Data | How it is used |
 | --- | --- |
-| Display mode, appearance, enabled websites, websites whose access message you closed, whether course alerts show on UCAM, and your program | Restores your display and site preferences, and picks the prerequisite rules and academic calendar for your program. |
+| Display mode, appearance, enabled websites, websites whose access message you closed, whether course alerts show on UCAM, your program with its batch and major, and the majors you dismissed as a suggestion | Restores your display and site preferences, picks the prerequisite rules and academic calendar for your program, and counts the courses of your major. The major is suggested on your device from your completed, running, and planned courses. One you dismissed or removed is not suggested again. |
 | My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
 | My plan: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
 | My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you marked as completed | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results and progress**. |
 | Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as over, until you save the next routine or remove them in **My exams**. Removing a course from **My courses** removes its saved exam too. |
 | Evening reminder: on or off, its time, and the day it was last shown | Shows one notification a day about tomorrow. |
-| Catalog, local additions and edits, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
+| Catalog, local additions and edits, tentative exam slots you updated from UCAM, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
 | Downloaded course data, program and offering lists, academic calendars, update status, and the catalog before the last update | Keeps course data current and lets you undo an update. |
 
 Turn off **My section and rooms** and **My courses** under **Website settings** before sharing your screen if you want those details hidden on websites.
@@ -68,7 +70,11 @@ Tags and details are written into the page you are looking at, so that website�
 | Automatic update check, when the browser starts and every 12 hours, or **Check now** | Downloads a public list of files from `raw.githubusercontent.com`, and then the course catalog, the program and offering lists, or an academic calendar if they changed. The request carries none of your data. As with any download, GitHub sees your IP address. The calendar file it asks for is the undergraduate or the graduate one, depending on your program. |
 | Open a **GitHub issue draft** | Opens GitHub with the course code, title, and relevant catalog details or proposed changes in the URL. GitHub receives those draft details when the page opens. You decide whether to submit the issue. |
 
-**Check UCAM for changes** on **My exams** contacts UCAM and Google Sheets, only when you press it: it downloads UIU’s public exam routines without your sign-in, so UIU and Google see your IP address but none of your data.
+## Exam routine requests
+
+The extension contacts UCAM and Google Sheets for UIU’s public exam routines in two cases: when you press **Check UCAM for changes** on **My exams**, and when you open UCAM’s exam routine page while UCAM is on. It downloads them without your sign-in, so UIU and Google see your IP address but none of your data. The comparison is made on your device.
+
+## Links and files
 
 **Open the exam site** and **Open UCAM** open these websites in a new tab. The extension passes nothing to them.
 
@@ -92,7 +98,7 @@ Before sharing an issue, export, or screenshot, remove any student information y
 | `contextMenus` | Adds **Decode course code** to the right-click menu for selected text. |
 | `tabs` and `activeTab` | Identifies the current site, finds or opens the UCAM or exam site page when you press a save button in the extension, and provides access when you choose to decode the active tab. |
 | `scripting` | Runs the decoder on sites you enable, and reads the UIU page you asked to save. |
-| UIU domains and `docs.google.com` | Supports UCAM, eLMS, UIU’s exam site, and routines displayed in Google Sheets or embedded in UCAM. |
+| UIU domains and `docs.google.com` | Supports UCAM, eLMS, UIU’s exam site, routines displayed in Google Sheets or embedded in UCAM, and the check for new exam slots. |
 | `raw.githubusercontent.com` | Downloads shared course data. |
 | Optional website access | Lets you grant access to additional sites through **Settings → Website settings**. Review or revoke that access in your browser’s extension settings. |
 
@@ -100,6 +106,7 @@ Before sharing an issue, export, or screenshot, remove any student information y
 
 - Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all courses** in My courses and **Clear plan** in Plan clear those lists.
 - **Delete my results** under **More** on **Results** deletes your results and the courses you marked as completed.
+- **Revert to catalog** in **Course data** removes the tentative exam slots you updated from UCAM.
 - **Reset my changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.
 

@@ -42,25 +42,15 @@ const LISTS_SHOWN = 3;
 /** How many courses a program asks for from its lists. */
 export const wantedCourses = (program, major = "") => electiveProgress(program, {}, major).reduce((sum, { needed, part }) => sum + (part ? 0 : needed ?? 0), 0);
 
-/** How far the student is with each list to choose from: [{ value: "2 of 5", text: "Electives" }] */
+/** How far the student is with each list to choose from, on Results and Electives: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
 export function listFigures(program, states, major = "") {
-  const figures = [];
-  for (const { label, taken, needed, part } of electiveProgress(program, states, major)) {
-    // What a list must have from the major stands with the list.
-    if (part) figures.at(-1).text += `; ${label}: ${taken} of ${needed}`;
-    else figures.push({ value: needed ? `${taken} of ${needed}` : String(taken), text: label });
-  }
-  return figures;
-}
-
-/** The same for Results, in the words of its lists: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
-function completedFigures(program, states, major) {
   const started = electiveProgress(program, states, major);
   const figures = [];
   electiveProgress(program, completedOnly(states), major).forEach(({ label, taken, needed, part }, index) => {
     const running = started[index].taken - taken;
     const value = (needed ? `${taken} of ${needed}` : taken) + " completed";
     const text = label + (running ? ` (${running} running)` : "");
+    // What a list must have from the major stands with the list.
     if (part) figures.at(-1).text += `; ${label}: ${value}`;
     else figures.push({ value, text });
   });
@@ -81,7 +71,7 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
     ].filter(Boolean);
   }
   const now = count ? openSoFar(program, states, count, major) : null;
-  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...completedFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
+  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
 }
 
 const NAMES = { planned: "Planned", open: "Remaining" };

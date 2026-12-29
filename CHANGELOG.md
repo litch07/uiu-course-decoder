@@ -26,6 +26,8 @@
 ### Exams and your calendar
 
 - On UIU’s exam site, **Save my exams** keeps your exams in the extension with their dates, times, and your own room. **View exams** opens them. **My exams** lists them by day with the time and room, says how far away the first one is, warns when two are at the same time, and moves the ones that are over to a closed group. You can remove one exam or all of them. Your name, ID, and password are never saved.
+- **Check UCAM for changes** on **My exams** compares UIU’s newest exam routines with the tentative exam slots you see. **Review** shows each change, and **Update exam slots** takes them over. Saved exams, rooms, and notes stay as they are, and an exam slot you edited is replaced only when you choose it for that course. **Revert to catalog** in **Course data** takes the update back.
+- UCAM’s exam routine page shows a line at the top when a tentative exam slot there differs from the extension, with the same **Update exam slots** and **Review**. When nothing differs, there is no line.
 - On an exam day, **Today** shows your exams and rooms instead of classes.
 - Your courses show the saved exam date, time, and room in place of the usual day and slot, in **My courses**, on the course page, and wherever codes are decoded.
 - Removing a course from **My courses** removes its saved exam with it and says so. **Undo** brings both back.
@@ -45,8 +47,11 @@
 
 - **Results and progress** opens in a browser tab, saves your results from UCAM’s Result History page and shows what is done, running, failed, withdrawn, or dropped, with your completed credits. Your results stay on your device, and you can delete them under **More**.
 - It shows a card for each trimester of your program with every course, says how many are still to complete up to your current trimester, and counts the electives of your major. You can also tick courses as done by hand on the same page.
+- The credits in **Results** also show the percentage of your degree and the credits in your plan. General education, electives, and majors have a button each below the trimesters, with the courses you completed, and planned courses are marked in the bar and in every list. **Electives** counts the same way: completed electives, with the running ones in brackets.
+- When your courses clearly point to one major, concentration, or track, **Plan** and **Results** suggest it. Save it, or press **Dismiss** and it is not suggested again.
 - Search results, the course page, its prerequisite map, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
 - **Plan** opens in a browser tab, with your planned courses in a list and the courses you can take next beside it. It says for each course if you can take it or what stands in the way: the same usual exam slot or day, a missing prerequisite, or not in the department’s list.
+- The search in **Add course** looks in the courses of your program first. **Show all UIU courses** adds the rest.
 - **Course alerts** on UCAM’s Pre Advising and Course Open Request pages show exam clashes, missing prerequisites, and courses you did before, under the course titles. Each names the other course first and its code after it. A line above the table counts them, and **Hide** turns them off.
 - **Advising sheet** puts your planned courses in one table with their exam slots, credits, and the total, to print or save as a PDF for your advisor.
 
