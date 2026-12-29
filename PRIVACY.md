@@ -51,10 +51,10 @@ For UIU, this is a normal visit to its page with the sign-in your browser alread
 | Data | How it is used |
 | --- | --- |
 | Display mode, appearance, the layout of the pages to print, enabled websites, websites whose access message you closed, whether course alerts show on UCAM, your program with its batch and major, and the majors you dismissed as a suggestion | Restores your display and site preferences, picks the prerequisite rules and academic calendar for your program, and counts the courses of your major. The major is suggested on your device from your completed, running, and planned courses. One you dismissed or removed is not suggested again. |
-| My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your timetable, next class, and overlaps, and your section and room on UCAM and eLMS. |
+| My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your class routine, next class, and overlaps, and your section and room on UCAM and eLMS. |
 | My plan: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
 | Advising sheet: a trimester, your name, and your student ID, only if you type them there | Printed at the top of your advising sheet, and of the other pages to print unless you untick them there. Kept on this device until you empty the boxes. They are not in a backup file. |
-| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you marked as completed | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results and progress**. |
+| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you marked as completed | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results**. |
 | Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as finished, until you save another routine or remove them in **My exams**. Finished midterm exams stay beside the final exams of the same trimester. Removing a course from **My courses** removes its saved exam too. |
 | Evening reminder: on or off, its time, and the day it was last shown | Shows one notification a day about tomorrow. |
 | Catalog, local additions and edits, tentative exam slots you updated from UCAM, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
@@ -79,13 +79,13 @@ The extension contacts UCAM and Google Sheets for UIU’s public exam routines i
 
 **Open the exam site** and **Open UCAM** open these websites in a new tab. The extension passes nothing to them.
 
-A **timetable image** is made on your device and saved to your downloads. It shows your courses, sections, times, and rooms.
+The picture from **Routine as image** is made on your device and saved to your downloads. It shows your courses, sections, times, and rooms.
 
 A **calendar file** is made on your device and saved to your downloads. It holds only the parts you chose. If you import it into an online calendar, that service receives what is in the file.
 
 The **pages to print** of My week, your class routine, My exams, and the Academic calendar are made on your device. They leave your browser only if you print them, save them as a PDF, or download them as a picture or a web page. A downloaded file goes to your downloads and loads nothing from the internet. The pages show your courses, sections, times, rooms, and exams, or UIU’s dates, and your name and student ID if you typed them on the advising sheet and leave them ticked.
 
-An **advising sheet** is made on your device. It leaves your browser only if you print it or save it as a PDF. It shows your planned courses, their exam slots, and credits, and your name and student ID if you typed them.
+An **advising sheet** is made on your device. It leaves your browser only if you print it, save it as a PDF, or download it as a picture or a web page. A downloaded file goes to your downloads and loads nothing from the internet. The sheet shows your planned courses, their exam slots, and credits, and your name and student ID if you typed them.
 
 A **backup file** is made on your device and saved to your downloads. It holds your courses, plan, exams, catalog edits, and settings, and your results only if you tick the box. The file is not encrypted, so keep it private. A backup you restore is read on your device.
 

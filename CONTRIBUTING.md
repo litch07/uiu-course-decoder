@@ -121,7 +121,7 @@ The validator rejects self-dependencies, duplicate prerequisites, and circular p
 
 ## Academic calendars
 
-[Update academic calendars](.github/workflows/update-calendars.yml) runs every morning on GitHub. It reads [UIU’s academic calendar page](https://www.uiu.ac.bd/academics/calendar/), and commits a calendar to `data/` when UIU publishes or changes one. Each date is compared with its weekday, and the calendar must look like a trimester: one mid-term and one final exam period in the right order, a usual length, and no big jump from the version in use. A calendar is deleted one month after its last day.
+[Update academic calendars](.github/workflows/update-calendars.yml) runs every morning on GitHub. It reads [UIU’s academic calendar page](https://www.uiu.ac.bd/academics/calendar/), and commits a calendar to `data/` when UIU publishes or changes one. Each date is compared with its weekday, and the calendar must look like a trimester: one midterm and one final exam period in the right order, a usual length, and no big jump from the version in use. A calendar is deleted one month after its last day.
 
 When something is unclear, that calendar stays as it is and one issue, **The academic calendar needs a look**, says what and why. It is updated while the problem lasts and closes by itself. If the check read UIU’s page correctly, run the workflow by hand from **Actions** and tick **Publish even if something needs a look**.
 
@@ -164,7 +164,7 @@ The extension runs as ES modules straight from the repository root, with no buil
 | `data/programs.json`, `data/offerings.json` | Each program’s courses and trimester plan, and its newest list of offered courses. Made by the same script. |
 | `data/calendar/` | UIU’s academic calendars by trimester and audience, such as `263-ug.json`. Kept up to date by `scripts/update-calendars.js`. |
 | `data/sources/` | The text of UIU’s page that those files are made from. |
-| `data/aliases.json` | Old three-digit course codes and their current codes, from UIU’s Fall 2026 mid-term exam schedules. |
+| `data/aliases.json` | Old three-digit course codes and their current codes, from UIU’s Fall 2026 midterm exam routines. |
 | `data/meta.json` | The checksum of every data file and an optional announcement. Written by `scripts/build-meta.js`. |
 | `src/background/` | The service worker that loads the catalog, checks for new data, and registers the page scripts for enabled sites. |
 | `src/content/` | The scripts that mark course codes on UCAM, eLMS, and other enabled sites. |

@@ -51,24 +51,26 @@ The [guide](https://litch07.github.io/uiu-course-decoder/guide/index.html) has t
 ### Your classes and exams
 
 - Save your courses, sections, and class times from UCAM with one press. Your registration PDF adds the rooms.
-- See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar.
-- See the tentative exam days at once, and save your exam routine with dates, times, and rooms from UIU’s exam site.
-- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar. Save your class routine as an image or a PDF, or turn on an evening reminder.
+- See your next class with its room, any day of your week, and the holidays, make-up days, and exam weeks of UIU’s academic calendar, which has a page of its own.
+- See the tentative exam days at once, and press **Check UCAM for changes** to compare them with UIU’s newest exam routines.
+- Save your exam routine with dates, times, and rooms from UIU’s exam site. **My exams** keeps the exams that matter now on top.
+- Add classes, exams, and deadlines to Google, Apple, Outlook, or Samsung calendar, or turn on an evening reminder.
+- Print your week, class routine, exams, or the academic calendar, or save them with **Download PNG** and **Download HTML**. The week and the routine come as a **Visual grid** or a **Table / list**. **Routine as image** makes a picture for your lock screen.
 
-| Classes | Exams | Add to my calendar |
+| Today | My exams | Add to calendar |
 | :---: | :---: | :---: |
-| <img src="assets/img/extension/light/classes.png" width="230" alt="The Classes tab with the next class, the week, and the classes of the day" /> | <img src="assets/img/extension/light/exams.png" width="230" alt="Saved final exams with their dates, times, and rooms" /> | <img src="assets/img/extension/light/calendar-export.png" width="230" alt="The parts of a calendar file to choose from" /> |
+| <img src="assets/img/extension/light/classes.png" width="230" alt="Today with the next class, its room in large text, and the rest of the day" /> | <img src="assets/img/extension/light/exams.png" width="230" alt="My exams with the saved final exams, their dates, times, and rooms" /> | <img src="assets/img/extension/light/calendar-export.png" width="230" alt="The parts of a calendar file to choose from" /> |
 
 ### Your next trimester
 
 - Collect courses under **Plan** to see their credits and exam clashes before you register. You can also save the courses you chose in UCAM’s Pre Advising.
 - Save your results from UCAM once. You then see your completed credits, your remaining courses, the electives of your major, and suggested courses.
 - On UCAM’s Pre Advising page, see exam clashes and missing prerequisites under the course titles.
-- Print an advising sheet with your planned courses, exam slots, and credits.
+- Print or download an advising sheet with your planned courses, exam slots, and credits. Your name, student ID, and the trimester are optional.
 
-| Plan | Results | Course page |
-| :---: | :---: | :---: |
-| <img src="assets/img/extension/light/plan.png" width="230" alt="A plan with its credits and an exam clash" /> | <img src="assets/img/extension/light/results.png" width="230" alt="Completed credits and the remaining courses" /> | <img src="assets/img/extension/light/course.png" width="230" alt="A course with its prerequisites and the courses that require it" /> |
+| Plan | Results |
+| :---: | :---: |
+| <img src="assets/img/extension/light/plan.png" width="400" alt="Plan in a browser tab, with the tentative exam days and an exam clash above the planned courses" /> | <img src="assets/img/extension/light/results.png" width="400" alt="Results in a browser tab, with the completed credits and the courses of one trimester" /> |
 
 ### Course codes on web pages
 
@@ -83,6 +85,10 @@ On UCAM, eLMS, and Google Sheets, choose a display mode. In every mode, point at
 - Search every course by code or name, also by its old three-digit code. Browse a program by trimester. The same lists are on GitHub in the [program pages](catalog/README.md).
 - Correct a course for yourself, or suggest the change for everyone.
 - Course data and academic calendars update by themselves. A backup file moves everything to another computer.
+
+| Course page |
+| :---: |
+| <img src="assets/img/extension/light/course.png" width="230" alt="A course with its tentative exam and the button for its prerequisite map" /> |
 
 Use UCAM for registration, and check UIU’s own routine for exam dates.
 
@@ -99,7 +105,7 @@ For website changes, see the [website source and publishing guide](website/READM
 
 ## Privacy
 
-Everything happens in your browser. Your classes, results, settings, and local catalog edits are saved in your browser profile and are never sent anywhere. Update checks download public course data from GitHub. The extension never reads your UCAM password. Opening a contribution draft passes the report details to GitHub for you to review and submit.
+Everything happens in your browser. Your classes, results, settings, and local catalog edits are saved in your browser profile and are never sent anywhere. Update checks download public course data from GitHub, and the check for new exam slots reads UIU’s public exam routines from UCAM and Google Sheets without your sign-in. The extension never reads your UCAM password. Opening a contribution draft passes the report details to GitHub for you to review and submit.
 
 [Read the privacy policy.](PRIVACY.md)
 
