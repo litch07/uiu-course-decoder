@@ -1,6 +1,7 @@
 // Exams saved from UIU's exam site. Pure functions.
 //
-// { term, kind, savedAt, exams: [exam] }  kind is "midterm", "final", or "" when the page did not say
+// { term, kind, savedAt, exams: [exam], midterms? }  kind is "midterm", "final", or "" when the page did not say
+// midterms: the finished midterm exams of the same trimester, kept beside the final exams. Only My exams shows them.
 // They stay until the student saves the next routine or removes them. Exams that are over are marked as such.
 // exam: { code, aliases, section, title, date, start, end, room, rooms }
 // room is the student's own exam room. When it could not be picked, room is "" and rooms lists every room with its ID range.
@@ -8,7 +9,7 @@ import { cleanCodes, cleanRecord, MAX_TEXT, normalizeSection, roomLabel } from "
 import { isTerm } from "./term.js";
 import { dateStamp, daysBetween, formatDate, formatTimeRange } from "./time.js";
 
-export const EXAM_KINDS = Object.freeze({ midterm: "Mid-term", final: "Final" });
+export const EXAM_KINDS = Object.freeze({ midterm: "Midterm", final: "Final" });
 
 const MAX_EXAMS = 30;
 const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
@@ -26,17 +27,27 @@ function cleanExam(value) {
   };
 }
 
+const cleanList = value => (Array.isArray(value) ? value : []).slice(0, MAX_EXAMS).map(cleanExam).filter(Boolean)
+  .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start || a.code.localeCompare(b.code));
+
 /** Stored or captured exams in date order. Missing or broken data gives an empty list. */
 export function cleanExams(value) {
-  const exams = (Array.isArray(value?.exams) ? value.exams : []).slice(0, MAX_EXAMS).map(cleanExam).filter(Boolean)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start || a.code.localeCompare(b.code));
+  const exams = cleanList(value?.exams);
+  const kind = Object.hasOwn(EXAM_KINDS, value?.kind ?? "") ? value.kind : "";
+  const midterms = kind === "final" ? cleanList(value.midterms) : [];
+  // Once the last final exam is removed, the midterm exams are what is saved.
+  const onlyMidterms = !exams.length && midterms.length > 0;
   return {
     term: isTerm(value?.term) ? value.term : "",
-    kind: Object.hasOwn(EXAM_KINDS, value?.kind ?? "") ? value.kind : "",
+    kind: onlyMidterms ? "midterm" : kind,
     savedAt: Number.isFinite(value?.savedAt) ? value.savedAt : 0,
-    exams
+    exams: onlyMidterms ? midterms : exams,
+    ...(midterms.length && !onlyMidterms ? { midterms } : {})
   };
 }
+
+/** How many exams are saved, with the finished midterm exams that are kept beside the final ones. */
+export const examTotal = ({ exams, midterms = [] }) => exams.length + midterms.length;
 
 /** The exams of one day. */
 export const examsOn = ({ exams }, date) => exams.filter(exam => exam.date === date);
@@ -80,7 +91,7 @@ export function examOf({ kind, exams }, code) {
 
 /**
  * What saving another routine would lose: { exams, sameSitting }.
- * exams: the saved ones still to come that `next` does not have. A sitting is the mid-terms or finals of one trimester; the
+ * exams: the saved ones still to come that `next` does not have. A sitting is the midterm or the final exams of one trimester; the
  * exams of another sitting are all lost, because only one is kept.
  */
 export function examsLost(saved, next, now = new Date()) {
@@ -90,23 +101,33 @@ export function examsLost(saved, next, now = new Date()) {
   return { exams: examsLeft(saved, now).filter(exam => !found(exam)), sameSitting };
 }
 
-/** The records without the exams of some courses. */
-export const withoutExams = (records, codes) => ({ ...records, exams: records.exams.filter(exam => !codes.some(code => isFor(exam, code))) });
+/** The finished midterm exams to keep when `next`, the final exams of the same trimester, is saved. */
+export function midtermsToKeep(saved, next, now = new Date()) {
+  if (next.kind !== "final" || (saved.term && next.term && saved.term !== next.term)) return [];
+  const left = examsLeft(saved, now);
+  return saved.kind === "midterm" ? saved.exams.filter(exam => !left.includes(exam)) : saved.midterms ?? [];
+}
 
-/** "Mid-term", "Final" or "Exam" */
+/** The records without the exams of some courses. */
+export function withoutExams(records, codes) {
+  const keep = exam => !codes.some(code => isFor(exam, code));
+  return cleanExams({ ...records, exams: records.exams.filter(keep), midterms: records.midterms?.filter(keep) });
+}
+
+/** "Midterm", "Final" or "Exam" */
 export const examKindName = ({ kind }) => EXAM_KINDS[kind] ?? "Exam";
 
-/** "Mid-term exams", "Final exams" or "Exams" */
+/** "Midterm exams", "Final exams" or "Exams" */
 export const examsTitle = ({ kind }) => kind ? EXAM_KINDS[kind] + " exams" : "Exams";
 
-/** "Mid-term on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 309" for an exam from examOf. */
+/** "Midterm on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 309" for an exam from examOf. */
 export const examLabel = ({ kind, date, start, end, room, rooms }) => [
   (kind ? EXAM_KINDS[kind] + " on " : "") + formatDate(date) + ", " + formatTimeRange(start, end),
   room ? examRoomLabel(room) : rooms.length ? "Exam room by student ID" : ""].filter(Boolean).join(" · ");
 
 /**
  * What to show as the exam of a course: the saved one until its day is over, then the usual day and slot again, because the
- * next exam uses them: "Day 4, Slot T2 · Mid-term was on Wed, 9 Dec". exam is from examOf, or null.
+ * next exam uses them: "Day 4, Slot T2 · Midterm was on Wed, 9 Dec". exam is from examOf, or null.
  */
 export function examText(usual, exam, today = dateStamp()) {
   if (!exam) return usual;

@@ -9,7 +9,7 @@ import {
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
 import { cleanPlan, cleanTaken, mergeTaken } from "../shared/course-plan.js";
 import { slotChanges, takeSlots } from "../shared/exam-check.js";
-import { cleanExams, withoutExams } from "../shared/exam-records.js";
+import { cleanExams, examTotal, withoutExams } from "../shared/exam-records.js";
 import { classesStep, examsStep, planStep, resultsStep } from "../shared/page-save.js";
 import { changeProfile, cleanProfile } from "../shared/programs.js";
 import { cleanAcademicRecord, cleanResults, RECORD_SOURCES } from "../shared/record.js";
@@ -263,7 +263,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     const { records, missing, replaces } = mergeRoutine(await readRecords(), clean, { source, removeMissing: removeMissing === true, now: now() });
     const left = withoutExams(exams, removeMissing === true && !replaces ? missing : []);
     return { ok: true, undo: await saveWithUndo("classes", { [KEYS.courseRecords]: records,
-      ...(left.exams.length < exams.exams.length ? { [KEYS.examRecords]: left } : {}) }) };
+      ...(examTotal(left) < examTotal(exams) ? { [KEYS.examRecords]: left } : {}) }) };
   }
 
   /** Joins the courses taken in UCAM with My plan. */

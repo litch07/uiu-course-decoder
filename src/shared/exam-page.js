@@ -1,13 +1,11 @@
-// What My exams shows: the saved exams by day, the usual exam days, and the exams that are over. Pure functions.
+// What My exams shows: the saved exams by day, the tentative exams, and the exams that are finished. Pure functions.
 import { normalizeCourse } from "./catalog.js";
 import { placeText } from "./day.js";
-import { daysLeft, examDays, examOf, examProgress, examsTitle } from "./exam-records.js";
+import { daysLeft, EXAM_KINDS, examDays, examOf, examProgress } from "./exam-records.js";
 import { examClashes, examLabel, routineGroups, sameDayExams } from "./plan.js";
 import { termName } from "./term.js";
 import { dateStamp, formatDate, formatTime } from "./time.js";
 import { joined, plural } from "./words.js";
-
-const SITTINGS = { midterm: "Mid-term exams", final: "Final exams" };
 
 /** "Day 5, Slot T3", "No central exam" or "Exam time not listed" */
 export function usualExamText(course) {
@@ -87,51 +85,62 @@ export function usualWarnings(codes, catalog) {
   ];
 }
 
-const NOT_DATES = "These are UIU's tentative days and slots, not dates.";
 const SAVE_THEM = "Save your exam routine when UIU publishes it.";
+/** "Midterm exam", "Final exam", or "Exam" when the exam site did not say which */
+const examName = kind => EXAM_KINDS[kind] ? EXAM_KINDS[kind] + " exam" : "Exam";
 
 /**
  * saved: the exam records, codes: My courses, term: the trimester of My courses
+ * What matters most stands open on top: the saved exams while one of them is running or to come, else the tentative ones.
+ * Saved exams are finished once the last one has ended, by its date and end time.
  * {
  *   subtitle,
- *   ahead: there are saved exams still to come,
- *   days: [{ date, title, when, tag, clashes: [text], items: [item] }]   today and later, nearest first
- *   usual: { title, note, warnings, rows: [{ code, name, text }] } or null
- *   past: { title, count, items: [item with `when`] } or null
+ *   main: { title, days: [day], missing } or null   the saved exams, as long as they are not finished
+ *   tentative: { isMain, note, warnings, rows: [{ code, name, text }] } or null   the open section, or a closed group below `main`
+ *   closed: [{ key, title, items: [item with `when`] }]   groups below them: the days that are over, and finished exams
  * }
+ * day: { date, title, when, tag, clashes: [text], items: [item] }, today and later, nearest first
+ * missing: names the courses without a saved exam, or ""
  * item: { code, section, name, start, end, place, rooms, known, stray }
  * known: the course has a page. stray: the student has no such course, for example after dropping it.
  */
 export function examPage({ saved, codes, catalog, term = "" }, now = new Date()) {
   const today = dateStamp(now);
-  const ahead = saved.exams.length > 0 && !examProgress(saved, now).over;
+  const hasSaved = saved.exams.length > 0;
+  const ahead = hasSaved && !examProgress(saved, now).over;
   const item = exam => ({
     code: exam.code, section: exam.section && "Section " + exam.section, name: normalizeCourse(catalog[exam.code]).name || exam.title,
     start: exam.start, end: exam.end, place: exam.room || !exam.rooms.length ? placeText({ ...exam, exam: true }) : "", rooms: exam.room ? [] : exam.rooms,
     known: Object.hasOwn(catalog, exam.code),
     stray: ahead && exam.date >= today && codes.length > 0 && !codes.some(code => code === exam.code || exam.aliases.includes(code))
   });
-  const all = examDays(saved);
-  const days = ahead ? all.filter(({ date }) => date >= today) : [];
-  const over = all.filter(day => !days.includes(day)).flatMap(({ date, exams }) =>
-    exams.map(exam => ({ ...item(exam), when: `${formatDate(date)}, ${formatTime(exam.start)}` })));
+  const overItem = exam => ({ ...item(exam), when: `${formatDate(exam.date)}, ${formatTime(exam.start)}` });
+  const days = ahead ? examDays(saved).filter(({ date }) => date >= today) : [];
+  const over = saved.exams.filter(({ date }) => !ahead || date < today).map(overItem);
 
-  // Once the saved exams are over, the usual days tell about the next ones.
   const others = ahead ? codes.filter(code => !examOf(saved, code)) : codes;
-  const nextFinals = !ahead && saved.kind === "midterm" && saved.exams.length > 0 && (!term || !saved.term || term === saved.term);
-  const rows = routineGroups(others, catalog).flatMap(group => group.courses)
+  const missing = others.filter(code => normalizeCourse(catalog[code]).examDay !== "In-Class");
+  // Once the midterm exams are finished, the tentative days are for the final ones.
+  const forFinals = !ahead && hasSaved && saved.kind === "midterm" && (!term || !saved.term || term === saved.term);
+  const rows = routineGroups(codes, catalog).flatMap(group => group.courses)
     .map(({ code, name }) => ({ code, name, text: usualExamText(catalog[code]) }));
-  const usual = ahead ? { title: "No exam saved", note: NOT_DATES }
-    : !others.length ? { title: "Your next exams", note: SAVE_THEM }
-    : { title: nextFinals ? "Tentative final exam days" : "Tentative exam days", note: `${NOT_DATES} ${SAVE_THEM}` };
+  const notDates = `These are UIU's tentative days and slots${forFinals ? " for the final exam" : ""}, not dates.`;
 
   return {
-    ahead,
-    subtitle: [ahead && SITTINGS[saved.kind], termName(ahead ? saved.term || term : term || saved.term)].filter(Boolean).join(", "),
-    days: days.map(({ date, exams }) => ({
-      date, title: formatDate(date), when: daysLeft(date, today), tag: exams.length > 1 ? `${exams.length} exams on this day` : "", clashes: overlaps(exams), items: exams.map(item)
-    })),
-    usual: rows.length || (!ahead && saved.exams.length) ? { ...usual, warnings: usualWarnings(others, catalog), rows } : null,
-    past: over.length ? { title: ahead ? "Past exams" : "Past " + examsTitle(saved).toLowerCase(), count: plural(over.length, "exam"), items: over } : null
+    subtitle: termName(ahead ? saved.term || term : term || saved.term),
+    main: !ahead ? null : {
+      title: examName(saved.kind), missing: missing.length ? `No exam saved for ${joined(missing)}.` : "",
+      days: days.map(({ date, exams }) => ({
+        date, title: formatDate(date), when: daysLeft(date, today), tag: exams.length > 1 ? `${exams.length} exams on this day` : "", clashes: overlaps(exams), items: exams.map(item)
+      }))
+    },
+    tentative: !hasSaved && !codes.length ? null : {
+      isMain: !ahead, warnings: usualWarnings(others, catalog), rows,
+      note: !rows.length ? ahead ? "Save your classes to see their tentative exam days." : SAVE_THEM : ahead ? notDates : `${notDates} ${SAVE_THEM}`
+    },
+    closed: [
+      over.length && (ahead ? { key: "past", title: "Past exams", items: over } : { key: "finished", title: `${examName(saved.kind)} (finished)`, items: over }),
+      saved.midterms?.length && { key: "midterm", title: `${examName("midterm")} (finished)`, items: saved.midterms.map(overItem) }
+    ].filter(Boolean)
   };
 }

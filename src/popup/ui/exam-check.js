@@ -80,6 +80,8 @@ async function check() {
   }
   busy = false;
   render();
+  // Its group can be closed while the check runs. The answer is to be seen.
+  $("#examCheck").closest("details")?.setAttribute("open", "");
   // The button was off meanwhile, which takes the focus away.
   if (document.activeElement === document.body) $("#examCheckBtn").focus({ preventScroll: true });
 }

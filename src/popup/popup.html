@@ -372,10 +372,20 @@
     <div class="body has-cols">
       <div class="col page-parts">
       <div class="note load-note" id="examsMsg" role="status" hidden></div>
-      <div class="page-parts" id="examDays"></div>
-      <section class="page-parts" id="usualExams" aria-labelledby="usualTitle">
+      <section class="page-parts" id="savedExams" aria-labelledby="savedExamsTitle">
         <div class="exam-intro">
-          <div class="section-toolbar"><h2 id="usualTitle"></h2><button type="button" class="btn btn-secondary btn-small" id="examCheckBtn">Check UCAM for changes</button></div>
+          <div class="section-toolbar"><h2 id="savedExamsTitle"></h2><span class="meta" id="savedExamsDate"></span></div>
+          <p class="line is-warning" id="savedExamsMissing"></p>
+        </div>
+        <div class="page-parts" id="examDays"></div>
+      </section>
+      <!-- Tentative exam is an open section, or stands in this closed group below the saved exams: exams.js moves it -->
+      <details class="fold" id="tentativeFold">
+        <summary>Tentative exam<span class="count" id="tentativeCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
+      </details>
+      <section class="page-parts" id="tentativeExams" aria-label="Tentative exam">
+        <div class="exam-intro">
+          <div class="section-toolbar"><h2 id="tentativeTitle">Tentative exam</h2><button type="button" class="btn btn-secondary btn-small" id="examCheckBtn">Check UCAM for changes</button></div>
           <p class="hint" id="usualNote"></p>
         </div>
         <div id="examCheck" role="status"></div>
@@ -386,11 +396,7 @@
         </div>
         <div class="rows" id="usualCard"></div>
       </section>
-      <details class="fold" id="examsOver">
-        <summary><span id="examsOverTitle"></span><span class="count" id="examsOverCount"></span><svg class="icon"><use href="#i-expand"/></svg></summary>
-        <div class="rows" id="examsOverRows"></div>
-      </details>
-      <p class="hint" id="examUpdateText"></p>
+      <div class="page-parts" id="examsClosed"></div>
       <button type="button" class="btn btn-secondary btn-small is-danger" id="removeExamsBtn">Remove all saved exams</button>
       <div class="empty-state" id="examsEmpty">
         <svg class="icon"><use href="#i-exams"/></svg>

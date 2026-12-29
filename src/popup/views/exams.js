@@ -1,4 +1,4 @@
-// My exams: the dates and rooms saved from UIU's exam site, and the usual exam days of the other courses.
+// My exams: the dates and rooms saved from UIU's exam site, the tentative exams, and closed below them the finished ones.
 import { searchCatalog } from "../../shared/catalog.js";
 import { examPage, usualExamText } from "../../shared/exam-page.js";
 import { EXAMCON } from "../../shared/examcon.js";
@@ -10,6 +10,7 @@ import { current, go, hasTop } from "../router.js";
 import { dayData, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
 import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
+import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { pageLoader, showSaved } from "../ui/page-load.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
@@ -44,7 +45,7 @@ function examItem(item) {
 }
 
 const dayCard = ({ title, when, tag, clashes, items }) => h("section", { class: "day", "aria-label": title },
-  h("div", { class: "section-toolbar" }, h("h2", { text: title }), h("span", { class: "meta" + (tag ? " is-warning" : ""), text: tag || when })),
+  h("div", { class: "section-toolbar" }, h("h3", { text: title }), h("span", { class: "meta" + (tag ? " is-warning" : ""), text: tag || when })),
   h("div", { class: "rows" }, [...clashes.map(text => h("p", { class: "list-note is-danger", text })), ...items.map(examItem)]));
 
 const FOUND_SHOWN = 6;
@@ -61,33 +62,43 @@ function renderFound() {
   return text;
 }
 
-function render() {
+/** An open section, or a closed group below the saved exams. The same part of the page moves, so a check that runs in it goes on. */
+function placeTentative(tentative) {
+  const [part, group] = [$("#tentativeExams"), $("#tentativeFold")];
+  const inGroup = !!tentative && !tentative.isMain;
+  if (inGroup !== group.contains(part)) {
+    if (inGroup) group.append(part);
+    else group.after(part);
+  }
+  part.hidden = !tentative;
+  group.hidden = !inGroup;
+  if (!tentative) return;
+  $("#tentativeTitle").hidden = inGroup; // the group has the title
+  $("#tentativeCount").textContent = tentative.rows.length;
+  $("#usualNote").textContent = tentative.note;
+  $("#examSite").hidden = inGroup;
+  $("#usualCard").hidden = !tentative.rows.length;
+  $("#usualCard").replaceChildren(...tentative.warnings.map(({ kind, text }) => h("p", { class: "list-note is-" + kind, text })),
+    ...tentative.rows.map(item => row({ ...item, known: !!state.catalog[item.code] }, courseText(item.code, { name: item.name }), h("span", { class: "side", text: item.text }))));
+}
+
+/** open: the closed groups to open, when the student comes back to the page */
+function render(open = null) {
   const { exams: saved, catalog, mine: codes } = state;
-  const { subtitle, ahead, days, usual, past } = examPage({ saved, codes, catalog, term: state.records.term || guessTerm() });
+  const { subtitle, main, tentative, closed } = examPage({ saved, codes, catalog, term: state.records.term || guessTerm() });
   $("#examsSubtitle").textContent = subtitle;
-  $("#examDays").replaceChildren(...days.map(dayCard));
-  $("#usualExams").hidden = !usual;
-  if (usual) {
-    $("#usualTitle").textContent = usual.title;
-    $("#usualNote").textContent = usual.note;
-    $("#usualCard").hidden = !usual.rows.length;
-    $("#usualCard").replaceChildren(...usual.warnings.map(({ kind, text }) => h("p", { class: "list-note is-" + kind, text })),
-      ...usual.rows.map(item => row({ ...item, known: !!catalog[item.code] }, courseText(item.code, { name: item.name }), h("span", { class: "side", text: item.text }))));
-  }
-  $("#examSite").hidden = ahead;
-  $("#examUpdate").hidden = !ahead;
-  $("#examUpdateText").textContent = ahead && saved.savedAt ? `Saved on ${shortDate(dateStamp(new Date(saved.savedAt)))}.` : "";
-  $("#examUpdateText").hidden = !$("#examUpdateText").textContent;
-  $("#examsOver").hidden = !past;
-  if (past) {
-    $("#examsOverTitle").textContent = past.title;
-    $("#examsOverCount").textContent = past.count;
-    $("#examsOverRows").replaceChildren(...past.items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))));
-  }
+  $("#savedExams").hidden = !main;
+  $("#savedExamsTitle").textContent = main?.title ?? "";
+  $("#savedExamsDate").textContent = saved.savedAt ? `Saved on ${shortDate(dateStamp(new Date(saved.savedAt)))}` : "";
+  $("#savedExamsMissing").textContent = main?.missing ?? "";
+  $("#savedExamsMissing").hidden = !main?.missing;
+  $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
+  $("#examUpdate").hidden = !main;
+  placeTentative(tentative);
+  drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
+    items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))))), open);
   $("#removeExamsBtn").hidden = !saved.exams.length;
-  const empty = !saved.exams.length && !codes.length;
-  $("#examsEmpty").hidden = !empty;
-  if (empty) $("#examSite").hidden = true;
+  $("#examsEmpty").hidden = !!tentative;
   const top = hasTop();
   const data = dayData();
   $("#examsDates").replaceChildren(...(top ? [datesCard(data.calendar, ["midterm", "final", "next-term"])] : []));
@@ -97,14 +108,14 @@ function render() {
 
 export const exams = {
   enter(params, restored) {
-    $("#examsOver").open = !!restored?.over;
+    $("#tentativeFold").open = !!restored?.tentative;
     $("#examSearch").value = restored?.query ?? "";
     loader.reset("exams");
     resetExamCheck();
-    render();
+    render(restored?.open ?? []);
   },
-  save: () => ({ over: $("#examsOver").open, query: $("#examSearch").value }),
-  refresh: render
+  save: () => ({ tentative: $("#tentativeFold").open, open: openFolds($("#examsClosed")), query: $("#examSearch").value }),
+  refresh: () => render()
 };
 
 export function setupExams() {

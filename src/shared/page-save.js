@@ -10,7 +10,7 @@
 //         { undo }, { open: view }, { review: true }
 import { mergeTaken, removeFromPlan } from "./course-plan.js";
 import { meetingGroups, recordRooms } from "./course-records.js";
-import { cleanExams, examOf, examProgress, examsLost, examsTitle, withoutExams } from "./exam-records.js";
+import { cleanExams, examOf, examProgress, examsLost, examsTitle, examTotal, midtermsToKeep, withoutExams } from "./exam-records.js";
 import { changeProfile, PROGRAM_LABELS, programFromUcam } from "./programs.js";
 import { changedStates, cleanAcademicRecord, courseStates } from "./record.js";
 import { mergeRoutine } from "./routine-import.js";
@@ -148,7 +148,7 @@ export function classesStep({ saved, routine, missed = 0, exams, now }, answer =
 function removeClasses(saved, exams, codes) {
   if (!codes.length) return { strip: makeStrip("same", "", "Nothing changed.", [viewButton("View classes", "week")]) };
   const left = withoutExams(exams, codes);
-  const gone = exams.exams.length - left.exams.length;
+  const gone = examTotal(exams) - examTotal(left);
   const order = saved.order.filter(code => !codes.includes(code));
   return {
     values: { [KEYS.courseRecords]: { ...saved, order, courses: Object.fromEntries(order.map(code => [code, saved.courses[code]])) },
@@ -258,7 +258,8 @@ export function examsStep({ saved, found: { records, skipped = 0 }, now }, answe
     }
     if (answer.choice === "keep" && sameSitting) kept = lost;
   }
-  const next = kept.length ? cleanExams({ ...clean, term: clean.term || saved.term, kind: clean.kind || saved.kind, exams: [...clean.exams, ...kept] }) : clean;
+  const all = kept.length ? { ...clean, term: clean.term || saved.term, kind: clean.kind || saved.kind, exams: [...clean.exams, ...kept] } : clean;
+  const next = cleanExams({ ...all, midterms: midtermsToKeep(saved, all, new Date(now)) });
   const { over, text } = examProgress(clean, new Date(now));
   return {
     values: { [KEYS.examRecords]: next }, asksMore: false,

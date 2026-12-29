@@ -49,7 +49,7 @@ test("card: an unknown room is said, online classes have none, and rooms without
 
 test("card: after the exam the usual day comes back, and a room by student ID is said", () => {
   assert.deepEqual(courseCard({ course, usual: "Day 4", exam: { ...final, date: "2026-12-05", kind: "midterm" } }, today).rows,
-    [row("Tentative exam", "Day 4", "Mid-term was on Sat, 5 Dec")]);
+    [row("Tentative exam", "Day 4", "Midterm was on Sat, 5 Dec")]);
   assert.deepEqual(courseCard({ course, exam: { ...exam, kind: "", room: "", rooms: ["501 (x)"] } }, today).rows,
     [row("Exam", "Sat, 30 Jan", "9:00 – 11:00 AM. Room by student ID", "")]);
 });

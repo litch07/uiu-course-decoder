@@ -338,7 +338,9 @@
 .exam-more > .line { flex: 1 1 100%; }
 .exam-more > .line.is-warning { flex: 1 1 0; }
 
-:is(#examUpdateText, #examSite > .hint) { padding-inline: 8px; }
+#examSite > .hint { padding-inline: 8px; }
+#tentativeFold > .page-parts { padding: 12px 8px; }
+#tentativeFold .section-toolbar { justify-content: flex-end; }
 /* The dates and the search beside the exams are parts of the page too, without a card around them */
 [data-view="exams"] .is-aside .card { border: 0; border-radius: 0; background: none; }
 [data-view="exams"] .is-aside :is(.card-part, .row, .list-note) { padding-inline: 8px; }

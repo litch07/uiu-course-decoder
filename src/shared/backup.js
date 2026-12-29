@@ -4,7 +4,7 @@
 import { courseCode, validateCourse } from "./catalog.js";
 import { cleanPlan } from "./course-plan.js";
 import { cleanCodes, cleanRecords } from "./course-records.js";
-import { cleanExams } from "./exam-records.js";
+import { cleanExams, examTotal } from "./exam-records.js";
 import { cleanProfile } from "./programs.js";
 import { cleanAcademicRecord, hasRecord } from "./record.js";
 import { normalizeSiteInput } from "./sites.js";
@@ -84,7 +84,7 @@ export function backupSummary(data) {
   return [
     count(data[KEYS.courseRecords]?.order.length, "course", " in My courses"),
     count(data[KEYS.draftCourses]?.order.length, "course", " in My plan"),
-    count(data[KEYS.examRecords]?.exams.length, "saved exam"),
+    count(data[KEYS.examRecords] && examTotal(data[KEYS.examRecords]), "saved exam"),
     count(Object.keys(data[KEYS.userCourses] ?? {}).length, "course", " you added or edited"),
     data[KEYS.academicRecord] && "Your results",
     "Settings"

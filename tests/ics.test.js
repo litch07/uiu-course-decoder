@@ -53,9 +53,9 @@ test("calendar file: exams have the room and reminders", () => {
     { code: "CSE 4889", section: "H", title: "MACHINE LEARNING", date: "2026-12-05", start: 870, end: 990, room: "403" },
     { code: "PHY 1101", section: "D", date: "2026-12-09", start: 690, end: 810, rooms: ["501 (1-2)", "502 (3-4)"] }] });
   const [first, second] = examEvents(exams, code => code === "CSE 4889" ? "Machine Learning" : "");
-  assert.deepEqual(first, { id: "exam-263-midterm-cse-4889", title: "Mid-term: Machine Learning (CSE 4889, sec H)", date: "2026-12-05",
+  assert.deepEqual(first, { id: "exam-263-midterm-cse-4889", title: "Midterm: Machine Learning (CSE 4889, sec H)", date: "2026-12-05",
     start: 870, end: 990, place: "Room 403", note: "", remind: [1440, 120] });
-  assert.equal(second.title, "Mid-term: PHY 1101 (sec D)");
+  assert.equal(second.title, "Midterm: PHY 1101 (sec D)");
   assert.equal(second.note, "Find your room by your student ID: 501 (1-2); 502 (3-4)");
   assert.equal(examEvents(exams, () => "", "2026-12-06").length, 1);
 });

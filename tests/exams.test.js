@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanExams, daysLeft, examDays, examLabel, examOf, examProgress, examsTitle, examText, nextExam, withoutExams } from "../src/shared/exam-records.js";
+import { cleanExams, daysLeft, examDays, examLabel, examOf, examProgress, examsTitle, examText, examTotal, nextExam, withoutExams } from "../src/shared/exam-records.js";
 import { examColumns, longId, parseExam, parseNotice, pickRoom } from "../src/shared/examcon.js";
 import { KEYS, MESSAGES } from "../src/shared/storage.js";
 import { fixture, testService } from "./helpers.js";
@@ -92,7 +92,7 @@ test("saving again asks before an exam that is still to come is lost", async () 
   assert.equal(question.strip.text, "CSE 1111 on Sat, 5 Dec is not in this list.");
   assert.deepEqual([question.saved, labels(question), codes()], [undefined, ["Remove it", "Keep it"], ["CSE 1111", "PHY 1101", "MATH 1151"]], "nothing is saved before the answer");
   const kept = await save(fewer, pressed(question, "Keep it"));
-  assert.deepEqual([kept.strip.title, kept.strip.text], ["2 mid-term exams saved.", "Also kept: CSE 1111."]);
+  assert.deepEqual([kept.strip.title, kept.strip.text], ["2 midterm exams saved.", "Also kept: CSE 1111."]);
   assert.deepEqual(codes(), ["CSE 1111", "PHY 1101", "MATH 1151"]);
   assert.equal((await save({ ...all, exams: [all.exams[1]] }, pressed(question, "Remove it"))).strip.kind, "ask", "an answer to another question");
   assert.equal((await save(fewer, pressed(question, "Remove it"))).saved, true);
@@ -109,6 +109,25 @@ test("saving again does not ask when nothing is lost", async () => {
   assert.equal((await later.save({ ...all, exams: all.exams.slice(1) })).saved, true, "an exam that is over may go");
   assert.equal((await saver({ ...all, kind: "" }).save(all)).saved, true);
   assert.equal((await saver({ ...all, savedAt: ahead() }).save(all)).strip.text, "Nothing changed since 4 Dec.");
+});
+
+test("finished midterm exams are kept beside the final exams of the same trimester", async () => {
+  const midterms = readPage({ id: notice.id });
+  const finals = { ...midterms, kind: "final", exams: midterms.exams.map(exam => ({ ...exam, date: "2027-01-30" })) };
+  const { save, state } = saver(midterms, () => new Date(2027, 0, 10).getTime());
+  const codes = list => list?.map(({ code }) => code);
+  await save(finals);
+  assert.deepEqual(codes(state[KEYS.examRecords].midterms), ["CSE 1111", "PHY 1101", "MATH 1151"]);
+  await save({ ...finals, exams: finals.exams.map(exam => ({ ...exam, room: "999" })) });
+  assert.equal(state[KEYS.examRecords].midterms.length, 3, "an update of the final exams keeps them too");
+  const saved = cleanExams(state[KEYS.examRecords]);
+  assert.equal(examTotal(saved), 6);
+  assert.deepEqual([withoutExams(saved, ["CSE 1111"])].map(left => [codes(left.exams), codes(left.midterms)]), [[["PHY 1101", "MATH 1151"], ["PHY 1101", "MATH 1151"]]]);
+  const onlyMidterms = cleanExams({ ...saved, exams: [] });
+  assert.deepEqual([onlyMidterms.kind, onlyMidterms.exams.length, "midterms" in onlyMidterms], ["midterm", 3, false]);
+  const other = saver(midterms, () => new Date(2027, 4, 1).getTime());
+  await other.save({ ...finals, term: "271", exams: finals.exams.map(exam => ({ ...exam, date: "2027-05-30" })) });
+  assert.equal(other.state[KEYS.examRecords].midterms, undefined, "not those of an older trimester");
 });
 
 test("another sitting replaces exams that are over, and asks while they are still to come", async () => {
@@ -143,12 +162,12 @@ test("saved exams stay after the last one and say so", () => {
 test("a saved exam takes the place of the usual day and slot until its day is over", () => {
   const records = readPage({ id: notice.id });
   const exam = examOf(records, "MATH 151");
-  assert.equal(examLabel(exam), "Mid-term on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 302");
-  assert.equal(examLabel(examOf(records, "PHY 1101")), "Mid-term on Wed, 9 Dec, 11:30 AM – 1:30 PM · Exam room by student ID");
+  assert.equal(examLabel(exam), "Midterm on Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 302");
+  assert.equal(examLabel(examOf(records, "PHY 1101")), "Midterm on Wed, 9 Dec, 11:30 AM – 1:30 PM · Exam room by student ID");
   assert.equal(examLabel({ ...exam, kind: "" }), "Wed, 9 Dec, 2:30 – 4:30 PM · Exam room 302");
   assert.equal(examText("Day 4, Slot T2", exam, "2026-12-09"), examLabel(exam));
-  assert.equal(examText("Day 4, Slot T2", exam, "2026-12-10"), "Day 4, Slot T2 · Mid-term was on Wed, 9 Dec");
-  assert.equal(examText("", exam, "2026-12-10"), "Mid-term was on Wed, 9 Dec");
+  assert.equal(examText("Day 4, Slot T2", exam, "2026-12-10"), "Day 4, Slot T2 · Midterm was on Wed, 9 Dec");
+  assert.equal(examText("", exam, "2026-12-10"), "Midterm was on Wed, 9 Dec");
   assert.equal(examText("Day 4, Slot T2", examOf(records, "CSE 9999")), "Day 4, Slot T2");
 });
 

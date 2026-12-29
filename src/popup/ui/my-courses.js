@@ -1,6 +1,6 @@
 // Adding and removing courses in the two lists: this trimester's courses and the plan for the next one.
 import { addToPlan, removeFromPlan } from "../../shared/course-plan.js";
-import { examOf, withoutExams } from "../../shared/exam-records.js";
+import { examTotal, withoutExams } from "../../shared/exam-records.js";
 import { courseLabel, examLabel, examOverlap, sameDayText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { joined, plural } from "../../shared/words.js";
@@ -69,28 +69,29 @@ export async function requestRemove(code = "", list = "mine") {
   if (pending || !codes().length || (code && !codes().includes(code))) return;
   const targets = code ? [code] : codes();
   const examsBefore = state.exams;
-  const exams = list === "mine" ? targets.map(item => examOf(examsBefore, item)).filter(Boolean) : [];
+  const examsAfter = withoutExams(examsBefore, targets);
+  const exams = list === "mine" ? examTotal(examsBefore) - examTotal(examsAfter) : 0;
   if (!code && !(await confirm({
     title: `Remove all courses from ${title}?`,
     desc: `This removes ${plural(targets.length, "course")}` + (list === "mine" ? " with their class times and rooms." : "."),
-    warning: exams.length ? `${plural(exams.length, "saved exam")} ${exams.length === 1 ? "is" : "are"} removed too.` : "",
+    warning: exams ? `${plural(exams, "saved exam")} ${exams === 1 ? "is" : "are"} removed too.` : "",
     confirmLabel: "Remove all", tone: "danger"
   }))) return;
   let removed;
   try {
     removed = await update(() => remove(targets));
-    if (exams.length) await save({ [KEYS.examRecords]: withoutExams(examsBefore, targets) });
+    if (exams) await save({ [KEYS.examRecords]: examsAfter });
   } catch {
     showToast(`Could not change ${title}. Try again.`, "error");
     return;
   }
-  const what = code ? `Removed ${code}${exams.length ? " and its saved exam" : ""}` : `Removed all courses${exams.length ? " and their saved exams" : ""}`;
+  const what = code ? `Removed ${code}${exams ? ` and its saved ${exams === 1 ? "exam" : "exams"}` : ""}` : `Removed all courses${exams ? " and their saved exams" : ""}`;
   showToast(`${what} from ${title}.`, "info", {
     label: "Undo",
     run: async () => {
       try {
         await update(() => add(removed));
-        if (exams.length) await save({ [KEYS.examRecords]: examsBefore });
+        if (exams) await save({ [KEYS.examRecords]: examsBefore });
         showToast(code ? `${code} is back in ${title}.` : `Your courses are back in ${title}.`, "success");
       } catch { showToast("Could not undo. Try again.", "error"); }
     }

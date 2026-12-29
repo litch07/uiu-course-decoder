@@ -101,7 +101,7 @@ test("Home: a running class, the evening, and a day of exams", () => {
   const exams = cleanExams({ term: "263", kind: "midterm", exams: ["2026-12-22", "2026-12-24", "2026-12-26"].map((date, index) => ({ code: "CSE 111" + index, date, start: 840, end: 960, room: "" })) });
   const during = dayAt("10:00", { courses: {}, exams });
   assert.deepEqual([during.next.label, during.next.line], ["Next exam", "CSE 1110 · 3 credits · In 4 h"]);
-  assert.deepEqual(during.rows.map(({ line }) => line), ["CSE 1111 · 3 credits · Mid-term exam", "CSE 1112 · 3 credits · Mid-term exam"]);
+  assert.deepEqual(during.rows.map(({ line }) => line), ["CSE 1111 · 3 credits · Midterm exam", "CSE 1112 · 3 credits · Midterm exam"]);
   assert.equal(dayAt("20:00", { courses: {}, exams: { ...exams, exams: exams.exams.slice(2) } }).next.line, "CSE 1112 · 3 credits · In 4 days");
 });
 

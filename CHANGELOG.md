@@ -25,7 +25,8 @@
 
 ### Exams and your calendar
 
-- On UIU’s exam site, **Save my exams** keeps your exams in the extension with their dates, times, and your own room. **View exams** opens them. **My exams** lists them by day with the time and room, says how far away the first one is, warns when two are at the same time, and moves the ones that are over to a closed group. You can remove one exam or all of them. Your name, ID, and password are never saved.
+- On UIU’s exam site, **Save my exams** keeps your exams in the extension with their dates, times, and your own room. **View exams** opens them. **My exams** lists them by day with the time and room, says how far away the first one is, and warns when two are at the same time. You can remove one exam or all of them. Your name, ID, and password are never saved.
+- **My exams** keeps the exams that matter now on top: the saved **Midterm exam** or **Final exam** until its last exam has ended, and **Tentative exam** otherwise. The others are closed lists below it, and finished midterm exams stay beside the final exams of the same trimester.
 - **Check UCAM for changes** on **My exams** compares UIU’s newest exam routines with the tentative exam slots you see. **Review** shows each change, and **Update exam slots** takes them over. Saved exams, rooms, and notes stay as they are, and an exam slot you edited is replaced only when you choose it for that course. **Revert to catalog** in **Course data** takes the update back.
 - UCAM’s exam routine page shows a line at the top when a tentative exam slot there differs from the extension, with the same **Update exam slots** and **Review**. When nothing differs, there is no line.
 - On an exam day, **Today** shows your exams and rooms instead of classes.
