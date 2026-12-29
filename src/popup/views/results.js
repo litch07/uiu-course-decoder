@@ -7,7 +7,7 @@ import { dateStamp, shortDate } from "../../shared/time.js";
 import { joined } from "../../shared/words.js";
 import { $, $$, h } from "../dom.js";
 import { go, isPhone } from "../router.js";
-import { reached, save, state } from "../store.js";
+import { courseCredits, reached, save, state } from "../store.js";
 import { confirm } from "../ui/dialogs.js";
 import { courseText } from "../ui/course-copy.js";
 import { renderMajor } from "../ui/major.js";
@@ -93,10 +93,11 @@ function moveTab(event) {
 /** The summary: the credits and what is still open, or without results what the program asks for. */
 function renderSummary(program, known) {
   const { record, states } = state;
-  const { title, more, text, note } = creditCard({ record, states, completed: state.completed, program });
+  const { title, percent, more, text, note } = creditCard({ record, states, completed: state.completed, program, planned: state.draft, creditsOf: courseCredits });
   $("#resultsSummary").hidden = !known && !program;
   showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count: reached(), major: state.major }) : []);
   $("#creditTitle").textContent = known ? title : "Your degree";
+  $("#creditPercent").textContent = known && percent ? `(${percent})` : "";
   $("#creditMore").textContent = known ? more : "";
   $("#creditText").textContent = known ? text : "";
   $("#creditText").hidden = !known || !text;

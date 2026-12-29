@@ -548,6 +548,7 @@
 /* Stripes, so a running course is not taken for a red one */
 .term-meter > .is-running { background: repeating-linear-gradient(135deg, var(--action) 0 3px, var(--accent-tint) 3px 5px); }
 .term-meter > .is-missed { background: var(--danger); }
+.term-meter > .is-planned { background: color-mix(in srgb, var(--action) 28%, var(--surface)); }
 .term-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .term-more:empty { display: none; }
 .term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); text-align: left; }

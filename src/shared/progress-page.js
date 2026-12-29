@@ -4,21 +4,27 @@ import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./e
 import { attemptText, stateLabel } from "./record.js";
 import { plural } from "./words.js";
 
+/** Only what is completed. */
+const completedOnly = states => Object.fromEntries(Object.entries(states).filter(([, { state }]) => state === "done"));
+
 /**
- * The credits: { title: "44 of 141 credits completed", done and running: 0 to 1 or null, more: "13 credits running", text, note }.
+ * The credits: { title: "44 of 141 credits completed", percent: "31%" or "", done and running: 0 to 1 or null, more: "13 credits running · 6 planned", text, note }.
  * text: only when the student ticked courses, because those are not in UCAM
- * record: from cleanAcademicRecord; completed: the credits done
+ * record: from cleanAcademicRecord; completed: the credits done; planned: the codes of My plan; creditsOf(code): the credits of a course, or null
  */
-export function creditCard({ record, states, completed, program = null }) {
+export function creditCard({ record, states, completed, program = null, planned = [], creditsOf = () => null }) {
   const total = record.degreeCredits ?? program?.credits ?? null;
   const running = sumCredits(Object.values(states).filter(({ state }) => state === "running").map(({ credits }) => credits ?? 0));
+  const next = sumCredits(planned.filter(code => !isStarted(states, code)).map(code => creditsOf(code) ?? 0));
   const ticked = Object.values(states).filter(({ marked }) => marked).length;
   const from = [record.attempts.length && "your UCAM results", ticked && plural(ticked, "course") + " you marked"].filter(Boolean).join(" and ");
   const done = total ? Math.min(1, completed / total) : null;
   return {
     title: total ? `${completed} of ${total} credits completed` : plural(completed, "credit") + " completed",
+    // Rounding never says that a degree is complete before it is.
+    percent: total ? (completed < total ? Math.min(99, Math.round(done * 100)) : 100) + "%" : "",
     done, running: total ? Math.min(1 - done, running / total) : null,
-    more: running ? plural(running, "credit") + " running" : "",
+    more: [running && plural(running, "credit") + " running", next && (running ? next : plural(next, "credit")) + " planned"].filter(Boolean).join(" · "),
     text: ticked ? `Counted from ${from}.` : "",
     note: record.degreeCredits && program?.credits && record.degreeCredits !== program.credits
       ? `UCAM says ${record.degreeCredits} credits and this program has ${program.credits}, so your batch may follow another curriculum. Check with your department.` : ""
@@ -47,6 +53,20 @@ export function listFigures(program, states, major = "") {
   return figures;
 }
 
+/** The same for Results, in the words of its lists: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
+function completedFigures(program, states, major) {
+  const started = electiveProgress(program, states, major);
+  const figures = [];
+  electiveProgress(program, completedOnly(states), major).forEach(({ label, taken, needed, part }, index) => {
+    const running = started[index].taken - taken;
+    const value = (needed ? `${taken} of ${needed}` : taken) + " completed";
+    const text = label + (running ? ` (${running} running)` : "");
+    if (part) figures.at(-1).text += `; ${label}: ${value}`;
+    else figures.push({ value, text });
+  });
+  return figures;
+}
+
 /**
  * The numbers at the top of Results: [{ value, text, warning }]. With results: what is open up to now, and the lists to choose from.
  * Without: what the program asks for. known: there are results; count: the trimesters reached
@@ -61,7 +81,7 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
     ].filter(Boolean);
   }
   const now = count ? openSoFar(program, states, count, major) : null;
-  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...listFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
+  return [now && { value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }, ...completedFigures(program, states, major).slice(0, LISTS_SHOWN)].filter(Boolean);
 }
 
 const NAMES = { planned: "Planned", open: "Remaining" };
@@ -98,18 +118,19 @@ const ORDER = ["done", "running", "planned", "missed"];
 /**
  * The card of a list to choose from: every course of it that the student has or plans, then how many are still to choose. Null when it has nothing to say.
  * list: { done, needed }, courses and their labs counted as one; needed is null when UIU gives no number
+ * placed: the trimesters have places for the list. A list of one course says nothing more than its place until the student has a course of it.
  * whole: one group of the list is taken as a whole: "open" when any can be taken, "placed" when the trimesters have the one of the major
  * elsewhere: courses that other cards account for. A list without a number, or one that is not required, leaves them out.
  */
-function listCard(category, { program, states, planned, major, note, whole, elsewhere }) {
+function listCard(category, { program, states, planned, major, note, placed, whole, elsewhere }) {
   const { name, choose, optional } = category;
   const codes = categoryCourses(category).filter(code => (Object.hasOwn(states, code) || planned.includes(code)) && !((optional || !choose) && elsewhere.has(code)));
-  if (!codes.length && (optional || whole === "placed")) return null;
+  if (!codes.length && (optional || whole === "placed" || (placed && choose === 1))) return null;
   const items = codes.map(code => courseItem(code, states, planned)).sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
   const later = withPlanned(states, planned);
   let [done, needed, open] = [items.filter(({ state }) => state === "done").length, null, items.length ? "" : `Choose from ${name}`];
   if (choose) {
-    done = choiceProgress(category, Object.fromEntries(Object.entries(states).filter(([, { state }]) => state === "done")), major).taken;
+    done = choiceProgress(category, completedOnly(states), major).taken;
     needed = choose;
     const left = choose - choiceProgress(category, later, major).taken;
     open = left ? pickText(name, program, left) : "";
@@ -152,8 +173,9 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
       const section = sections.slice(plan.length).find(entry => entry.category === category.name);
       if (isChoice(category)) {
         const entry = "@" + category.name;
-        const whole = category.choose || !(program.plan ?? []).flat().includes(entry) ? "" : plan.flat().includes(entry) ? "open" : "placed";
-        cards.push(listCard(category, { program, states, planned, major, note: section?.note ?? category.note ?? "", whole, elsewhere: category.optional ? required : compulsory }));
+        const placed = (program.plan ?? []).flat().includes(entry);
+        const whole = category.choose || !placed ? "" : plan.flat().includes(entry) ? "open" : "placed";
+        cards.push(listCard(category, { program, states, planned, major, note: section?.note ?? category.note ?? "", placed, whole, elsewhere: category.optional ? required : compulsory }));
       } else if (section) cards.push({ title: section.title, credits: "", note: section.note, items: section.courses.map(item) });
     }
   }
@@ -164,10 +186,10 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
   return kept;
 }
 
-/** The parts of a card's courses that are done, running and not passed, for its bar: { done, running, missed }, each 0 to 1. */
+/** The parts of a card's courses that are done, running, not passed and planned, for its bar: { done, running, missed, planned }, each 0 to 1. */
 export function cardShares({ items }) {
   const share = wanted => items.filter(({ state }) => state === wanted).length / items.length;
-  return { done: share("done"), running: share("running"), missed: share("missed") };
+  return { done: share("done"), running: share("running"), missed: share("missed"), planned: share("planned") };
 }
 
 /** How far one card of degreeCards is, in words: { kind, text }. kind: as the state of a course. known: there are results */
