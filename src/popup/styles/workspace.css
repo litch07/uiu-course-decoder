@@ -62,7 +62,7 @@
 .launchpad button:nth-child(4) .icon { color: light-dark(#2d6899,#93c3ef); }
 html:not(.in-tab,.on-phone) [data-view="home"] {
   & #homeRows .lead { color: var(--accent); }
-  & #homeRows > [data-open="today"] { background: var(--accent-tint); }
+  & #homeRows > [data-open="today"]:has(.row-end) { box-shadow: inset 3px 0 0 var(--accent); }
   & #homeSite { gap: 2px; }
   & #homeSite .section-toolbar { padding-inline: 4px; }
   & #homeRest { gap: 10px; }
@@ -232,7 +232,16 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #planExams { background: var(--surface); box-shadow: var(--depth); border-color: transparent; }
 #planExams.is-danger { border-color: var(--danger); }
 #planExams.is-warning { border-color: var(--warning-edge); }
-#planExamsNote { line-height: 1.5; }
+#planExamsNote { display: grid; gap: 8px; line-height: 1.5; }
+.plan-exam-omissions {
+  display: grid; gap: 6px; margin: 0; padding: 8px 10px;
+  border-radius: var(--radius); background: var(--surface-2);
+}
+.plan-exam-omissions dt { color: var(--text); font-weight: 600; }
+.plan-exam-omissions dd { margin: 0; }
+.plan-exam-omissions ul { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 0; margin: 0; list-style: none; }
+.plan-exam-omissions li { white-space: nowrap; }
+#planRows .plan-exam-status { color: var(--muted); }
 #planExamsTitle { overflow-wrap: anywhere; }
 #planRegistered { justify-content: space-between; }
 #planRegisteredText { flex: 1; }
@@ -246,7 +255,6 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .in-tab #views:not(.with-drawer) #planExams { order: 1; }
 }
 @media (width < 760px) {
-  .plan-actions { order: -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .plan-tabs { order: -2; }
   #planExams { padding: 12px; gap: 8px; }
   #planExamDays .is-free { display: none; }
@@ -473,8 +481,12 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 /* Keep the UCAM action close to the plan it updates. */
 @media (width < 760px) {
   .plan-overview { order: -2; }
-  .plan-source { width: 100%; }
-  .plan-source .btn { width: 100%; }
+  .plan-source {
+    width: 100%; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
+    gap: var(--gap-small);
+  }
+  .plan-source .btn { padding-inline: 6px; font-size: 13px; }
+  #planUpdatePhone .icon { display: none; }
 }
 #mapTabAction { display: flex; justify-content: flex-end; margin-bottom: calc(12px - var(--path-gap)); }
 #mapTabAction .btn { min-height: 36px; }
@@ -483,18 +495,43 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 .exam-override-list { list-style: none; padding: 0; margin: 0; }
 .exam-override { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding-block: 12px; border-top: 1px solid var(--border); }
 .exam-override-copy { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.exam-override-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.exam-override-help { flex: 1 0 100%; }
 .exam-override-copy dl { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 5px 0 0; font-size: 12px; }
 .exam-override-copy dt { color: var(--muted); }
 .exam-override-copy dd { margin: 0; }
 
 
-/* Keep the Week actions in two pairs when the header wraps. */
-#weekActions, #weekActions > div { display: flex; align-items: center; gap: 8px; }
-#weekActions { flex-wrap: wrap; }
+/* App actions and exports share a single control row on narrow screens. */
 @media (width < 760px) {
-  #weekActions > div { flex: 1 1 200px; }
-  #weekLinks > .btn, #weekPaper > .btn, #weekPaper > .download-menu { flex: 1 1 auto; }
-  #weekPaper > .download-menu > .btn { width: 100%; }
+  .header > .paper-toolbar {
+    display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
+    flex: 1 0 100%; gap: 6px;
+  }
+  .paper-toolbar > .paper-buttons { display: contents; }
+  .paper-toolbar :is(.menu, .download-menu) > .btn { width: 100%; }
+  .paper-toolbar .btn { padding-inline: 6px; font-size: 13px; }
+}
+@media (width < 400px) {
+  .paper-toolbar:has(> :is(.menu, .btn):not([hidden])) :is(.paper-buttons > .btn, #examUpdate) > .icon,
+  .paper-toolbar:has(> :is(.menu, .btn):not([hidden])) .download-menu > .btn > .icon:first-child { display: none; }
+}
+@media (width < 340px) {
+  .paper-toolbar .btn { gap: 4px; }
+  .paper-toolbar .btn .icon { width: 14px; }
+}
+.data-workspace .form-card > .section-toolbar { flex-wrap: wrap; }
+.course-check-result { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.course-check-result:has(#courseCheckSummary:empty) { display: none; }
+.course-check-result:has(#courseCheckSummary:not(:empty)) {
+  padding: 8px 10px; border-radius: var(--radius); background: var(--surface-2);
+}
+.course-check-result p { flex: 1 1 150px; }
+.data-workspace #lastUpdate .buttons { gap: var(--gap-small); }
+.load-actions > .btn { white-space: normal; }
+@media (width < 420px) {
+  .data-workspace #lastUpdate .buttons > .btn { flex: 1 1 120px; }
+  .load-actions > .btn { flex: 1 1 auto; }
 }
 
 .review-grouping { align-self: flex-start; min-width: min(270px, 100%); }
@@ -529,3 +566,65 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 .data-overrides > .hint { padding: 5px 0 10px; }
 .data-overrides > .btn { margin: 0 var(--pad) 12px; }
 
+
+/* Elective progress and availability share the same card grid. */
+.elective-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: stretch;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.elective-stats > li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.elective-stats strong { font-size: var(--text-16); }
+.elective-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 22px;
+}
+.elective-stat-head > :first-child, .elective-stats p {
+  color: var(--muted);
+  font-size: var(--text-12);
+  overflow-wrap: anywhere;
+}
+.elective-stat-head > :first-child { font-weight: 600; }
+.elective-major-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.elective-major-status p { display: flex; align-items: center; gap: 8px; font-size: var(--text-13); }
+.elective-major-status p > .icon { flex: none; color: var(--accent); }
+.elective-stats .figure-planned {
+  padding: 2px 7px;
+  border-radius: var(--radius-tag);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: var(--text-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+@media (width < 600px) {
+  .term-chip { flex-wrap: wrap; row-gap: 2px; max-width: 100%; }
+  .term-chip > .meta { flex: 0 1 auto; }
+}

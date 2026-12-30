@@ -73,6 +73,7 @@ export const MESSAGES = Object.freeze({
   checkExams: "CHECK_EXAMS",
   saveExamSlots: "SAVE_EXAM_SLOTS",
   revertExamSlots: "REVERT_EXAM_SLOTS",
+  useCatalogSlot: "USE_CATALOG_SLOT",
   answerBanner: "ANSWER_BANNER",
   enableTab: "ENABLE_TAB"
 });

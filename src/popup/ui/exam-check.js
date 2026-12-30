@@ -1,10 +1,11 @@
 // "Check UCAM for changes" on My exams: compares UIU's exam routines with the tentative exam days here, after a press only.
-import { describeChanges, withExam } from "../../shared/catalog.js";
+import { describeChanges, pendingExamOverrides, withExam } from "../../shared/catalog.js";
+import { slotChanges } from "../../shared/exam-check.js";
 import { checkText, liveText } from "../../shared/exam-page.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
-import { isMine, send, state } from "../store.js";
+import { isMine, send, sendCatalogChange, state } from "../store.js";
 import { review } from "./dialogs.js";
 import { showToast } from "./toast.js";
 
@@ -29,7 +30,7 @@ function render() {
   $("#examCheckBtn").textContent = busy ? "Checking…" : "Check UCAM for changes";
   const box = $("#examCheck");
   const waits = hasChanges();
-  const live = liveText(state.layers.live);
+  const live = liveText(pendingExamOverrides(state.layers.live));
   $("#examOverrideLink").hidden = !live;
   $("#examOverrideSummary").textContent = live;
   box.className = error ? "note is-error" : waits ? "note load-note" : "";
@@ -53,36 +54,64 @@ function fail({ message }) {
   render();
 }
 
-/** chosen: courses whose exam the student edited and wants to replace. The others of that kind stay in the message. */
-async function update(chosen = []) {
-  const { term, changes } = found;
-  const isWanted = ({ code, own }) => !own || chosen.includes(code);
-  const { codes } = await send({ type: MESSAGES.saveExamSlots, term, changes: changes.filter(isWanted) });
-  const left = changes.filter(change => !isWanted(change));
-  found = left.length ? { ...found, changes: left } : null;
-  render();
-  showToast(codes.length ? `${plural(codes.length, "exam slot")} updated from UCAM` : "Your exam slots already match UCAM", "success");
+/** Keep permission requests in the click, but let a combined check compare against the updated catalog. */
+export async function checkUcamExamSlots(after = Promise.resolve()) {
+  const access = chrome.permissions.request({ origins: ORIGINS }).catch(() => true);
+  if (!await access) throw new Error("The browser did not allow reading UCAM and Google Sheets. Allow it, then try again.");
+  await after;
+  return send({ type: MESSAGES.checkExams });
 }
 
-async function showChanges() {
-  const toUpdate = found.changes.filter(({ code }) => state.catalog[code]).map(({ code, now, own }) => {
-    const incoming = withExam(state.catalog[code], now);
-    return { code, own, incoming, changes: describeChanges(state.catalog[code], incoming) };
-  });
-  await review({ toUpdate }, "exams", update);
+/** Drop changes already applied from another view or tab and check whether they are now personal edits. */
+export function pendingExamChanges(result) {
+  return result.changes.length
+    ? { ...result, changes: slotChanges(result.changes.map(({ code, now }) => [code, now]), state.layers) }
+    : result;
 }
+
+/** chosen: courses whose exam the student edited and wants to replace. */
+async function applyExamChanges(result, chosen = []) {
+  const { term, changes } = result;
+  const isWanted = ({ code, own }) => !own || chosen.includes(code);
+  const wanted = changes.filter(isWanted);
+  const { codes } = wanted.length ? await sendCatalogChange({ type: MESSAGES.saveExamSlots, term, changes: wanted }) : { codes: [] };
+  const remaining = pendingExamChanges(result);
+  return { remaining, count: codes.length };
+}
+
+function finishExamsUpdate({ remaining, count }) {
+  found = remaining.changes.length ? remaining : null;
+  render();
+  showToast(count ? `${plural(count, "exam slot")} updated from UCAM` : "Your exam slots already match UCAM", "success");
+}
+
+async function update() {
+  finishExamsUpdate(await applyExamChanges(pendingExamChanges(found)));
+}
+
+export async function reviewExamChanges(result, onUpdate) {
+  const pending = pendingExamChanges(result);
+  const toUpdate = pending.changes.filter(({ code }) => state.catalog[code]).map(({ code, now, own }) => {
+    const course = state.catalog[code];
+    const previous = state.layers.live.slots[code]?.own;
+    const before = previous ? withExam(course, previous) : course;
+    const incoming = withExam(course, now);
+    return { code, own, incoming, changes: describeChanges(before, incoming) };
+  });
+  await review({ toUpdate }, "exams", async chosen => onUpdate(await applyExamChanges(pending, chosen)));
+}
+
+const showChanges = () => reviewExamChanges(found, finishExamsUpdate);
 
 async function check() {
   if (busy) return;
-  // Asked for straight from the click: the browser only shows its question then.
-  const access = chrome.permissions.request({ origins: ORIGINS }).catch(() => true);
+  const request = checkUcamExamSlots();
   busy = true;
   error = "";
   found = null;
   render();
   try {
-    if (!await access) throw new Error("The browser did not allow reading UCAM and Google Sheets. Allow it, then try again.");
-    found = await send({ type: MESSAGES.checkExams });
+    found = await request;
   } catch (problem) {
     error = problem.message;
   }

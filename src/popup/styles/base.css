@@ -186,14 +186,14 @@ html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not(
   :is(.in-tab, .on-phone) .header > .header-text { flex-basis: 0; }
   :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header { padding-left: var(--edge); }
   :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header > [data-back] { display: none; }
-  :is(.in-tab, .on-phone) .header:has(.menu) > .to-settings, :is(.in-tab, .on-phone) .header:has(.menu) > .header-actions > .btn { display: none; }
-  :is(.in-tab, .on-phone) .header:has(.menu) > .header-actions { order: 0; }
-  /* Without a menu, what stands beside the title in a wide tab gets a line of its own, as wide as the page below. */
-  :is(.in-tab, .on-phone) .header:not(:has(.menu)) > .header-actions, :is(.in-tab, .on-phone) .header > .search-field { flex: 1 1 100%; margin-inline: calc(var(--edge) - 8px); }
-  :is(.in-tab, .on-phone) .header .menu > .btn { width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: none; }
-  :is(.in-tab, .on-phone) .menu > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  :is(.in-tab, .on-phone) .menu > .btn > .icon:not(.phone-only) { display: none; }
-  :is(.in-tab, .on-phone) .menu > .btn > .icon { width: 20px; height: 20px; margin: 0; }
+  :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .to-settings, :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .header-actions > .btn { display: none; }
+  :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .header-actions { order: 0; }
+  /* Full-width action rows and search fields sit below the title on narrow screens. */
+  :is(.in-tab, .on-phone) .header:not(:has(.menu:not(.is-labeled))) > .header-actions, :is(.in-tab, .on-phone) .header > .search-field { flex: 1 1 100%; margin-inline: calc(var(--edge) - 8px); }
+  :is(.in-tab, .on-phone) .header .menu:not(.is-labeled) > .btn { width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: none; }
+  :is(.in-tab, .on-phone) .menu:not(.is-labeled) > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  :is(.in-tab, .on-phone) .menu:not(.is-labeled) > .btn > .icon:not(.phone-only) { display: none; }
+  :is(.in-tab, .on-phone) .menu:not(.is-labeled) > .btn > .icon { width: 20px; height: 20px; margin: 0; }
   :is(.in-tab, .on-phone) #tabs button { flex-direction: column; gap: 2px; font-size: var(--text-12); }
   :is(.in-tab, .on-phone) #tabs .icon { box-sizing: content-box; padding: 3px 16px; border-radius: 13px; }
   :is(.in-tab, .on-phone) #tabs [aria-current]::before { content: none; }

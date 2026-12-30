@@ -89,6 +89,23 @@ export function checkStatus({ checkedAt, error }, checking = false, now = Date.n
   return last ? { title: "Up to date", detail: `Checked ${last}.` } : { title: "Not checked yet", detail: "" };
 }
 
+/** Summarizes the independent feed and UCAM outcomes of a combined check. */
+export function combinedCheckText({ feed, exams, applied = 0 }) {
+  const updates = [feed?.changed && `${plural(feed.changed, "course")} updated.`, feed?.calendar && "Academic calendar updated."].filter(Boolean);
+  const complete = exams?.read > 0 && !exams.failed;
+  const count = exams?.changes.length ?? 0;
+  if (feed && !updates.length && complete && !count && !applied) {
+    return "Course data, calendar, and UCAM exam slots are up to date.";
+  }
+  const data = feed ? updates.join(" ") || "Course data and calendar are up to date." : "Couldn’t finish checking the published data.";
+  const slots = count ? `${plural(count, "UCAM exam slot")} to review.`
+    : complete && !applied ? "UCAM exam slots are up to date." : "";
+  const warning = !exams ? "Couldn’t check UCAM exam slots right now."
+    : exams.failed ? "Some UCAM exam routines couldn’t be checked."
+    : !exams.read ? "UCAM had no current exam routines to compare." : "";
+  return [data, applied && `${plural(applied, "UCAM exam slot")} updated.`, slots, warning].filter(Boolean).join(" ");
+}
+
 /** "3 new, 5 changed, 1 removed" */
 export const updateCounts = ({ added, updated, removed }) =>
   [[added, "new"], [updated, "changed"], [removed, "removed"]].filter(([count]) => count).map(([count, word]) => count + " " + word).join(", ");

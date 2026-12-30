@@ -223,6 +223,7 @@ select.input { padding-right: 6px; text-overflow: ellipsis; }
 .menu-list .title-row { font-weight: 600; }
 .menu-list > .row:hover .icon { color: var(--accent); }
 :is(.menu, .download-menu) > [aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.menu > .btn-primary[aria-expanded="true"] { border-color: var(--action-hover); color: var(--on-action); }
 .download-menu > [aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
 /* Print and Download at the right of a title, see ui/paper.js */
 .paper-buttons { display: flex; align-items: center; gap: var(--gap-small); }
@@ -232,18 +233,10 @@ select.input { padding-right: 6px; text-overflow: ellipsis; }
   .header:has(.paper-buttons) .header-actions { flex: 1 0 100%; flex-wrap: nowrap; }
   .header-actions > .paper-buttons { flex: 1; }
   .paper-buttons > .btn { flex: 1; }
-  .paper-buttons .download-menu { flex: 1.5; }
+  .paper-buttons .download-menu { flex: 1; }
   .download-menu > .btn { width: 100%; }
-  .header-actions:has(#examsPaper:not([hidden])) #examUpdate .icon { display: none; }
   .header-actions:has(#examsPaper[hidden] + #examUpdate[hidden]) { display: none; }
   html:not(.in-tab, .on-phone) .header:has(.paper-buttons) > .header-text { flex-basis: 0; }
-}
-@media (width < 380px) {
-  #examsPaper .btn, #examUpdate { padding-inline: 6px; }
-  #examsPaper:has(+ #examUpdate:not([hidden])) .download-menu > .btn > .icon:first-child { display: none; }
-}
-@media (width < 340px) {
-  #examsPaper > .btn > .icon { display: none; }
 }
 
 /* Closed groups: the title says what is inside and how many */

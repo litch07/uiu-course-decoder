@@ -48,11 +48,11 @@ async function dismiss() {
 }
 
 /** Saves My major, or "" for none. The one that is taken away is not suggested again. */
-export async function saveMajor(major) {
+export async function saveMajor(major, notify = showToast) {
   const program = state.programs[state.profile.program];
   const before = !major && state.major ? dismissMajor(state.profile, state.major) : state.profile;
   await save({ [KEYS.studentProfile]: changeProfile(before, { major }) });
-  showToast(major ? `My ${majorWord(program)} is now ${program.majors.items[major]}` : `No ${majorWord(program)} is chosen now`, "success");
+  notify(major ? `My ${majorWord(program)} is now ${program.majors.items[major]}` : `No ${majorWord(program)} is chosen now`, "success");
 }
 
 export function setupMajors() {

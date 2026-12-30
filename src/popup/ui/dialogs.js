@@ -52,7 +52,7 @@ const REVIEW_TEXT = {
   update: ["What the last update changed", "Your own courses and edits were kept.", ["Before", "Now"]],
   reset: ["Reset my changes?", "Courses you edited or removed return to the catalog version. Courses you added stay.",
     ["Your version", "Catalog version"]],
-  exams: ["New tentative exam slots", "Your saved exams, rooms, notes, and course edits stay as they are.", ["Now", "On UCAM"]]
+  exams: ["New tentative exam slots", "Updating a selected slot replaces your personal slot edit. Other course edits, saved exams, rooms, and notes stay.", ["Now", "On UCAM"]]
 };
 
 function renderReview(diff, kind) {
@@ -103,7 +103,7 @@ function renderReview(diff, kind) {
     card.append(h("dl", { class: "review-fields" }, item.changes.map(change => h("div", {},
       h("dt", { text: fieldLabel(change.field) }),
       h("dd", { class: "review-pair" }, value(labels[0], change.oldVal), value(labels[1], change.newVal))))));
-    if (item.own) card.append(h("label", { class: "check" }, h("input", { type: "checkbox", value: item.code, dataset: { own: "" } }), h("span", { text: "Use UCAM's slot" })));
+    if (item.own) card.append(h("label", { class: "check" }, h("input", { type: "checkbox", value: item.code, dataset: { own: "" } }), h("span", { text: "Replace my slot with UCAM’s" })));
     return impacts(card, item);
   };
   const own = toUpdate.filter(item => item.own);

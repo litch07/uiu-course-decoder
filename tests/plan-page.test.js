@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { catalogLayers, mergeLayers, searchCatalog } from "../src/shared/catalog.js";
 import { cleanOfferings, cleanPrograms } from "../src/shared/curriculum.js";
-import { courseChecks, courseList, examDaysNote, myPlan, planExamDays, planExamNews, planStatus, programScope, scopedSearch } from "../src/shared/plan-page.js";
+import { courseChecks, courseList, myPlan, planExamDays, planExamNews, planExamOmissions, planStatus, programScope, scopedSearch } from "../src/shared/plan-page.js";
 
 const open = (more = {}) => ({ needs: [], running: [], minimum: 0, ...more });
 const line = facts => { const [found = null] = courseChecks(facts); return found && [found.kind, found.text]; };
@@ -56,6 +56,7 @@ test("My plan stands in the order of the usual exams, with its credits", () => {
   assert.deepEqual(rows.map(({ code, credits, taken }) => [code, credits, taken]),
     [["CSE 3411", 3, false], ["CSE 2217", 3, true], ["CSE 2218", 1, false]]);
   assert.deepEqual(rows.map(({ exam }) => exam), ["Day 5, Slot T1", "Day 5, Slot T2", "No central exam"], "the advising sheet prints them");
+  assert.deepEqual(rows.map(({ examStatus }) => examStatus), ["", "", "No central exam"]);
 });
 
 test("a course outside the catalog keeps UCAM's name and credits, and missing credits are not hidden", () => {
@@ -71,8 +72,14 @@ test("the exam days of the plan, with every day UIU uses and the courses on none
   assert.deepEqual(days.map(({ day }) => day), ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"]);
   assert.deepEqual(days[4].exams, [{ code: "CSE 3411", slot: "T1" }, { code: "CSE 2217", slot: "T2" }]);
   assert.equal(planExamDays(["A 1"], { "A 1": { name: "Late", examDay: "Day 9" } }).length, 9);
-  assert.equal(examDaysNote(["CSE 2217", "CSE 2218", "XYZ 1"], catalog), "XYZ 1 has no tentative exam time. CSE 2218 has no central exam. UIU can still change the days.");
-  assert.equal(examDaysNote(["CSE 2217"], catalog), "UIU can still change the days.");
+  assert.deepEqual(planExamOmissions(["CSE 2217", "CSE 2218", "XYZ 1"], catalog), { unlisted: ["XYZ 1"], noCentral: ["CSE 2218"] });
+  const onlyUnlisted = ["CSE 4891", "CSE 4510", "CSE 4000C"];
+  const bundled = JSON.parse(readFileSync(new URL("../courses.json", import.meta.url), "utf8"));
+  assert.deepEqual(planExamOmissions(onlyUnlisted, bundled), { unlisted: onlyUnlisted, noCentral: [] });
+  assert.ok(myPlan(onlyUnlisted, bundled, {}).rows.every(({ examStatus }) => examStatus === "No tentative exam time listed"));
+  const partial = { "A 1": { name: "Day known", examDay: "Day 2" } };
+  assert.deepEqual(planExamOmissions(["A 1"], partial), { unlisted: [], noCentral: [] });
+  assert.equal(myPlan(["A 1"], partial, {}).rows[0].examStatus, "Tentative exam slot not listed");
 });
 
 test("a clash is a day with two courses in one slot", () => {

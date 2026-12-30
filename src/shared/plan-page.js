@@ -35,7 +35,7 @@ export function courseChecks({ clash = [], sameDay = [], own = null, open = null
 }
 
 /**
- * My plan as Plan and the advising sheet show it: { count, note, rows: [{ code, name, credits, exam, taken, known }] }
+ * My plan as Plan and the advising sheet show it: { count, note, rows: [{ code, name, credits, exam, examStatus, taken, known }] }
  * courses: the entries of the plan; exam: its usual exam in words
  */
 export function myPlan(codes, catalog, courses) {
@@ -45,8 +45,11 @@ export function myPlan(codes, catalog, courses) {
     note: missing ? `${missing === codes.length ? "No credits are" : `The credits of ${plural(missing, "course")} are not`} listed.` : "",
     rows: routineGroups(codes, catalog).flatMap(group => group.courses).map(({ code }) => {
       const known = Object.hasOwn(catalog, code);
-      const { name, credits } = normalizeCourse(catalog[code]);
-      return { code, name: name || courses[code]?.title || "", credits: credits ?? courses[code]?.credits ?? null, exam: known ? usualExamText(catalog[code]) : "", known, taken: courses[code]?.taken === true };
+      const { name, credits, examDay, examSlot } = normalizeCourse(catalog[code]);
+      const examStatus = !examDay ? "No tentative exam time listed"
+        : examDay === "In-Class" ? "No central exam" : !examSlot ? "Tentative exam slot not listed" : "";
+      return { code, name: name || courses[code]?.title || "", credits: credits ?? courses[code]?.credits ?? null,
+        exam: known ? usualExamText(catalog[code]) : "", examStatus, known, taken: courses[code]?.taken === true };
     })
   };
 }
@@ -98,12 +101,15 @@ export function planExamNews(codes, catalog) {
     : `${namedDays(full).replace("d", "D")} have more than one tentative exam` };
 }
 
-/** What stands below the exam days: the courses that are on none of them. */
-export function examDaysNote(codes, catalog) {
-  const without = test => codes.filter(code => test(Object.hasOwn(catalog, code) ? normalizeCourse(catalog[code]).examDay : ""));
-  const [none, central] = [without(day => !day), without(day => day === "In-Class")];
-  return [none.length && `${joined(none)} ${none.length === 1 ? "has" : "have"} no tentative exam time.`,
-    central.length && `${joined(central)} ${central.length === 1 ? "has" : "have"} no central exam.`, "UIU can still change the days."].filter(Boolean).join(" ");
+/** Courses left off the day grid. A course with a day but no slot still appears there. */
+export function planExamOmissions(codes, catalog) {
+  const unlisted = [], noCentral = [];
+  for (const code of codes) {
+    const { examDay } = normalizeCourse(catalog[code]);
+    if (!examDay) unlisted.push(code);
+    else if (examDay === "In-Class") noCentral.push(code);
+  }
+  return { unlisted, noCentral };
 }
 
 /**

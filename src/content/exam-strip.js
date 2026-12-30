@@ -76,7 +76,7 @@ function rowNode({ code, title, was, now, own }, onTick) {
     box.type = "checkbox";
     box.checked = ticked.has(code);
     box.addEventListener("change", () => { ticked[box.checked ? "add" : "delete"](code); onTick(); });
-    label.append(box, "Use UCAM's slot");
+    label.append(box, "Replace my slot with UCAM’s");
     row.append(label);
   }
   return row;

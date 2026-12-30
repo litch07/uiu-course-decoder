@@ -31,7 +31,7 @@ test("the credits card says what is counted and never that the degree is complet
   const over = creditCard({ record, states, completed: 150, program });
   assert.deepEqual([over.done, over.running, over.percent], [1, 0, "100%"]);
   assert.equal(creditCard({ record, states, completed: 140.5, program }).percent, "99%", "not complete yet");
-  assert.match(creditCard({ record: { ...record, degreeCredits: 138 }, states, completed: 44, program }).note, /^UCAM says 138 credits and this program has 141/);
+  assert.match(creditCard({ record: { ...record, degreeCredits: 138 }, states, completed: 44, program }).note, /^UCAM lists 138 required credits\. The bundled curriculum lists 141/);
 });
 
 test("ticked courses are named as such, and without a total there is no bar", () => {
@@ -224,6 +224,33 @@ test("the lists count the same on Electives and in the chips of Results", () => 
   const figures = listFigures(programs["BSCSE-current"], states);
   assert.deepEqual(figures, [{ value: "1 of 3 completed", text: "General education, optional" }, { value: "1 of 5 completed", text: "Electives (1 running)" }]);
   assert.deepEqual(["General education, optional", "Electives"].map(title => listOf("BSCSE-current", title, states)[1]), figures.map(({ value }) => value));
+  const cse = programs["BSCSE-current"];
+  const withMajor = listFigures(cse, states, "ai-data").find(({ details }) => details);
+  assert.deepEqual(withMajor, { value: "1 of 5 completed", text: "Electives (1 running)",
+    details: ["Major: 1 of 4 done"] });
+  const majorCard = degreeCards(cse, states, {}, { major: "ai-data" }).find(({ title }) => title === "Electives");
+  assert.equal(cardProgress(majorCard, true).text, withMajor.value);
+  assert.deepEqual(majorCard.majorDetails, ["Includes at least 4 from AI and Data Science."]);
+  const draft = ["CSE 4883", "CSE 4883", "CSE 4811", "CSE 4815", "SOC 4101", "ECO 4101"];
+  const plannedFigures = listFigures(cse, states, "ai-data", draft);
+  assert.deepEqual(plannedFigures, [
+    { value: "1 of 3 completed", text: "General education, optional", planned: 1 },
+    { value: "1 of 5 completed", text: "Electives (1 running)", planned: 1,
+      details: ["Major: 1 of 4 done · 1 planned"] }
+  ]);
+  const twoPlanned = ["CSE 4883", "CSE 4891"];
+  const forMajor = major => listFigures(cse, {}, major, twoPlanned).find(({ details }) => details);
+  assert.deepEqual(forMajor("embedded-robotics"), { value: "0 of 5 completed", text: "Electives", planned: 2,
+    details: ["Major: 0 of 4 done · 2 elsewhere"] });
+  assert.deepEqual(forMajor("business-systems").details,
+    ["Major: 0 of 4 done · 1 here, 1 elsewhere"]);
+  assert.deepEqual(forMajor("ai-data").details, ["Major: 0 of 4 done · 2 planned"]);
+  const plannerCards = degreeCards(cse, states, {}, { major: "ai-data", planned: draft });
+  for (const figure of plannedFigures) {
+    const card = plannerCards.find(({ title }) => figure.text.startsWith(title));
+    assert.equal(card.items.filter(({ state }) => state === "planned").length, figure.planned);
+    assert.equal(cardProgress(card, true).text, figure.value);
+  }
   const running = title => degreeCards(programs["BSCSE-current"], states, {}).find(card => card.title === title).list.running;
   assert.deepEqual([running("General education, optional"), running("Electives")], [0, 1]);
   assert.deepEqual(listFigures(programs.MSCSE, { "CSE 6147": { state: "running" } }), [{ value: "0 completed", text: "Track courses (1 running)" }]);

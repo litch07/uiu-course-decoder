@@ -57,6 +57,8 @@ export const state = {
 
 const listeners = new Set();
 let bundledPromise;
+let storageRead = 0;
+let lastAppliedRead = 0;
 let packaged = {}; // the programs and offerings shipped with the extension
 
 const loadFile = path => fetch(chrome.runtime.getURL(path)).then(response => response.json());
@@ -119,25 +121,40 @@ export function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== "local") return;
-  apply(await chrome.storage.local.get(null));
-  const keys = new Set(Object.keys(changes));
-  for (const listener of listeners) listener(keys);
+async function refreshStored(keys = []) {
+  const read = ++storageRead;
+  const stored = await chrome.storage.local.get(null);
+  // A storage event may have started reading before an acknowledged mutation.
+  // Keep its notification, but don't replace a newer snapshot with its older data.
+  if (read > lastAppliedRead) {
+    apply(stored);
+    lastAppliedRead = read;
+  }
+  if (keys.length) {
+    const changed = new Set(keys);
+    for (const listener of listeners) listener(changed);
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local") return refreshStored(Object.keys(changes));
 });
 
 export const save = values => chrome.storage.local.set(values);
 
-/** Sends a request to the background worker. `state` has the result when it is done. Rejects when it did not succeed. */
-export async function send(message) {
+/** Sends a request and reads back storage. Keys supplied by the caller refresh the open view before returning. */
+export async function send(message, changedKeys = []) {
   const response = await chrome.runtime.sendMessage(message);
   if (!response?.ok) {
     throw new Error(response?.validationError || response?.error || "Could not save. Try again.");
   }
   // The change event can come later than the answer.
-  apply(await chrome.storage.local.get(null));
+  await refreshStored(changedKeys);
   return response;
 }
+
+/** Refresh catalog views as soon as a settings or exam action is acknowledged. */
+export const sendCatalogChange = message => send(message, [KEYS.userCourses, KEYS.liveExams, KEYS.courses, KEYS.remoteCourses]);
 
 /** What day.js needs to know about the days. */
 export const dayData = () => ({ courses: state.records.courses, exams: state.exams, calendar: state.calendar });

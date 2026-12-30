@@ -255,12 +255,15 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My week</h1><p id="weekSubtitle"></p></div>
-      <div class="header-actions" id="weekActions">
-        <div class="links" id="weekLinks">
-          <button type="button" class="btn btn-secondary" data-open="my-courses">My courses</button>
-          <button type="button" class="btn btn-secondary" data-open="add-classes" aria-label="Update my classes">Update</button>
-        </div>
+      <div class="header-actions paper-toolbar" id="weekActions">
         <div class="paper-buttons" id="weekPaper"></div>
+        <div class="menu is-labeled" id="weekLinks">
+          <button type="button" class="btn btn-secondary" aria-controls="weekClassesMenu" aria-expanded="false">Routine<svg class="icon"><use href="#i-expand"/></svg></button>
+          <div class="menu-list card rows" id="weekClassesMenu" hidden>
+            <button type="button" class="row" data-open="my-courses">My courses</button>
+            <button type="button" class="row" data-open="add-classes">Update routine</button>
+          </div>
+        </div>
       </div>
       <button type="button" class="icon-btn" id="weekTabBtn" title="See the whole week in a tab" aria-label="See the whole week in a tab"><svg class="icon"><use href="#i-external"/></svg></button>
       <button type="button" class="icon-btn" data-info="week" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
@@ -401,7 +404,7 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
-      <div class="header-actions">
+      <div class="header-actions paper-toolbar">
         <div class="paper-buttons" id="examsPaper"></div>
         <button type="button" class="btn btn-secondary" id="examUpdate" data-save-exams aria-label="Update from the exam site"><svg class="icon"><use href="#i-sync"/></svg>Update</button>
       </div>
@@ -502,6 +505,8 @@
           <button type="button" data-plan-tab="electives">Electives</button>
         </nav>
         <div class="plan-source">
+          <button type="button" class="btn btn-primary phone-only" id="planAddPhone">Add course</button>
+          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="advising-sheet">Advising sheet</button>
           <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Update from UCAM</button>
         </div>
       </div>
@@ -520,7 +525,7 @@
             <thead><tr><th scope="col">Day</th><th scope="col">Slot</th><th scope="col">Course</th></tr></thead>
             <tbody id="planExamDays"></tbody>
           </table>
-          <p class="hint" id="planExamsNote"></p>
+          <div class="hint" id="planExamsNote"></div>
         </section>
         <section class="plan-list" aria-labelledby="planListTitle">
           <h2 id="planListTitle">Planned courses</h2>
@@ -530,10 +535,6 @@
       </div>
       <div class="plan-empty" id="planEmpty">
         <div><h2>No courses planned</h2><p class="hint">Add courses to see their exam days and prerequisites.</p></div>
-      </div>
-      <div class="plan-actions phone-only">
-        <button type="button" class="btn btn-primary" id="planAddPhone">Add course</button>
-        <button type="button" class="btn btn-secondary" id="planSheetPhone" data-open="advising-sheet">Advising sheet</button>
       </div>
       <div class="page-parts" id="planMore"></div>
     </div>
@@ -574,7 +575,7 @@
       <div class="header-text"><h1 id="resultsTitle">Results</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Mark completed courses</button>
-        <div class="menu">
+        <div class="menu is-labeled">
           <button type="button" class="btn btn-primary" id="resultsSave" aria-controls="resultsImportMenu" aria-expanded="false">Import<svg class="icon"><use href="#i-expand"/></svg></button>
           <div class="menu-list card rows" id="resultsImportMenu" hidden>
             <button type="button" class="row" id="resultsUpdate" data-open="update-results">Import from UCAM</button>
@@ -644,7 +645,11 @@
           <button type="button" class="btn" id="electivesMajorBtn"></button>
         </div>
       </div>
-      <ul class="figures" id="electivesFigures" role="list"></ul>
+      <div class="elective-major-status" id="electivesMajorStatus" hidden>
+        <p id="electivesMajorMessage" role="status" aria-live="polite"></p>
+        <button type="button" class="icon-btn" id="electivesMajorDismiss" aria-label="Dismiss major confirmation"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <ul class="elective-stats" id="electivesFigures" role="list" aria-label="Elective summary"></ul>
       <div class="program-cards" id="electivesProgram"></div>
       <div class="list-panes" id="electivesPanes">
         <div class="list-side">
@@ -1448,11 +1453,15 @@
       <h2 class="group-label" id="updatesTitle" tabindex="-1">Updates</h2>
       <div class="card form-card">
         <div class="section-toolbar">
-          <div class="row-copy" role="status"><strong data-check-title></strong><span data-check-detail></span></div>
-          <button type="button" class="btn btn-secondary btn-small" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
+          <div class="row-copy" role="status"><strong id="courseFeedTitle" data-check-title></strong><span data-check-detail></span></div>
+          <button type="button" class="btn btn-secondary btn-small" id="courseCheckNow" data-check-now><svg class="icon"><use href="#i-sync"/></svg><span>Check now</span></button>
         </div>
         <p class="note is-error" data-check-error role="alert" hidden></p>
-        <p class="hint">Course data updates automatically and keeps your edits.<br>Academic calendar: <span data-calendar-version></span></p>
+        <div class="course-check-result">
+          <p class="hint" id="courseCheckSummary" role="status" aria-atomic="true"></p>
+          <button type="button" class="btn btn-secondary btn-small" id="courseCheckReview" aria-describedby="courseCheckSummary" hidden>Review</button>
+        </div>
+        <p class="hint">Course data updates automatically. Check now applies new catalog slots and clears related personal slot edits. Live UCAM changes wait for review.<br>Academic calendar: <span data-calendar-version></span></p>
         <div class="part" id="lastUpdate" hidden>
           <p id="lastUpdateText"></p>
           <div class="buttons">
@@ -1468,7 +1477,7 @@
           <p id="liveExamsText"></p>
           <p class="hint" id="liveExamsNote"></p>
           <ul class="exam-override-list" id="examOverrideList"></ul>
-          <button type="button" class="btn btn-secondary btn-small" id="revertExamsBtn">Revert all UCAM slots</button>
+          <button type="button" class="btn btn-secondary btn-small" id="revertExamsBtn">Revert all overrides</button>
         </section>
       <section class="page-parts" id="resetResult" aria-labelledby="resetTitle" hidden>
         <div class="note is-success">

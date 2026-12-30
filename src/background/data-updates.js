@@ -75,7 +75,7 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
   const saveNotice = notice => storage.set({ [KEYS.updateNotice]: notice });
 
   /** Stores a checked catalog. Returns how many courses changed. */
-  async function applyCatalog(text, sha256) {
+  async function applyCatalog(text, sha256, manual) {
     const { feed, notice, codes, program } = await read();
     const applied = await catalog.applyShared(text, ({ before, after, changed, replaced }) => {
       const mine = [...changesForYou(codes.filter(code => !replaced.includes(code)), before, after, program), ...replacedRules(replaced)];
@@ -89,7 +89,7 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
         // Right after installing, only changes to the student's own courses are news.
         ...(mine.length || (changed && feed.checkedAt) ? { [KEYS.updateNotice]: addUpdate(notice, { changed, mine }) } : {})
       };
-    });
+    }, { manual });
     return applied.changed;
   }
 
@@ -149,7 +149,7 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
     // An undone version stays away until a newer one is published or the student asks for it again.
     if (!file || file.sha256 === feed.files[CATALOG_FILE] || (!manual && file.sha256 === feed.undone[CATALOG_FILE])) return 0;
     const text = await download(CATALOG_FILE, file);
-    return serialized(() => applyCatalog(text, file.sha256));
+    return serialized(() => applyCatalog(text, file.sha256, manual));
   }
 
   /** Each kind of data is updated on its own, so one bad file does not hold back the others. */

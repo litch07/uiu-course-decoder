@@ -49,7 +49,7 @@ export function slotStrip(changes, updated, isMine) {
     return say(`${plural(others.length, "tentative exam slot")} here ${others.length === 1 ? "differs" : "differ"} from the extension.`,
       mine && `${mine} ${mine === 1 ? "is" : "are"} in your courses or plan.`, edited && `${differs} too.`);
   }
-  if (updated) return say(`${plural(updated, "exam slot")} updated.`, `You can revert ${updated === 1 ? "it" : "them"} in Course data.`, edited && `${differs} from this page.`);
+  if (updated) return say(`${plural(updated, "exam slot")} updated.`, edited && `${differs} from this page.`);
   return say(`${differs} from this page.`, `Your exam ${edited === 1 ? "slot stays" : "slots stay"} unless you choose UCAM's in the review.`);
 }
 
@@ -65,7 +65,7 @@ export function slotReview(changes, courseOf, isMine) {
   });
 }
 
-/** "3 exam slots are from UCAM. You can revert them in Course data.", or "" */
+/** A short summary of older, reversible exam overrides. */
 export function liveText({ slots }) {
   const count = Object.keys(slots).length;
   return count ? `${plural(count, "exam slot")} ${count === 1 ? "is" : "are"} from UCAM.` : "";

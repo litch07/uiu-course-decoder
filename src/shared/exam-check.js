@@ -118,7 +118,8 @@ export function readSheet(text) {
  */
 export function slotChanges(slots, layers) {
   const seen = mergeLayers(layers);
-  return [...slots].filter(([code, now]) => Object.hasOwn(seen, code) && !samePair(examPair(seen[code]), now))
+  return [...slots].filter(([code, now]) => Object.hasOwn(seen, code) &&
+    (!samePair(examPair(seen[code]), now) || !!layers.live.slots[code]?.own))
     .map(([code, now]) => ({ code, now, own: !samePair(baseExam(layers, code), examPair(layers.shared[code])) }))
     .sort((a, b) => a.code.localeCompare(b.code));
 }
@@ -153,14 +154,14 @@ export function compareRoutines(texts, layers, since = "") {
   };
 }
 
-/** The live layer after the student took over `changes`, see slotChanges. A slot that is back to what it was without UCAM needs no entry. */
+/** Records accepted UCAM slots after personal slot edits have been cleared. Catalog matches need no entry. */
 export function takeSlots(layers, changes, term, now = Date.now()) {
   const slots = { ...layers.live.slots };
   for (const change of changes) {
     const was = examPair(layers.shared[change.code]);
     const own = baseExam(layers, change.code);
     if (samePair(own, change.now)) delete slots[change.code];
-    else slots[change.code] = { was, now: change.now, ...(samePair(own, was) ? {} : { own }) };
+    else slots[change.code] = { was, now: change.now, accepted: true };
   }
   return { term, savedAt: now, slots };
 }

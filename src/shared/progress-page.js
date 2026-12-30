@@ -1,5 +1,5 @@
 // What the Results page shows: the credits, and every course of the degree with how it stands. Pure functions.
-import { categoryCourses, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
+import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
 import { attemptText, stateLabel } from "./record.js";
 import { plural } from "./words.js";
@@ -27,7 +27,7 @@ export function creditCard({ record, states, completed, program = null, planned 
     more: [running && plural(running, "credit") + " running", next && (running ? next : plural(next, "credit")) + " planned"].filter(Boolean).join(" · "),
     text: ticked ? `Counted from ${from}.` : "",
     note: record.degreeCredits && program?.credits && record.degreeCredits !== program.credits
-      ? `UCAM says ${record.degreeCredits} credits and this program has ${program.credits}, so your batch may follow another curriculum. Check with your department.` : ""
+      ? `UCAM lists ${record.degreeCredits} required credits. The bundled curriculum lists ${program.credits}, so your batch may have different requirements.` : ""
   };
 }
 
@@ -40,17 +40,27 @@ function openSoFar(program, states, count, major) {
 /** How many courses a program asks for from its lists. */
 export const wantedCourses = (program, major = "") => electiveProgress(program, {}, major).reduce((sum, { needed, part }) => sum + (part ? 0 : needed ?? 0), 0);
 
-/** How far the student is with each list to choose from, on Electives: [{ value: "1 of 5 completed", text: "Electives (1 running)" }] */
-export function listFigures(program, states, major = "") {
-  const started = electiveProgress(program, states, major);
+const includesMajor = (count, label) => `Includes at least ${count} from ${label}`;
+
+/** Progress figures with any major requirements on their own lines beneath the category. */
+export function listFigures(program, states, major = "", draft = []) {
+  const started = electiveProgress(program, states, major, draft);
   const figures = [];
   electiveProgress(program, completedOnly(states), major).forEach(({ label, taken, needed, part }, index) => {
-    const running = started[index].taken - taken;
+    const { taken: inProgress, planned, plannedElsewhere } = started[index];
+    const running = inProgress - taken;
     const value = (needed ? `${taken} of ${needed}` : taken) + " completed";
     const text = label + (running ? ` (${running} running)` : "");
     // What a list must have from the major stands with the list.
-    if (part) figures.at(-1).text += `; ${label}: ${value}`;
-    else figures.push({ value, text });
+    if (part) {
+      const figure = figures.at(-1);
+      const hasMoreParts = started[index - 1]?.part || started[index + 1]?.part;
+      const heading = hasMoreParts ? label : program.majors?.word || "Major";
+      const split = [planned && `${planned} here`, plannedElsewhere && `${plannedElsewhere} elsewhere`].filter(Boolean).join(", ");
+      const plan = plannedElsewhere ? split : planned && `${planned} planned`;
+      (figure.details ??= []).push(`${heading}: ${taken} of ${needed} done${plan ? ` · ${plan}` : ""}`);
+    }
+    else figures.push({ value, text, ...(planned && { planned }) });
   });
   return figures;
 }
@@ -118,8 +128,13 @@ function listCard(category, { program, states, planned, major, note, placed, who
   const later = withPlanned(states, planned);
   const count = wanted => items.filter(({ state }) => state === wanted).length;
   let [done, running, needed, open] = [count("done"), count("running"), null, items.length ? "" : `Choose from ${name}`];
+  const majorDetails = [];
   if (choose) {
-    done = choiceProgress(category, completedOnly(states), major).taken;
+    const completed = choiceProgress(category, completedOnly(states), major);
+    done = completed.taken;
+    for (const { group, needs } of completed.parts) {
+      if (needs > 0 && needs < choose) majorDetails.push(includesMajor(needs, groupName(program, group)) + ".");
+    }
     running = choiceProgress(category, states, major).taken - done;
     needed = choose;
     const left = choose - choiceProgress(category, later, major).taken;
@@ -131,7 +146,7 @@ function listCard(category, { program, states, planned, major, note, placed, who
     open = !left ? "" : left === needed ? pickText(name, program) : `${plural(left, "course")} from ${name}`;
   }
   if (open) items.push({ category: name, text: open });
-  return { title: name, credits: "", note, items, list: { done, running, needed } };
+  return { title: name, credits: "", note, items, list: { done, running, needed }, ...(majorDetails.length && { majorDetails }) };
 }
 
 /**

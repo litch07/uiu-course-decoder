@@ -120,19 +120,30 @@ const hasMajorGroups = category => category.groups?.some(group => group.major) ?
  * How far a student is with the lists to choose from: [{ label, taken, needed, part }].
  * needed is null when UIU gives no number. part: what the line before must have from the major.
  */
-export function electiveProgress(program, states, major = "") {
+export function electiveProgress(program, states, major = "", draft = []) {
+  const planned = new Set(draft.filter(code => !isStarted(states, code)));
+  const plannedIn = codes => {
+    const count = [...new Set(codes)].filter(code => planned.has(code)).length;
+    return count ? { planned: count } : {};
+  };
   return program.categories.filter(category => category.choose || hasMajorGroups(category)).flatMap(category => {
     if (category.choose) {
       const { taken, parts } = choiceProgress(category, states, major);
+      const codes = categoryCourses(category);
+      const majorCodes = new Set(parts.flatMap(({ group }) => group.courses));
+      const { planned: plannedElsewhere } = plannedIn(codes.filter(code => !majorCodes.has(code)));
       // A part that is the whole category would say the same twice.
       const more = parts.filter(({ needs }) => needs && needs < category.choose)
-        .map(({ group, needs, taken: done }) => ({ label: groupName(program, group), taken: done, needed: needs, part: true }));
-      return [{ label: category.name, taken, needed: category.choose, part: false }, ...more];
+        .map(({ group, needs, taken: done }, index) => ({
+          label: groupName(program, group), taken: done, needed: needs, part: true, ...plannedIn(group.courses),
+          ...(index === 0 && plannedElsewhere && { plannedElsewhere })
+        }));
+      return [{ label: category.name, taken, needed: category.choose, part: false, ...plannedIn(codes) }, ...more];
     }
     const whole = (program.plan ?? []).some(items => items.includes("@" + category.name));
     if (whole && !major) return [];
     const codes = categoryCourses({ groups: shownGroups(category, major) });
-    return [{ label: category.name, taken: countStarted(category, codes, states), needed: whole ? codes.length : null, part: false }];
+    return [{ label: category.name, taken: countStarted(category, codes, states), needed: whole ? codes.length : null, part: false, ...plannedIn(codes) }];
   });
 }
 

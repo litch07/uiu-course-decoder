@@ -5,19 +5,20 @@ import { isStarted } from "../../shared/eligibility.js";
 import { usualExamText } from "../../shared/exam-page.js";
 import { hasRecord } from "../../shared/record.js";
 import { plannedTerm, termName } from "../../shared/term.js";
-import { $, h, plural } from "../dom.js";
+import { $, h, icon, plural } from "../dom.js";
 import { refresh } from "../router.js";
 import { state, statusOf } from "../store.js";
 import { saveMajor } from "../ui/major.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { checksOf, choiceRow, lineNode } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
-import { noResultsCard, showFigures } from "./wide-cards.js";
+import { noResultsCard } from "./wide-cards.js";
 
 let view = { list: "", offeredOnly: false };
 
 function choose(list) {
   view.list = list;
+  clearMajorStatus();
   refresh(new Set());
   $("#electivesBody").scrollTop = 0;
 }
@@ -59,6 +60,28 @@ function showActions(full = false, chosen = null) {
   button.textContent = chosen.mine ? `Not my ${word}` : `This is my ${word}`;
 }
 
+function showFigures(figures) {
+  const list = $("#electivesFigures");
+  list.hidden = !figures.length;
+  list.replaceChildren(...figures.map(({ title, value, text, planned, details = [] }) =>
+    h("li", {},
+      h("div", { class: "elective-stat-head" }, h("span", { text: title || text }),
+        planned && h("span", { class: "figure-planned", text: `${planned} planned` })),
+      h("strong", { text: value }),
+      title && text !== "available" && h("p", { text }),
+      details.map(text => h("p", { text })))));
+}
+
+function clearMajorStatus() {
+  $("#electivesMajorStatus").hidden = true;
+  $("#electivesMajorMessage").textContent = "";
+}
+
+function showMajorStatus(message) {
+  $("#electivesMajorStatus").hidden = false;
+  $("#electivesMajorMessage").replaceChildren(icon("check"), message);
+}
+
 function render() {
   const program = state.programs[state.profile.program];
   drawProgramCards($("#electivesProgram"), "h2");
@@ -66,7 +89,7 @@ function render() {
   $("#electivesTitle").textContent = program ? "Plan for " + termName(plannedTerm(state.plan.term)) : "Choose your program";
   $("#electivesSubtitle").textContent = program ? "" : "Shows its majors and elective courses.";
   if (!program) {
-    showFigures($("#electivesFigures"), []);
+    showFigures([]);
     return showActions();
   }
 
@@ -81,8 +104,9 @@ function render() {
   $("#electivesSelect").replaceChildren(...choices.map(choice => h("option", { value: choice.key, text: `${choice.title}${choice.mine ? ` (your ${majorWord(program)})` : ""}, ${choiceCount(choice)}` })));
   $("#electivesSelect").value = view.list;
   const known = hasRecord(state.record);
-  const facts = { states: state.states, statusOf, listed: code => isListed(offering, code, term) };
-  showFigures($("#electivesFigures"), electiveFigures(program, choices, facts, { known, major: state.major, offeredIn: full ? term : "" }));
+  const facts = { states: state.states, draft: state.draft, statusOf, listed: code => isListed(offering, code, term) };
+  const viewedMajor = chosen?.isMajor ? chosen.key : state.major;
+  showFigures(electiveFigures(program, choices, facts, { known, major: viewedMajor, offeredIn: full ? term : "" }));
   $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("Check prerequisites", "Save your results to see which prerequisites you meet.")]));
   $("#electivesHint").textContent = [
     program.majors && !state.major && `“This is my ${majorWord(program)}” pins the list here without declaring a ${majorWord(program)}.`,
@@ -110,6 +134,7 @@ function render() {
 /** params: { category? }  the part of the program to show */
 export const electives = {
   enter({ category }, saved) {
+    clearMajorStatus();
     const program = state.programs[state.profile.program];
     view = saved ?? { list: program ? startChoice(electiveChoices(program, state.catalog, state.major), category) : "", offeredOnly: false };
     render();
@@ -123,5 +148,9 @@ export const electives = {
 export function setupElectives() {
   $("#electivesSelect").addEventListener("change", ({ target }) => choose(target.value));
   $("#electivesOfferedOnly").addEventListener("change", ({ target }) => { view.offeredOnly = target.checked; render(); });
-  $("#electivesMajorBtn").addEventListener("click", () => saveMajor(view.list === state.major ? "" : view.list));
+  $("#electivesMajorBtn").addEventListener("click", () => saveMajor(view.list === state.major ? "" : view.list, showMajorStatus));
+  $("#electivesMajorDismiss").addEventListener("click", () => {
+    clearMajorStatus();
+    $("#electivesMajorBtn").focus();
+  });
 }

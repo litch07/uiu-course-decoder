@@ -438,7 +438,6 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 .plan-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .plan-empty p { margin-top: 4px; }
-.plan-actions { display: flex; flex-direction: column; gap: var(--gap-small); }
 
 /* A menu whose button is three dots at every width */
 .menu.is-dots > .btn { width: 36px; padding: 0; border-color: transparent; background: none; }

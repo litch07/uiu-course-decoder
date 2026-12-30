@@ -1,6 +1,6 @@
 // Plan: the usual exam days of the next trimester, and below them the planned courses. Add course (next.js) stands beside it, see BESIDE in router.js.
 // The tabs My plan and Electives are on both pages. It always opens in a browser tab.
-import { examDaysNote, myPlan, planExamNews, planStatus } from "../../shared/plan-page.js";
+import { myPlan, planExamNews, planExamOmissions, planStatus } from "../../shared/plan-page.js";
 import { KEYS } from "../../shared/storage.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, $$, h, icon } from "../dom.js";
@@ -14,8 +14,8 @@ import { showToast } from "../ui/toast.js";
 import { datesCard } from "./wide-cards.js";
 
 /** A course, at its end what to check, and the button that removes it. */
-function plannedRow({ code, name, credits, taken, known }) {
-  const text = courseCopy(code, { name, credits });
+function plannedRow({ code, name, credits, examStatus, taken, known }) {
+  const text = courseCopy(code, { name, credits, lines: [examStatus && h("span", { class: "hint plan-exam-status", text: examStatus })] });
   const status = planStatus(known ? checksOf(code) : [], taken);
   return h("li", { class: "plan-row" },
     known ? h("button", { type: "button", class: "row-copy", onclick: () => goFrom("plan", "course", { code }) }, text) : h("div", { class: "row-copy" }, text),
@@ -40,11 +40,18 @@ function examRows({ day, clash, exams }) {
 /** Summarize the most serious issue above the table and highlight the affected rows. */
 function renderExams(codes) {
   const { kind, title, days } = planExamNews(codes, state.catalog);
-  $("#planExams").hidden = !days.length;
+  const { unlisted, noCentral } = planExamOmissions(codes, state.catalog);
+  $("#planExams").hidden = !codes.length;
   $("#planExams").className = "exam-banner" + (kind ? " is-" + kind : "");
-  $("#planExamsTitle").textContent = title;
+  $("#planExamsTitle").textContent = title || "Tentative exam days";
+  $("#planExamDays").closest("table").hidden = !days.length;
   $("#planExamDays").replaceChildren(...days.flatMap(examRows));
-  $("#planExamsNote").textContent = examDaysNote(codes, state.catalog);
+  const groups = [["No tentative time", unlisted], ["No central exam", noCentral]].filter(([, items]) => items.length);
+  $("#planExamsNote").replaceChildren(
+    groups.length ? h("dl", { class: "plan-exam-omissions" }, groups.map(([label, items]) => h("div", {},
+      h("dt", { text: label }), h("dd", {}, h("ul", { role: "list" }, items.map(code => h("li", { text: code }))))))) : null,
+    h("p", { text: groups.length ? "Courses without a listed day or a central exam stay off the grid. UIU can still change the days."
+      : "UIU can still change the days." }));
 }
 
 /** The classes of the planned trimester are saved, so the plan has done its work. */

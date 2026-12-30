@@ -50,7 +50,8 @@ test("every button and page the guide names exists in the extension", () => {
     ["Save my results", "Import results"],
     ["Save my exams", "Import exams"],
     ["Paste my results", "Paste results"],
-    ["Revert to catalog", "Revert all UCAM slots"]
+    ["Revert to catalog", "Revert all overrides"],
+    ["Use UCAM's slot", "Replace my slot with UCAM’s"]
   ]);
   const source = [...filesIn("src/popup/"), ...filesIn("src/shared/"), ...filesIn("src/content/"), ...filesIn("src/background/")]
     .filter(text => !text.includes("export const GUIDE")).join("\n").replace(/&amp;/g, "&");

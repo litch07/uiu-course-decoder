@@ -489,12 +489,12 @@ export const withExam = (course, [examDay, examSlot]) => ({ ...(typeof course ==
 /**
  * The exam slots the student took over from UCAM's exam routines: { term, savedAt, slots: { code: { was, now, own } } }.
  * was: what the shared catalog said then, now: what UCAM said, both as examPair writes them. Broken entries are left out.
- * own: the exam the student had set themselves, only when they chose UCAM's over it. It stays in their edit and comes back later.
+ * own: a personal slot retained by a legacy override. accepted: a committed UCAM slot with no pending override action.
  */
 export function cleanLiveExams(value) {
   const pair = item => Array.isArray(item) ? examPair({ examDay: item[0], examSlot: item[1] }) : ["", ""];
   const slots = Object.entries(value?.slots ?? {}).filter(([code]) => isCourseCode(code))
-    .map(([code, entry]) => [courseCode(code), { was: pair(entry?.was), now: pair(entry?.now), ...(Array.isArray(entry?.own) && { own: pair(entry.own) }) }])
+    .map(([code, entry]) => [courseCode(code), { was: pair(entry?.was), now: pair(entry?.now), ...(Array.isArray(entry?.own) && { own: pair(entry.own) }), ...(entry?.accepted === true && { accepted: true }) }])
     .filter(([, { was, now, own = was }]) => now[0] && !samePair(own, now));
   return {
     term: /^\d{2}[123]$/.test(value?.term) ? value.term : "", savedAt: Number.isFinite(value?.savedAt) ? value.savedAt : 0,
@@ -523,6 +523,17 @@ export function catalogLayers(bundled, { userCourses, remoteCourses, softDeleted
     trash: uniqueCodes(softDeletedCourses),
     deleted: uniqueCodes(hardDeletedCourses)
   };
+}
+
+/** Only older, explicitly reversible overrides need an action in Course data. */
+export const pendingExamOverrides = live => ({
+  ...live, slots: Object.fromEntries(Object.entries(live.slots).filter(([, slot]) => !slot.accepted))
+});
+
+/** The live slot can be retired without changing the effective slot. */
+export function canUseCatalogSlot({ shared, live, user }, code) {
+  const slot = live.slots[code];
+  return !!slot?.own && Object.hasOwn(shared, code) && Object.hasOwn(user, code) && samePair(slot.now, examPair(shared[code]));
 }
 
 /** The catalog the student sees. An exam they changed themselves stays theirs, unless they chose UCAM's slot for that course. */

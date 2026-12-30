@@ -46,16 +46,19 @@ export const offeredNote = (offering, code, term) =>
  * The numbers at the top: [{ value, text }]. With results: how far the student is with each list, and how many courses miss no prerequisite.
  * Without: how many courses the lists ask for and have. known: there are results; offeredIn: the trimester with a full list, or ""
  */
-export function electiveFigures(program, choices, { states, statusOf, listed }, { known, major = "", offeredIn = "" }) {
+export function electiveFigures(program, choices, { states, statusOf, listed, draft = [] }, { known, major = "", offeredIn = "" }) {
   const all = unique(choices.flatMap(({ parts }) => parts));
   const runs = offeredIn ? all.filter(code => listed(code)) : all;
+  const progress = listFigures(program, states, major, draft);
   if (!known) {
     const wanted = wantedCourses(program, major);
-    return [wanted && { value: plural(wanted, "elective"), text: "required" }, all.length && { value: plural(all.length, "elective"), text: "available" },
-      offeredIn && { value: plural(runs.length, "course"), text: "offered in " + termName(offeredIn) }].filter(Boolean);
+    const available = all.length && { value: plural(all.length, "elective"), text: "available", title: "Available courses" };
+    const offered = offeredIn && { value: plural(runs.length, "course"), text: "offered in " + termName(offeredIn), title: "Offered courses" };
+    if (progress.some(figure => figure.planned)) return [...progress, offered || available].filter(Boolean);
+    return [wanted && { value: plural(wanted, "elective"), text: "required" }, available, offered].filter(Boolean);
   }
   const free = runs.filter(code => !isStarted(states, code) && statusOf(code)?.kind !== "locked").length;
-  return [...listFigures(program, states, major), all.length && { value: plural(free, "course"), text: offeredIn ? `offered in ${termName(offeredIn)}, no prerequisite missing` : "with no prerequisite missing" }].filter(Boolean);
+  return [...progress, all.length && { value: plural(free, "course"), title: "Available courses", text: offeredIn ? `offered in ${termName(offeredIn)}, no prerequisite missing` : "with no prerequisite missing" }].filter(Boolean);
 }
 
 /**

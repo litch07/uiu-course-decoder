@@ -37,17 +37,17 @@ function itemNode({ code, state: kind, label, grade, detail, category, text }) {
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
 function degreeTab(card, index, known) {
   const running = known && card.list?.running;
-  const text = [cardProgress(card, known).text, running && `${running} running`].filter(Boolean).join(" · ");
   const planned = card.items.filter(item => item.state === "planned").length;
-  const label = [card.title, text, planned && `${planned} planned`].filter(Boolean).join(", ");
+  const text = [cardProgress(card, known).text, running && `${running} running`, planned && `${planned} planned`].filter(Boolean).join(" · ");
+  const label = [card.title, text].filter(Boolean).join(", ");
   const selected = card.title === chosen;
   const share = cardShares(card);
   return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip",
     "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": label,
-    title: label, onclick: ({ detail }) => choose(card.title, detail > 0) },
+    title: [label, ...(card.majorDetails ?? [])].join("\n"), onclick: ({ detail }) => choose(card.title, detail > 0) },
     card.term ? [h("span", { class: "term-meter", "aria-hidden": "true" }, Object.entries(share).map(([kind, part]) => h("i", { class: "is-" + kind, style: `width: ${part * 100}%` }))),
       h("span", { text: card.term })]
-      : [h("span", { text: card.title }), text && h("span", { class: "meta", text }), planned ? dot("planned") : null]);
+      : [h("span", { text: card.title }), text && h("span", { class: "meta", text })]);
 }
 
 /** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */
@@ -71,7 +71,9 @@ function renderDegree(program, known) {
   // The chip of a list already says how far it is.
   const facts = [card.credits, known && (card.term || cards.length < 2) && cardProgress(card, known).text].filter(Boolean).join(" · ");
   panel.replaceChildren(h("div", { class: "section-toolbar" }, h("h2", { text: card.title }), facts ? h("span", { class: "meta", text: facts }) : null),
-    ...(card.note ? [h("p", { class: "hint", text: card.note })] : []), h("ul", { class: "degree-list" }, card.items.map(itemNode)));
+    ...(card.majorDetails ?? []).map(text => h("p", { class: "hint", text })),
+    ...(card.note ? [h("p", { class: "hint", text: card.note })] : []),
+    h("ul", { class: "degree-list" }, card.items.map(itemNode)));
 }
 
 /** The tabs are drawn again, so the focus is put back on the one that is chosen. pressed: with a finger or the mouse, not with the arrow keys */
