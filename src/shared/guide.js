@@ -23,7 +23,7 @@ export const GUIDE = {
     "This plan does not register you. Register in UCAM.",
     "Red at the top means an exam clash, amber more than one exam on a day. Suggested courses come from your saved results; your department decides."] },
   results: { title: "Results", text: [
-    "Each completed, waived or marked course counts once. Failed, withdrawn and dropped ones do not. No GPA or CGPA is calculated or read; UCAM shows them.",
+    "Each completed, waived or marked course counts once. Failed, withdrawn and dropped ones do not. Results exports show CGPA when UCAM reports it.",
     "The curriculum is UIU's newest for your program. Your batch's can differ."] },
   "web-pages": { title: "Website settings", text: [
     "On the websites in your list, point at a course code or press it to see its card. A phone or tablet needs a tap.",

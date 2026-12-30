@@ -38,6 +38,7 @@ import { printPage, setupPrintPages } from "./views/print-pages.js";
 import { program, setupProgram } from "./views/program.js";
 import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
 import { results, setupResults } from "./views/results.js";
+import { printResults, setupResultsExport } from "./views/results-export.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
 import { setupTimetableImage, timetableImage } from "./views/timetable-image.js";
 import { setupToday, today } from "./views/today.js";
@@ -58,6 +59,7 @@ const PAGES = [
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "print-routine"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
   ["print-exams", printPage("print-exams"), "exams", "print"], ["print-calendar", printPage("print-calendar"), "dates", "print"],
+  ["print-results", printResults, "results"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
@@ -71,7 +73,7 @@ const PAGES = [
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles, setupPaper,
   setupClassEdit, setupCourse, setupPrerequisiteMap, setupDates, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
-  setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
+  setupResults, setupResultsExport, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {
   for (const select of $$("[data-program-options]")) {

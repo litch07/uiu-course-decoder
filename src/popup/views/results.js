@@ -15,6 +15,7 @@ import { renderMajor, renderMajorNote } from "../ui/major.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { showToast } from "../ui/toast.js";
 import { startSaving } from "./from-ucam.js";
+import { showResultsExports } from "./results-export.js";
 import { drawTickLists, keepTicked, tickItem } from "./tick.js";
 import { showFigures } from "./wide-cards.js";
 
@@ -128,7 +129,9 @@ function render() {
   drawProgramCards($("#resultsProgram"), "h2");
   $("#resultsStart").hidden = filled || !program || ticking || phone;
   $("#resultsDelete").hidden = !filled;
-  $("#resultsMenu").parentElement.hidden = !filled && !(phone && program);
+  const canExport = filled || state.draft.length > 0;
+  showResultsExports(canExport);
+  $("#resultsMenu").parentElement.hidden = !canExport && !(phone && program);
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
   renderMajorNote("results", !ticking);
@@ -143,7 +146,6 @@ function render() {
   }
   // On a phone, ticking is a rare action once there are results. While ticking, its button is in sight.
   $("#tickPhone").hidden ||= filled && !ticking;
-  $("#tickRow").hidden ||= !filled || ticking;
   $("#tickHint").hidden = !ticking;
   $("#degreeKey").hidden = ticking || !program;
   const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));

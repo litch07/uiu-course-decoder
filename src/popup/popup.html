@@ -576,6 +576,7 @@
       <div class="header-text"><h1 id="resultsTitle">Results</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Mark completed courses</button>
+        <div id="resultsExportButtons" class="results-export-buttons" hidden></div>
         <div class="menu is-labeled">
           <button type="button" class="btn btn-primary" id="resultsSave" aria-controls="resultsImportMenu" aria-expanded="false">Import<svg class="icon"><use href="#i-expand"/></svg></button>
           <div class="menu-list card rows" id="resultsImportMenu" hidden>
@@ -587,7 +588,11 @@
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="resultsMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="resultsMenu" hidden>
             <button type="button" class="row" id="resultsUpdateRow" hidden data-open="update-results">Update from UCAM</button>
-            <button type="button" class="row phone-only" id="tickRow" data-tick-courses>Mark completed courses</button>
+            <button type="button" class="row" id="tickRow" data-tick-courses>Mark completed courses</button>
+            <button type="button" class="row" data-results-export-small="print" hidden>Print</button>
+            <button type="button" class="row" data-results-export-small="pdf" hidden>Save as PDF</button>
+            <button type="button" class="row" data-results-export-small="csv" hidden>CSV spreadsheet</button>
+            <button type="button" class="row" data-results-export-small="markdown" hidden>Markdown</button>
             <button type="button" class="row is-danger" id="resultsDelete">Delete my results</button>
           </div>
         </div>
@@ -1250,6 +1255,22 @@
     </div>
   </section>
 
+
+  <section class="view sheet-view is-printable" data-view="print-results" aria-labelledby="printResultsTitle" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
+      <div class="header-text"><h1 id="printResultsTitle">Print results</h1><p>A4 portrait</p></div>
+      <div class="header-actions paper-buttons" id="printResultsButtons"></div>
+    </header>
+    <div class="body">
+      <article class="paper results-paper" id="printResultsPaper" aria-label="Academic Results Summary"></article>
+      <section class="card empty-state" id="printResultsEmpty" hidden>
+        <h2>No results to export</h2>
+        <p>Import results or add courses to your plan to create a summary.</p>
+        <button type="button" class="btn btn-secondary" data-open="results">Open Results</button>
+      </section>
+    </div>
+  </section>
 
   <!-- Pages to print: My week, the class routine, My exams and the academic calendar, see print-pages.js -->
   <section class="view sheet-view is-printable" data-view="print" aria-label="Page to print" hidden>

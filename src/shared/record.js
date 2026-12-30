@@ -6,7 +6,7 @@
 import { courseCode, findCode, isCourseCode } from "./catalog.js";
 import { cleanCodes, cleanRecord } from "./course-records.js";
 import { sumCredits } from "./curriculum.js";
-import { isTerm, termName } from "./term.js";
+import { isTerm, parseTerm, termName } from "./term.js";
 
 export const RECORD_SOURCES = ["ucam", "paste"];
 const MAX_ATTEMPTS = 200;
@@ -15,6 +15,7 @@ const STATUSES = ["running", "dropped", "withdrawn", "waived"];
 
 const text = (value, max) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 const positive = value => Number.isFinite(value) && value > 0 ? value : null;
+const isCgpa = value => Number.isFinite(value) && value >= 0 && value <= 4;
 
 function cleanAttempt(value) {
   const { title, credits } = cleanRecord(value);
@@ -34,7 +35,7 @@ export function cleanAcademicRecord(value) {
     loadedAt: attempts.length ? positive(value.loadedAt) ?? 0 : 0,
     source: attempts.length && RECORD_SOURCES.includes(value.source) ? value.source : "",
     program: text(value?.program, 60), batch: isTerm(value?.batch) ? value.batch : "", degreeCredits: positive(value?.degreeCredits),
-    attempts, marked: cleanCodes(value?.marked)
+    ...(isCgpa(value?.cgpa) && { cgpa: value.cgpa }), attempts, marked: cleanCodes(value?.marked)
   };
 }
 
@@ -88,8 +89,23 @@ export function parseResults(value) {
 
 /** Results read from UCAM or pasted, with only usable values, or null. */
 export function cleanResults(value) {
-  const { program, batch, degreeCredits, attempts } = cleanAcademicRecord(value);
-  return attempts.length ? { program, batch, degreeCredits, attempts } : null;
+  const { program, batch, degreeCredits, cgpa, attempts } = cleanAcademicRecord(value);
+  return attempts.length ? { program, batch, degreeCredits, ...(cgpa != null && { cgpa }), attempts } : null;
+}
+
+/** The most recent cumulative GPA actually reported in UCAM's trimester summary. */
+export function readCgpa(rows) {
+  const header = rows.findIndex(row => row.some(cell => /^cgpa$/i.test(cell)));
+  if (header < 0) return undefined;
+  const column = rows[header].findIndex(cell => /^cgpa$/i.test(cell));
+  const termColumn = rows[header].findIndex(cell => /^(trimester|semester|term)$/i.test(cell));
+  if (termColumn < 0) return undefined;
+  return rows.slice(header + 1).flatMap(row => {
+    const term = parseTerm(row[termColumn]) || row[termColumn]?.match(/^\d{2}[123]\b/)?.[0];
+    const text = row[column]?.trim();
+    const cgpa = /^\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+    return term && isCgpa(cgpa) ? [{ term, cgpa }] : [];
+  }).sort((a, b) => a.term.localeCompare(b.term)).at(-1)?.cgpa;
 }
 
 /* ---------- What the attempts mean ---------- */

@@ -71,18 +71,18 @@ export function usePaper(paper, action) {
 }
 
 /** Print and Download for the header of a page. what: "my week", for screen readers; run(action): see usePaper */
-export function paperButtons(holder, what, run, { pngLabelId } = {}) {
+export function paperButtons(holder, what, run, { pngLabelId, primary = true,
+  formats = [["png", "image", "Download PNG"], ["html", "file", "Download HTML"]] } = {}) {
   const id = holder.slice(1) + "Menu";
   const item = (action, symbol, text, hint) => h("button", { type: "button", class: "row", title: action === "pdf" ? "Download PDF" : text, onclick: () => run(action) }, icon(symbol),
     h("span", { class: "row-copy" }, h("span", { class: "title-row", id: action === "png" ? pngLabelId : undefined, text }), hint && h("span", { text: hint })));
   $(holder).replaceChildren(
-    h("button", { type: "button", class: "btn btn-primary", "aria-label": "Print " + what, onclick: () => run("print") }, icon("print"), "Print"),
+    h("button", { type: "button", class: "btn " + (primary ? "btn-primary" : "btn-secondary"), "aria-label": "Print " + what, onclick: () => run("print") }, icon("print"), "Print"),
     h("div", { class: "download-menu" },
       h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Download " + what, "aria-expanded": "false", "aria-controls": id }, icon("download"), "Download", icon("expand")),
       h("div", { class: "menu-list card rows", id, hidden: true },
         item("pdf", "print", "Save as PDF", "Choose Save as PDF in the print dialog"),
-        item("png", "image", "Download PNG"),
-        item("html", "file", "Download HTML"))));
+        ...formats.map(format => item(...format)))));
 }
 
 /** The same buttons on a page that has no paper itself. They open its page to print, and a choice of Download starts there. code: a day of the week to print */

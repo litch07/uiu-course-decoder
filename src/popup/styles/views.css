@@ -804,7 +804,28 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .paper-month .paper-kind { grid-column: 2; }
 }
 
-/* Printing My week, My exams and the advising sheet: only what the page says, on as many pages as it needs. */
+.results-paper { margin-inline: auto; }
+.results-paper-heading { padding-bottom: 12px; border-bottom: 2px solid #a94b1f; }
+.results-paper-heading h2 { margin-bottom: 4px; font-size: 25px; line-height: 1.2; }
+.results-paper-note { margin-top: 4px; color: #535560; font-size: 12px; }
+.results-paper-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.results-paper-figures > div { border: 1px solid #d8d8db; border-radius: 8px; padding: 6px 8px; }
+.results-paper-figures dt { color: #535560; font-size: 12px; }
+.results-paper-figures dd { margin: 0; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.results-paper-table { margin-top: 14px; }
+.results-paper-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.results-paper-table col:nth-child(1) { width: 15%; }
+.results-paper-table col:nth-child(2) { width: 40%; }
+.results-paper-table col:is(:nth-child(3), :nth-child(4), :nth-child(5)) { width: 8%; }
+.results-paper-table col:nth-child(6) { width: 21%; }
+.results-paper-table :is(th, td) { border-bottom: 1px solid #d8d8db; padding: 5px 6px; text-align: left; vertical-align: top; }
+.results-paper-table thead th { font-weight: 650; }
+.results-paper-table tbody th { font-weight: 550; white-space: nowrap; }
+.results-paper-table :is(th, td):is(:nth-child(3), :nth-child(5)) { text-align: right; font-variant-numeric: tabular-nums; }
+.results-paper-table td { overflow-wrap: anywhere; }
+.results-paper-term th { border-bottom-color: #a94b1f; font-size: 14px; }
+
+/* Printing My week, My exams, advising sheets and results. */
 @media print {
   @page { margin: 14mm; }
   :root:root[data-theme], :root { color-scheme: light; }
@@ -825,6 +846,10 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .paper-month .paper-table td { padding-block: 3.5px; }
   .paper-month :is(.paper-muted, .tag) { font-size: 11px; line-height: 1.25; }
   .paper-foot { margin-top: 14px; }
+  .results-paper :is(.results-paper-heading, .results-paper-figures, tr) { break-inside: avoid; }
+  .results-paper-table thead { display: table-header-group; break-inside: avoid; }
+  .results-paper-table table { font-size: 9pt; }
+  .results-paper-table :is(th, td) { padding-block: 4px; }
   /* The code and the room share a line, so that a usual week fits on one page */
   .is-printable > .body .paper { max-width: none; margin: 0; padding: 0; border: 0; }
   /* The visual grid takes what the rest leaves of one sideways page: 210mm less its margins, see print-pages.js */

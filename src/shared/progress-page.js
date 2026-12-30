@@ -2,7 +2,7 @@
 import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
 import { attemptText, courseStates, stateLabel } from "./record.js";
-import { guessTerm, isTerm } from "./term.js";
+import { guessTerm, termNumber } from "./term.js";
 import { plural } from "./words.js";
 
 /** Only what is completed. */
@@ -81,12 +81,6 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
   }
   const now = count ? openSoFar(program, states, count, major) : null;
   return now ? [{ value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }] : [];
-}
-
-/** The ordinal of a UCAM trimester, including gaps in the imported history. */
-function termNumber(batch, term) {
-  if (!isTerm(batch) || !isTerm(term) || term < batch) return 0;
-  return (Number(term.slice(0, 2)) - Number(batch.slice(0, 2))) * 3 + Number(term[2]) - Number(batch[2]) + 1;
 }
 
 /** Dated evidence for Results. A future plan can add a card without becoming the current trimester. */

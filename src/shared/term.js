@@ -6,6 +6,12 @@ const SEASONS = ["Spring", "Summer", "Fall"];
 
 export const isTerm = value => typeof value === "string" && /^\d{2}[123]$/.test(value);
 
+/** The ordinal of a UCAM trimester from the student's starting batch, including gaps. */
+export function termNumber(batch, term) {
+  if (!isTerm(batch) || !isTerm(term) || term < batch) return 0;
+  return (Number(term.slice(0, 2)) - Number(batch.slice(0, 2))) * 3 + Number(term[2]) - Number(batch[2]) + 1;
+}
+
 /** "Fall 2026", "263" or "263 - Fall 2026 (Trimester)" -> "263". Returns "" when no term is named. */
 export function parseTerm(text) {
   const value = String(text ?? "").trim();

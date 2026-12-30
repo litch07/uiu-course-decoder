@@ -28,6 +28,7 @@ const VIEWS = [
   ["Print my week", "print-week", "print schedule"],
   ["Print class routine", "print-routine", "export pdf class timetable"],
   ["Print exams", "print-exams", "export exam routine"],
+  ["Print results", "print-results", "export academic results summary pdf csv markdown"],
   ["Print academic calendar", "print-calendar", "export dates"],
   ["Routine as image", "timetable-image", "image options download png portrait landscape"],
   ["Website settings", "web-pages", "display mode highlight tooltip inline"],

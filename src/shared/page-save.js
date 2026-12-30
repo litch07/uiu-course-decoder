@@ -213,7 +213,7 @@ export function resultsStep({ saved, found, profile, catalog, aliases, now }, an
   const sets = !!program && !other && !same(next, profile);
   // UCAM's program is asked about once. After "Keep it" the student does not hear of it at every update.
   const asksProgram = other && saved.program !== found.program;
-  if (same(saved.attempts, record.attempts) && !sets && !asksProgram) {
+  if (same(saved.attempts, record.attempts) && saved.cgpa === record.cgpa && !sets && !asksProgram) {
     return { strip: makeStrip("same", "", `Nothing changed${since(saved.loadedAt)}.`, [view]) };
   }
   if (gone.length > MAX_LINES) return reviewMany(`${gone.length} saved courses are not in these results.`);

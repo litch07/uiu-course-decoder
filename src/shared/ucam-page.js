@@ -5,7 +5,7 @@
 // below, unless they are passed everyRow. Only the read functions do that, after the student's click.
 import { cleanTaken } from "./course-plan.js";
 import { cellText, everyRow, headingRows, plainTables } from "./page-text.js";
-import { cleanResults, readAttempts, resultColumns } from "./record.js";
+import { cleanResults, readAttempts, readCgpa, resultColumns } from "./record.js";
 import { isTerm, parseTerm } from "./term.js";
 import { parseWeekday } from "./time.js";
 
@@ -140,10 +140,12 @@ export function readResults(doc) {
   }
   const label = name => doc.getElementById(LABEL_IDS[name])?.textContent.trim() ?? "";
   const waived = doc.getElementById(WAIVED_ID);
+  const summary = doc.getElementById("ctl00_MainContainer_gvResult");
   // Waived and transferred courses are read only when their table names a "Course ID" column.
   const waivedRows = waived ? tableCells(waived) : [];
   const results = cleanResults({
     program: label("program"), batch: parseTerm(label("batch")) || label("batch").match(/^\d{3}\b/)?.[0], degreeCredits: parseFloat(label("degreeCredits")),
+    cgpa: summary ? readCgpa(tableCells(summary)) : undefined,
     attempts: [...readAttempts(tableCells(table)), ...(waivedRows.some(resultColumns) ? readAttempts(waivedRows, { waived: true }) : [])]
   });
   return results ? { status: "ok", kind: "results", ...results } : { status: "empty" };
