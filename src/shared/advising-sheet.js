@@ -1,4 +1,5 @@
 // What the student may type for the advising sheet: a trimester, their name and their student ID. It stays on the device. Pure functions.
+import { spreadsheetCsv } from "./csv.js";
 
 const LIMITS = { term: 40, name: 80, studentId: 20 };
 
@@ -27,3 +28,9 @@ export const storedSheet = value => {
   const sheet = cleanSheet(value);
   return sheet.term || sheet.name || sheet.studentId ? sheet : null;
 };
+
+/** A spreadsheet of planned courses. Sheet-only personal details stay out of the CSV. */
+export const planCsv = (term, rows) => spreadsheetCsv([
+  ["Trimester", "Course Code", "Course Name", "Credits", "Tentative exam"],
+  ...rows.map(({ code, name, credits, exam }) => [term, code, name, credits, exam || "Not listed"])
+]);

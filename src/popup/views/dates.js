@@ -5,7 +5,7 @@ import { termName } from "../../shared/term.js";
 import { $, h } from "../dom.js";
 import { state } from "../store.js";
 import { dateRow } from "../ui/class-rows.js";
-import { previewButtons } from "../ui/paper.js";
+import { exportButton } from "../ui/paper.js";
 import { renderChecks } from "../ui/update.js";
 
 function filterDates() {
@@ -41,6 +41,6 @@ function render() {
 export const dates = { enter: render, refresh: render };
 
 export function setupDates() {
-  previewButtons("#datesPaper", "the academic calendar", "print-calendar");
+  exportButton("#datesPaper", "the academic calendar", "print-calendar");
   $("#datesMonth").addEventListener("change", filterDates);
 }

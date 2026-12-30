@@ -4,9 +4,8 @@ import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { RESULT_COLUMNS, displayResultCells, resultsCsv, resultsMarkdown, resultsReport } from "../../shared/results-export.js";
 import { plannedTerm } from "../../shared/term.js";
 import { $, $$, h } from "../dom.js";
-import { current, go, setParams } from "../router.js";
 import { courseCredits, courseName, state } from "../store.js";
-import { closePaper, openPaper, paperButtons } from "../ui/paper.js";
+import { closePaper, exportButton, exportOptions, openPaper, usePaper } from "../ui/paper.js";
 import { showToast } from "../ui/toast.js";
 
 const FORMATS = [["csv", "list", "CSV spreadsheet"], ["markdown", "file", "Markdown"]];
@@ -62,14 +61,8 @@ function saveReport(data, action) {
   showToast("Download started: " + name);
 }
 
-function resultsAction(action) {
-  if (action === "print" || action === "pdf") return go(PAGE, action === "pdf" ? { action } : {});
-  saveReport(report(), action);
-}
-
 export function showResultsExports(available) {
   $("#resultsExportButtons").hidden = !available;
-  for (const button of $$("[data-results-export-small]")) button.hidden = !available;
 }
 
 function termTable({ label, rows, gpa }) {
@@ -117,14 +110,9 @@ function renderPrintResults() {
 }
 
 export const printResults = {
-  enter({ action } = {}) {
+  enter() {
     restoreDetails();
     renderPrintResults();
-    if (action === "pdf" && !$("#printResultsPaper").hidden) {
-      const entry = current();
-      setParams(PAGE, { action: "" });
-      setTimeout(() => { if (current() === entry && !$("#printResultsPaper").hidden) window.print(); }, 300);
-    }
   },
   refresh: renderPrintResults,
   leave: closePaper
@@ -133,12 +121,9 @@ export const printResults = {
 export function setupResultsExport() {
   for (const toggle of $$("[data-result-detail-toggle]")) toggle.addEventListener("change", updateDetails);
   for (const input of $$("[data-result-detail]")) input.addEventListener("input", updateDetails);
-  paperButtons("#resultsExportButtons", "results", resultsAction, { formats: FORMATS, primary: false });
-  paperButtons("#printResultsButtons", "results", action => {
-    if (action === "print" || action === "pdf") window.print();
+  exportButton("#resultsExportButtons", "results", PAGE);
+  exportOptions("#printResultsButtons", action => {
+    if (action === "print") usePaper($("#printResultsPaper"), action);
     else saveReport(report(), action);
   }, { formats: FORMATS });
-  for (const button of $$("[data-results-export-small]")) {
-    button.addEventListener("click", () => resultsAction(button.dataset.resultsExportSmall));
-  }
 }

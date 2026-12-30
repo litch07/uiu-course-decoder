@@ -20,7 +20,7 @@ const VIEWS = [
   ["Course data", "course-data", "updates changes edits overrides"],
   ["My courses", "my-courses", "registered courses enrolled"],
   ["Electives", "electives", "major optional general education"],
-  ["Advising sheet", "advising-sheet", "registration sheet"],
+  ["Advising sheet", "print-plan", "registration sheet export plan"],
   ["Add course to plan", "plan-add", "next courses"],
   ["Add to My courses", "add-course", "scheduled class"],
   ["Add to calendar", "calendar-export", "export ics calendar"],
@@ -29,6 +29,7 @@ const VIEWS = [
   ["Print class routine", "print-routine", "export pdf class timetable"],
   ["Print exams", "print-exams", "export exam routine"],
   ["Print results", "print-results", "export academic results summary pdf csv markdown"],
+  ["Export grading system", "print-grading", "uiu letter grades grade points marks"],
   ["Print academic calendar", "print-calendar", "export dates"],
   ["Routine as image", "timetable-image", "image options download png portrait landscape"],
   ["Website settings", "web-pages", "display mode highlight tooltip inline"],
@@ -103,6 +104,10 @@ async function jump({ route, code, target, fallback, params }) {
 }
 
 export function setupQuickJump() {
+  const mac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
+  const shortcut = mac ? "⌘ K" : "Ctrl K";
+  const searchLabel = `Search views, actions, and courses (${mac ? "⌘K" : "Ctrl+K"})`;
+  $("#searchShortcut").textContent = shortcut;
   const dialog = $("#quickJump");
   const input = $("#quickJumpInput");
   const list = $("#quickJumpList");
@@ -149,11 +154,15 @@ export function setupQuickJump() {
   for (const header of $$(".view > .header")) {
     header.insertBefore(h("button", {
       type: "button", class: "icon-btn quick-jump-trigger", dataset: { quickJump: "" },
-      "aria-label": "Search", "aria-haspopup": "dialog", "aria-controls": dialog.id,
-      "aria-keyshortcuts": "Control+K Meta+K", title: "Search (Ctrl+K or ⌘K)"
+      "aria-label": searchLabel, "aria-haspopup": "dialog", "aria-controls": dialog.id,
+      "aria-keyshortcuts": "Control+K Meta+K", title: searchLabel
     }, icon("search")), $(":scope > .to-settings", header));
   }
-  for (const button of $$("[data-quick-jump]")) button.addEventListener("click", show);
+  for (const button of $$("[data-quick-jump]")) {
+    button.setAttribute("aria-label", searchLabel);
+    button.title = searchLabel;
+    button.addEventListener("click", show);
+  }
   input.addEventListener("input", render);
   input.addEventListener("keydown", event => {
     if (event.isComposing || !items.length) return;

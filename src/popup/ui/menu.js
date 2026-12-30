@@ -1,8 +1,7 @@
-// The More button of a page and the Download button of a paper: a short list of actions that opens under it.
-// Markup: .menu or .download-menu with a button that has aria-controls, and the list it names.
+// A short list of actions that opens under a button with aria-controls.
 import { $, $$ } from "../dom.js";
 
-const MENUS = ".menu, .download-menu";
+const MENUS = ".menu";
 
 // Headers can wrap or resize while the menu is open. Keep its edges inside the window.
 function fitMenu(list) {

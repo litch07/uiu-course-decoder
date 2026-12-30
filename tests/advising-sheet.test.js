@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanSheet, sheetHead, storedSheet } from "../src/shared/advising-sheet.js";
+import { cleanSheet, planCsv, sheetHead, storedSheet } from "../src/shared/advising-sheet.js";
 
 test("an advising sheet without typed details has the planned trimester and no lines", () => {
   for (const nothing of [undefined, null, {}, { name: "   ", studentId: 12, term: "" }]) {
@@ -27,4 +27,16 @@ test("long or odd values are cut down", () => {
   assert.equal(sheet.studentId.length, 20);
   assert.equal(sheet.term, "");
   assert.equal(sheet.forTerm, "");
+});
+test("plan CSV includes the visible course information and safely quotes spreadsheet text", () => {
+  const csv = planCsv("Spring 2027", [
+    { code: "CSE 4889", name: 'Machine Learning, "Lab"', credits: 3, exam: "Day 3 · T2" },
+    { code: "CSE 4891", name: "=Formula" }
+  ]);
+  assert.equal(csv, [
+    "Trimester,Course Code,Course Name,Credits,Tentative exam",
+    'Spring 2027,CSE 4889,"Machine Learning, ""Lab""",3,Day 3 · T2',
+    "Spring 2027,CSE 4891,'=Formula,,Not listed",
+    ""
+  ].join("\r\n"));
 });

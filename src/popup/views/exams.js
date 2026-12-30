@@ -12,7 +12,7 @@ import { courseText } from "../ui/course-copy.js";
 import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
 import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { pageLoader, showSaved } from "../ui/page-load.js";
-import { previewButtons } from "../ui/paper.js";
+import { exportButton } from "../ui/paper.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
 
@@ -123,7 +123,7 @@ export const exams = {
 
 export function setupExams() {
   setupExamCheck(drawButtons);
-  previewButtons("#examsPaper", "my exams", "print-exams");
+  exportButton("#examsPaper", "my exams", "print-exams");
   $("#examSearch").addEventListener("input", () => announce(renderFound()));
   $("#examsLoadText").textContent = loadText("exams");
   $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));

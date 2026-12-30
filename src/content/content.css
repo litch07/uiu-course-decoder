@@ -91,8 +91,8 @@ svg .cce-highlight { background: none; box-shadow: none; text-decoration-color: 
   box-shadow: 0 2px 6px #00000010, 0 8px 24px light-dark(#00000024, #00000066);
   pointer-events: none;
 }
-.cce-global-tooltip[data-theme="light"], .cce-strip[data-cce-theme="light"] { color-scheme: light; }
-.cce-global-tooltip[data-theme="dark"], .cce-strip[data-cce-theme="dark"] { color-scheme: dark; }
+.cce-global-tooltip[data-theme="light"] { color-scheme: light; }
+.cce-global-tooltip[data-theme="dark"] { color-scheme: dark; }
 .cce-global-tooltip.cce-visible {
   visibility: visible;
   opacity: 1;
@@ -203,7 +203,8 @@ svg .cce-highlight { background: none; box-shadow: none; text-decoration-color: 
 
 /* UCAM and Exam Routine toolbars. Reset button styling where host frameworks set their own defaults. */
 .cce-strip {
-  color-scheme: light dark;
+  color-scheme: inherit;
+  --cce-surface: light-dark(#fffdfb, #1d1e22);
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -214,6 +215,7 @@ svg .cce-highlight { background: none; box-shadow: none; text-decoration-color: 
   padding: 6px 8px;
   border: 1px solid var(--cce-border);
   border-radius: 12px;
+  border-inline-start: 3px solid light-dark(#dfa77f, #865033);
   background: var(--cce-surface);
   color: var(--cce-text);
   font: 400 14px/1.4 var(--cce-font);

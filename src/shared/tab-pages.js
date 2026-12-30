@@ -1,6 +1,6 @@
 // The pages for big jobs. They need more room than the popup has, so they always open in a browser tab.
 export const TAB_PAGES = ["plan", "update-plan", "review-plan", "advising-sheet", "electives", "plan-add", "catalog", "results", "update-results", "results-paste", "review-results",
-  "prerequisite-map", "print-week", "print-routine", "print-exams", "print-calendar", "print-results"];
+  "prerequisite-map", "print-week", "print-routine", "print-exams", "print-calendar", "print-results", "print-plan", "print-grading"];
 
 export const isTabPage = view => TAB_PAGES.includes(view);
 

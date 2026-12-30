@@ -70,20 +70,20 @@ export function usePaper(paper, action) {
   else window.print();
 }
 
-/** Print and Download for the header of a page. what: "my week", for screen readers; run(action): see usePaper */
-export function paperButtons(holder, what, run, { pngLabelId, primary = true,
-  formats = [["png", "image", "Download PNG"], ["html", "file", "Download HTML"]] } = {}) {
-  const id = holder.slice(1) + "Menu";
-  const item = (action, symbol, text, hint) => h("button", { type: "button", class: "row", title: action === "pdf" ? "Download PDF" : text, onclick: () => run(action) }, icon(symbol),
-    h("span", { class: "row-copy" }, h("span", { class: "title-row", id: action === "png" ? pngLabelId : undefined, text }), hint && h("span", { text: hint })));
-  $(holder).replaceChildren(
-    h("button", { type: "button", class: "btn " + (primary ? "btn-primary" : "btn-secondary"), "aria-label": "Print " + what, onclick: () => run("print") }, icon("print"), "Print"),
-    h("div", { class: "download-menu" },
-      h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Download " + what, "aria-expanded": "false", "aria-controls": id }, icon("download"), "Download", icon("expand")),
-      h("div", { class: "menu-list card rows", id, hidden: true },
-        item("pdf", "print", "Save as PDF", "Choose Save as PDF in the print dialog"),
-        ...formats.map(format => item(...format)))));
+export const PAPER_FORMATS = [["png", "image", "Download PNG"], ["html", "file", "Download HTML"]];
+
+/** The formats on a preview act directly, after the student sees the sheet. */
+export function exportOptions(holder, run, { pngLabelId, formats = PAPER_FORMATS } = {}) {
+  const print = h("button", { type: "button", class: "btn btn-primary export-print", onclick: () => run("print") },
+    icon("print"), "Print / Save as PDF");
+  $(holder).replaceChildren(print,
+    h("p", { class: "hint", text: "Choose Save as PDF in the print dialog." }),
+    ...formats.map(([action, symbol, text]) => h("button", { type: "button", class: "btn btn-secondary", onclick: () => run(action) },
+      icon(symbol), h("span", { id: action === "png" ? pngLabelId : undefined, text }))));
 }
 
-/** The same buttons on a page that has no paper itself. They open its page to print, and a choice of Download starts there. code: a day of the week to print */
-export const previewButtons = (holder, what, page, code = () => "") => paperButtons(holder, what, action => go(page, { code: code(), action: action === "print" ? "" : action }));
+/** The originating view only opens its preview. */
+export function exportButton(holder, what, page, code = () => "") {
+  $(holder).replaceChildren(h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Export " + what,
+    onclick: () => go(page, { code: code() }) }, icon("download"), "Export"));
+}

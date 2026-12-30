@@ -9,7 +9,7 @@ import { $, h, plural } from "../dom.js";
 import { go, hasTop, isWide } from "../router.js";
 import { dayData, state } from "../store.js";
 import { codeOf, daySection, nameOf, openItem } from "../ui/class-rows.js";
-import { previewButtons } from "../ui/paper.js";
+import { exportButton } from "../ui/paper.js";
 import { startSaving } from "./from-ucam.js";
 import { renderGrid } from "./week-grid.js";
 import { card, datesCard } from "./wide-cards.js";
@@ -121,6 +121,6 @@ export function setupWeek() {
   $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
   $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));
   for (const button of [$("#dayToday"), $("#weekToday")]) button.addEventListener("click", backToToday);
-  previewButtons("#weekPaper", "my week", "print-week", () => day);
+  exportButton("#weekPaper", "my week", "print-week", () => day);
   $("#weekTabBtn").addEventListener("click", () => chrome.tabs.create({ url: location.pathname + "#week" }));
 }

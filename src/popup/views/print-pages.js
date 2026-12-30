@@ -8,10 +8,10 @@ import { guessTerm, termName } from "../../shared/term.js";
 import { clockRange, dateStamp, formatDate, formatTimeRange, shortDate, weekdayOf } from "../../shared/time.js";
 import { hasClassTimes } from "../../shared/timetable.js";
 import { $, $$, h, plural } from "../dom.js";
-import { go, setParams } from "../router.js";
+import { go } from "../router.js";
 import { courseName, dayData, state } from "../store.js";
 import { codeOf, examWord, nameOf } from "../ui/class-rows.js";
-import { closePaper, openPaper, paperFoot, paperButtons, paperHead, usePaper } from "../ui/paper.js";
+import { closePaper, exportOptions, openPaper, paperFoot, paperHead, usePaper } from "../ui/paper.js";
 
 const NO_CLASSES = ["No class times saved yet", "Save your classes first. They then show here as a page to print."];
 
@@ -189,12 +189,12 @@ function render() {
   $("#printPngLabel").textContent = routine ? "Image options / Download PNG" : "Download PNG";
   $("#printPngLabel").closest("button").title = $("#printPngLabel").textContent;
   $("#printDetailsRow").hidden = !details.length || !content;
-  $("#printTools").hidden = ["#printExams", "#printLayout", "#printDetailsRow"].every(id => $(id).hidden);
+  $("#printTools").hidden = !content && !isExams;
   if (!content) return closePaper();
   // The direction of the paper and the file name belong to this page alone, see leave.
   openPaper({ size: "A4 " + (isGrid ? "landscape" : paper), margins: isGrid || narrowMargins ? "10mm" : "", title: [title, term()].filter(Boolean).join(", "),
     name: exportName(open.name, { date: open.date, term: term(), kind }) });
-  $("#printPaper").className = `paper is-${isGrid ? "landscape" : paper} ${layout && "is-" + layout}`.trim();
+  $("#printPaper").className = `paper export-preview is-${isGrid ? "landscape" : paper} ${layout && "is-" + layout}`.trim();
   $("#printPaper").replaceChildren(
     paperHead(title, about(open.date), $("#printDetails").checked ? details : []),
     ...content.filter(Boolean),
@@ -206,22 +206,18 @@ function runPaper(action) {
   usePaper($("#printPaper"), action);
 }
 
-/** One of PAGES. params.code: a day of the week to print, as it stands in the address. params.action: what was chosen on the page before, see previewButtons */
+/** params.code is a day of the week to preview, as it stands in the address. */
 export const printPage = name => ({
-  enter({ code, action } = {}) {
+  enter({ code } = {}) {
     open = { name, date: isDate(code) ? code : dateStamp(), exams: "" };
     render();
-    if (!action || $("#printPaper").hidden) return;
-    setParams(name, { action: "" }); // only once, not again when the student comes back
-    // The print window stops the page, so the page is on the screen first.
-    setTimeout(() => { if (open.name === name) runPaper(action); }, 300);
   },
   leave: closePaper,
   refresh: render
 });
 
 export function setupPrintPages() {
-  paperButtons("#printButtons", "this page", runPaper, { pngLabelId: "printPngLabel" });
+  exportOptions("#printButtons", runPaper, { pngLabelId: "printPngLabel" });
   $("#printDetails").addEventListener("change", render);
   for (const input of $$('input[name="printExams"]')) {
     input.addEventListener("change", () => { open.exams = input.value; render(); });

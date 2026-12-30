@@ -169,7 +169,7 @@ const addressOf = ({ name, params }, area) => area && area !== name && !isTabPag
     + (name === "prerequisite-map" && params.guessFrom && params.guessFrom !== params.code ? "/" + params.guessFrom : "");
 
 /** Other addresses of a page. */
-const ALIASES = { calendar: "dates", "academic-calendar": "dates" };
+const ALIASES = { calendar: "dates", "academic-calendar": "dates", "advising-sheet": "print-plan" };
 
 /** The page of an address: "exams" or "class-edit/CSE 1111". The popup adds what a page to print should do at once: "print-exams//png". */
 export function pageOf(address) {

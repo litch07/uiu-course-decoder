@@ -1,6 +1,6 @@
 // Results: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
 import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { gradeAverages, GRADING_POLICY, GRADING_SCALE } from "../../shared/grading.js";
+import { gradeAverages, GRADING_POLICY } from "../../shared/grading.js";
 import { cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
@@ -16,6 +16,7 @@ import { renderMajor, renderMajorNote } from "../ui/major.js";
 import { drawProgramCards } from "../ui/program-cards.js";
 import { showToast } from "../ui/toast.js";
 import { startSaving } from "./from-ucam.js";
+import { gradingRows } from "./grading-export.js";
 import { showResultsExports } from "./results-export.js";
 import { drawTickLists, keepTicked, tickItem } from "./tick.js";
 import { showFigures } from "./wide-cards.js";
@@ -138,7 +139,7 @@ function render() {
   $("#resultsDelete").hidden = !filled;
   const canExport = filled || state.draft.length > 0;
   showResultsExports(canExport);
-  $("#resultsMenu").parentElement.hidden = !canExport && !(phone && program);
+  $("#resultsMenu").hidden = !filled;
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
   renderMajorNote("results", !ticking);
@@ -151,8 +152,6 @@ function render() {
     button.setAttribute("aria-pressed", String(ticking));
     button.textContent = ticking ? "Finish marking" : "Mark completed courses";
   }
-  // On a phone, ticking is a rare action once there are results. While ticking, its button is in sight.
-  $("#tickPhone").hidden ||= filled && !ticking;
   $("#tickHint").hidden = !ticking;
   $("#degreeKey").hidden = ticking || !program;
   const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));
@@ -196,10 +195,13 @@ export const results = {
 
 export function setupResults() {
   const grading = $("#gradingDialog");
-  $("#gradingRows").replaceChildren(...GRADING_SCALE.map(([, grade, points, marks, assessment]) => h("tr", {},
-    h("th", { scope: "row", text: grade }), h("td", { text: points.toFixed(2) }), h("td", { text: marks }), h("td", { text: assessment }))));
+  $("#gradingRows").replaceChildren(...gradingRows());
   $("#gradingSource").href = GRADING_POLICY;
   $("#resultsGradingBtn").addEventListener("click", () => openDialog(grading, $("#gradingTitle")));
+  $("#openGradingExport").addEventListener("click", () => {
+    grading.close();
+    go("print-grading");
+  });
   let backdropPressed = false;
   grading.addEventListener("pointerdown", event => { backdropPressed = event.target === grading; });
   grading.addEventListener("click", event => { if (backdropPressed && event.target === grading) grading.close(); });

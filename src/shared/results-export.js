@@ -1,5 +1,6 @@
 // One transcript model for the Results print sheet, Markdown and CSV.
 import { normalizeCourse } from "./catalog.js";
+import { spreadsheetCsv } from "./csv.js";
 import { sumCredits } from "./curriculum.js";
 import { gradeAverages, gradePoint } from "./grading.js";
 import { attemptStatus, completedCredits } from "./record.js";
@@ -74,16 +75,9 @@ export function resultsReport({ record, states, catalog, program, programName, p
 export const resultCells = ({ code, name, credits, grade, point, status }) => [code, name, credits, grade, point, status];
 export const displayResultCells = row => resultCells({ ...row, point: row.point?.toFixed(2) });
 
-function csvCell(value) {
-  const text = String(value ?? "");
-  // Keep user and imported text from being interpreted as formulas when a spreadsheet opens the file.
-  const safe = typeof value === "string" && /^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(text) ? "'" + text : text;
-  return /[",\r\n]/.test(safe) ? '"' + safe.replaceAll('"', '""') + '"' : safe;
-}
-
 export function resultsCsv({ groups }) {
   const rows = groups.flatMap(({ term, rows }) => rows.map(row => [term, ...resultCells(row)]));
-  return [CSV_COLUMNS, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return spreadsheetCsv([CSV_COLUMNS, ...rows]);
 }
 
 function markdownCell(value) {

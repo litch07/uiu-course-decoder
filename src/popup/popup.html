@@ -74,7 +74,7 @@
     <button type="button" data-open="catalog"><svg class="icon"><use href="#i-catalog"/></svg><span>Courses</span></button>
   </div>
   <div class="destinations utilities" role="group" aria-label="Utilities">
-    <button type="button" data-quick-jump aria-haspopup="dialog" aria-controls="quickJump" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K or ⌘K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></button>
+    <button type="button" data-quick-jump aria-haspopup="dialog" aria-controls="quickJump" aria-keyshortcuts="Control+K Meta+K" aria-label="Search views, actions, and courses (Ctrl+K)" title="Search views, actions, and courses (Ctrl+K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd id="searchShortcut" aria-hidden="true">Ctrl K</kbd></button>
     <button type="button" class="side-end" data-open="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
     <button type="button" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
   </div>
@@ -231,7 +231,7 @@
           <button type="button" class="row" data-open="plan"><svg class="icon lead"><use href="#i-plan"/></svg><span class="row-copy"><strong>Plan</strong><span>Courses for the next trimester</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="electives"><svg class="icon lead"><use href="#i-list"/></svg><span class="row-copy"><strong>Electives</strong><span>Elective courses of your program</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="results"><svg class="icon lead"><use href="#i-success"/></svg><span class="row-copy"><strong>Results</strong><span>Completed and remaining courses</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="advising-sheet"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Advising sheet</strong><span>Your plan on one page to print</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="print-plan"><svg class="icon lead"><use href="#i-file"/></svg><span class="row-copy"><strong>Advising sheet</strong><span>Preview, print or download your plan</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="program"><svg class="icon lead"><use href="#i-cap"/></svg><span class="row-copy"><strong>My program</strong><span>Your program and major</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
@@ -491,7 +491,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="planTitle"></h1></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="planSheet" data-open="advising-sheet">Advising sheet</button>
+        <button type="button" class="btn btn-secondary" id="planSheet" data-open="print-plan">Export</button>
         <button type="button" class="btn btn-primary" id="planAdd">Add course</button>
         <div class="menu is-dots">
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="planMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
@@ -510,7 +510,7 @@
         </nav>
         <div class="plan-source">
           <button type="button" class="btn btn-primary phone-only" id="planAddPhone">Add course</button>
-          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="advising-sheet">Advising sheet</button>
+          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="print-plan">Export</button>
           <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Update from UCAM</button>
         </div>
       </div>
@@ -587,18 +587,6 @@
             <button type="button" class="row" data-open="results-paste">Paste results</button>
           </div>
         </div>
-        <div class="menu is-dots">
-          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="resultsMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
-          <div class="menu-list card rows" id="resultsMenu" hidden>
-            <button type="button" class="row" id="resultsUpdateRow" hidden data-open="update-results">Update from UCAM</button>
-            <button type="button" class="row" id="tickRow" data-tick-courses>Mark completed courses</button>
-            <button type="button" class="row" data-results-export-small="print" hidden>Print</button>
-            <button type="button" class="row" data-results-export-small="pdf" hidden>Save as PDF</button>
-            <button type="button" class="row" data-results-export-small="csv" hidden>CSV spreadsheet</button>
-            <button type="button" class="row" data-results-export-small="markdown" hidden>Markdown</button>
-            <button type="button" class="row is-danger" id="resultsDelete">Delete my results</button>
-          </div>
-        </div>
       </div>
     </header>
     <div class="body">
@@ -609,6 +597,7 @@
             <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
           </div>
           <p class="hint" id="creditText"></p>
+          <button type="button" id="resultsGradingBtn" class="btn btn-secondary btn-small" aria-haspopup="dialog" aria-controls="gradingDialog">Grading system</button>
         </div>
         <div id="degreeTabs" role="tablist" aria-label="Trimesters">
           <div class="term-bar" id="degreeTerms" role="presentation"></div>
@@ -617,7 +606,6 @@
         <div class="degree-bar">
           <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Completed</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>Planned</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Remaining</span></p>
           <div id="resultsMajorRow"><select id="resultsMajor" class="input" data-my-major></select></div>
-          <button type="button" id="resultsGradingBtn" class="text-btn" aria-haspopup="dialog" aria-controls="gradingDialog">Grading system</button>
         </div>
         <ul class="progress-facts" id="resultsFigures" role="list"></ul>
       </section>
@@ -635,6 +623,9 @@
       <section class="page-parts" id="tickLists" aria-labelledby="tickListsTitle" hidden>
         <h2 id="tickListsTitle">Electives and other lists</h2>
         <div class="page-parts" id="tickFolds"></div>
+      </section>
+      <section id="resultsMenu" class="results-manage" aria-label="Manage results" hidden>
+        <button type="button" class="text-btn is-danger" id="resultsDelete">Delete my results</button>
       </section>
     </div>
   </section>
@@ -1234,26 +1225,26 @@
   <section class="view sheet-view is-printable" data-view="advising-sheet" aria-label="Advising sheet" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Advising sheet</h1><p>Private to this device</p></div>
-      <div class="header-actions paper-buttons" id="sheetButtons"></div>
+      <div class="header-text"><h1>Export plan</h1><p>Advising sheet</p></div>
     </header>
-    <div class="body has-cols">
+    <div class="body export-layout">
       <section class="card empty-state" id="sheetEmpty">
         <svg class="icon"><use href="#i-plan"/></svg>
         <strong>No courses planned</strong>
         <p>Add courses to My plan first. They then show here as a table to print.</p>
         <button type="button" class="btn btn-primary" data-open="plan">Open My plan</button>
       </section>
-      <div class="col is-aside" id="sheetSide">
-        <section class="card form-card" aria-label="Details on the sheet, all optional">
+      <aside class="card export-options" id="sheetSide" aria-labelledby="sheetOptionsTitle">
+        <h2 id="sheetOptionsTitle">Export options</h2>
+        <div class="form-card" aria-label="Details on the sheet, all optional">
           <h2>Sheet details</h2>
           <div class="field"><label class="label" for="sheetTerm">Trimester (optional)</label><input type="text" id="sheetTerm" class="input" maxlength="40" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label class="label" for="sheetName">Name (optional)</label><input type="text" id="sheetName" class="input" maxlength="80" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label class="label" for="sheetStudentId">Student ID (optional)</label><input type="text" id="sheetStudentId" class="input" maxlength="20" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
-        </section>
-        <section class="card form-card beside" data-about="plan"></section>
-      </div>
-      <div class="col" id="sheetPage">
+        </div>
+        <div class="export-formats" id="sheetButtons"></div>
+      </aside>
+      <div id="sheetPage" class="export-preview">
         <article class="paper is-portrait" id="sheet"></article>
       </div>
     </div>
@@ -1264,11 +1255,10 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="printResultsTitle">Print results</h1><p>A4 portrait</p></div>
-      <div class="header-actions paper-buttons" id="printResultsButtons"></div>
     </header>
-    <div class="body">
-      <details class="paper-tools results-details-tools" id="printResultsDetails">
-        <summary>Student details</summary>
+    <div class="body export-layout">
+      <aside class="card export-options" id="printResultsDetails" aria-labelledby="resultsOptionsTitle">
+        <h2 id="resultsOptionsTitle">Export options</h2>
         <div class="results-details-fields">
           <div class="field">
             <label class="check"><input type="checkbox" data-result-detail-toggle="name" aria-controls="resultStudentName"> <span>Include student name</span></label>
@@ -1279,8 +1269,9 @@
             <input class="input" id="resultStudentId" data-result-detail="id" aria-label="Student ID" maxlength="40" autocomplete="off" hidden>
           </div>
         </div>
-      </details>
-      <article class="paper results-paper" id="printResultsPaper" aria-label="Academic Results Summary"></article>
+        <div id="printResultsButtons" class="export-formats"></div>
+      </aside>
+      <article class="paper results-paper export-preview" id="printResultsPaper" aria-label="Academic Results Summary"></article>
       <section class="card empty-state" id="printResultsEmpty" hidden>
         <h2>No results to export</h2>
         <p>Import results or add courses to your plan to create a summary.</p>
@@ -1294,11 +1285,10 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="printHeading"></h1><p>Private to this device</p></div>
-      <div class="header-actions paper-buttons" id="printButtons"></div>
     </header>
-    <div class="body">
-      <div class="paper-tools" id="printTools">
-        <h2>Preview options</h2>
+    <div class="body export-layout">
+      <aside class="card export-options" id="printTools" aria-labelledby="printOptionsTitle">
+        <h2 id="printOptionsTitle">Export options</h2>
         <div class="segmented" id="printExams" role="radiogroup" aria-label="Exams">
           <label><input type="radio" name="printExams" value="midterm">Midterm exam</label>
           <label><input type="radio" name="printExams" value="final">Final exam</label>
@@ -1310,7 +1300,8 @@
           <label><input type="radio" name="printLayout" value="table">Table / list</label>
         </div>
         <label class="check" id="printDetailsRow"><input type="checkbox" id="printDetails" checked><span>With my details from the Advising sheet</span></label>
-      </div>
+        <div class="export-formats" id="printButtons"></div>
+      </aside>
       <section class="card empty-state" id="printEmpty">
         <svg class="icon"><use href="#i-calendar"/></svg>
         <strong id="printEmptyTitle"></strong>
@@ -1318,7 +1309,21 @@
         <button type="button" class="btn btn-primary" id="printSaveClasses" data-open="add-classes">Import classes</button>
         <button type="button" class="btn btn-primary" id="printOpenExams" data-open="exams">Open My exams</button>
       </section>
-      <article class="paper" id="printPaper"></article>
+      <article class="paper export-preview" id="printPaper"></article>
+    </div>
+  </section>
+
+  <section class="view sheet-view is-printable" data-view="print-grading" aria-label="Grading system export" hidden>
+    <header class="header">
+      <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
+      <div class="header-text"><h1>Export grading system</h1><p>A4 portrait</p></div>
+    </header>
+    <div class="body export-layout">
+      <aside class="card export-options" aria-labelledby="gradingOptionsTitle">
+        <h2 id="gradingOptionsTitle">Export options</h2>
+        <div class="export-formats" id="gradingExportFormats"></div>
+      </aside>
+      <article class="paper export-preview" id="gradingPaper" aria-label="UIU grading system"></article>
     </div>
   </section>
 
@@ -1643,6 +1648,7 @@
     </table>
     <p class="hint">GPA is weighted by course credits. Estimated CGPA uses the latest graded attempt for each course.</p>
     <a id="gradingSource" target="_blank" rel="noopener noreferrer">UIU grading policy</a>
+    <button type="button" class="btn btn-secondary" id="openGradingExport"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export grading system</button>
   </div>
 </dialog>
 

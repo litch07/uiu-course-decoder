@@ -30,6 +30,7 @@ import { detailsEdit, setupDetailsEdit } from "./views/details-edit.js";
 import { electives, setupElectives } from "./views/electives.js";
 import { exams, setupExams } from "./views/exams.js";
 import { addClasses, setupFromUcam, updatePlan, updateResults } from "./views/from-ucam.js";
+import { printGrading, setupGradingExport } from "./views/grading-export.js";
 import { addCourse, myCourses, setupMyCourses } from "./views/my-courses.js";
 import { classesPaste, classesPdf, resultsPaste, setupOtherWays } from "./views/other-ways.js";
 import { planAdd, setupNext } from "./views/next.js";
@@ -59,9 +60,9 @@ const PAGES = [
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "print-routine"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
   ["print-exams", printPage("print-exams"), "exams", "print"], ["print-calendar", printPage("print-calendar"), "dates", "print"],
-  ["print-results", printResults, "results"],
+  ["print-results", printResults, "results"], ["print-grading", printGrading, "results"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
-  ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
+  ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["print-plan", advisingSheet, "plan", "advising-sheet"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
   ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
   ["course", course, "home"], ["prerequisite-map", prerequisiteMap, "catalog"], ["details-edit", detailsEdit, "course"],
@@ -73,7 +74,7 @@ const PAGES = [
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles, setupPaper,
   setupClassEdit, setupCourse, setupPrerequisiteMap, setupDates, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
-  setupResults, setupResultsExport, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
+  setupResults, setupResultsExport, setupGradingExport, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {
   for (const select of $$("[data-program-options]")) {

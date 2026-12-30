@@ -13,7 +13,7 @@ import {
 } from "./decorate.js";
 import { removeCourseAlerts, showCourseAlerts } from "./course-alerts.js";
 import { removeExamStrip, showExamStrip } from "./exam-strip.js";
-import { refreshStrips, refreshStripTheme } from "./page-bar.js";
+import { refreshStrips } from "./page-bar.js";
 import { hasCourses, setAcademicRecord, setAliases, setCourses, settings } from "./state.js";
 import { attachTooltip } from "./tooltip.js";
 import { removeSaveStrip, showSaveStrip } from "./ucam-capture.js";
@@ -235,10 +235,7 @@ async function onStorageChange(changes, area) {
   let redecorate = false;
   let refresh = false;
 
-  if (changes[KEYS.theme]) {
-    settings.theme = value(KEYS.theme) || "system";
-    refreshStripTheme();
-  }
+  if (changes[KEYS.theme]) settings.theme = value(KEYS.theme) || "system";
   if (changes[KEYS.allowedSites]) {
     const enabled = pageEnabled(value(KEYS.allowedSites) || []);
     if (enabled !== settings.enabled) {
