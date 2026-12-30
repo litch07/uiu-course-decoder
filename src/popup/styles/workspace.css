@@ -19,7 +19,7 @@
 @media (width >= 1140px) {
   #searchShortcut {
     display: inline-block; padding: 2px 5px; border: 1px solid var(--border); border-radius: 5px;
-    background: var(--surface-2); color: var(--muted); font: 500 11px/1.2 var(--font);
+    background: var(--surface-2); color: var(--muted); font: 500 var(--text-12)/1.2 var(--font);
   }
 }
 #quickJump { width: min(480px, calc(100vw - 24px)); }
@@ -39,7 +39,7 @@
 @media (forced-colors: active) {
   #quickJumpList [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-.eyebrow { display: block; margin-bottom: 4px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.eyebrow { display: block; margin-bottom: 4px; color: var(--accent); font-size: var(--text-12); font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 @media (width >= 760px) {
   .in-tab .header > .quick-jump-trigger { display: none; }
   .in-tab { --pad: 18px; --gap: 20px; --top: 16px; }
@@ -50,18 +50,30 @@
   }
   .destinations, #side button { display: flex; align-items: center; }
   #side .side-name { flex: none; flex-direction: row; justify-content: flex-start; min-width: 0; gap: 8px; padding-inline: 6px; color: var(--text); }
-  .side-wordmark { display: grid; text-align: start; font-size: 11px; font-weight: 550; line-height: 1.15; }
+  .side-wordmark { display: grid; text-align: start; font-size: var(--text-12); font-weight: 550; line-height: 1.15; }
   .side-wordmark strong { color: var(--accent); font-size: 13px; font-weight: 750; letter-spacing: .12em; }
   .destinations { gap: 2px; }
-  .destinations + .destinations { border-left: 1px solid var(--border); padding-left: clamp(10px, 1.4vw, 24px); }
+  .destinations + .destinations {
+    position: relative; padding-inline-start: clamp(10px, 1.4vw, 24px);
+  }
+  .destinations + .destinations::before {
+    content: ""; position: absolute; inset-inline-start: 0; inset-block: 25%; width: 1px;
+    background: color-mix(in srgb, var(--muted) 26%, var(--surface));
+    pointer-events: none;
+  }
   #side button {
     justify-content: center; gap: 7px; min-height: 44px; padding: 0 clamp(8px, .85vw, 14px);
     border: 0; border-radius: 12px; background: none; color: var(--muted);
-    font-size: 13px; font-weight: 600; white-space: nowrap;
+    font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
   }
   #side .destinations .icon { width: 18px; height: 18px; }
-  #side button:hover { background: var(--surface-2); color: var(--text); }
-  #side button[aria-current] { color: var(--accent); background: var(--accent-tint); }
+  #side button:is(:hover, :focus-visible) { background: var(--surface-2); color: var(--text); }
+  #side .destinations button[aria-current] {
+    color: var(--accent); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-edge);
+  }
+  #side .destinations button[aria-current]:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent-tint), var(--accent-edge) 24%);
+  }
   .in-tab .header h1 { font-size: clamp(24px, 2.1vw, 32px); }
   .in-tab .header-text > p { margin-top: 4px; }
   .in-tab .view > .body { padding-bottom: 40px; }
@@ -70,7 +82,7 @@
 @media (760px <= width < 1140px) {
   .in-tab #side { padding: 8px 16px; gap: 6px; }
   #side button { flex-direction: column; gap: 4px; min-height: 52px; min-width: clamp(48px, 7vw, 76px); font-size: 12px; padding: 4px; }
-  .destinations + .destinations { padding-left: 8px; }
+  .destinations + .destinations { padding-inline-start: 8px; }
   .in-tab .view > :is(.header, .body, .footer) { padding-inline: var(--gutter); }
 }
 @media (width < 760px) {
@@ -217,25 +229,23 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #tentativeFold > #tentativeExams { padding: 0; }
 .exam-history { display: grid; gap: 8px; }
 .exam-history .section-toolbar { padding-inline: 4px; }
-.exam-history .text-btn { min-height: var(--control); }
+.exam-history .text-btn { min-height: max(var(--control), 44px); }
+.exam-history .section-toolbar { flex-wrap: wrap; }
 #examsClosed { gap: 8px; }
 #examsClosed .count { padding: 2px 8px; border-radius: 12px; background: var(--surface-2); }
-#examManage.opens-up { top: auto; bottom: calc(100% + 4px); }
-#examManage .row { color: var(--danger); font-size: 13px; padding-inline: 12px; }
-#examManage .icon { color: inherit; }
 #examsDates .row { gap: 10px; }
 #examsDates .date-when { max-width: 40%; }
 @media (760px <= width < 960px) {
   .in-tab [data-view="exams"] .is-aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
 }
 @media (width < 420px) {
-  #tentativeExams .exam-intro, #examSite { padding: 10px; }
+  #tentativeExams .exam-intro { padding: 10px; }
   #examSite { gap: 4px 12px; }
   #examSite > .btn { padding-inline: 9px; }
 }
 #usualCard .row { padding: 8px var(--pad); gap: 12px; }
 #usualCard .side { color: var(--accent); font-size: 13px; font-weight: 600; max-width: 36%; font-variant-numeric: tabular-nums; }
-#examSite { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 12px var(--pad); border-top: 1px solid var(--border); background: var(--bg); }
+#examSite { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 #examSite .inline-help summary { padding-block: 8px; }
 #examSite .inline-help[open] { display: grid; gap: 6px; }
 #examSite .inline-help[open] #examSiteBtn { justify-self: start; }
@@ -296,7 +306,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .in-tab #views:not(.with-drawer) #planExams { order: 1; }
 }
 @media (width < 760px) {
-  .plan-tabs { order: -2; }
+  .plan-nav { order: -2; }
   #planExams { padding: 12px; gap: 8px; }
   #planExamDays .is-free { display: none; }
   .inline-help summary { min-height: 40px; align-content: center; }
@@ -310,7 +320,11 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .credit-summary .progress-head > .icon-btn { position: absolute; top: 0; right: 0; margin: -4px -4px 0 0; }
 .credit-summary :is(.hint, .icon-btn, .progress-head span) { color: #eee8e4; }
 .credit-summary .icon-btn:hover { background: #ffffff20; }
-.credit-summary #creditTitle { display: block; padding-right: 40px; font-size: 23px; letter-spacing: -.03em; }
+.credit-summary .progress-head p { padding-right: 40px; }
+.credit-summary #creditTitle { font-size: 23px; letter-spacing: -.03em; }
+.credit-summary #creditPercent {
+  font-size: calc(23px * .8); font-weight: 500; color: #cfc8c3; vertical-align: baseline; white-space: nowrap;
+}
 .credit-summary #creditMore:not(:empty) { display: block; }
 .credit-summary #creditText { margin-top: 10px; }
 .credit-summary-footer {
@@ -338,9 +352,21 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .results-details-fields { display: grid; gap: 8px; }
 @media (width < 760px) {
   .credit-summary { --campus-width: min(112px, 34vw); }
-  #tickBtn { display: none; }
-  [data-view="results"] .header-actions > :is(.results-export-buttons, .menu) { flex: 1; }
-  [data-view="results"] .header-actions > :is(.results-export-buttons, .menu) > .btn { width: 100%; }
+}
+#tickBtn { align-self: flex-start; }
+/* While courses are marked: the trimester, the way to the next one and the way out stay in reach. */
+.tick-bar {
+  position: sticky; bottom: -40px; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--gap-small);
+  padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px 12px 0 0;
+}
+.tick-bar p { flex: 1; min-width: 0; text-align: center; line-height: 1.3; }
+.tick-bar p > * { display: block; }
+.tick-bar p span { color: var(--muted); font-size: var(--text-12); }
+.tick-bar .icon-btn { flex: none; width: 44px; height: 44px; border: 1px solid var(--border); }
+.tick-bar > .btn { flex: none; min-height: 44px; }
+.tick-bar > :disabled { opacity: .4; }
+@media (width < 760px) {
+  .tick-bar { bottom: calc(-1 * var(--edge)); margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-width: 1px 0 0; border-radius: 0; }
 }
 @media (width < 500px) {
   .grading-table :is(th, td) { padding-inline: 5px; }
@@ -568,15 +594,8 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
   .map-target { padding: 12px 16px; }
 }
 
-/* Keep the UCAM action close to the plan it updates. */
 @media (width < 760px) {
   .plan-overview { order: -2; }
-  .plan-source {
-    width: 100%; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
-    gap: var(--gap-small);
-  }
-  .plan-source .btn { padding-inline: 6px; font-size: 13px; }
-  #planUpdatePhone .icon { display: none; }
 }
 #mapTabAction { display: flex; justify-content: flex-end; margin-bottom: calc(12px - var(--path-gap)); }
 #mapTabAction .btn { min-height: 36px; }
@@ -592,22 +611,22 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 .exam-override-copy dd { margin: 0; }
 
 
-/* App actions and exports share a single control row on narrow screens. */
+/* Secondary actions share the narrow page header's overflow trigger. A page with one action has its icon there, after Settings. */
+.header > .icon-btn.compact-action { order: 1; }
+@media (width >= 760px) {
+  .compact-action, #weekLinks.is-export-only { display: none; }
+}
 @media (width < 760px) {
-  .header > .paper-toolbar {
-    display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
-    flex: 1 0 100%; gap: 6px;
+  .wide-action { display: none; }
+  .header.has-compact-actions:has(> .header-actions) { flex-wrap: nowrap; }
+  .header.has-compact-actions:has(> .header-actions) > .header-text { flex-basis: 0; }
+  .header.has-compact-actions > .header-actions { flex: none; margin: 0; }
+  .header.has-compact-actions .menu > .btn {
+    width: 44px; min-height: 44px; padding: 0; border-color: transparent;
+    background: transparent; color: var(--text);
   }
-  .paper-toolbar > .paper-buttons { display: contents; }
-  .paper-toolbar :is(.menu, .paper-buttons) > .btn { width: 100%; }
-  .paper-toolbar .btn { padding-inline: 6px; font-size: 13px; }
-}
-@media (width < 400px) {
-  .paper-toolbar:has(> :is(.menu, .btn):not([hidden])) :is(.paper-buttons > .btn, #examUpdate) > .icon { display: none; }
-}
-@media (width < 340px) {
-  .paper-toolbar .btn { gap: 4px; }
-  .paper-toolbar .btn .icon { width: 14px; }
+  .header.has-compact-actions .menu > .btn:is(:hover, :focus-visible) { background: var(--surface-2); }
+  .header.has-compact-actions .menu > .btn > .icon { width: 20px; height: 20px; }
 }
 .data-workspace .form-card > .section-toolbar { flex-wrap: wrap; }
 .course-check-result { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

@@ -38,9 +38,8 @@ export function todayParts(data, phone) {
       later.length > 0 && h("span", { class: "meta today-status-note", text: later.join(" · ") })),
     ...dayLines(status ? [] : card.texts, card.items, text => isPlainText(text.replace(/ today$/, ""))),
     next && todayNext(next),
-    (rest.items.length > 0 || !next) && part(rest.title, "Open week", "week",
+    part(rest.title, "Open week", "week",
       rest.items.length ? h("div", { class: "rows" }, rest.items.map(item => classRow(item))) : h("p", { class: "line", text: rest.none })),
-    next && !rest.items.length && h("button", { type: "button", class: "text-btn today-week-link", dataset: { open: "week" }, text: "Open week" }),
     day && daySection(day),
     exam && part(exam.title, "Open exams", "exams", h("div", { class: "rows" }, examRow(exam)))
   ].filter(Boolean);

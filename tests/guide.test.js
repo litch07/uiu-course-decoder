@@ -50,6 +50,8 @@ test("every button and page the guide names exists in the extension", () => {
     ["Save my results", "Import results"],
     ["Save my exams", "Import exams"],
     ["Paste my results", "Paste results"],
+    ["Update from UCAM", "Import from UCAM"],
+    ["Finish marking", "Done"],
     ["Revert to catalog", "Revert all overrides"],
     ["Use UCAM's slot", "Replace my slot with UCAM’s"]
   ]);

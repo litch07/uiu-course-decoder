@@ -184,12 +184,15 @@ html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not(
   :is(.in-tab, .on-phone) .header h1 { font-size: var(--text-22); font-weight: 700; }
   :is(.in-tab, .on-phone) .header :is(h1, .header-text > p) { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
   :is(.in-tab, .on-phone) .header > .header-text { flex-basis: 0; }
-  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header { padding-left: var(--edge); }
-  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="results"]) > .header > [data-back] { display: none; }
+  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .header { padding-left: var(--edge); }
+  :is(.in-tab, .on-phone) :is([data-view="plan"], [data-view="electives"], [data-view="results"]) > .header > [data-back] { display: none; }
   :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .to-settings, :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .header-actions > .btn { display: none; }
-  :is(.in-tab, .on-phone) .header:has(.menu:not(.is-labeled)) > .header-actions { order: 0; }
+  :is(.in-tab, .on-phone) .header:not(.has-compact-actions):has(.menu:not(.is-labeled)) > .header-actions { order: 0; }
+  /* A labelled menu on screen has Settings too, so the title gets the room of the second button. */
+  :is(.in-tab, .on-phone) .header.has-compact-actions:has(> .header-actions:not([hidden]) > .menu:not([hidden])):not(:has(#examsPaper[hidden] + #examUpdate[hidden])) > .to-settings { display: none; }
   /* Full-width action rows and search fields sit below the title on narrow screens. */
-  :is(.in-tab, .on-phone) .header:not(:has(.menu:not(.is-labeled))) > .header-actions, :is(.in-tab, .on-phone) .header > .search-field { flex: 1 1 100%; margin-inline: calc(var(--edge) - 8px); }
+  :is(.in-tab, .on-phone) .header:not(.has-compact-actions, :has(.menu:not(.is-labeled))) > .header-actions,
+  :is(.in-tab, .on-phone) .header > .search-field { flex: 1 1 100%; margin-inline: calc(var(--edge) - 8px); }
   :is(.in-tab, .on-phone) .header .menu:not(.is-labeled) > .btn { width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: none; }
   :is(.in-tab, .on-phone) .menu:not(.is-labeled) > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   :is(.in-tab, .on-phone) .menu:not(.is-labeled) > .btn > .icon:not(.phone-only) { display: none; }

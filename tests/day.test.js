@@ -38,7 +38,7 @@ test("courses without a class time lead to UCAM when none has one, else to the c
   assert.equal(noTime(courses), null);
   // As version 2 left them: sections and rooms, no days.
   assert.deepEqual(noTime({ "CSE 2215": bare("305"), "CSE 3313": bare() }),
-    { title: "2 courses have no class time", button: "Update from UCAM", view: "add-classes" });
+    { title: "2 courses have no class time", button: "Import from UCAM", view: "add-classes" });
   assert.deepEqual(noTime({ ...courses, "CSE 3313": bare() }),
     { title: "1 course has no class time", button: "See my courses", view: "my-courses" });
 });

@@ -7,7 +7,7 @@ import { KEYS } from "../../shared/storage.js";
 import { isTerm, plannedTerm, shiftTerm } from "../../shared/term.js";
 import { dateStamp, shortDate } from "../../shared/time.js";
 import { joined } from "../../shared/words.js";
-import { $, $$, h } from "../dom.js";
+import { $, $$, h, plural } from "../dom.js";
 import { go, isPhone } from "../router.js";
 import { courseCredits, reached, save, state } from "../store.js";
 import { confirm, openDialog } from "../ui/dialogs.js";
@@ -35,7 +35,7 @@ function itemNode({ code, state: kind, label, grade, point, detail, category, te
   const known = !!state.catalog[code];
   if (ticking && known) return h("li", {}, tickItem(code));
   return h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: detail || null, ...(known ? { type: "button", onclick: () => go("course", { code }) } : {}) },
-    dot(kind), courseText(code, { status: [label] }), grade ? h("span", { class: "result-grade" },
+    dot(kind), courseText(code, { status: grade === "marked" ? [] : [label] }), grade ? h("span", { class: "result-grade" },
       h("strong", { text: grade }), point != null && h("span", { title: "Grade point", "aria-label": `Grade point ${point.toFixed(2)}`, text: `${point.toFixed(2)} pts` })) : null));
 }
 
@@ -68,6 +68,7 @@ function renderDegree(program, known, timeline, count, averages) {
 
   const at = cards.findIndex(({ title }) => title === chosen);
   const card = cards[at];
+  drawTickSteps(cards, at);
   const panel = $("#degreeCards");
   panel.hidden = !card;
   if (!card) return panel.replaceChildren();
@@ -82,6 +83,28 @@ function renderDegree(program, known, timeline, count, averages) {
     ...(card.majorDetails ?? []).map(text => h("p", { class: "hint", text })),
     ...(card.note ? [h("p", { class: "hint", text: card.note })] : []),
     h("ul", { class: "degree-list" }, card.items.map(itemNode)));
+}
+
+/** The trimesters that Previous and Next walk along. A list outside the plan stands after the last one. */
+let steps = [];
+
+function drawTickSteps(cards, at) {
+  steps = cards.filter(card => card.term).map(card => card.title);
+  const here = steps.indexOf(chosen);
+  const step = here < 0 ? steps.length : here;
+  $("#tickTerm").textContent = cards[at]?.title ?? "";
+  $("#tickPrev").disabled = step <= 0;
+  $("#tickNext").disabled = step >= steps.length - 1;
+}
+
+/** by: -1 or 1. The courses of the new trimester come into view, the bar stays where it is. */
+function stepTerm(by) {
+  const here = steps.indexOf(chosen);
+  chosen = steps[(here < 0 ? steps.length : here) + by] ?? chosen;
+  render();
+  $("#degreeCards").scrollIntoView();
+  const pressed = $(by < 0 ? "#tickPrev" : "#tickNext");
+  (pressed.disabled ? $(by < 0 ? "#tickNext" : "#tickPrev") : pressed).focus({ preventScroll: true });
 }
 
 /** The tabs are drawn again, so the focus is put back on the one that is chosen. pressed: with a finger or the mouse, not with the arrow keys */
@@ -147,13 +170,10 @@ function render() {
   const note = $('[data-view="results"] [data-major-note]');
   const before = $(phone ? "#degreeCards" : "#resultsSummary");
   if (note.previousElementSibling !== before) before.after(note);
-  for (const button of $$("[data-tick-courses]")) {
-    button.hidden = !program;
-    button.setAttribute("aria-pressed", String(ticking));
-    button.textContent = ticking ? "Finish marking" : "Mark completed courses";
-    button.title = ticking ? "Exit course marking" : "Mark courses you’ve completed";
-  }
+  $("#tickBtn").hidden = !program || ticking; // the bar at the bottom ends it
   $("#tickHint").hidden = !ticking;
+  $("#tickBar").hidden = !ticking;
+  $("#tickCount").textContent = ticking ? plural(record.marked.length, "course") + " marked" : "";
   $("#degreeKey").hidden = ticking || !program;
   const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));
   const count = timeline.reached || reached();
@@ -177,6 +197,8 @@ async function deleteResults() {
 function setTicking(value) {
   ticking = value;
   render();
+  // The button that was pressed is gone, so the focus goes to the one that took its place.
+  $(value ? "#tickDone" : "#tickBtn").focus({ preventScroll: true });
 }
 
 export const results = {
@@ -209,5 +231,8 @@ export function setupResults() {
   for (const button of $$("#resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
   $("#resultsDelete").addEventListener("click", deleteResults);
   $("#degreeTabs").addEventListener("keydown", moveTab);
-  for (const button of $$("[data-tick-courses]")) button.addEventListener("click", () => setTicking(!ticking));
+  $("#tickDone").addEventListener("click", () => setTicking(false));
+  $("#tickPrev").addEventListener("click", () => stepTerm(-1));
+  $("#tickNext").addEventListener("click", () => stepTerm(1));
+  $("#tickBtn").addEventListener("click", () => setTicking(true));
 }

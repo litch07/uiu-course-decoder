@@ -15,7 +15,7 @@ import { readRoutine } from "./review.js";
 /** page: its name in the router; after: the page to show once something was saved */
 const KINDS = {
   classes: { page: "add-classes", title: "Import classes", after: "week", text: "UCAM gives sections and class times, not rooms." },
-  plan: { page: "update-plan", title: "Update my plan", after: "plan",
+  plan: { page: "update-plan", title: "Import my plan", after: "plan",
     text: "Preview your taken courses and confirm which ones to bring into My plan." },
   results: { page: "update-results", title: "Preview UCAM results", after: "results",
     text: "Review the courses, grades, program and batch from UCAM before importing them to this device." }

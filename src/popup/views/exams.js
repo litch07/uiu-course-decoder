@@ -95,8 +95,8 @@ function render(open = null) {
   $("#savedExamsMissing").textContent = main?.missing ?? "";
   $("#savedExamsMissing").hidden = !main?.missing;
   $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
-  $("#examUpdate").hidden = !main;
-  $("#examsPaper").hidden = !tentative;
+  $("#examUpdate").hidden = $("#examUpdateCompact").hidden = !main;
+  $("#examsPaper").hidden = $("#examsExportCompact").hidden = !tentative;
   placeTentative(tentative);
   drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
     items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))))), open);
@@ -123,7 +123,7 @@ export const exams = {
 
 export function setupExams() {
   setupExamCheck(drawButtons);
-  exportButton("#examsPaper", "my exams", "print-exams");
+  exportButton("#examsPaper", "my exams", "print-exams", { compact: "#examsExportCompact" });
   $("#examSearch").addEventListener("input", () => announce(renderFound()));
   $("#examsLoadText").textContent = loadText("exams");
   $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));

@@ -5,7 +5,7 @@ import { guessTerm, termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, shortDate, weekdayOf } from "../../shared/time.js";
 import { hasClassTimes, weekOf } from "../../shared/timetable.js";
 import { weeksAhead } from "../../shared/trimester-figures.js";
-import { $, h, plural } from "../dom.js";
+import { $, $$, h, plural } from "../dom.js";
 import { go, hasTop, isWide } from "../router.js";
 import { dayData, state } from "../store.js";
 import { codeOf, daySection, nameOf, openItem } from "../ui/class-rows.js";
@@ -60,8 +60,9 @@ function render() {
   const hasDays = hasClassTimes(data.courses) || data.exams.exams.length > 0;
   $("#weekSubtitle").textContent = termName(records.term || data.exams.term || guessTerm());
   $("#weekSaved").textContent = records.importedAt ? `Imported on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
-  $("#weekLinks").hidden = !state.mine.length;
-  $("#weekTabBtn").hidden = $("#weekPaper").hidden = !hasDays;
+  $("#weekLinks").classList.toggle("is-export-only", !state.mine.length);
+  for (const button of $$("#weekClassesMenu [data-open]:not(.phone-only)")) button.hidden = !state.mine.length;
+  $("#weekTabBtn").hidden = $("#weekPaper").hidden = $("#weekExportCompact").hidden = !hasDays;
   $("#weekActions").hidden = !hasDays && !state.mine.length;
   $("#weekSaved").hidden = !records.importedAt;
   const empty = !hasDays && !state.mine.length;
@@ -121,6 +122,6 @@ export function setupWeek() {
   $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
   $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));
   for (const button of [$("#dayToday"), $("#weekToday")]) button.addEventListener("click", backToToday);
-  exportButton("#weekPaper", "my week", "print-week", () => day);
+  exportButton("#weekPaper", "my week", "print-week", { code: () => day, compact: "#weekExportCompact" });
   $("#weekTabBtn").addEventListener("click", () => chrome.tabs.create({ url: location.pathname + "#week" }));
 }

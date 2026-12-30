@@ -48,8 +48,8 @@ function renderExams(codes) {
   $("#planExamDays").replaceChildren(...days.flatMap(examRows));
   const groups = [["No tentative time", unlisted], ["No central exam", noCentral]].filter(([, items]) => items.length);
   $("#planExamsNote").replaceChildren(
-    groups.length ? h("dl", { class: "plan-exam-omissions" }, groups.map(([label, items]) => h("div", {},
-      h("dt", { text: label }), h("dd", {}, h("ul", { role: "list" }, items.map(code => h("li", { text: code }))))))) : null,
+    ...groups.length ? [h("dl", { class: "plan-exam-omissions" }, groups.map(([label, items]) => h("div", {},
+      h("dt", { text: label }), h("dd", {}, h("ul", { role: "list" }, items.map(code => h("li", { text: code })))))))] : [],
     h("p", { text: groups.length ? "Courses without a listed day or a central exam stay off the grid. UIU can still change the days."
       : "UIU can still change the days." }));
 }

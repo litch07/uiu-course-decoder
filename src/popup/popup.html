@@ -64,19 +64,19 @@
   </button>
   <div class="destinations" role="group" aria-label="Schedule">
     <button type="button" data-open="home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></button>
-    <button type="button" data-open="week"><svg class="icon"><use href="#i-week"/></svg><span>Week</span></button>
-    <button type="button" data-open="exams"><svg class="icon"><use href="#i-exams"/></svg><span>Exams</span></button>
-    <button type="button" data-open="dates"><svg class="icon"><use href="#i-calendar"/></svg><span>Calendar</span></button>
+    <button type="button" data-open="week" title="My week"><svg class="icon"><use href="#i-week"/></svg><span>Week</span></button>
+    <button type="button" data-open="exams" title="My exams"><svg class="icon"><use href="#i-exams"/></svg><span>Exams</span></button>
+    <button type="button" data-open="dates" title="Academic calendar"><svg class="icon"><use href="#i-calendar"/></svg><span>Calendar</span></button>
   </div>
   <div class="destinations" role="group" aria-label="Studies">
     <button type="button" data-open="plan"><svg class="icon"><use href="#i-plan"/></svg><span>Plan</span></button>
     <button type="button" data-open="results"><svg class="icon"><use href="#i-success"/></svg><span>Results</span></button>
-    <button type="button" data-open="catalog"><svg class="icon"><use href="#i-catalog"/></svg><span>Courses</span></button>
+    <button type="button" data-open="catalog" title="Course catalog"><svg class="icon"><use href="#i-catalog"/></svg><span>Courses</span></button>
   </div>
   <div class="destinations utilities" role="group" aria-label="Utilities">
     <button type="button" data-quick-jump aria-haspopup="dialog" aria-controls="quickJump" aria-keyshortcuts="Control+K Meta+K" aria-label="Search views, actions, and courses (Ctrl+K)" title="Search views, actions, and courses (Ctrl+K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd id="searchShortcut" aria-hidden="true">Ctrl K</kbd></button>
-    <button type="button" class="side-end" data-open="tools" title="Browse all tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
-    <button type="button" data-open="settings" title="Open extension settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
+    <button type="button" class="side-end" data-open="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
+    <button type="button" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
   </div>
 </nav>
 
@@ -256,20 +256,21 @@
 
   <!-- My week -->
   <section class="view is-main week-view is-printable" data-view="week" aria-label="My week" hidden>
-    <header class="header">
+    <header class="header has-compact-actions">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My week</h1><p id="weekSubtitle"></p></div>
-      <div class="header-actions paper-toolbar" id="weekActions">
-        <div class="paper-buttons" id="weekPaper"></div>
+      <div class="header-actions" id="weekActions">
+        <div class="paper-buttons wide-action" id="weekPaper"></div>
         <div class="menu is-labeled" id="weekLinks">
-          <button type="button" class="btn btn-secondary" aria-controls="weekClassesMenu" aria-expanded="false">Routine<svg class="icon"><use href="#i-expand"/></svg></button>
+          <button type="button" class="btn btn-secondary" aria-controls="weekClassesMenu" aria-expanded="false" title="Routine actions"><span class="wide-action">Routine</span><svg class="icon wide-action" aria-hidden="true"><use href="#i-expand"/></svg><span class="sr-only compact-action">Week actions</span><svg class="icon compact-action" aria-hidden="true"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="weekClassesMenu" hidden>
             <button type="button" class="row" data-open="my-courses">My courses</button>
-            <button type="button" class="row" data-open="add-classes">Update routine</button>
+            <button type="button" class="row" data-open="add-classes">Import routine</button>
+            <button type="button" class="row" id="weekTabBtn">See the whole week in a tab</button>
+            <button type="button" class="row compact-action" id="weekExportCompact" hidden>Export</button>
           </div>
         </div>
       </div>
-      <button type="button" class="icon-btn" id="weekTabBtn" title="See the whole week in a tab" aria-label="See the whole week in a tab"><svg class="icon"><use href="#i-external"/></svg></button>
       <button type="button" class="icon-btn" data-info="week" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
     <div class="body">
@@ -319,10 +320,13 @@
   </section>
 
   <section class="view is-main" data-view="dates" aria-label="Academic calendar" hidden>
-    <header class="header">
+    <header class="header has-compact-actions">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>Academic calendar</h1><p id="datesSubtitle"></p></div>
-      <div class="header-actions paper-buttons" id="datesPaper"></div>
+      <div class="header-actions wide-action">
+        <div class="paper-buttons" id="datesPaper"></div>
+      </div>
+      <button type="button" class="icon-btn compact-action" id="datesExportCompact" title="Export the academic calendar" aria-label="Export the academic calendar"><svg class="icon"><use href="#i-download"/></svg></button>
     </header>
     <div class="body has-cols">
       <div class="col is-aside">
@@ -369,7 +373,7 @@
       <div class="links">
         <p class="hint" id="updateText"></p>
         <button type="button" class="btn btn-secondary btn-small" data-open="add-course">Add course</button>
-        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" id="updateBtn" aria-label="Update my classes">Update</button>
+        <button type="button" class="btn btn-secondary btn-small" data-open="add-classes" id="updateBtn" aria-label="Import my classes">Import</button>
       </div>
       <div class="card rows" id="myCoursesList"></div>
       <div class="empty-state" id="myCoursesEmpty">
@@ -405,12 +409,19 @@
 
   <!-- Exams -->
   <section class="view is-main is-printable" data-view="exams" aria-label="My exams" hidden>
-    <header class="header">
+    <header class="header has-compact-actions">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1>My exams</h1><p id="examsSubtitle"></p></div>
-      <div class="header-actions paper-toolbar">
-        <div class="paper-buttons" id="examsPaper"></div>
-        <button type="button" class="btn btn-secondary" id="examUpdate" data-save-exams aria-label="Update from the exam site"><svg class="icon"><use href="#i-sync"/></svg>Update</button>
+      <div class="header-actions">
+        <div class="paper-buttons wide-action" id="examsPaper"></div>
+        <button type="button" class="btn btn-secondary wide-action" id="examUpdate" data-save-exams aria-label="Import from the exam site"><svg class="icon"><use href="#i-import"/></svg>Import</button>
+        <div class="menu is-dots is-labeled compact-action">
+          <button type="button" class="btn btn-secondary" aria-controls="examsActionsMenu" aria-expanded="false" aria-label="Exam actions" title="Exam actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+          <div class="menu-list card rows" id="examsActionsMenu" hidden>
+            <button type="button" class="row" id="examsExportCompact" hidden>Export</button>
+            <button type="button" class="row" id="examUpdateCompact" data-save-exams hidden>Import from the exam site</button>
+          </div>
+        </div>
       </div>
       <button type="button" class="icon-btn" data-info="exams" title="About this page" aria-label="About this page" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
@@ -433,30 +444,25 @@
           <div class="section-toolbar"><h2 id="tentativeTitle">Tentative exam</h2><button type="button" class="btn btn-secondary btn-small" id="examCheckBtn">Check UCAM for changes</button></div>
           <div id="examCheck" role="status" aria-atomic="true"></div>
           <p class="hint" id="usualNote"></p>
+          <div id="examSite">
+            <button type="button" class="btn btn-primary" data-save-exams><svg class="icon"><use href="#i-import"/></svg>Import exams</button>
+            <details class="inline-help">
+              <summary>How import works</summary>
+              <p class="hint" id="examsLoadText"></p>
+              <button type="button" class="text-btn" id="examSiteBtn">Open the exam site<svg class="icon"><use href="#i-external"/></svg></button>
+            </details>
+          </div>
           <div class="exam-override-link" id="examOverrideLink" hidden>
             <p class="hint" id="examOverrideSummary"></p>
             <button type="button" class="text-btn" id="examOverrideBtn">Review in Course data<svg class="icon"><use href="#i-chevron-line"/></svg></button>
           </div>
         </div>
         <div class="rows" id="usualCard"></div>
-        <div id="examSite">
-          <button type="button" class="btn btn-primary" data-save-exams><svg class="icon"><use href="#i-import"/></svg>Import exams</button>
-          <details class="inline-help">
-            <summary>How import works</summary>
-            <p class="hint" id="examsLoadText"></p>
-            <button type="button" class="text-btn" id="examSiteBtn">Open the exam site<svg class="icon"><use href="#i-external"/></svg></button>
-          </details>
-        </div>
       </section>
       <section class="exam-history" id="examHistory" aria-labelledby="historyTitle" hidden>
         <div class="section-toolbar">
           <h2 id="historyTitle">Saved routines</h2>
-          <div class="menu">
-            <button type="button" class="text-btn" aria-expanded="false" aria-controls="examManage">Manage<svg class="icon"><use href="#i-expand"/></svg></button>
-            <div class="menu-list card rows" id="examManage" hidden>
-              <button type="button" class="row is-danger" id="removeExamsBtn"><svg class="icon"><use href="#i-trash"/></svg>Remove all saved exams</button>
-            </div>
-          </div>
+          <button type="button" class="text-btn is-danger" id="removeExamsBtn">Remove all saved exams</button>
         </div>
         <div class="page-parts" id="examsClosed"></div>
       </section>
@@ -490,28 +496,24 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="planTitle"></h1></div>
-      <div class="header-actions">
+      <div class="header-actions wide-action">
         <button type="button" class="btn btn-secondary" id="planSheet" data-open="print-plan" title="Preview your plan for export">Export</button>
         <button type="button" class="btn btn-primary" id="planAdd">Add course</button>
-        <div class="menu is-dots">
-          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="planMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
-          <div class="menu-list card rows" id="planMenu" hidden>
-            <button type="button" class="row" data-info="plan">How this page works</button>
-            <button type="button" class="row is-danger" id="planRemoveAll">Clear plan</button>
-          </div>
-        </div>
       </div>
     </header>
     <div class="body">
       <div class="plan-bar plan-overview">
-        <nav class="segmented tabs plan-tabs" aria-label="Plan">
-          <button type="button" data-plan-tab="plan" aria-current="page">My plan</button>
-          <button type="button" data-plan-tab="electives">Electives</button>
-        </nav>
+        <div class="plan-nav">
+          <nav class="segmented tabs plan-tabs" aria-label="Plan">
+            <button type="button" data-plan-tab="plan" aria-current="page">My plan</button>
+            <button type="button" data-plan-tab="electives">Electives</button>
+          </nav>
+          <button type="button" class="icon-btn" data-info="plan" title="How this page works" aria-label="How this page works" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
+        </div>
         <div class="plan-source">
           <button type="button" class="btn btn-primary phone-only" id="planAddPhone">Add course</button>
-          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="print-plan" title="Preview your plan for export">Export</button>
-          <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Update from UCAM</button>
+          <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Import from UCAM</button>
+          <button type="button" class="btn btn-secondary compact-action" id="planSheetPhone" data-open="print-plan" title="Preview your plan for export">Export</button>
         </div>
       </div>
       <div class="note" id="planRegistered" hidden>
@@ -535,6 +537,7 @@
           <h2 id="planListTitle">Planned courses</h2>
           <ul class="plan-rows" id="planRows" role="list"></ul>
           <p class="hint" id="planNote"></p>
+          <button type="button" class="text-btn is-danger" id="planRemoveAll">Clear plan</button>
         </section>
       </div>
       <div class="plan-empty" id="planEmpty">
@@ -574,17 +577,16 @@
   </section>
 
   <section class="view is-main" data-view="results" aria-labelledby="resultsTitle" hidden>
-    <header class="header">
+    <header class="header has-compact-actions">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="resultsTitle">Results</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Mark completed courses</button>
-        <div id="resultsExportButtons" class="results-export-buttons" hidden></div>
-        <div class="menu is-labeled">
-          <button type="button" class="btn btn-primary" id="resultsSave" aria-controls="resultsImportMenu" aria-expanded="false" title="Import results from UCAM or pasted text">Import<svg class="icon"><use href="#i-expand"/></svg></button>
-          <div class="menu-list card rows" id="resultsImportMenu" hidden>
-            <button type="button" class="row" id="resultsUpdate" data-open="update-results">Import from UCAM</button>
-            <button type="button" class="row" data-open="results-paste">Paste results</button>
+        <div id="resultsExportButtons" class="results-export-buttons wide-action" hidden></div>
+        <button type="button" class="btn btn-primary" id="resultsSave" data-open="update-results" title="Import results from UCAM or pasted text"><span>Import<span class="wide-action"> results</span></span></button>
+        <div class="menu is-dots is-labeled compact-action" id="resultsActions">
+          <button type="button" class="btn btn-secondary" aria-controls="resultsMenuList" aria-expanded="false" aria-label="Results actions" title="Results actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+          <div class="menu-list card rows" id="resultsMenuList" hidden>
+            <button type="button" class="row" id="resultsExportCompact" hidden>Export</button>
           </div>
         </div>
       </div>
@@ -593,7 +595,7 @@
       <section class="card progress-card" id="resultsSummary" aria-label="Progress">
         <div class="credit-summary">
           <div class="progress-head">
-            <p><strong id="creditTitle"></strong> <span id="creditPercent"></span> <span id="creditMore"></span></p>
+            <p><strong id="creditTitle"></strong>&nbsp;<span id="creditPercent"></span> <span id="creditMore"></span></p>
             <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
           </div>
           <p class="hint" id="creditText"></p>
@@ -617,11 +619,11 @@
         <div><button type="button" class="btn btn-secondary btn-small" data-major-save></button><button type="button" class="text-btn" data-major-dismiss>Dismiss</button></div>
       </div>
       <button type="button" class="btn btn-primary" id="resultsSavePhone" hidden>Import results from UCAM</button>
-      <button type="button" class="btn btn-secondary phone-only" id="tickPhone" data-tick-courses></button>
       <p class="note" id="resultsStart">Import your results from UCAM or mark completed courses manually.</p>
       <p class="note" id="tickHint">Select your completed courses. Each change is saved at once. Courses from your UCAM results cannot be changed here.</p>
       <div class="note is-warning" id="creditNotes"></div>
       <div class="program-cards" id="resultsProgram"></div>
+      <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses>Mark completed courses</button>
       <section class="term-panel" id="degreeCards" role="tabpanel"></section>
       <section class="page-parts" id="tickLists" aria-labelledby="tickListsTitle" hidden>
         <h2 id="tickListsTitle">Electives and other lists</h2>
@@ -630,6 +632,12 @@
       <section id="resultsMenu" class="results-manage" aria-label="Manage results" hidden>
         <button type="button" class="text-btn is-danger" id="resultsDelete">Delete my results</button>
       </section>
+      <div class="tick-bar" id="tickBar" hidden>
+        <button type="button" class="icon-btn" id="tickPrev" title="Previous trimester" aria-label="Previous trimester"><svg class="icon"><use href="#i-back-line"/></svg></button>
+        <p role="status"><strong id="tickTerm"></strong><span id="tickCount"></span></p>
+        <button type="button" class="icon-btn" id="tickNext" title="Next trimester" aria-label="Next trimester"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
+        <button type="button" class="btn btn-secondary" id="tickDone">Done</button>
+      </div>
     </div>
   </section>
 
@@ -640,10 +648,13 @@
     </header>
     <div class="body" id="electivesBody">
       <div class="plan-bar">
-        <nav class="segmented tabs plan-tabs" aria-label="Plan">
-          <button type="button" data-plan-tab="plan">My plan</button>
-          <button type="button" data-plan-tab="electives" aria-current="page">Electives</button>
-        </nav>
+        <div class="plan-nav">
+          <nav class="segmented tabs plan-tabs" aria-label="Plan">
+            <button type="button" data-plan-tab="plan">My plan</button>
+            <button type="button" data-plan-tab="electives" aria-current="page">Electives</button>
+          </nav>
+          <button type="button" class="icon-btn" data-info="plan" title="How this page works" aria-label="How this page works" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
+        </div>
         <div class="electives-tools">
           <label class="check" id="electivesOffered"><input type="checkbox" id="electivesOfferedOnly"><span id="electivesOfferedText"></span></label>
           <button type="button" class="btn" id="electivesMajorBtn"></button>
@@ -680,19 +691,11 @@
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="catalogTitle">Course catalog</h1><p id="catalogText"></p></div>
-      <div class="header-actions">
+      <div class="header-actions wide-action">
         <button type="button" class="btn btn-secondary" data-open="add">Add missing course</button>
-        <div class="menu">
-          <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="catalogMenu"><span>More</span><svg class="icon"><use href="#i-expand"/></svg><svg class="icon phone-only"><use href="#i-more"/></svg></button>
-          <div class="menu-list card rows" id="catalogMenu" hidden>
-            <button type="button" class="row phone-only" data-open="add">Add missing course</button>
-            <button type="button" class="row" data-open="course-data">Course data</button>
-            <button type="button" class="row" data-open="import-courses">Import courses</button>
-            <button type="button" class="row" data-open="export-courses">Export courses</button>
-            <button type="button" class="row" data-open="trash">Trash</button>
-          </div>
-        </div>
+        <button type="button" class="btn btn-secondary" data-open="course-data">Course data</button>
       </div>
+      <button type="button" class="icon-btn compact-action" data-open="course-data" title="Course data" aria-label="Course data"><svg class="icon"><use href="#i-data"/></svg></button>
       <div class="search-field">
         <svg class="icon"><use href="#i-search"/></svg>
         <input type="search" id="catalogSearch" placeholder="Search a course code or name" autocomplete="off" spellcheck="false" aria-label="Search a course code or name">
@@ -1635,7 +1638,7 @@
   <button type="button" data-tab="today"><svg class="icon"><use href="#i-calendar"/></svg><span>Today</span></button>
   <button type="button" class="phone-only" data-tab="plan"><svg class="icon"><use href="#i-plan"/></svg><span>Plan</span></button>
   <button type="button" class="phone-only" data-tab="results"><svg class="icon"><use href="#i-success"/></svg><span>Results</span></button>
-  <button type="button" data-tab="tools" title="Browse all tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
+  <button type="button" data-tab="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
 </nav>
 
 <!-- Dialogs -->

@@ -62,7 +62,8 @@ function saveReport(data, action) {
 }
 
 export function showResultsExports(available) {
-  $("#resultsExportButtons").hidden = !available;
+  // With nothing to export the menu would only hold Settings, so the gear shows in its place.
+  $("#resultsExportButtons").hidden = $("#resultsExportCompact").hidden = $("#resultsActions").hidden = !available;
 }
 
 function termTable({ label, rows, gpa }) {
@@ -122,7 +123,7 @@ export const printResults = {
 export function setupResultsExport() {
   for (const toggle of $$("[data-result-detail-toggle]")) toggle.addEventListener("change", updateDetails);
   for (const input of $$("[data-result-detail]")) input.addEventListener("input", updateDetails);
-  exportButton("#resultsExportButtons", "results", PAGE);
+  exportButton("#resultsExportButtons", "results", PAGE, { compact: "#resultsExportCompact" });
   exportOptions("#printResultsButtons", action => {
     if (action === "print") usePaper($("#printResultsPaper"), action);
     else saveReport(report(), action);

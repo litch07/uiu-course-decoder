@@ -49,7 +49,7 @@ const ACTIONS = [
   ["Check UCAM for changes", "exams", "check tentative exam slots", "#examCheckBtn"],
   ["Import results from UCAM", "update-results", "import from ucam fetch grades"],
   ["Paste results", "results-paste", "import copy grades"],
-  ["Update plan from UCAM", "update-plan", "import from ucam update my plan"],
+  ["Import plan from UCAM", "update-plan", "import from ucam update my plan"],
   ["Import classes from UCAM", "add-classes", "import from ucam update routine schedule"],
   ["Reset my changes", "course-data", "reset edits restore catalog", "#resetRow", "#mineTitle"],
   ["Change theme", "settings", "appearance theme toggle light dark system", "#themeOptions [aria-checked=true]"],

@@ -19,7 +19,7 @@ function render() {
   $("#datesEmpty").hidden = $("#datesHint").hidden = false;
   $("#datesEmpty").hidden = events.length > 0;
   $("#datesHint").hidden = !events.length;
-  $("#datesPaper").hidden = !calendarPage(state.calendar).length;
+  $("#datesPaper").hidden = $("#datesExportCompact").hidden = !calendarPage(state.calendar).length;
   const select = $("#datesMonth");
   const months = [...new Set(events.flatMap(({ from, to = from }) => [from.slice(0, 7), to.slice(0, 7)]))].sort();
   const selected = select.value;
@@ -41,6 +41,6 @@ function render() {
 export const dates = { enter: render, refresh: render };
 
 export function setupDates() {
-  exportButton("#datesPaper", "the academic calendar", "print-calendar");
+  exportButton("#datesPaper", "the academic calendar", "print-calendar", { compact: "#datesExportCompact" });
   $("#datesMonth").addEventListener("change", filterDates);
 }

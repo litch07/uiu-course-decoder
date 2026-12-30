@@ -27,7 +27,6 @@
 .today-next > .meta:first-child { color: var(--accent); font-weight: 650; }
 .today-next-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .today-next-meta .tag { background: var(--surface); color: var(--accent); }
-.today-week-link { align-self: flex-start; }
 /* In the popup and on a phone a class or an exam has its name and room side by side, and its times on a line below */
 @media (width < 760px) {
   .class-row { flex-wrap: wrap; row-gap: 2px; }
@@ -392,9 +391,14 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
 .plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
-.plan-bar > .plan-tabs { flex: 0 1 auto; }
+.plan-nav { display: flex; align-items: center; gap: var(--gap-small); min-width: 0; }
+.plan-nav > .icon-btn { flex: none; }
+.plan-source { display: flex; flex-wrap: wrap; gap: var(--gap-small); }
+#planRemoveAll { align-self: flex-start; }
+/* Three buttons in one row on a phone. */
+@media (width < 500px) { .plan-source > .btn { padding-inline: 10px; } #planUpdatePhone > .icon { display: none; } }
 .electives-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) var(--edge); }
-@media (width < 760px) { .plan-tabs { align-self: stretch; } .plan-bar > .plan-tabs { flex: 1 1 100%; } }
+@media (width < 760px) { .plan-nav { flex: 1 1 100%; } .plan-nav > .plan-tabs { flex: 1; min-width: 0; } }
 
 /* What to know about the exam days, and the days */
 .exam-banner { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); }

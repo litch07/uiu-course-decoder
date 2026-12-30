@@ -235,7 +235,7 @@ select:not([multiple], [size]) {
 .paper-buttons { display: flex; align-items: center; gap: var(--gap-small); }
 .paper-buttons .btn { white-space: nowrap; }
 @media (width < 760px) {
-  .header:has(.paper-buttons) .header-actions { flex: 1 0 100%; flex-wrap: nowrap; }
+  .header:not(.has-compact-actions):has(.paper-buttons) .header-actions { flex: 1 0 100%; flex-wrap: nowrap; }
   .header-actions > .paper-buttons { flex: 1; }
   .paper-buttons > .btn { flex: 1; }
   .header-actions:has(#examsPaper[hidden] + #examUpdate[hidden]) { display: none; }
