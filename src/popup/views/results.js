@@ -1,8 +1,9 @@
 // Results: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
 import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { cardProgress, cardShares, creditCard, currentCard, degreeCards, resultFigures } from "../../shared/progress-page.js";
+import { cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
+import { plannedTerm } from "../../shared/term.js";
 import { dateStamp, shortDate } from "../../shared/time.js";
 import { joined } from "../../shared/words.js";
 import { $, $$, h } from "../dom.js";
@@ -51,9 +52,9 @@ function degreeTab(card, index, known) {
 }
 
 /** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */
-function renderDegree(program, known) {
-  const cards = degreeCards(program, state.states, state.catalog, { major: state.major, planned: state.draft });
-  if (!cards.some(({ title }) => title === chosen)) chosen = cards[currentCard(cards, reached())]?.title ?? "";
+function renderDegree(program, known, timeline, count) {
+  const cards = degreeCards(program, state.states, state.catalog, { major: state.major, planned: state.draft, timeline });
+  if (!cards.some(({ title }) => title === chosen)) chosen = cards[currentCard(cards, count, timeline.current)]?.title ?? "";
   const tabs = cards.map((card, index) => degreeTab(card, index, known));
   const terms = tabs.filter((tab, index) => cards[index].term);
   $("#degreeTabs").hidden = cards.length < 2;
@@ -97,11 +98,11 @@ function moveTab(event) {
 }
 
 /** The summary: the credits and what is still open, or without results what the program asks for. */
-function renderSummary(program, known) {
+function renderSummary(program, known, count) {
   const { record, states } = state;
   const { title, percent, more, text, note } = creditCard({ record, states, completed: state.completed, program, planned: state.draft, creditsOf: courseCredits });
   $("#resultsSummary").hidden = !known && !program;
-  showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count: reached(), major: state.major }) : []);
+  showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count, major: state.major }) : []);
   $("#creditTitle").textContent = known ? title : "Your degree";
   $("#creditPercent").textContent = known && percent ? `(${percent})${more ? " ·" : ""}` : "";
   $("#creditMore").textContent = known ? more : "";
@@ -145,9 +146,11 @@ function render() {
   $("#tickRow").hidden ||= !filled || ticking;
   $("#tickHint").hidden = !ticking;
   $("#degreeKey").hidden = ticking || !program;
-  renderSummary(program, filled);
+  const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));
+  const count = timeline.reached || reached();
+  renderSummary(program, filled, count);
   keepTicked(() => {
-    renderDegree(program, filled);
+    renderDegree(program, filled, timeline, count);
     $("#tickLists").hidden = !ticking;
     if (ticking) drawTickLists($("#tickFolds"), program);
     else $("#tickFolds").replaceChildren();

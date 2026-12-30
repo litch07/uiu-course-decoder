@@ -509,6 +509,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 #creditNotes:not([hidden]) { display: block; }
 #degreeTabs { display: flex; flex-direction: column; gap: 8px; }
 .term-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.term-bar:where(:has(> :nth-child(13))) { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
 @container (width < 560px) { .term-bar { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container (width < 290px) { .term-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .term-tab, .term-chip { border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }

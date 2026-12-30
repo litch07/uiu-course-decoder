@@ -277,7 +277,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 @media (width >= 960px) {
   #resultsSummary { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 16px 24px; }
   #resultsSummary .credit-summary { grid-row: 1 / 3; }
-  .credit-summary:has(#creditText[hidden]) { background: var(--ink) url("campus.svg") no-repeat right bottom / 130px auto; min-height: 144px; }
+  .credit-summary:has(#creditText[hidden]) { background: var(--ink) url("campus.svg") no-repeat right bottom / 72px auto; min-height: 144px; padding-bottom: 64px; }
   #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; }
   #resultsFigures { grid-column: 1 / -1; }
   .degree-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }

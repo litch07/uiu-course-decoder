@@ -1,7 +1,8 @@
 // What the Results page shows: the credits, and every course of the degree with how it stands. Pure functions.
 import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
-import { attemptText, stateLabel } from "./record.js";
+import { attemptText, courseStates, stateLabel } from "./record.js";
+import { guessTerm, isTerm } from "./term.js";
 import { plural } from "./words.js";
 
 /** Only what is completed. */
@@ -82,6 +83,25 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
   return now ? [{ value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }] : [];
 }
 
+/** The ordinal of a UCAM trimester, including gaps in the imported history. */
+function termNumber(batch, term) {
+  if (!isTerm(batch) || !isTerm(term) || term < batch) return 0;
+  return (Number(term.slice(0, 2)) - Number(batch.slice(0, 2))) * 3 + Number(term[2]) - Number(batch[2]) + 1;
+}
+
+/** Dated evidence for Results. A future plan can add a card without becoming the current trimester. */
+export function degreeTimeline(program, record, profileBatch, planTerm, today = guessTerm()) {
+  if (!program?.plan?.length || program.termName) return {};
+  const batch = record.batch || profileBatch;
+  const number = term => termNumber(batch, term);
+  const latest = Math.max(0, ...record.attempts.map(({ term }) => number(term)));
+  const active = Math.max(0, ...record.attempts.filter(({ status }) => status === "running").map(({ term }) => number(term)));
+  return {
+    batch, current: active || latest, planned: number(planTerm),
+    reached: active || (latest && Math.max(latest, number(today)))
+  };
+}
+
 const NAMES = { planned: "Planned", open: "Remaining" };
 
 /** One course: { code, state: "done" | "running" | "planned" | "missed" | "open", label, grade, detail }. detail: every time it was taken */
@@ -149,15 +169,54 @@ function listCard(category, { program, states, planned, major, note, placed, who
   return { title: name, credits: "", note, items, list: { done, running, needed }, ...(majorDetails.length && { majorDetails }) };
 }
 
+/** Later trimesters come from dated attempts, the plan, or requirements still open after the last curriculum term. */
+function laterCards(program, states, planned, major, length, timeline) {
+  const { batch, planned: plannedTerm, reached } = timeline;
+  const terms = new Map();
+  const termItems = term => {
+    if (!terms.has(term)) terms.set(term, []);
+    return terms.get(term);
+  };
+  const attempts = new Map();
+  for (const [code, own] of Object.entries(states)) {
+    for (const attempt of own.attempts ?? []) {
+      const term = termNumber(batch, attempt.term);
+      if (term <= length) continue;
+      if (!attempts.has(term)) attempts.set(term, []);
+      attempts.get(term).push({ ...attempt, code });
+    }
+  }
+  for (const [term, rows] of attempts) {
+    const own = courseStates({ attempts: rows, marked: [] });
+    termItems(term).push(...Object.keys(own).map(code => courseItem(code, own, [])));
+  }
+  if (plannedTerm > length && planned.length) {
+    const items = termItems(plannedTerm);
+    const attempted = new Set(items.map(({ code }) => code));
+    items.push(...planned.filter(code => !attempted.has(code)).map(code => courseItem(code, {}, planned)));
+  }
+  if (reached > length) {
+    const { courses, picks } = missingCourses(program, withPlanned(states, planned), length, major);
+    const items = termItems(reached);
+    const attempted = new Set(items.map(({ code }) => code));
+    items.push(...courses.filter(code => !attempted.has(code)).map(code => courseItem(code, states, [])),
+      ...picks.map(({ category, count }) => ({ category, text: pickText(category, program, count) })));
+  }
+  return [...terms].filter(([, items]) => items.length).sort(([a], [b]) => a - b).map(([term, items]) => ({
+    term, title: `${termWord(program)} ${term}`, credits: "", note: "", items
+  }));
+}
+
 /**
  * The whole degree as cards: [{ term, title, credits, note, items, list }], the trimesters first (term: 1, 2, ...), then what the plan does not place and
  * each list to choose from (list: see listCard), whose courses fill places in the trimesters too, and at the end courses that stand nowhere else.
  * A list that is not required only has a card once the student has a course of it. A program without a published plan has a card for each category.
  * item: see courseItem, or { category, text } for places that are still to fill from a list
  */
-export function degreeCards(program, states, catalog, { major = "", planned = [] } = {}) {
+export function degreeCards(program, states, catalog, { major = "", planned = [], timeline = {} } = {}) {
   const item = code => courseItem(code, states, planned);
   const cards = [];
+  let later = [];
   if (program) {
     const plan = majorPlan(program, major);
     const fixed = new Set(plan.flat().filter(entry => entry[0] !== "@"));
@@ -171,6 +230,7 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
         return places.get(category)?.shift()?.map(item) ?? [{ category, text: pickText(category, program) }];
       })
     }));
+    later = laterCards(program, states, planned, major, plan.length, timeline);
     const coursesOf = test => program.categories.filter(test).flatMap(categoryCourses);
     const compulsory = new Set([...fixed, ...coursesOf(category => !isChoice(category))]);
     const required = new Set([...compulsory, ...coursesOf(category => isChoice(category) && !category.optional)]);
@@ -188,6 +248,7 @@ export function degreeCards(program, states, catalog, { major = "", planned = []
   const shown = new Set(kept.flatMap(({ items }) => items.map(({ code }) => code)));
   const others = [...new Set([...Object.keys(states), ...program ? planned : []])].filter(code => !shown.has(code));
   if (others.length) kept.push({ title: program ? "Other courses" : "Courses from UCAM results", credits: "", note: program ? "Not part of this curriculum." : "", items: others.map(item) });
+  if (later.length) kept.splice(kept.filter(({ term }) => term).length, 0, ...later);
   return kept;
 }
 
@@ -207,8 +268,10 @@ export function cardProgress({ credits, items, list }, known) {
   return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: total ? `${done} of ${total} completed` : `${done} completed` };
 }
 
-/** The card to open first: the trimester with the most running courses, else the one the student has reached, else the first card. count: the trimesters reached */
-export function currentCard(cards, count = 0) {
+/** Prefer the dated trimester, with curriculum progress as a fallback when Results has no usable term codes. */
+export function currentCard(cards, count = 0, current = 0) {
+  const dated = cards.findIndex(({ term }) => term === current);
+  if (dated >= 0) return dated;
   const terms = cards.filter(({ term }) => term); // they come first
   const running = (terms.length ? terms : cards).map(({ items }) => items.filter(({ state }) => state === "running").length);
   const most = Math.max(0, ...running);

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cleanPrograms } from "../src/shared/curriculum.js";
-import { cardProgress, cardShares, creditCard, currentCard, degreeCards, listFigures, resultFigures } from "../src/shared/progress-page.js";
-import { cleanAcademicRecord } from "../src/shared/record.js";
+import { cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, listFigures, resultFigures } from "../src/shared/progress-page.js";
+import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
 const programs = cleanPrograms(file("data/programs.json"));
@@ -18,6 +18,54 @@ const program = {
 /** [title, [course or the text of an open place]] */
 const cards = (states, options, value = program) => degreeCards(value, states, {}, options).map(({ title, items }) => [title, items.map(({ code, text }) => code ?? text)]);
 const place = "One course from Electives";
+
+test("Results opens trimester 10 on reload even with more running courses in trimester 9", () => {
+  const program = programs["BSCSE-current"];
+  const record = cleanAcademicRecord({
+    batch: "233", source: "ucam", attempts: [
+      ...program.plan[8].filter(code => !code.startsWith("@")).map(code => ({ code, term: "262", status: "running" })),
+      { code: program.plan[9].find(code => !code.startsWith("@")), term: "263", status: "running" }
+    ]
+  });
+  const states = courseStates(record);
+  const timeline = degreeTimeline(program, record, "241", "", "271");
+  const shown = degreeCards(program, states, {}, { timeline });
+  assert.equal(shown[currentCard(shown, 9)].term, 9, "the old default favors trimester 9");
+  assert.equal(shown[currentCard(shown, 9, timeline.current)].term, 10);
+  assert.equal(shown.filter(({ term }) => term).length, 12);
+});
+
+test("Results adds later trimesters for plans and attempts without moving the default to a future plan", () => {
+  const program = programs["BSCSE-current"];
+  const record = cleanAcademicRecord({
+    batch: "233", attempts: [
+      { code: "CSE 1111", term: "233", grade: "B" },
+      { code: "CSE 1111", term: "273", status: "running" },
+      { code: "CSE 1112", term: "233", grade: "A" }
+    ]
+  });
+  const states = courseStates(record);
+  const timeline = degreeTimeline(program, record, "", "281", "273");
+  const shown = degreeCards(program, states, {}, { planned: ["CSE 1112"], timeline });
+  assert.deepEqual(shown.filter(({ term }) => term).slice(-3).map(({ term }) => term), [12, 13, 14]);
+  const selected = shown[currentCard(shown, 12, timeline.current)];
+  assert.equal(selected.term, 13);
+  assert.equal(selected.items.find(({ code }) => code === "CSE 1111").state, "running");
+  assert.ok(selected.items.some(({ state }) => state === "open"), "later trimesters can surface unfinished requirements");
+  const planned = shown.find(({ term }) => term === 14);
+  assert.deepEqual(planned.items.map(({ code, state }) => [code, state]), [["CSE 1112", "planned"]]);
+  assert.equal(states["CSE 1112"].state, "done", "planning a retake leaves completed credit intact");
+});
+
+test("an elapsed extra trimester surfaces outstanding courses without adding empty cards", () => {
+  const program = { plan: [["CSE 1111"], ["CSE 1112"]], categories: [] };
+  const record = cleanAcademicRecord({ batch: "233", attempts: [{ code: "CSE 1111", term: "233", grade: "B" }] });
+  const timeline = degreeTimeline(program, record, "", "", "242");
+  const shown = degreeCards(program, courseStates(record), {}, { timeline });
+  assert.deepEqual(shown.at(-1).items.map(({ code, state }) => [code, state]), [["CSE 1112", "open"]]);
+  assert.equal(shown.at(-1).term, 3);
+  assert.deepEqual(degreeCards(program, done("CSE 1111", "CSE 1112"), {}, { timeline }).map(({ term }) => term), [1, 2]);
+});
 
 test("the credits card says what is counted and never that the degree is complete", () => {
   const record = cleanAcademicRecord({ degreeCredits: 141, attempts: [{ code: "A 1000", grade: "A" }] });
