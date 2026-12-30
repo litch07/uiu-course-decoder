@@ -111,7 +111,7 @@ function renderSummary(program, known, count, { cgpa, estimated }) {
   $("#resultsSummary").hidden = !known && !program;
   showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count, major: state.major }) : []);
   $("#creditTitle").textContent = known ? title : "Your degree";
-  $("#creditPercent").textContent = known && percent ? `(${percent})${more ? " ·" : ""}` : "";
+  $("#creditPercent").textContent = known && percent ? `(${percent})` : "";
   $("#creditMore").textContent = known ? more : "";
   $("#resultsCgpa").hidden = cgpa == null;
   $("#resultsCgpa").textContent = cgpa == null ? "" : `${estimated ? "Estimated CGPA" : "CGPA"} ${cgpa.toFixed(2)}`;
@@ -151,6 +151,7 @@ function render() {
     button.hidden = !program;
     button.setAttribute("aria-pressed", String(ticking));
     button.textContent = ticking ? "Finish marking" : "Mark completed courses";
+    button.title = ticking ? "Exit course marking" : "Mark courses you’ve completed";
   }
   $("#tickHint").hidden = !ticking;
   $("#degreeKey").hidden = ticking || !program;

@@ -32,9 +32,10 @@ export function openPaper({ size, margins = "", title, name }) {
   file = name;
 }
 
-export function closePaper() {
+export function closePaper(title = "") {
+  usualTitle ||= document.title;
   $("#paperSize").textContent = "";
-  if (usualTitle) document.title = usualTitle;
+  document.title = title || usualTitle;
   file = "";
 }
 
@@ -85,5 +86,5 @@ export function exportOptions(holder, run, { pngLabelId, formats = PAPER_FORMATS
 /** The originating view only opens its preview. */
 export function exportButton(holder, what, page, code = () => "") {
   $(holder).replaceChildren(h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Export " + what,
-    onclick: () => go(page, { code: code() }) }, icon("download"), "Export"));
+    title: `Preview ${what} for export`, onclick: () => go(page, { code: code() }) }, icon("download"), "Export"));
 }

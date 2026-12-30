@@ -28,13 +28,14 @@ function row({ code, name, credits, exam }) {
 
 function draw() {
   const codes = state.draft;
+  const heading = $("#printPlanTitle").textContent;
   $("#sheetEmpty").hidden = !!codes.length;
   $("#sheetPage").hidden = $("#sheetButtons").hidden = !codes.length;
   // The typed details are on other pages to print too, so they can be changed without a plan.
   $("#sheetSide").hidden = !codes.length && !storedSheet(state.sheet);
-  if (!codes.length) return closePaper();
+  if (!codes.length) return closePaper(heading);
   const { title, term, lines } = sheetInfo();
-  openPaper({ size: "A4 portrait", title: [title, term].join(", "), name: planFile(term) });
+  openPaper({ size: "A4 portrait", title: heading, name: planFile(term) });
   $("#sheet").replaceChildren(
     paperHead(title, term, lines),
     h("table", { class: "paper-table paper-plan", "aria-label": title },

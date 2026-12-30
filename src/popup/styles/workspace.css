@@ -4,6 +4,12 @@
   --sun: #ff9035;
   --ink: #29272a;
   --gutter: clamp(16px, 3vw, 36px);
+  --campus-opacity: .94;
+  --campus-brightness: 1;
+}
+:root[data-theme="dark"] { --campus-opacity: .82; --campus-brightness: .88; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --campus-opacity: .82; --campus-brightness: .88; }
 }
 .header { position: relative; z-index: 1; }
 .header:has([aria-expanded="true"]) { z-index: 3; }
@@ -93,13 +99,25 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   & #homeRest { gap: 10px; }
 }
 .agenda, .overview { min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+:is(#homeNext .next-strip, :is(.in-tab,.on-phone) [data-view="home"] .setup, .credit-summary) {
+  position: relative; isolation: isolate; background: light-dark(var(--ink), #211e23); color: white;
+}
+/* Keep the whole illustration in frame. The leading fade softens its edge beside the text column. */
+:is(#homeNext .next-strip, :is(.in-tab,.on-phone) [data-view="home"] .setup, .credit-summary)::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  right: 10px; bottom: 8px; width: var(--campus-width); aspect-ratio: 16 / 9;
+  background: url("uiu-campus.webp") no-repeat center / contain;
+  mask-image: linear-gradient(to right, #0008, #000 36%);
+  opacity: var(--campus-opacity); filter: brightness(var(--campus-brightness));
+}
 #homeNext .next-strip, :is(.in-tab,.on-phone) [data-view="home"] .setup {
-  background: var(--ink) url("campus.svg") no-repeat right bottom / auto 100%;
-  border-radius: 20px; border: 0; color: white; padding: clamp(20px, 2.3vw, 32px);
+  --campus-width: clamp(148px, 42%, 310px);
+  border-radius: 20px; border: 0; padding: clamp(20px, 2.3vw, 32px);
+  padding-right: calc(var(--campus-width) + 12px);
 }
 #homeNext .next-strip {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 218px;
-  align-content: center; padding-right: 34%; box-shadow: var(--depth);
+  align-content: center; box-shadow: var(--depth);
 }
 #homeNext .next-strip:hover { background-color: #363135; }
 #homeNext .row-when { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; width: auto; }
@@ -109,7 +127,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #homeNext .row-copy { gap: 6px; }
 #homeNext .row-place { max-width: 100%; justify-self: start; padding: 5px 12px; border-radius: 8px; background: #ffffff1f; color: white; font-size: 15px; font-weight: 600; }
 :is(.in-tab,.on-phone) [data-view="home"] .setup {
-  display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; padding-right: 32%; min-height: 200px;
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; min-height: 200px;
   & h2 { font-size: 23px; }
   & .row-copy span { color: #eee8e4; font-size: 14px; }
   & .input { color: var(--text); }
@@ -139,11 +157,11 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .in-tab [data-view="home"] > .header > .search-field { flex-basis: min(40%, 380px); }
 }
 @media (width < 960px) {
-  #homeNext .next-strip, :is(.in-tab,.on-phone) [data-view="home"] .setup { background-size: 44% auto; padding-right: 20px; }
-  #homeNext .row-copy, :is(.in-tab,.on-phone) [data-view="home"] .setup .row-copy { padding-right: 20%; }
-  :is(.in-tab,.on-phone) [data-view="home"] .setup { background-image: none; }
-  :is(.in-tab,.on-phone) [data-view="home"] .setup .row-copy { padding-right: 0; }
-  #homeNext .row-place { max-width: 60%; }
+  #homeNext .next-strip { --campus-width: min(37%, 176px); }
+  :is(.in-tab,.on-phone) [data-view="home"] .setup {
+    --campus-width: min(38%, 140px);
+    padding-right: 20px; padding-bottom: 94px;
+  }
 }
 @media (width < 760px) {
   :is(.in-tab,.on-phone) [data-view="home"] #homeRest { gap: 14px; }
@@ -170,9 +188,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #week .week-nav { margin-inline: -6px; }
   #week .week-strip { padding-top: 6px; }
   #week .day { margin-top: 10px; }
-  #homeNext .next-strip { background-size: min(35%, 155px) auto; }
   #homeNext .row-place { order: 2; }
-  #homeNext .row-copy { padding-right: min(30%, 130px); }
   #homeDay .day-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
   #homeDay .row-when { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; width: auto; }
   #homeDay .row-place { max-width: 90px; }
@@ -288,18 +304,27 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #examCheckBtn { padding-inline: 7px; }
   #usualCard .side { font-size: var(--text-12); }
 }
-.credit-summary { background: var(--ink); color: white; padding: 18px; border-radius: 13px; }
+.credit-summary { --campus-width: 94px; padding: 14px 16px 12px; border-radius: 13px; }
+.credit-summary .progress-head { position: relative; display: block; }
+.credit-summary .progress-head span { white-space: normal; }
+.credit-summary .progress-head > .icon-btn { position: absolute; top: 0; right: 0; margin: -4px -4px 0 0; }
 .credit-summary :is(.hint, .icon-btn, .progress-head span) { color: #eee8e4; }
 .credit-summary .icon-btn:hover { background: #ffffff20; }
-.credit-summary #creditTitle { display: block; font-size: 23px; letter-spacing: -.03em; }
+.credit-summary #creditTitle { display: block; padding-right: 40px; font-size: 23px; letter-spacing: -.03em; }
+.credit-summary #creditMore:not(:empty) { display: block; }
 .credit-summary #creditText { margin-top: 10px; }
+.credit-summary-footer {
+  display: grid; justify-items: start; align-content: end; gap: 4px;
+  margin-top: 4px; padding-right: var(--campus-width);
+  min-height: calc(var(--campus-width) * 9 / 16 - 4px);
+}
 #resultsSummary { background: none; border: 0; padding: 0; }
 #resultsFigures { border: 0; padding: 0; gap: 8px; }
 #resultsFigures li { flex: 1 0 120px; padding: 12px; background: var(--surface); border-radius: 12px; }
 #resultsFigures strong { display: block; font-size: 18px; }
 #resultsFigures span { font-size: 12px; }
 #degreeTabs { border-radius: 14px; padding: 10px; background: var(--surface); }
-#resultsCgpa { display: block; margin-top: 3px; font-weight: 650; }
+#resultsCgpa { color: #eee8e4; font-size: 13px; font-weight: 650; }
 .result-grade { margin-inline-start: auto; display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .result-grade span { color: var(--muted); font-size: var(--text-12); }
 #gradingDialog { width: min(520px, calc(100vw - 24px)); }
@@ -307,11 +332,12 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #gradingDialog tbody tr:hover { background: var(--accent-tint); }
 #gradingDialog .grading-badge { background: var(--accent-tint); color: var(--accent); }
 #gradingSource { font-size: var(--text-12); text-decoration: underline; }
-#resultsGradingBtn { margin-top: 8px; background: #ffffff12; color: #fff; border-color: #ffffff55; }
+#resultsGradingBtn { background: #ffffff12; color: #fff; border-color: #ffffff55; }
 #resultsGradingBtn:hover { background: #ffffff24; }
 .results-manage { border-top: 1px solid var(--border); padding-top: 8px; }
 .results-details-fields { display: grid; gap: 8px; }
 @media (width < 760px) {
+  .credit-summary { --campus-width: min(112px, 34vw); }
   #tickBtn { display: none; }
   [data-view="results"] .header-actions > :is(.results-export-buttons, .menu) { flex: 1; }
   [data-view="results"] .header-actions > :is(.results-export-buttons, .menu) > .btn { width: 100%; }
@@ -331,10 +357,9 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .results-paper-table col:nth-child(6) { width: 20%; }
 }
 @media (width >= 960px) {
-  #resultsSummary { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 16px 24px; }
-  #resultsSummary .credit-summary { grid-row: 1 / 3; }
-  .credit-summary:has(#creditText[hidden]) { background: var(--ink) url("campus.svg") no-repeat right bottom / 72px auto; min-height: 144px; padding-bottom: 64px; }
-  #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; }
+  #resultsSummary { display: grid; grid-template-columns: 260px minmax(0,1fr); grid-template-rows: auto 1fr auto; gap: 16px 24px; }
+  #resultsSummary .credit-summary { grid-row: 1 / 3; align-self: start; }
+  #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; align-self: start; }
   #resultsFigures { grid-column: 1 / -1; }
   .degree-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
   .degree-list > li:nth-child(2) { border: 0; }

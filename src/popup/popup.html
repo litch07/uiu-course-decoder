@@ -75,8 +75,8 @@
   </div>
   <div class="destinations utilities" role="group" aria-label="Utilities">
     <button type="button" data-quick-jump aria-haspopup="dialog" aria-controls="quickJump" aria-keyshortcuts="Control+K Meta+K" aria-label="Search views, actions, and courses (Ctrl+K)" title="Search views, actions, and courses (Ctrl+K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd id="searchShortcut" aria-hidden="true">Ctrl K</kbd></button>
-    <button type="button" class="side-end" data-open="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
-    <button type="button" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
+    <button type="button" class="side-end" data-open="tools" title="Browse all tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
+    <button type="button" data-open="settings" title="Open extension settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
   </div>
 </nav>
 
@@ -248,7 +248,7 @@
           <button type="button" class="row" data-open="trash"><svg class="icon lead"><use href="#i-trash"/></svg><span class="row-copy"><strong>Trash <span class="count-badge" id="toolsTrashCount" aria-hidden="true" hidden></span></strong><span id="toolsTrashText">No deleted courses</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="backup"><svg class="icon lead"><use href="#i-restore"/></svg><span class="row-copy"><strong>Backup and restore</strong><span>Keep everything in one file</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
           <button type="button" class="row" data-open="web-pages"><svg class="icon lead"><use href="#i-globe"/></svg><span class="row-copy"><strong>Website settings</strong><span>Where and how codes are decoded</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
-          <button type="button" class="row" data-open="settings"><svg class="icon lead"><use href="#i-gear"/></svg><span class="row-copy"><strong>Settings</strong><span>Theme, reminder and more</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
+          <button type="button" class="row" data-open="settings" title="Open extension settings"><svg class="icon lead"><use href="#i-gear"/></svg><span class="row-copy"><strong>Settings</strong><span>Theme, reminder and more</span></span><svg class="icon chevron"><use href="#i-chevron-line"/></svg></button>
         </div>
       </section>
     </div>
@@ -491,7 +491,7 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="planTitle"></h1></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="planSheet" data-open="print-plan">Export</button>
+        <button type="button" class="btn btn-secondary" id="planSheet" data-open="print-plan" title="Preview your plan for export">Export</button>
         <button type="button" class="btn btn-primary" id="planAdd">Add course</button>
         <div class="menu is-dots">
           <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="planMenu" title="More"><span>More</span><svg class="icon"><use href="#i-more"/></svg></button>
@@ -510,7 +510,7 @@
         </nav>
         <div class="plan-source">
           <button type="button" class="btn btn-primary phone-only" id="planAddPhone">Add course</button>
-          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="print-plan">Export</button>
+          <button type="button" class="btn btn-secondary phone-only" id="planSheetPhone" data-open="print-plan" title="Preview your plan for export">Export</button>
           <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Update from UCAM</button>
         </div>
       </div>
@@ -581,7 +581,7 @@
         <button type="button" class="btn btn-secondary" id="tickBtn" data-tick-courses aria-pressed="false">Mark completed courses</button>
         <div id="resultsExportButtons" class="results-export-buttons" hidden></div>
         <div class="menu is-labeled">
-          <button type="button" class="btn btn-primary" id="resultsSave" aria-controls="resultsImportMenu" aria-expanded="false">Import<svg class="icon"><use href="#i-expand"/></svg></button>
+          <button type="button" class="btn btn-primary" id="resultsSave" aria-controls="resultsImportMenu" aria-expanded="false" title="Import results from UCAM or pasted text">Import<svg class="icon"><use href="#i-expand"/></svg></button>
           <div class="menu-list card rows" id="resultsImportMenu" hidden>
             <button type="button" class="row" id="resultsUpdate" data-open="update-results">Import from UCAM</button>
             <button type="button" class="row" data-open="results-paste">Paste results</button>
@@ -593,11 +593,14 @@
       <section class="card progress-card" id="resultsSummary" aria-label="Progress">
         <div class="credit-summary">
           <div class="progress-head">
-            <p><strong id="creditTitle"></strong> <span id="creditPercent"></span> <span id="creditMore"></span><span id="resultsCgpa" hidden></span></p>
+            <p><strong id="creditTitle"></strong> <span id="creditPercent"></span> <span id="creditMore"></span></p>
             <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
           </div>
           <p class="hint" id="creditText"></p>
-          <button type="button" id="resultsGradingBtn" class="btn btn-secondary btn-small" aria-haspopup="dialog" aria-controls="gradingDialog">Grading system</button>
+          <div class="credit-summary-footer">
+            <p id="resultsCgpa" hidden></p>
+            <button type="button" id="resultsGradingBtn" class="btn btn-secondary btn-small" aria-haspopup="dialog" aria-controls="gradingDialog" title="View the UIU grading scale">Grading system</button>
+          </div>
         </div>
         <div id="degreeTabs" role="tablist" aria-label="Trimesters">
           <div class="term-bar" id="degreeTerms" role="presentation"></div>
@@ -1225,7 +1228,7 @@
   <section class="view sheet-view is-printable" data-view="advising-sheet" aria-label="Advising sheet" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1>Export plan</h1><p>Advising sheet</p></div>
+      <div class="header-text"><h1 id="printPlanTitle">Export plan</h1><p>Advising sheet</p></div>
     </header>
     <div class="body export-layout">
       <section class="card empty-state" id="sheetEmpty">
@@ -1254,7 +1257,7 @@
   <section class="view sheet-view is-printable" data-view="print-results" aria-labelledby="printResultsTitle" hidden>
     <header class="header">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
-      <div class="header-text"><h1 id="printResultsTitle">Print results</h1><p>A4 portrait</p></div>
+      <div class="header-text"><h1 id="printResultsTitle">Export results</h1><p>A4 portrait</p></div>
     </header>
     <div class="body export-layout">
       <aside class="card export-options" id="printResultsDetails" aria-labelledby="resultsOptionsTitle">
@@ -1632,7 +1635,7 @@
   <button type="button" data-tab="today"><svg class="icon"><use href="#i-calendar"/></svg><span>Today</span></button>
   <button type="button" class="phone-only" data-tab="plan"><svg class="icon"><use href="#i-plan"/></svg><span>Plan</span></button>
   <button type="button" class="phone-only" data-tab="results"><svg class="icon"><use href="#i-success"/></svg><span>Results</span></button>
-  <button type="button" data-tab="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
+  <button type="button" data-tab="tools" title="Browse all tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
 </nav>
 
 <!-- Dialogs -->

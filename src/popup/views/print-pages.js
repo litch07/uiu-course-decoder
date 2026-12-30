@@ -125,7 +125,7 @@ function examsSheet() {
   $("#printExamOther").hidden = !sets.exam;
   $(`input[name="printExams"][value="${kind}"]`).checked = true;
   return {
-    heading: "Print my exams", title: examSheetTitle(kind), kind, paper: "portrait", empty: NO_EXAMS[kind], needsClasses: kind === "tentative",
+    heading: "Export my exams", title: examSheetTitle(kind), kind, paper: "portrait", empty: NO_EXAMS[kind], needsClasses: kind === "tentative",
     parts: () => set && (kind === "tentative" ? tentativeExams : savedExams)(set), term: () => termName(set?.term),
     about: () => [termName(set.term), plural(set.count, kind === "tentative" ? "course" : "exam"), set.dates].filter(Boolean).join(" · "),
     footer: kind === "tentative" ? "UIU can change these days and slots."
@@ -153,12 +153,12 @@ const weekTerm = () => termName(state.records.term || state.exams.term || guessT
 
 /** A page, or a function that gives it. heading: the title of the page in the extension. about: the line below the title of the paper. empty: what to say when there is nothing to print. grid: the visual grid, on a sideways page with narrow margins; paper and parts are for the table */
 const PAGES = {
-  "print-week": { heading: "Print my week", title: "My week", paper: "portrait", parts: weekParts, grid: weekGrid, empty: NO_CLASSES, needsClasses: true,
+  "print-week": { heading: "Export my week", title: "My week", paper: "portrait", parts: weekParts, grid: weekGrid, empty: NO_CLASSES, needsClasses: true,
     term: weekTerm, about: date => [weekTerm(), weekRange(date)].filter(Boolean).join(" · ") },
   "print-routine": { heading: "Print class routine", title: "Class routine", paper: "portrait", parts: routineParts, grid: routineWeek, empty: NO_CLASSES, needsClasses: true,
     term: () => termName(state.records.term), about: () => termName(state.records.term) },
   "print-exams": examsSheet,
-  "print-calendar": { heading: "Print calendar", title: "Academic calendar", paper: "portrait", narrowMargins: true, parts: calendarParts,
+  "print-calendar": { heading: "Export calendar", title: "Academic calendar", paper: "portrait", narrowMargins: true, parts: calendarParts,
     empty: ["No dates yet", "The dates of a trimester show here once UIU has published its calendar."],
     term: () => termName(state.calendar?.term), about: calendarAbout, footer: "UIU can change dates. Check its official website for the latest ones." }
 };
@@ -190,9 +190,10 @@ function render() {
   $("#printPngLabel").closest("button").title = $("#printPngLabel").textContent;
   $("#printDetailsRow").hidden = !details.length || !content;
   $("#printTools").hidden = !content && !isExams;
-  if (!content) return closePaper();
+  if (!content) return closePaper(routine ? "" : heading);
   // The direction of the paper and the file name belong to this page alone, see leave.
-  openPaper({ size: "A4 " + (isGrid ? "landscape" : paper), margins: isGrid || narrowMargins ? "10mm" : "", title: [title, term()].filter(Boolean).join(", "),
+  openPaper({ size: "A4 " + (isGrid ? "landscape" : paper), margins: isGrid || narrowMargins ? "10mm" : "",
+    title: routine ? [title, term()].filter(Boolean).join(", ") : heading,
     name: exportName(open.name, { date: open.date, term: term(), kind }) });
   $("#printPaper").className = `paper export-preview is-${isGrid ? "landscape" : paper} ${layout && "is-" + layout}`.trim();
   $("#printPaper").replaceChildren(

@@ -83,12 +83,13 @@ function termTable({ label, rows, gpa }) {
 function renderPrintResults() {
   const data = report();
   const paper = $("#printResultsPaper");
+  const heading = $("#printResultsTitle").textContent;
   const empty = !data.groups.length;
   paper.hidden = $("#printResultsButtons").hidden = $("#printResultsDetails").hidden = empty;
   $("#printResultsEmpty").hidden = !empty;
   if (empty) {
     paper.replaceChildren();
-    closePaper();
+    closePaper(heading);
     return;
   }
   const context = [data.program, data.batch && `Batch ${data.batch}`, data.major && `Major: ${data.major}`].filter(Boolean);
@@ -106,7 +107,7 @@ function renderPrintResults() {
       h("div", {}, h("dt", { text: label }), h("dd", { text: value })))),
     ...data.groups.map(termTable),
     h("footer", { class: "results-paper-note results-paper-footer", text: "Generated with UIU Course Code Decoder" }));
-  openPaper({ size: "A4 portrait", margins: "14mm", title: data.title, name: data.name });
+  openPaper({ size: "A4 portrait", margins: "14mm", title: heading, name: data.name });
 }
 
 export const printResults = {

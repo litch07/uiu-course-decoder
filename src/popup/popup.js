@@ -93,8 +93,8 @@ function addSettingsButtons() {
   for (const header of $$(".view:not([data-view='settings'], .drawer) > .header")) {
     // A phone has it in the menu of the page, when the page has one.
     const menu = $(".menu-list", header);
-    if (menu) menu.insertBefore(h("button", { type: "button", class: "row to-settings phone-only", dataset: { open: "settings" }, text: "Settings" }), $(".is-danger", menu));
-    header.append(h("button", { type: "button", class: "icon-btn to-settings", title: "Settings", "aria-label": "Settings", dataset: { open: "settings" } }, icon("gear")));
+    if (menu) menu.insertBefore(h("button", { type: "button", class: "row to-settings phone-only", title: "Open extension settings", dataset: { open: "settings" }, text: "Settings" }), $(".is-danger", menu));
+    header.append(h("button", { type: "button", class: "icon-btn to-settings", title: "Open extension settings", "aria-label": "Settings", dataset: { open: "settings" } }, icon("gear")));
   }
 }
 
