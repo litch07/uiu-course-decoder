@@ -147,10 +147,17 @@ mark { border-radius: 2px; background: var(--match); color: inherit; }
 :is(.input, .search-field input)::placeholder { color: var(--muted); opacity: 1; }
 :is(.input, .search-field input):hover:not(:disabled) { border-color: var(--muted); }
 :is(.input, .search-field input):focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
-.input:disabled { border-color: var(--border); background: var(--surface-2); color: var(--muted); }
+.input:disabled { border-color: var(--border); background-color: var(--surface-2); color: var(--muted); }
 .input[aria-invalid="true"] { border-color: var(--danger); }
 .input[aria-invalid="true"]:focus { outline-color: var(--danger); }
-select.input { padding-right: 6px; text-overflow: ellipsis; }
+select:not([multiple], [size]) {
+  appearance: none; padding-right: 38px; text-overflow: ellipsis;
+  background-image: url("select-chevron.svg"); background-repeat: no-repeat;
+  background-position: right 13px center; background-size: 12px 8px;
+}
+@media (forced-colors: active) {
+  select:not([multiple], [size]) { appearance: auto; background-image: none; padding-right: 10px; }
+}
 .paste-text { min-height: 150px; resize: vertical; font: var(--text-12)/1.45 var(--mono); }
 .field-error { font-size: var(--text-12); color: var(--danger); }
 .check { display: flex; align-items: flex-start; gap: var(--gap-small); min-height: 24px; padding-block: 3px; cursor: pointer; overflow-wrap: anywhere; }

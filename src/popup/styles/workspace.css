@@ -8,8 +8,27 @@
 .header { position: relative; z-index: 1; }
 .header:has([aria-expanded="true"]) { z-index: 3; }
 .header h1 { letter-spacing: -.035em; }
+.header > .quick-jump-trigger { flex: none; }
+#quickJump { width: min(480px, calc(100vw - 24px)); }
+#quickJump .modal-box { gap: 8px; overflow: hidden; }
+#quickJump .modal-header { align-items: center; }
+#quickJump .modal-header .icon-btn { margin: -4px -6px -4px 0; }
+#quickJumpList { display: grid; gap: 2px; min-height: 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+#quickJumpList li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; padding: 6px 10px; border-radius: var(--radius); cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#quickJumpList [aria-selected="true"] { color: var(--accent); background: var(--accent-tint); }
+#quickJumpList li:hover:not([aria-selected="true"]) { background: var(--surface-2); }
+#quickJumpList .meta { flex: none; }
+#quickJumpEmpty:empty { display: none; }
+@media (forced-colors: active) {
+  #quickJumpList [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .eyebrow { display: block; margin-bottom: 4px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 @media (width >= 760px) {
+  .in-tab .header > .quick-jump-trigger { display: none; }
   .in-tab { --pad: 18px; --gap: 20px; --top: 16px; }
   .in-tab #side {
     display: flex; flex: none; align-items: center; justify-content: space-between;

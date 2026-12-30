@@ -11,6 +11,7 @@ import { setupHome, home } from "./views/home.js";
 import { setupInfo } from "./ui/info.js";
 import { setupMenus } from "./ui/menu.js";
 import { setupPaper } from "./ui/paper.js";
+import { setupQuickJump } from "./ui/quick-jump.js";
 import { readSite, checkSite } from "./ui/site.js";
 import { setupToast } from "./ui/toast.js";
 import { setupChecks } from "./ui/update.js";
@@ -163,6 +164,7 @@ async function start() {
   setupChecks();
   setupInfo();
   setupMenus();
+  setupQuickJump();
 
   await load();
   applyTheme(state.theme);

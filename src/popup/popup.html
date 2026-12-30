@@ -71,6 +71,7 @@
     <button type="button" data-open="catalog"><svg class="icon"><use href="#i-catalog"/></svg><span>Courses</span></button>
   </div>
   <div class="destinations utilities" role="group" aria-label="Utilities">
+    <button type="button" data-quick-jump aria-haspopup="dialog" aria-controls="quickJump" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K or ⌘K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></button>
     <button type="button" class="side-end" data-open="tools"><svg class="icon"><use href="#i-list"/></svg><span>All tools</span></button>
     <button type="button" data-open="settings"><svg class="icon"><use href="#i-gear"/></svg><span>Settings</span></button>
   </div>
@@ -1592,6 +1593,21 @@
 </nav>
 
 <!-- Dialogs -->
+<dialog class="modal" id="quickJump" aria-labelledby="quickJumpTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="quickJumpTitle">Quick jump</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close search"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+    </div>
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="text" id="quickJumpInput" role="combobox" aria-autocomplete="list" aria-controls="quickJumpList" aria-expanded="false" aria-label="Search views, actions and courses" placeholder="Find a view, action or course" autocomplete="off" spellcheck="false">
+    </div>
+    <ul id="quickJumpList" role="listbox" aria-label="Search matches"></ul>
+    <p id="quickJumpEmpty" role="status" class="hint"></p>
+  </div>
+</dialog>
+
 <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle">
   <form method="dialog" class="modal-box">
     <div>
