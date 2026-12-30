@@ -2,6 +2,7 @@
 // What it says after a press comes from page-save.js, worked out in the background worker, so nothing saved is handed to the page.
 import { guideUrl } from "../shared/guide.js";
 import { MESSAGES } from "../shared/storage.js";
+import { settings } from "./state.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
@@ -57,6 +58,7 @@ export function textButton(label, run, main = false) {
 export function buildStrip(id) {
   const bar = element("div", "cce-strip");
   bar.id = id;
+  bar.dataset.cceTheme = settings.theme;
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "UIU Course Code Decoder");
   bar.tabIndex = -1;
@@ -64,6 +66,11 @@ export function buildStrip(id) {
   text.setAttribute("role", "status");
   bar.append(element("span", "cce-strip-icon"), text, element("span", "cce-strip-buttons"));
   return bar;
+}
+
+/** Only the extension's strips follow its theme preference. */
+export function refreshStripTheme() {
+  for (const bar of document.querySelectorAll(".cce-strip[data-cce-theme]")) bar.dataset.cceTheme = settings.theme;
 }
 
 /** kind: "done", "warning" or "app" for the icon; nodes: the text, as elements and strings; buttons: elements */

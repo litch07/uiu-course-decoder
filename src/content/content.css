@@ -1,89 +1,98 @@
-/* Styles for decorated course codes and the course card on enabled websites.
-   Every class starts with cce- so host pages are not affected.
-   Colors are the ones of the extension (src/popup/styles/tokens.css), and no text is under 12px. */
+/* Website presentation. Keep tokens and rules on extension-owned elements. */
+.cce-global-tooltip, .cce-strip {
+  --cce-surface: light-dark(#ffffff, #1d1e22);
+  --cce-surface-2: light-dark(#eeeef1, #292b31);
+  --cce-text: light-dark(#23232a, #f7f7fa);
+  --cce-muted: light-dark(#535560, #babcc6);
+  --cce-border: light-dark(#e2e2e6, #383a42);
+  --cce-accent: light-dark(#9f3900, #ffa866);
+  --cce-accent-tint: light-dark(#fff0e4, #3c2a20);
+  --cce-action: light-dark(#b54300, #b54500);
+  --cce-action-hover: light-dark(#9c3700, #a13b00);
+  --cce-success: light-dark(#235882, #99c9f4);
+  --cce-success-tint: light-dark(#e8f3fc, #203346);
+  --cce-warning: light-dark(#7d4710, #f4d59c);
+  --cce-warning-tint: light-dark(#fbf2e2, #302a20);
+  --cce-danger: light-dark(#b52b28, #f1a2a9);
+  --cce-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-/* The three display modes for codes: Highlight, Tooltip and Inline. They add no width, so the columns of a page stay as they are. */
+/* Keep the code's host font, color and metrics in every display mode. */
 :is(.cce-highlight, .cce-tooltip-wrap, .cce-inline) { cursor: help; }
-:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline):focus-visible { outline: 2px solid #a8492c; outline-offset: 3px; border-radius: 2px; }
+:is(.cce-highlight, .cce-tooltip-wrap, .cce-inline):focus-visible {
+  outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px;
+}
 .cce-highlight {
-  border-radius: 2px;
-  background: rgba(217, 119, 6, .14);
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, .14);
+  --cce-highlight-tint: #d67c2f26;
+  border-radius: 4px;
+  background: var(--cce-highlight-tint);
+  box-shadow: 2px 0 var(--cce-highlight-tint), -2px 0 var(--cce-highlight-tint);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.cce-highlight:is(:hover, :focus-visible) { background: rgba(217, 119, 6, .22); box-shadow: 0 0 0 2px rgba(217, 119, 6, .22); }
-svg .cce-highlight { background: none; box-shadow: none; }
+.cce-highlight:is(:hover, :focus-visible) { --cce-highlight-tint: #f4513633; }
+svg .cce-highlight { background: none; box-shadow: none; text-decoration-color: #d67c2f; }
 .cce-tooltip-wrap, .cce-inline-code, .cce-inline[data-cce-split-code] {
-  text-decoration: underline dotted #b96a30 1px;
-  text-underline-offset: .22em;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 65%, #d67c2f) 1px;
+  text-underline-offset: .18em;
 }
-.cce-tooltip-wrap:is(:hover, :focus-visible), .cce-inline:is(:hover, :focus-visible) .cce-inline-code { text-decoration-style: solid; }
-/* Names, rooms and exams that Inline adds: a quieter shade of the color the page uses there. */
+.cce-tooltip-wrap:is(:hover, :focus-visible),
+.cce-inline:is(:hover, :focus-visible) .cce-inline-code,
+.cce-inline[data-cce-split-code]:is(:hover, :focus-visible) { text-decoration-style: solid; }
+/* Inline adds a compact line only where the site has a place for it. */
 :is(.cce-inline-name, .cce-exam-names, .cce-class-note) {
-  color: color-mix(in srgb, currentColor 85%, transparent);
-  font-size: max(12px, .9em);
+  color: color-mix(in srgb, currentColor 90%, transparent);
+  font-size: min(1em, max(11px, .9em));
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.2;
 }
 [data-cce-name="under"] .cce-inline-name { display: block; }
 .cce-inline-section { white-space: nowrap; }
-/* They take the width of their cell, so columns stay as wide as they were. */
 :is(td, th) :is(.cce-inline-name, .cce-exam-names, .cce-class-note) { display: block; contain: inline-size; }
 :is(td, th) .cce-inline-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :is(td, th) .cce-inline-name.cce-narrow { display: none; }
 :is(td, th) :is(.cce-exam-names, .cce-class-note) { white-space: pre-line; overflow-wrap: anywhere; }
-/* On the student's own courses, in lists that also hold others. */
+:is(td, th) .cce-exam-names.cce-single-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cce-tag {
   display: inline-block;
-  margin-inline: 8px 4px;
-  padding: 0 6px;
-  border-radius: 5px;
-  background: #f7e7df;
-  color: #97452f;
-  font: 600 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin-inline: 5px 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #d67c2f26;
+  color: inherit;
+  font-family: inherit;
+  font-size: .88em;
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: normal;
   text-decoration: none;
   text-transform: none;
   white-space: nowrap;
-  vertical-align: 1px;
 }
-/* High contrast themes take the colors away. */
-@media (forced-colors: active) {
-  .cce-highlight { text-decoration: underline dotted; }
-  .cce-tag { outline: 1px solid; }
-}
+
+/* Course card. The selected extension theme applies only to the card and bars. */
 .cce-global-tooltip {
   all: initial;
-  /* The card follows the theme chosen in the popup; "system" follows the device. */
   color-scheme: light dark;
-  --cce-tip-bg: light-dark(#fffefa, #1f1f1f);
-  --cce-tip-text: light-dark(#24221e, #efefef);
-  --cce-tip-muted: light-dark(#68645a, #b7b7b7);
-  --cce-tip-border: light-dark(#e3dfd4, #363636);
-  --cce-tip-accent: light-dark(#97452f, #dc8966);
-  --cce-status-remaining: light-dark(#7d4710, #f4d59c);
-  --cce-status-absent: light-dark(#b52b28, #f1a2a9);
-  --cce-status-present: light-dark(#076b4b, #8bc9a8);
   visibility: hidden;
   opacity: 0;
   position: fixed;
   z-index: 2147483647;
   box-sizing: border-box;
-  width: 304px;
+  width: 320px;
   max-width: calc(100vw - 24px);
-  border: 1px solid var(--cce-tip-border);
-  border-radius: 12px;
-  background: var(--cce-tip-bg);
-  color: var(--cce-tip-text);
-  font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  text-align: left;
+  border: 1px solid var(--cce-border);
+  border-radius: 14px;
+  background: var(--cce-surface);
+  color: var(--cce-text);
+  font: 14px/1.4 var(--cce-font);
+  text-align: start;
   overflow-wrap: anywhere;
-  box-shadow: 0 3px 8px #0000000d, 0 8px 24px #00000014;
+  box-shadow: 0 2px 6px #00000010, 0 8px 24px light-dark(#00000024, #00000066);
   pointer-events: none;
 }
-.cce-global-tooltip[data-theme="light"] { color-scheme: light; }
-.cce-global-tooltip[data-theme="dark"] { color-scheme: dark; }
+.cce-global-tooltip[data-theme="light"], .cce-strip[data-cce-theme="light"] { color-scheme: light; }
+.cce-global-tooltip[data-theme="dark"], .cce-strip[data-cce-theme="dark"] { color-scheme: dark; }
 .cce-global-tooltip.cce-visible {
   visibility: visible;
   opacity: 1;
@@ -100,167 +109,219 @@ svg .cce-highlight { background: none; box-shadow: none; }
   left: var(--cce-arrow-left, 50%);
   width: 6px;
   height: 6px;
-  background: var(--cce-tip-bg);
+  background: var(--cce-surface);
   transform: translateX(-50%) rotate(45deg);
 }
 .cce-global-tooltip[data-placement="above"]::after {
   bottom: -4px;
-  border-right: 1px solid var(--cce-tip-border);
-  border-bottom: 1px solid var(--cce-tip-border);
+  border-right: 1px solid var(--cce-border);
+  border-bottom: 1px solid var(--cce-border);
 }
 .cce-global-tooltip[data-placement="below"]::after {
   top: -4px;
-  border-left: 1px solid var(--cce-tip-border);
-  border-top: 1px solid var(--cce-tip-border);
+  border-left: 1px solid var(--cce-border);
+  border-top: 1px solid var(--cce-border);
 }
-.cce-tooltip-content { outline: none; scrollbar-width: thin; scrollbar-color: var(--cce-tip-border) var(--cce-tip-bg); }
-.cce-tooltip-head { padding: 12px 14px 10px; }
-.cce-tooltip-name { font-weight: 600; text-wrap: balance; }
-.cce-tooltip-code { font-size: 12px; color: var(--cce-tip-muted); }
+.cce-chart-popup:is([data-placement="left"], [data-placement="right"])::after {
+  top: var(--cce-arrow-left, 50%);
+  transform: translateY(-50%) rotate(45deg);
+}
+.cce-chart-popup[data-placement="left"]::after {
+  left: auto;
+  right: -4px;
+  border-top: 1px solid var(--cce-border);
+  border-right: 1px solid var(--cce-border);
+}
+.cce-chart-popup[data-placement="right"]::after {
+  left: -4px;
+  border-bottom: 1px solid var(--cce-border);
+  border-left: 1px solid var(--cce-border);
+}
+.cce-tooltip-content, .cce-chart-history {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cce-border) var(--cce-surface);
+}
+.cce-tooltip-content { border-radius: inherit; }
+.cce-tooltip-head { padding: 12px; }
+.cce-tooltip-name { color: var(--cce-text); font-size: 16px; font-weight: 650; line-height: 1.25; }
+.cce-tooltip-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; font-size: 12px; }
+.cce-tooltip-code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--cce-accent-tint);
+  color: var(--cce-accent);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cce-tooltip-fact, .cce-detail-sub { color: var(--cce-muted); }
 .cce-detail-row {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 10px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--cce-tip-border);
+  grid-template-columns: minmax(70px, 29%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--cce-border);
 }
-.cce-detail-row:last-child { padding-bottom: 11px; }
-.cce-detail-label { font-size: 12px; line-height: 20px; color: var(--cce-tip-muted); }
-.cce-detail-text { display: grid; gap: 6px; min-width: 0; }
-.cce-detail-item { display: flex; justify-content: space-between; gap: 10px; }
-.cce-detail-item > span { flex: none; max-width: 60%; text-align: right; }
-.cce-detail-sub { font-size: 12px; color: var(--cce-tip-muted); }
+.cce-detail-row:last-child { padding-bottom: 12px; }
+.cce-detail-label { color: var(--cce-muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.cce-detail-text { display: grid; gap: 4px; min-width: 0; color: var(--cce-text); font-size: 13px; line-height: 1.3; }
+.cce-detail-item { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.cce-detail-copy { min-width: 0; }
+.cce-detail-sub { margin-top: 2px; font-size: 12px; }
 .cce-room {
   all: unset;
   display: inline-block;
   box-sizing: border-box;
-  min-height: 32px;
-  margin: 0 -8px;
-  padding: 0 8px;
+  min-height: 26px;
+  padding: 3px 6px;
   border-radius: 6px;
-  line-height: 32px;
-  color: var(--cce-tip-accent);
-  font-weight: 600;
+  background: var(--cce-surface-2);
+  color: var(--cce-accent);
+  font-weight: 650;
   text-decoration: underline dotted;
-  text-underline-offset: .2em;
+  text-underline-offset: .16em;
   cursor: copy;
 }
-.cce-room:hover { text-decoration-style: solid; background: light-dark(#f7e7df, #302621); }
-.cce-room:focus-visible, .cce-tooltip-content:focus-visible { outline: 2px solid var(--cce-tip-accent); outline-offset: -2px; border-radius: 4px; }
+.cce-room:hover { text-decoration-style: solid; background: var(--cce-accent-tint); }
+.cce-room:focus-visible, .cce-tooltip-content:focus-visible { outline: 2px solid var(--cce-accent); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
   .cce-global-tooltip.cce-visible { animation: none; }
 }
-.cce-chart-popup .cce-tooltip-content { overflow-y: auto; }
+.cce-chart-popup .cce-tooltip-content { overflow-y: auto; overscroll-behavior: contain; }
 .cce-chart-history {
   display: grid;
-  gap: 6px;
-  padding: 9px 14px 11px;
-  border-top: 1px solid var(--cce-tip-border);
+  gap: 4px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--cce-border);
   overflow-y: auto;
+  overscroll-behavior: contain;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cce-tip-border) var(--cce-tip-bg);
 }
-.cce-chart-history-row { display: flex; justify-content: space-between; gap: 16px; color: var(--cce-tip-text); }
+.cce-chart-history-row { display: flex; justify-content: space-between; gap: 12px; color: var(--cce-text); }
 .cce-chart-history-row strong { font-weight: 600; white-space: nowrap; color: inherit; }
-.cce-chart-history-row[data-status="remaining"] { color: var(--cce-status-remaining); }
-.cce-chart-history-row[data-status="absent"] { color: var(--cce-status-absent); }
-.cce-chart-history-row[data-status="present"] { color: var(--cce-status-present); }
-/* The strip above a table of UIU: saving on UCAM and the exam site, and the course alerts. Colors are set on every part,
-   because the styles of the page reach it too. */
+.cce-chart-history-row[data-status="remaining"] { color: var(--cce-warning); }
+.cce-chart-history-row[data-status="absent"] { color: var(--cce-danger); }
+.cce-chart-history-row[data-status="present"] { color: var(--cce-success); }
+
+/* UCAM and Exam Routine toolbars. Reset button styling where host frameworks set their own defaults. */
 .cce-strip {
+  color-scheme: light dark;
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 8px;
   max-width: 100%;
   margin: 8px 0;
-  padding: 6px 8px 6px 12px;
-  border: 1px solid #e3dfd4;
-  border-radius: 8px;
-  background: #fffefa;
-  color: #24221e;
-  font: 400 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 6px 8px;
+  border: 1px solid var(--cce-border);
+  border-radius: 12px;
+  background: var(--cce-surface);
+  color: var(--cce-text);
+  font: 400 14px/1.4 var(--cce-font);
   letter-spacing: normal;
-  text-align: left;
+  text-align: start;
   text-transform: none;
   white-space: normal;
 }
 .cce-strip:focus { outline: none; }
-.cce-strip:focus-visible { outline: 2px solid #a8492c; outline-offset: 2px; }
+.cce-strip:focus-visible { outline: 2px solid var(--cce-accent); outline-offset: 2px; }
 .cce-strip[aria-busy] { cursor: progress; }
-.cce-strip-icon { flex: none; display: inline-flex; width: 20px; height: 20px; }
-.cce-strip-icon img { width: 20px; height: 20px; margin: 0; border: 0; }
-.cce-strip[data-kind="done"] .cce-strip-icon { color: #076b4b; }
-.cce-strip[data-kind="warning"] .cce-strip-icon { color: #7d4710; }
+.cce-strip-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--cce-accent-tint);
+  color: var(--cce-accent);
+}
+.cce-strip-icon img { width: 22px; height: 22px; margin: 0; border: 0; }
+.cce-strip-icon .cce-sign { width: 20px; height: 20px; }
+.cce-strip[data-kind="done"] .cce-strip-icon { color: var(--cce-success); background: var(--cce-success-tint); }
+.cce-strip[data-kind="warning"] .cce-strip-icon { color: var(--cce-warning); background: var(--cce-warning-tint); }
 .cce-sign { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cce-strip-text { flex: 1 1 240px; min-width: 0; padding: 3px 0; overflow-wrap: anywhere; color: #24221e; }
-.cce-strip-text strong { color: inherit; font-weight: 600; }
-.cce-strip-text a,
-.cce-strip-more a { color: #97452f; text-decoration: underline; text-underline-offset: 2px; }
-.cce-strip-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; }
-.cce-strip-button {
+.cce-strip-text { flex: 1 1 14rem; min-width: 0; padding: 3px 0; overflow-wrap: anywhere; color: var(--cce-text); }
+.cce-strip-text strong { color: inherit; font-weight: 650; }
+.cce-strip-text a, .cce-strip-more a { color: var(--cce-accent); text-decoration: underline; text-underline-offset: 2px; }
+.cce-strip-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; max-width: 100%; margin-inline-start: auto; }
+.cce-strip-buttons:empty { display: none; }
+.cce-strip .cce-strip-button {
+  appearance: none;
   box-sizing: border-box;
   width: auto;
   min-width: 0;
+  max-width: 100%;
   height: auto;
   min-height: 36px;
   margin: 0;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
+  padding: 6px 10px;
+  border: 1px solid var(--cce-border);
+  border-radius: 10px;
+  background: var(--cce-surface);
   box-shadow: none;
-  color: #97452f;
-  font: 600 14px/18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--cce-text);
+  font: 650 13px/18px var(--cce-font);
   letter-spacing: normal;
+  text-align: center;
   text-shadow: none;
   text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
-.cce-strip-button:hover { background: #f7e7df; color: #97452f; }
-.cce-strip-button.is-main { background: #a8492c; color: #fffefa; }
-.cce-strip-button.is-main:hover { background: #973d26; color: #fffefa; }
-.cce-strip-button:focus-visible { outline: 2px solid #a8492c; outline-offset: 1px; }
-.cce-strip-button.is-info { display: inline-flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
-.cce-strip-button.is-info span { width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/17px Georgia, serif; text-align: center; }
-.cce-strip-button:disabled { opacity: .5; cursor: default; }
-/* The review of new exam slots, one course below the other. */
-.cce-strip-list { box-sizing: border-box; flex: 1 1 100%; max-height: 280px; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid #e3dfd4; list-style: none; }
-.cce-strip-list li { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 0; color: #24221e; overflow-wrap: anywhere; }
-.cce-strip-list li + li { border-top: 1px solid #e3dfd4; }
-.cce-strip-list strong { color: inherit; font-weight: 600; }
-.cce-strip-list span { color: #68645a; }
-.cce-strip-list label { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 24px; margin: 0; color: #24221e; font: inherit; cursor: pointer; }
-.cce-strip-list input { width: 16px; height: 16px; margin: 0; accent-color: #a8492c; }
-.cce-strip-more { flex: 1 1 100%; padding: 6px 0 4px; border-top: 1px solid #e3dfd4; color: #68645a; }
-/* A finger needs more room than a mouse. */
-@media (pointer: coarse) {
-  .cce-room { min-height: 44px; line-height: 44px; }
-  .cce-strip-button { min-height: 44px; }
-  .cce-strip-button.is-info { width: 44px; }
-  .cce-strip-list label { min-height: 44px; }
+.cce-strip .cce-strip-button:hover:not(:disabled) { background: var(--cce-surface-2); }
+.cce-strip .cce-strip-button.is-main { background: var(--cce-action); border-color: transparent; color: #ffffff; }
+.cce-strip .cce-strip-button.is-main:hover:not(:disabled) { background: var(--cce-action-hover); }
+.cce-strip .cce-strip-button:focus-visible { outline: 2px solid var(--cce-accent); outline-offset: 1px; }
+.cce-strip .cce-strip-button.is-info { display: inline-grid; place-items: center; width: 36px; padding: 0; }
+.cce-strip-button.is-info span { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; font: 650 11px/14px var(--cce-font); }
+.cce-strip .cce-strip-button:disabled { opacity: .5; cursor: default; }
+.cce-strip-list {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--cce-border);
+  list-style: none;
 }
-/* One short line under a course title. Red is only for an exam clash or a missing course. */
-.cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; }
+.cce-strip-list li { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 4px; color: var(--cce-text); overflow-wrap: anywhere; }
+.cce-strip-list li + li { border-top: 1px solid var(--cce-border); }
+.cce-strip-list strong { color: inherit; font-weight: 650; }
+.cce-strip-list span { color: var(--cce-muted); }
+.cce-strip-list label { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 24px; margin: 0; color: var(--cce-text); font: inherit; cursor: pointer; }
+.cce-strip-list input { width: 16px; height: 16px; margin: 0; accent-color: var(--cce-action); }
+.cce-strip-more { flex: 1 1 100%; padding: 6px 4px 4px; border-top: 1px solid var(--cce-border); color: var(--cce-muted); font-size: 13px; }
+@media (pointer: coarse) {
+  .cce-room { min-height: 44px; align-content: center; }
+  .cce-strip .cce-strip-button, .cce-strip-list label { min-height: 44px; }
+  .cce-strip .cce-strip-button.is-info { width: 44px; }
+}
+
+/* Alerts inside host tables use the host's text color, with a semantic accent on the icon. */
+.cce-alert-list { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 2px; }
 .cce-alert {
   display: flex;
   align-items: flex-start;
-  gap: 5px;
-  color: #68645a;
-  font: 400 12px/17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  text-align: left;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  font-size: min(1em, max(11px, .9em));
+  line-height: 1.3;
+  text-align: start;
   text-transform: none;
   white-space: normal;
 }
-.cce-alert .cce-sign { flex: none; width: 13px; height: 13px; margin-top: 2px; stroke-width: 2.2; }
-.cce-alert:is([data-kind="clash"], [data-kind="missing"]) { color: #b52b28; }
-.cce-alert[data-kind="after"] { color: #7d4710; }
+.cce-alert .cce-sign { flex: none; width: 1em; height: 1em; margin-top: .15em; stroke-width: 2; }
+.cce-alert:is([data-kind="clash"], [data-kind="missing"]) .cce-sign { color: color-mix(in srgb, currentColor 55%, #f45136); }
+.cce-alert[data-kind="after"] .cce-sign { color: color-mix(in srgb, currentColor 55%, #d67c2f); }
 @media (forced-colors: active) {
-  .cce-strip-button.is-main { border-color: ButtonText; }
+  .cce-highlight { text-decoration: underline dotted; }
+  .cce-tag, .cce-tooltip-code { outline: 1px solid; }
+  .cce-strip .cce-strip-button.is-main { border-color: ButtonText; }
 }
 /* Highcharts supplies native attendance data; only the HTML card adds course details. */
 [data-cce-course-chart] .highcharts-tooltip:has([data-cce-key]) { visibility: hidden !important; pointer-events: none; }

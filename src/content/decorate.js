@@ -108,6 +108,7 @@ function refreshExamNames(area) {
   for (const [cell, names] of namesByCell) {
     const text = [...names].map(([name, code]) => names.size === 1 ? name : code + " · " + name).join("\n");
     const label = cell.querySelector(":scope > .cce-exam-names") || span(cell.ownerDocument, "cce-exam-names");
+    label.classList.toggle("cce-single-name", names.size === 1);
     if (label.textContent !== text) label.textContent = text;
     // The saved exam stays below the names. Both must not take turns at the end, or the page would never come to rest.
     const note = cell.querySelector(":scope > .cce-class-note");
@@ -476,8 +477,7 @@ function svgMarker(doc, course, suffix, text, mode, underline = true) {
   if (suffix) wrap.dataset.cceSuffix = suffix;
   wrap.style.cursor = "help";
   wrap.classList.add(mode === "tooltip" ? "cce-tooltip-wrap" : "cce-highlight");
-  if (mode === "highlight") wrap.setAttribute("fill", "#b96a30");
-  else if (mode === "tooltip" && underline) wrap.setAttribute("text-decoration", "underline");
+  if (mode === "highlight" || (mode === "tooltip" && underline)) wrap.setAttribute("text-decoration", "underline");
   wrap.setAttribute("tabindex", "0");
   wrap.textContent = text;
   return wrap;

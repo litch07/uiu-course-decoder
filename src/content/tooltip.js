@@ -13,7 +13,11 @@ const TARGETS = ".cce-tooltip-wrap, .cce-highlight, .cce-inline";
 const ARROW_KEYS_USED = "input, select, textarea, [role=menu], [role=menubar], [role=listbox], [role=grid], [role=treegrid], [role=tree], " +
   "[role=tablist], [role=radiogroup], [role=toolbar]";
 const CHART_POINT = ".highcharts-point, .highcharts-tracker, .highcharts-series";
+const COURSE_CHART = ".highcharts-container[data-cce-course-chart]";
+const BAR_SERIES = ".highcharts-column-series, .highcharts-bar-series";
 const CARD_ID = "cce-course-tooltip";
+const CARD_MARGIN = 12;
+const CARD_GAP = 9;
 
 function element(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -49,14 +53,17 @@ function buildCard({ name, code, facts, rows }, container) {
   content.id = CARD_ID + "-text";
   content.tabIndex = -1;
   const head = element(doc, "div", "cce-tooltip-head");
-  head.append(element(doc, "div", "cce-tooltip-name", name), element(doc, "div", "cce-tooltip-code", [code, ...facts].join(" · ")));
+  const meta = element(doc, "div", "cce-tooltip-meta");
+  meta.append(element(doc, "span", "cce-tooltip-code", code),
+    ...facts.map(fact => element(doc, "span", "cce-tooltip-fact", fact)));
+  head.append(element(doc, "div", "cce-tooltip-name", name), meta);
   content.append(head);
   for (const { label, items } of rows) {
     const row = element(doc, "div", "cce-detail-row");
     const list = element(doc, "div", "cce-detail-text");
     for (const { main, sub, room } of items) {
       const item = element(doc, "div", "cce-detail-item");
-      const copy = element(doc, "div");
+      const copy = element(doc, "div", "cce-detail-copy");
       if (main) copy.append(element(doc, "div", "", main.replace(/ (?=[AP]M\b)/g, "\u00a0")));
       if (sub) copy.append(element(doc, "div", "cce-detail-sub", sub));
       if (copy.firstChild) item.append(copy);
@@ -86,10 +93,7 @@ function chartLines(root) {
 }
 
 /** Attendance chart card: course details plus the chart's own attendance lines. */
-function buildChartCard(nativeTooltip, container) {
-  const marker = nativeTooltip.querySelector("[data-cce-key]");
-  const course = marker && resolve(marker.dataset.cceKey);
-  if (!course) return null;
+function buildChartCard(nativeTooltip, marker, course, container) {
   const doc = container.ownerDocument;
   container.textContent = "";
   const details = cardOf(course, marker.dataset, doc);
@@ -106,6 +110,38 @@ function buildChartCard(nativeTooltip, container) {
   }
   if (history.firstChild) container.append(history);
   return { content, history };
+}
+
+function chartTarget(node) {
+  const point = node?.closest?.(CHART_POINT);
+  const chart = point?.closest(COURSE_CHART);
+  return chart ? { point, chart } : null;
+}
+
+/** Highcharts draws each series separately. Segments on the same category share a cross-axis center and width. */
+function courseBar({ point, chart }) {
+  const box = point.getBoundingClientRect();
+  if (!point.matches(".highcharts-point") || !point.closest(BAR_SERIES)) return { rect: box, points: new Set([point]) };
+  const axis = chart.querySelector(".highcharts-xaxis .highcharts-axis-line")?.getBoundingClientRect();
+  const horizontal = axis && (axis.width || axis.height) ? axis.height > axis.width : !!point.closest(".highcharts-bar-series");
+  const start = horizontal ? "top" : "left";
+  const size = horizontal ? "height" : "width";
+  const center = box[start] + box[size] / 2;
+  const tolerance = Math.min(2, box[size] / 3);
+  const points = new Set([point]);
+  let { left, right, top, bottom } = box;
+  for (const other of chart.querySelectorAll(".highcharts-point")) {
+    if (other === point || !other.closest(BAR_SERIES)) continue;
+    const rect = other.getBoundingClientRect();
+    if (!rect.width || !rect.height || Math.abs(rect[size] - box[size]) > 2 ||
+        Math.abs(rect[start] + rect[size] / 2 - center) > tolerance) continue;
+    points.add(other);
+    left = Math.min(left, rect.left);
+    right = Math.max(right, rect.right);
+    top = Math.min(top, rect.top);
+    bottom = Math.max(bottom, rect.bottom);
+  }
+  return { rect: { left, right, top, bottom, width: right - left }, points, horizontal };
 }
 
 function viewportBounds(win, frameBounds) {
@@ -139,8 +175,8 @@ function readVisibleFrame(doc, win, callback) {
 
 /** Above or below the anchor, whichever has more room, kept inside the viewport. */
 function placement(rect, width, height, viewport) {
-  const margin = 12;
-  const gap = 9;
+  const margin = CARD_MARGIN;
+  const gap = CARD_GAP;
   const center = rect.left + rect.width / 2;
   const left = Math.max(viewport.left + margin, Math.min(center - width / 2, viewport.right - width - margin));
   const spaceAbove = rect.top - viewport.top - gap - margin;
@@ -151,6 +187,23 @@ function placement(rect, width, height, viewport) {
     left, top, placement: above ? "above" : "below",
     availableHeight: Math.max(spaceAbove, spaceBelow),
     arrow: Math.max(12, Math.min(width - 12, center - left))
+  };
+}
+
+/** A horizontal stack has usable space at either end without covering the other rows. */
+function chartPlacement(rect, { width, height }, viewport, horizontal) {
+  const leftSpace = rect.left - viewport.left - CARD_GAP - CARD_MARGIN;
+  const rightSpace = viewport.right - rect.right - CARD_GAP - CARD_MARGIN;
+  if (!horizontal || Math.max(leftSpace, rightSpace) < width) return placement(rect, width, height, viewport);
+  const onRight = rightSpace >= leftSpace;
+  const center = (rect.top + rect.bottom) / 2;
+  const top = Math.max(viewport.top + CARD_MARGIN, Math.min(center - height / 2, viewport.bottom - height - CARD_MARGIN));
+  return {
+    left: onRight ? rect.right + CARD_GAP : rect.left - width - CARD_GAP,
+    top,
+    placement: onRight ? "right" : "left",
+    availableHeight: viewport.bottom - viewport.top - 2 * CARD_MARGIN,
+    arrow: Math.max(CARD_MARGIN, Math.min(height - CARD_MARGIN, center - top))
   };
 }
 
@@ -200,9 +253,10 @@ export function attachTooltip(doc, win) {
   let routineRequest;
   let sheetCard;
   let chartVersion = 0;
-  let pinnedPoint = null;
-  let chartPoint = null;
-  let chartSource = "";
+  let chartPinned = false;
+  let chartCard = null;
+  let chartHover = null;
+  let chartHoverFrame = 0;
   const courseTarget = node => node?.closest?.(TARGETS) || null;
 
   function cancelRoutineRequest(keepHovered) {
@@ -219,9 +273,11 @@ export function attachTooltip(doc, win) {
     cancelRoutineRequest(keepHovered === true);
     sheetCard = null;
     chartVersion++;
-    pinnedPoint = null;
-    chartPoint = null;
-    chartSource = "";
+    chartPinned = false;
+    chartCard = null;
+    chartHover = null;
+    win.cancelAnimationFrame(chartHoverFrame);
+    chartHoverFrame = 0;
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
     card.classList.remove("cce-chart-popup", "cce-visible");
@@ -303,7 +359,7 @@ export function attachTooltip(doc, win) {
     if (viewport.right <= viewport.left || viewport.bottom <= viewport.top) return false;
     card.textContent = "";
     card.dataset.theme = settings.theme;
-    card.style.maxWidth = Math.min(300, Math.max(0, viewport.right - viewport.left - 24)) + "px";
+    card.style.maxWidth = Math.max(0, viewport.right - viewport.left - 24) + "px";
     const content = buildCard(details, card);
     card.showPopover?.();
     const size = card.getBoundingClientRect();
@@ -370,17 +426,27 @@ export function attachTooltip(doc, win) {
   function scheduleHide() {
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
-    if (pinnedPoint || tapped) return;
+    if (chartPinned || tapped) return;
     hideTimer = setTimeout(() => {
-      if (focused && focused !== active) show(focused);
+      if (chartCard) hide(true);
+      else if (focused && focused !== active) show(focused);
       else if (!focused) hide(true);
-    }, 140);
+    }, chartCard ? 220 : 140);
   }
 
+  card.addEventListener("pointerenter", () => {
+    chartHover = null;
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+  });
+  card.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch" && !chartTarget(event.relatedTarget)) scheduleHide();
+  });
   doc.addEventListener("pointerdown", event => { pointerType = event.pointerType; }, true);
   doc.addEventListener("pointerover", event => {
     if (event.pointerType === "touch") return;
     if (card.contains(event.target)) { clearTimeout(hideTimer); return; }
+    if (chartPinned) return;
     const target = courseTarget(event.target);
     if (!target || target.contains(event.relatedTarget)) return;
     hovered = target;
@@ -395,15 +461,16 @@ export function attachTooltip(doc, win) {
     const target = courseTarget(event.target);
     if (target?.contains(event.relatedTarget)) return;
     if (target) hovered = null;
+    const hit = chartTarget(event.target);
+    if (hit?.point.contains(event.relatedTarget)) return;
+    if (hit) chartHover = null;
     if (card.contains(event.relatedTarget)) { clearTimeout(showTimer); return; }
-    const point = event.target.closest?.(CHART_POINT);
-    if (point?.contains(event.relatedTarget)) return;
-    if (point && !pinnedPoint) chartVersion++;
-    if (target || point || card.contains(event.target)) scheduleHide();
+    if (hit && chartTarget(event.relatedTarget)) return;
+    if (target || hit) scheduleHide();
   });
   doc.addEventListener("focusin", event => {
     if (card.contains(event.target)) { clearTimeout(hideTimer); return; }
-    if (returning) return;
+    if (returning || chartPinned) return;
     focused = courseTarget(event.target) || event.target.querySelector?.(TARGETS) || null;
     focusOwner = focused ? event.target : null;
     if (focused && pointerType !== "touch") show(focused);
@@ -455,49 +522,59 @@ export function attachTooltip(doc, win) {
   win.addEventListener("resize", () => { hide(); refreshInlineTitles(doc); });
   win.addEventListener("blur", () => hide());
 
-  function showChart(point, chart, pin) {
+  function showChart(hit, pin) {
+    const { point, chart } = hit;
     clearTimeout(hideTimer);
     clearTimeout(showTimer);
-    const nativeTooltip = chart.querySelector(".highcharts-tooltip");
-    if (!nativeTooltip) return;
-    if (chartPoint === point && chartSource === nativeTooltip.textContent && card.classList.contains("cce-visible")) {
-      if (pin) pinnedPoint = point;
+    if (chartCard?.points.has(point)) {
+      if (pin) chartPinned = !chartPinned;
       return;
     }
+    const nativeTooltip = chart.querySelector(".highcharts-tooltip");
+    if (!nativeTooltip) return;
     processNode(nativeTooltip);
+    const marker = nativeTooltip.querySelector("[data-cce-key]");
+    const course = marker && resolve(marker.dataset.cceKey);
+    if (!course) return;
+    const key = course.key + "/" + (sectionFromSuffix(marker.dataset.cceSuffix) ?? "");
+    if (chartCard?.chart === chart && chartCard.key === key) {
+      if (pin) chartPinned = !chartPinned;
+      return;
+    }
+    const { rect, points, horizontal } = courseBar(hit);
     hide();
-    const built = buildChartCard(nativeTooltip, card);
-    if (!built) return;
-    chartPoint = point;
-    chartSource = nativeTooltip.textContent;
-    if (pin) pinnedPoint = point;
+    const built = buildChartCard(nativeTooltip, marker, course, card);
+    chartCard = { chart, key, points };
+    chartPinned = pin;
     card.classList.add("cce-chart-popup");
     card.dataset.theme = settings.theme;
     card.style.maxWidth = "";
     card.showPopover?.();
-    built.history.style.maxHeight = Math.max(40, Math.floor(win.innerHeight * 0.35)) + "px";
+    const viewport = viewportBounds(win);
+    const side = chartPlacement(rect, card.getBoundingClientRect(), viewport, horizontal).availableHeight;
+    const available = side >= 120 ? side : viewport.bottom - viewport.top - 24;
+    built.history.style.maxHeight = Math.floor(available * 0.35) + "px";
     const historyHeight = built.history.getBoundingClientRect().height;
-    built.content.style.maxHeight = Math.max(40, Math.min(280, win.innerHeight - historyHeight - 64)) + "px";
+    const frame = card.getBoundingClientRect().height - built.content.getBoundingClientRect().height - historyHeight;
+    built.content.style.maxHeight = Math.max(0, Math.min(280, available - historyHeight - frame)) + "px";
     const size = card.getBoundingClientRect();
-    place(placement(point.getBoundingClientRect(), size.width, size.height,
-      { left: 0, top: 0, right: win.innerWidth, bottom: win.innerHeight }));
+    place(chartPlacement(rect, size, viewport, horizontal));
     describedTarget = point;
     describe(point);
   }
 
-  let chartHoverQueued = false;
   doc.addEventListener("mousemove", event => {
     if (event.sourceCapabilities?.firesTouchEvents) return;
     if (sheetCard && event.target !== sheetCard.frame && !card.contains(event.target)) hide();
-    const point = event.target.closest?.(CHART_POINT);
-    const chart = point?.closest(".highcharts-container[data-cce-course-chart]");
-    if (!settings.enabled || !chart || pinnedPoint || chartHoverQueued) return;
+    const hit = chartTarget(event.target);
+    if (!settings.enabled || !hit || chartPinned) return;
     clearTimeout(hideTimer);
-    chartHoverQueued = true;
-    const version = chartVersion;
-    win.requestAnimationFrame(() => {
-      chartHoverQueued = false;
-      if (version === chartVersion && settings.enabled && !pinnedPoint && point.isConnected) showChart(point, chart, false);
+    if (chartCard?.points.has(hit.point)) { chartHover = null; return; }
+    chartHover = hit;
+    if (chartHoverFrame) return;
+    chartHoverFrame = win.requestAnimationFrame(() => {
+      chartHoverFrame = 0;
+      if (settings.enabled && !chartPinned && chartHover?.point.isConnected) showChart(chartHover, false);
     });
   }, { passive: true });
 
@@ -519,13 +596,12 @@ export function attachTooltip(doc, win) {
         return;
       }
     }
-    const point = event.target.closest?.(CHART_POINT);
-    const chart = point?.closest(".highcharts-container[data-cce-course-chart]");
-    if (point && pinnedPoint === point) { pinnedPoint = null; return; }
-    if (!settings.enabled || !chart) { hide(); return; }
+    const hit = chartTarget(event.target);
+    if (!settings.enabled || !hit) { hide(); return; }
+    chartHover = null;
     const version = chartVersion;
     setTimeout(() => {
-      if (version === chartVersion && settings.enabled && point.isConnected) showChart(point, chart, true);
+      if (version === chartVersion && settings.enabled && hit.point.isConnected) showChart(hit, true);
     }, 0);
   }, true);
 }

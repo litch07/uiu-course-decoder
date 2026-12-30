@@ -8,8 +8,9 @@ import { startStrip } from "../shared/page-save.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 import { termName } from "../shared/term.js";
 import { plural } from "../shared/words.js";
-import { notFound, placeStrip, refreshStrips } from "./page-bar.js";
+import { notFound, placeStrip, refreshStrips, refreshStripTheme } from "./page-bar.js";
 import { examOptions } from "./read-page.js";
+import { settings } from "./state.js";
 
 const NONE = notFound("No exam with a date and time found here.");
 const CALENDAR = { label: "Add to calendar", act: { calendar: true }, main: false };
@@ -20,7 +21,8 @@ async function read() {
 }
 
 async function firstStrip() {
-  const { [KEYS.examRecords]: saved } = await chrome.storage.local.get(KEYS.examRecords);
+  const { [KEYS.examRecords]: saved, [KEYS.theme]: theme } = await chrome.storage.local.get([KEYS.examRecords, KEYS.theme]);
+  settings.theme = theme || "system";
   const strip = startStrip("exams", cleanExams(saved));
   return { ...strip, buttons: [CALENDAR, ...strip.buttons] };
 }
@@ -54,5 +56,12 @@ export function start() {
   showStrip();
   new MutationObserver(() => { timer ??= setTimeout(() => { timer = null; showStrip(); }, 200); })
     .observe(document.body, { childList: true, subtree: true });
-  chrome.storage.onChanged.addListener((_changes, area) => { if (area === "local") refreshStrips(); });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    if (changes[KEYS.theme]) {
+      settings.theme = changes[KEYS.theme].newValue || "system";
+      refreshStripTheme();
+    }
+    refreshStrips();
+  });
 }
