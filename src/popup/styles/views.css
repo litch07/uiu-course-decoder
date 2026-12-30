@@ -13,11 +13,21 @@
 .day > :is(.section-toolbar, .line) { padding-inline: 8px; }
 :is(.day > .rows, #usualCard) { border-block: 1px solid var(--border); }
 :is(.day > .rows, #usualCard) :is(.row, .list-note) { padding-inline: 8px; }
-/* Today's strip: when, then the room, then the course, as on Home on a phone */
-[data-view="today"] .next-strip { flex-direction: column; align-items: stretch; gap: 4px; }
-[data-view="today"] .next-strip > .row-when { display: flex; justify-content: space-between; gap: 12px; width: auto; }
-[data-view="today"] .next-strip > .row-place { order: 1; max-width: none; text-align: left; }
-[data-view="today"] .next-strip > .row-copy { order: 2; }
+.today-status {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+}
+.today-status-note { flex-basis: 100%; }
+.today-next {
+  display: grid; justify-items: start; gap: 4px; width: 100%; padding: 12px; border: 1px solid var(--accent-edge);
+  border-radius: var(--radius-card); background: var(--accent-tint); text-align: start;
+}
+.today-next:hover { background: var(--accent-tint-hover); }
+.today-next > strong { font-size: var(--text-20); line-height: 1.2; }
+.today-next > .meta:first-child { color: var(--accent); font-weight: 650; }
+.today-next-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.today-next-meta .tag { background: var(--surface); color: var(--accent); }
+.today-week-link { align-self: flex-start; }
 /* In the popup and on a phone a class or an exam has its name and room side by side, and its times on a line below */
 @media (width < 760px) {
   .class-row { flex-wrap: wrap; row-gap: 2px; }
@@ -807,7 +817,15 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .results-paper { margin-inline: auto; }
 .results-paper-heading { padding-bottom: 12px; border-bottom: 2px solid #a94b1f; }
 .results-paper-heading h2 { margin-bottom: 4px; font-size: 25px; line-height: 1.2; }
+.results-paper-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 4px 12px; }
+.results-paper-brand { display: inline-flex; align-items: center; gap: 6px; color: #535560; font-size: 11px; font-weight: 600; }
+.results-paper-brand img { filter: grayscale(.45); }
+.results-paper-student { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; }
+.results-paper-student > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.results-paper-student dt { color: #535560; }
+.results-paper-student dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 .results-paper-note { margin-top: 4px; color: #535560; font-size: 12px; }
+.results-paper-footer { margin-top: 14px; padding-top: 6px; border-top: 1px solid #d8d8db; }
 .results-paper-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
 .results-paper-figures > div { border: 1px solid #d8d8db; border-radius: 8px; padding: 6px 8px; }
 .results-paper-figures dt { color: #535560; font-size: 12px; }
@@ -824,6 +842,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .results-paper-table :is(th, td):is(:nth-child(3), :nth-child(5)) { text-align: right; font-variant-numeric: tabular-nums; }
 .results-paper-table td { overflow-wrap: anywhere; }
 .results-paper-term th { border-bottom-color: #a94b1f; font-size: 14px; }
+.results-term-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.results-term-gpa { color: #535560; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Printing My week, My exams, advising sheets and results. */
 @media print {
@@ -846,7 +866,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .paper-month .paper-table td { padding-block: 3.5px; }
   .paper-month :is(.paper-muted, .tag) { font-size: 11px; line-height: 1.25; }
   .paper-foot { margin-top: 14px; }
-  .results-paper :is(.results-paper-heading, .results-paper-figures, tr) { break-inside: avoid; }
+  .results-paper :is(.results-paper-heading, .results-paper-figures, .results-paper-table, tr) { break-inside: avoid; page-break-inside: avoid; }
   .results-paper-table thead { display: table-header-group; break-inside: avoid; }
   .results-paper-table table { font-size: 9pt; }
   .results-paper-table :is(th, td) { padding-block: 4px; }

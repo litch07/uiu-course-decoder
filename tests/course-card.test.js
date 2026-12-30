@@ -43,7 +43,8 @@ test("card: an unknown room is said, online classes have none, and rooms without
   const next = { when: "Today, 8:30 AM", room: "", online: false };
   const own = { section: "A", yourSection: "", classes: [], next, exam: null };
   assert.deepEqual(courseCard({ course, own }, today).rows, [row("Next class", "Today, 8:30 AM", "No room yet", "")]);
-  assert.deepEqual(courseCard({ course, own: { ...own, next: { ...next, online: true } } }, today).rows, [row("Next class", "Today, 8:30 AM", "Online", "")]);
+  assert.deepEqual(courseCard({ course, own: { ...own, next: { ...next, online: true } } }, today).rows,
+    [{ label: "Next class", items: [{ main: "Today, 8:30 AM", sub: "", room: "", online: true }] }]);
   assert.deepEqual(courseCard({ course, own: { ...own, next: null, classes: [{ when: "", room: "604" }] } }, today).rows, [row("Class", "", "", "604")]);
 });
 

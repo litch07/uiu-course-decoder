@@ -35,7 +35,8 @@ function needsRow(needs) {
 function classRow(own) {
   if (own?.next) {
     const { when, room, online } = own.next;
-    return { label: "Next class", items: [{ main: when, room: online ? "" : room, sub: online ? "Online" : room ? "" : "No room yet" }] };
+    return { label: "Next class", items: [{ main: when, room: online ? "" : room, sub: online || room ? "" : "No room yet",
+      ...(online && { online: true }) }] };
   }
   return own?.classes.length ? { label: "Class", items: own.classes.map(({ when, room }) => ({ main: when, room, sub: room ? "" : "No room yet" })) } : null;
 }

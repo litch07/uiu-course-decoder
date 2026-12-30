@@ -61,13 +61,14 @@ function buildCard({ name, code, facts, rows }, container) {
   for (const { label, items } of rows) {
     const row = element(doc, "div", "cce-detail-row");
     const list = element(doc, "div", "cce-detail-text");
-    for (const { main, sub, room } of items) {
+    for (const { main, sub, room, online } of items) {
       const item = element(doc, "div", "cce-detail-item");
       const copy = element(doc, "div", "cce-detail-copy");
       if (main) copy.append(element(doc, "div", "", main.replace(/ (?=[AP]M\b)/g, "\u00a0")));
       if (sub) copy.append(element(doc, "div", "cce-detail-sub", sub));
       if (copy.firstChild) item.append(copy);
       if (room) item.append(roomButton(doc, room));
+      if (online) item.append(element(doc, "span", "cce-online", "Online"));
       list.append(item);
     }
     row.append(element(doc, "span", "cce-detail-label", label), list);

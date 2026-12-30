@@ -39,7 +39,7 @@ test("Markdown includes the summary, aligned columns and escaped literal course 
   assert.match(markdown, /^# Academic Results Summary\n\nB\.Sc\. in CSE · Batch 233 · Major: AI and Data Science · Generated 2027-12-01/);
   assert.match(markdown, /\*\*Completed credits:\*\* 7 \/ 138/);
   assert.match(markdown, /\*\*CGPA:\*\* 3\.40/);
-  assert.match(markdown, /\| Course ID \| Course Name \| Credit \| Grade \| Point \| Status \|\n\| --- \| --- \| ---: \| --- \| ---: \| --- \|/);
+  assert.match(markdown, /\| Course ID \| Course Name \| Credit \| Grade \| Grade Point \| Status \|\n\| --- \| --- \| ---: \| --- \| ---: \| --- \|/);
   const group = { term: "273", label: "Trimester 13", rows: [{ code: "A 123", name: "Data | Logic\n<script>", status: "Planned" }] };
   assert.ok(resultsMarkdown({ ...report, groups: [group] }).includes("| A 123 | Data \\| Logic &lt;script&gt; |  |  |  | Planned |"));
 });

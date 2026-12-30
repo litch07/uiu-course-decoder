@@ -1,15 +1,16 @@
 // Results: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
 import { PROGRAM_LABELS } from "../../shared/programs.js";
+import { gradeAverages, GRADING_POLICY, GRADING_SCALE } from "../../shared/grading.js";
 import { cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
-import { plannedTerm } from "../../shared/term.js";
+import { isTerm, plannedTerm, shiftTerm } from "../../shared/term.js";
 import { dateStamp, shortDate } from "../../shared/time.js";
 import { joined } from "../../shared/words.js";
 import { $, $$, h } from "../dom.js";
 import { go, isPhone } from "../router.js";
 import { courseCredits, reached, save, state } from "../store.js";
-import { confirm } from "../ui/dialogs.js";
+import { confirm, openDialog } from "../ui/dialogs.js";
 import { courseText } from "../ui/course-copy.js";
 import { renderMajor, renderMajorNote } from "../ui/major.js";
 import { drawProgramCards } from "../ui/program-cards.js";
@@ -25,7 +26,7 @@ let chosen = ""; // the title of the trimester or list that is open
 const dot = kind => h("i", { class: "dot is-" + kind, "aria-hidden": "true" });
 
 /** One course or one place to fill from a list: its name on top, below it the code, the credits and how it stands, the grade at the end. */
-function itemNode({ code, state: kind, label, grade, detail, category, text }) {
+function itemNode({ code, state: kind, label, grade, point, detail, category, text }) {
   if (!code) {
     return h("li", {}, h("button", { type: "button", class: "degree-row", onclick: () => go("electives", { category }) },
       dot("open"), h("span", { class: "row-copy" }, h("strong", { text }), h("span", { text: "Not chosen yet" }))));
@@ -33,7 +34,8 @@ function itemNode({ code, state: kind, label, grade, detail, category, text }) {
   const known = !!state.catalog[code];
   if (ticking && known) return h("li", {}, tickItem(code));
   return h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: detail || null, ...(known ? { type: "button", onclick: () => go("course", { code }) } : {}) },
-    dot(kind), courseText(code, { status: [label] }), grade ? h("span", { class: "side", text: grade }) : null));
+    dot(kind), courseText(code, { status: [label] }), grade ? h("span", { class: "result-grade" },
+      h("strong", { text: grade }), point != null && h("span", { title: "Grade point", "aria-label": `Grade point ${point.toFixed(2)}`, text: `${point.toFixed(2)} pts` })) : null));
 }
 
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
@@ -53,7 +55,7 @@ function degreeTab(card, index, known) {
 }
 
 /** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */
-function renderDegree(program, known, timeline, count) {
+function renderDegree(program, known, timeline, count, averages) {
   const cards = degreeCards(program, state.states, state.catalog, { major: state.major, planned: state.draft, timeline });
   if (!cards.some(({ title }) => title === chosen)) chosen = cards[currentCard(cards, count, timeline.current)]?.title ?? "";
   const tabs = cards.map((card, index) => degreeTab(card, index, known));
@@ -71,7 +73,10 @@ function renderDegree(program, known, timeline, count) {
   if (cards.length < 2) panel.removeAttribute("aria-labelledby");
   else panel.setAttribute("aria-labelledby", "degree-tab-" + at);
   // The chip of a list already says how far it is.
-  const facts = [card.credits, known && (card.term || cards.length < 2) && cardProgress(card, known).text].filter(Boolean).join(" · ");
+  const term = card.term && isTerm(timeline.batch) ? shiftTerm(timeline.batch, card.term - 1) : "";
+  const gpa = averages.terms.get(term);
+  const facts = [card.credits, known && (card.term || cards.length < 2) && cardProgress(card, known).text,
+    gpa != null && `Estimated trimester GPA ${gpa.toFixed(2)}`].filter(Boolean).join(" · ");
   panel.replaceChildren(h("div", { class: "section-toolbar" }, h("h2", { text: card.title }), facts ? h("span", { class: "meta", text: facts }) : null),
     ...(card.majorDetails ?? []).map(text => h("p", { class: "hint", text })),
     ...(card.note ? [h("p", { class: "hint", text: card.note })] : []),
@@ -99,7 +104,7 @@ function moveTab(event) {
 }
 
 /** The summary: the credits and what is still open, or without results what the program asks for. */
-function renderSummary(program, known, count) {
+function renderSummary(program, known, count, { cgpa, estimated }) {
   const { record, states } = state;
   const { title, percent, more, text, note } = creditCard({ record, states, completed: state.completed, program, planned: state.draft, creditsOf: courseCredits });
   $("#resultsSummary").hidden = !known && !program;
@@ -107,6 +112,8 @@ function renderSummary(program, known, count) {
   $("#creditTitle").textContent = known ? title : "Your degree";
   $("#creditPercent").textContent = known && percent ? `(${percent})${more ? " ·" : ""}` : "";
   $("#creditMore").textContent = known ? more : "";
+  $("#resultsCgpa").hidden = cgpa == null;
+  $("#resultsCgpa").textContent = cgpa == null ? "" : `${estimated ? "Estimated CGPA" : "CGPA"} ${cgpa.toFixed(2)}`;
   $("#creditText").textContent = known ? text : "";
   $("#creditText").hidden = !known || !text;
   const elsewhere = runningElsewhere(record, states, state.records);
@@ -150,9 +157,10 @@ function render() {
   $("#degreeKey").hidden = ticking || !program;
   const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));
   const count = timeline.reached || reached();
-  renderSummary(program, filled, count);
+  const averages = gradeAverages(state.states, record.cgpa, courseCredits);
+  renderSummary(program, filled, count, averages);
   keepTicked(() => {
-    renderDegree(program, filled, timeline, count);
+    renderDegree(program, filled, timeline, count, averages);
     $("#tickLists").hidden = !ticking;
     if (ticking) drawTickLists($("#tickFolds"), program);
     else $("#tickFolds").replaceChildren();
@@ -187,6 +195,14 @@ export const results = {
 };
 
 export function setupResults() {
+  const grading = $("#gradingDialog");
+  $("#gradingRows").replaceChildren(...GRADING_SCALE.map(([, grade, points, marks, assessment]) => h("tr", {},
+    h("th", { scope: "row", text: grade }), h("td", { text: points.toFixed(2) }), h("td", { text: marks }), h("td", { text: assessment }))));
+  $("#gradingSource").href = GRADING_POLICY;
+  $("#resultsGradingBtn").addEventListener("click", () => openDialog(grading, $("#gradingTitle")));
+  let backdropPressed = false;
+  grading.addEventListener("pointerdown", event => { backdropPressed = event.target === grading; });
+  grading.addEventListener("click", event => { if (backdropPressed && event.target === grading) grading.close(); });
   for (const button of $$("#resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
   $("#resultsDelete").addEventListener("click", deleteResults);
   $("#degreeTabs").addEventListener("keydown", moveTab);

@@ -27,7 +27,7 @@ Use the system UI stack. Set page headings at 22px on narrow screens and 24–32
 
 ## Shell and navigation
 
-- Use `icons/icon.png` for the brand. Pair it with UIU Course Code Decoder in popup Home and UIU Decoder in the wide navigation. Keep the mark alone when space is limited. Every view uses the same surface header and bottom divider.
+- Use `icons/icon.png` for the brand. Pair it with UIU Course Code Decoder in popup Home. In full-tab navigation, put UIU Course Code above DECODER using the same icon, and make the lockup a Home button. Every view uses the same surface header and bottom divider.
 - Put Back before the title and page-wide actions at the trailing edge. On narrow screens wrap actions onto a second row. Preserve scroll, filters, focus and open groups on return.
 - Open course details as a full page at `#catalog/<code>`. Keep search results on the catalog page. Open `#prerequisite-map/<code>` as a dedicated view in the current shell. Give popup users an Open full map action. Show prerequisite stages, the selected course and the courses it unlocks in reading order.
 - Keep the default 4px rhythm. Use 4–8px within controls, 12px inside and between compact groups and 16px page edges. Wide pages use 18px card padding, 20px gaps and fluid gutters. Use 14px card corners, 10px controls and 6px tags.

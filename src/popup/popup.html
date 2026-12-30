@@ -58,7 +58,10 @@
 
 
 <nav id="side" aria-label="Main menu">
-  <div class="side-name"><img src="../../icons/icon.png" alt="" width="32" height="32"><strong>UIU <span>Decoder</span></strong></div>
+  <button type="button" class="side-name" data-open="home" aria-label="UIU Course Code Decoder home">
+    <img src="../../icons/icon.png" alt="" width="32" height="32">
+    <span class="side-wordmark"><span>UIU Course Code</span><strong>DECODER</strong></span>
+  </button>
   <div class="destinations" role="group" aria-label="Schedule">
     <button type="button" data-open="home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></button>
     <button type="button" data-open="week"><svg class="icon"><use href="#i-week"/></svg><span>Week</span></button>
@@ -602,7 +605,7 @@
       <section class="card progress-card" id="resultsSummary" aria-label="Progress">
         <div class="credit-summary">
           <div class="progress-head">
-            <p><strong id="creditTitle"></strong> <span id="creditPercent"></span> <span id="creditMore"></span></p>
+            <p><strong id="creditTitle"></strong> <span id="creditPercent"></span> <span id="creditMore"></span><span id="resultsCgpa" hidden></span></p>
             <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
           </div>
           <p class="hint" id="creditText"></p>
@@ -614,6 +617,7 @@
         <div class="degree-bar">
           <p class="degree-key" id="degreeKey" aria-hidden="true"><span><i class="dot is-done"></i>Completed</span><span><i class="dot is-running"></i>Running</span><span><i class="dot is-planned"></i>Planned</span><span><i class="dot is-missed"></i>Not passed</span><span><i class="dot is-open"></i>Remaining</span></p>
           <div id="resultsMajorRow"><select id="resultsMajor" class="input" data-my-major></select></div>
+          <button type="button" id="resultsGradingBtn" class="text-btn" aria-haspopup="dialog" aria-controls="gradingDialog">Grading system</button>
         </div>
         <ul class="progress-facts" id="resultsFigures" role="list"></ul>
       </section>
@@ -1263,6 +1267,19 @@
       <div class="header-actions paper-buttons" id="printResultsButtons"></div>
     </header>
     <div class="body">
+      <details class="paper-tools results-details-tools" id="printResultsDetails">
+        <summary>Student details</summary>
+        <div class="results-details-fields">
+          <div class="field">
+            <label class="check"><input type="checkbox" data-result-detail-toggle="name" aria-controls="resultStudentName"> <span>Include student name</span></label>
+            <input class="input" id="resultStudentName" data-result-detail="name" aria-label="Student name" maxlength="80" autocomplete="off" hidden>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" data-result-detail-toggle="id" aria-controls="resultStudentId"> <span>Include student ID</span></label>
+            <input class="input" id="resultStudentId" data-result-detail="id" aria-label="Student ID" maxlength="40" autocomplete="off" hidden>
+          </div>
+        </div>
+      </details>
       <article class="paper results-paper" id="printResultsPaper" aria-label="Academic Results Summary"></article>
       <section class="card empty-state" id="printResultsEmpty" hidden>
         <h2>No results to export</h2>
@@ -1614,6 +1631,21 @@
 </nav>
 
 <!-- Dialogs -->
+<dialog class="modal" id="gradingDialog" aria-labelledby="gradingTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="gradingTitle" tabindex="-1">Grading system</h2>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close grading system"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+    </div>
+    <table class="grading-table">
+      <thead><tr><th scope="col">Letter grade</th><th scope="col">Grade point</th><th scope="col">Marks (%)</th><th scope="col">Assessment</th></tr></thead>
+      <tbody id="gradingRows"></tbody>
+    </table>
+    <p class="hint">GPA is weighted by course credits. Estimated CGPA uses the latest graded attempt for each course.</p>
+    <a id="gradingSource" target="_blank" rel="noopener noreferrer">UIU grading policy</a>
+  </div>
+</dialog>
+
 <dialog class="modal" id="quickJump" aria-labelledby="quickJumpTitle">
   <div class="modal-box">
     <div class="modal-header">

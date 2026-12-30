@@ -35,10 +35,10 @@
     gap: 12px; padding: 12px max(24px, (100% - 1160px) / 2);
     background: var(--surface); border-bottom: 1px solid var(--border);
   }
-  .side-name, .destinations, #side button { display: flex; align-items: center; }
-  .side-name { gap: 10px; font-size: 18px; letter-spacing: -.04em; white-space: nowrap; }
-  .side-name strong { font-weight: 750; }
-  .side-name strong span { color: var(--accent); }
+  .destinations, #side button { display: flex; align-items: center; }
+  #side .side-name { flex: none; flex-direction: row; justify-content: flex-start; min-width: 0; gap: 8px; padding-inline: 6px; color: var(--text); }
+  .side-wordmark { display: grid; text-align: start; font-size: 11px; font-weight: 550; line-height: 1.15; }
+  .side-wordmark strong { color: var(--accent); font-size: 13px; font-weight: 750; letter-spacing: .12em; }
   .destinations { gap: 2px; }
   .destinations + .destinations { border-left: 1px solid var(--border); padding-left: clamp(10px, 1.4vw, 24px); }
   #side button {
@@ -56,8 +56,7 @@
 @media (width >= 760px) and (pointer: fine) { .in-tab { --control: 40px; } }
 @media (760px <= width < 1140px) {
   .in-tab #side { padding: 8px 16px; gap: 6px; }
-  #side button { flex-direction: column; gap: 4px; min-height: 52px; min-width: clamp(62px, 8vw, 82px); font-size: 12px; padding: 4px; }
-  .side-name strong { display: none; }
+  #side button { flex-direction: column; gap: 4px; min-height: 52px; min-width: clamp(48px, 7vw, 76px); font-size: 12px; padding: 4px; }
   .destinations + .destinations { padding-left: 8px; }
   .in-tab .view > :is(.header, .body, .footer) { padding-inline: var(--gutter); }
 }
@@ -293,6 +292,21 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #resultsFigures strong { display: block; font-size: 18px; }
 #resultsFigures span { font-size: 12px; }
 #degreeTabs { border-radius: 14px; padding: 10px; background: var(--surface); }
+#resultsCgpa { display: block; margin-top: 3px; font-weight: 650; }
+.result-grade { margin-inline-start: auto; display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.result-grade span { color: var(--muted); font-size: var(--text-12); }
+#gradingDialog { width: min(460px, calc(100vw - 24px)); }
+.grading-table { border-collapse: collapse; width: 100%; font-size: var(--text-12); }
+.grading-table :is(th, td) { text-align: start; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.grading-table :nth-child(2):is(th, td) { text-align: right; font-variant-numeric: tabular-nums; }
+.grading-table tbody th { font-weight: 600; }
+#gradingSource { font-size: var(--text-12); text-decoration: underline; }
+.results-details-tools {
+  display: block; width: min(100%, 760px); margin-inline: auto; padding: 4px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+}
+.results-details-tools summary { cursor: pointer; padding-block: 8px; font-weight: 600; }
+.results-details-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding-block: 4px 8px; }
 .results-export-buttons { display: flex; align-items: center; gap: var(--gap-small); }
 .results-export-buttons .btn { white-space: nowrap; }
 @media (width > 880px) {
@@ -302,6 +316,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #resultsExportButtons, .header-actions:has(> #resultsExportButtons:not([hidden])) > #tickBtn { display: none; }
 }
 @media (width < 500px) {
+  .results-details-fields { grid-template-columns: 1fr; }
   .results-paper { padding: 14px; }
   .results-paper-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
   .results-paper-table table { font-size: 11px; }

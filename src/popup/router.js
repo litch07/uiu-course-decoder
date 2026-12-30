@@ -192,7 +192,7 @@ async function showList(list) {
 /** Marks the open tab and the open part of the menu. */
 function markOpen() {
   const area = areaEntry()?.name;
-  for (const [buttons, name, open] of [[$$("#tabs [data-tab]"), "tab", stack.tab()], [$$("#side [data-open]"), "open", area ?? stack.tab()]]) {
+  for (const [buttons, name, open] of [[$$("#tabs [data-tab]"), "tab", stack.tab()], [$$("#side .destinations [data-open]"), "open", area ?? stack.tab()]]) {
     for (const button of buttons) {
       if (button.dataset[name] === open) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");

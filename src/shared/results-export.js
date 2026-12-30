@@ -1,17 +1,19 @@
 // One transcript model for the Results print sheet, Markdown and CSV.
 import { normalizeCourse } from "./catalog.js";
 import { sumCredits } from "./curriculum.js";
+import { gradeAverages, gradePoint } from "./grading.js";
 import { attemptStatus, completedCredits } from "./record.js";
 import { isTerm, termName, termNumber } from "./term.js";
 import { dateStamp } from "./time.js";
 
-export const RESULT_COLUMNS = ["Course ID", "Course Name", "Credit", "Grade", "Point", "Status"];
+export const RESULT_COLUMNS = ["Course ID", "Course Name", "Credit", "Grade", "Grade Point", "Status"];
 const CSV_COLUMNS = ["Trimester", "Course Code", "Course Name", "Credits", "Grade", "Point", "Status"];
 const GRADED = new Set(["Completed", "Failed"]);
 
 export function resultsReport({ record, states, catalog, program, programName, profileBatch, major = "", planned = [], planTerm = "",
   creditsOf = code => normalizeCourse(catalog[code]).credits, nameOf = code => normalizeCourse(catalog[code]).name, date = dateStamp() }) {
   const batch = record.batch || (isTerm(profileBatch) ? profileBatch : "");
+  const { terms, cgpa, estimated } = gradeAverages(states, record.cgpa, creditsOf);
   const ordinal = term => program?.termName ? 0 : termNumber(batch, term);
   const groups = new Map();
   const addRow = (term, row, fallback) => {
@@ -19,7 +21,7 @@ export function resultsReport({ record, states, catalog, program, programName, p
     if (!groups.has(key)) {
       const number = ordinal(term);
       const label = term ? [number && `Trimester ${number}`, `${termName(term)} (${term})`].filter(Boolean).join(" · ") : fallback;
-      groups.set(key, { term, label, rows: [] });
+      groups.set(key, { term, label, gpa: terms.get(term), rows: [] });
     }
     groups.get(key).rows.push(row);
   };
@@ -35,7 +37,7 @@ export function resultsReport({ record, states, catalog, program, programName, p
       const retake = gradedTerm && attempt.term > gradedTerm;
       addRow(attempt.term, {
         code: attempt.code, name: attempt.title || nameOf(code), credits: attempt.credits ?? own.credits ?? creditsOf(code),
-        grade: attempt.grade, point: attempt.point, status: status + (retake ? " (retake)" : "")
+        grade: attempt.grade, point: gradePoint(attempt), status: status + (retake ? " (retake)" : "")
       }, status === "Waived" ? "Waived and transferred" : noTerm);
       if (!gradedTerm && attempt.term && GRADED.has(status)) gradedTerm = attempt.term;
     }
@@ -63,13 +65,14 @@ export function resultsReport({ record, states, catalog, program, programName, p
       ["Completed credits", required ? `${completed} / ${required}` : String(completed)],
       ["Running credits", String(sumCredits(running))],
       ["Planned credits", String(sumCredits(plannedCredits))],
-      ...(record.cgpa == null ? [] : [["CGPA", record.cgpa.toFixed(2)]])
+      ...(cgpa == null ? [] : [[estimated ? "Estimated CGPA" : "CGPA", cgpa.toFixed(2)]])
     ],
     groups: [...groups.values()].sort((a, b) => Number(!a.term) - Number(!b.term) || a.term.localeCompare(b.term))
   };
 }
 
 export const resultCells = ({ code, name, credits, grade, point, status }) => [code, name, credits, grade, point, status];
+export const displayResultCells = row => resultCells({ ...row, point: row.point?.toFixed(2) });
 
 function csvCell(value) {
   const text = String(value ?? "");
@@ -93,9 +96,10 @@ const markdownRow = row => "| " + row.map(markdownCell).join(" | ") + " |";
 export function resultsMarkdown({ title, program, batch, major, date, note, figures, groups }) {
   const facts = [program, batch && `Batch ${batch}`, major && `Major: ${major}`, date && `Generated ${date}`].filter(Boolean).map(markdownCell);
   const summary = figures.map(([label, value]) => `- **${label}:** ${markdownCell(value)}`);
-  const sections = groups.flatMap(({ label, rows }) => [
-    "## " + markdownCell(label), "", markdownRow(RESULT_COLUMNS), "| --- | --- | ---: | --- | ---: | --- |",
-    ...rows.map(row => markdownRow(resultCells(row))), ""
+  const sections = groups.flatMap(({ label, gpa, rows }) => [
+    "## " + markdownCell(label), "", ...(gpa == null ? [] : [`Estimated trimester GPA: ${gpa.toFixed(2)}`, ""]),
+    markdownRow(RESULT_COLUMNS), "| --- | --- | ---: | --- | ---: | --- |",
+    ...rows.map(row => markdownRow(displayResultCells(row))), ""
   ]);
   return [`# ${title}`, "", facts.join(" · "), "", note + ".", "", ...summary, "", ...sections].join("\n");
 }

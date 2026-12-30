@@ -2,6 +2,7 @@
 import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
 import { attemptText, courseStates, stateLabel } from "./record.js";
+import { gradePoint } from "./grading.js";
 import { guessTerm, termNumber } from "./term.js";
 import { plural } from "./words.js";
 
@@ -103,9 +104,11 @@ function courseItem(code, states, planned) {
   const own = states[code];
   const state = isStarted(states, code) ? own.state : planned.includes(code) ? "planned" : own ? "missed" : "open";
   const attempts = own?.attempts ?? [];
+  const graded = attempts.findLast(({ grade }) => grade);
   return {
     code, state, label: NAMES[state] ?? stateLabel(own),
-    grade: own?.marked ? "marked" : attempts.findLast(({ grade }) => grade)?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
+    grade: own?.marked ? "marked" : graded?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
+    point: state === "running" || state === "planned" ? null : gradePoint(graded),
     detail: own?.marked ? "Marked as completed by you" : attempts.map(attemptText).join(", ")
   };
 }
