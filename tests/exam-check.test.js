@@ -208,6 +208,12 @@ test("live slots: saved apart from everything the student has, and reverted with
   assert.deepEqual(exam(state.courses[A]), now);
   assert.deepEqual(state.liveExams, { term: spring, savedAt: 1000, slots: { [A]: { was: ["Day 2", "T1"], now } } });
   for (const key of Object.keys(own)) assert.deepEqual(state[key], before[key], key);
+  const other = "BBB 2002";
+  await send({ ...take, changes: [{ code: other, now }] });
+  assert.deepEqual(await send({ type: "REVERT_EXAM_SLOTS", code: A }), { ok: true });
+  assert.deepEqual(exam(state.courses[A]), ["Day 2", "T1"]);
+  assert.deepEqual(exam(state.courses[other]), now);
+  assert.deepEqual(Object.keys(state.liveExams.slots), [other]);
   assert.deepEqual(await send({ type: "REVERT_EXAM_SLOTS" }), { ok: true });
   assert.deepEqual([state.liveExams, state.courses], [null, before.courses]);
   for (const key of Object.keys(own)) assert.deepEqual(state[key], before[key], key);

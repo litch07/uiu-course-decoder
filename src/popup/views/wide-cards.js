@@ -26,5 +26,5 @@ export function datesCard(calendar, kinds) {
 /** What to do as long as there are no results. */
 export const noResultsCard = (title, text) => card(title, "", "", h("div", { class: "card-part" }, h("p", { text }),
   h("div", { class: "buttons" },
-    h("button", { type: "button", class: "btn btn-secondary", text: "Save my results", onclick: () => startSaving("results") }),
+    h("button", { type: "button", class: "btn btn-secondary", text: "Import results from UCAM", onclick: () => startSaving("results") }),
     h("button", { type: "button", class: "text-btn", dataset: { open: "results" }, text: "Mark completed courses" }))));

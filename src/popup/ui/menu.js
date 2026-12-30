@@ -4,9 +4,28 @@ import { $, $$ } from "../dom.js";
 
 const MENUS = ".menu, .download-menu";
 
+// Headers can wrap or resize while the menu is open. Keep its edges inside the window.
+function fitMenu(list) {
+  const margin = 12;
+  list.style.right = "0px";
+  const { left, top } = list.getBoundingClientRect();
+  list.style.right = Math.min(0, left - margin) + "px";
+  list.style.maxHeight = Math.max(0, innerHeight - top - margin) + "px";
+}
+
+// The saved-routine menu lives inside a scrolling body, below or above its trigger.
+function fitBodyMenu(list) {
+  const body = list.closest(".body").getBoundingClientRect();
+  const trigger = list.parentElement.getBoundingClientRect();
+  list.classList.toggle("opens-up", body.bottom - trigger.bottom < list.offsetHeight + 4 && trigger.top > body.top + list.offsetHeight + 4);
+}
+
 function setOpen(menu, open) {
   $("[aria-controls]", menu).setAttribute("aria-expanded", String(open));
-  $(".menu-list", menu).hidden = !open;
+  const list = $(".menu-list", menu);
+  list.hidden = !open;
+  if (open && menu.closest(".header")) fitMenu(list);
+  if (open && menu.closest(".exam-history")) fitBodyMenu(list);
 }
 
 /** Closes the open menu. Returns false when there is none. */
@@ -17,6 +36,10 @@ export function closeMenu() {
 }
 
 export function setupMenus() {
+  window.addEventListener("resize", () => {
+    for (const list of $$(".header .menu-list:not([hidden])")) fitMenu(list);
+    for (const list of $$(".exam-history .menu-list:not([hidden])")) fitBodyMenu(list);
+  });
   for (const menu of $$(MENUS)) {
     const button = $("[aria-controls]", menu);
     const list = $(".menu-list", menu);

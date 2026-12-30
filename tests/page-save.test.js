@@ -221,12 +221,12 @@ test("results ask before a saved course is lost, and no strip names a grade", as
 test("the first strip offers to save, or says what is saved", () => {
   const now = new Date(NOW);
   const text = (page, saved) => { const strip = startStrip(page, saved, now); return [strip.kind, strip.text, ...labels(strip)]; };
-  assert.deepEqual(text("classes", cleanRecords(null)), ["start", "Save these classes to", "Save my classes"]);
-  assert.deepEqual(text("classes", keep("263", one)), ["saved", "Your Fall 2026 classes are saved. Last update 21 Dec.", "Update"]);
+  assert.deepEqual(text("classes", cleanRecords(null)), ["start", "Import these classes into", "Import classes"]);
+  assert.deepEqual(text("classes", keep("263", one)), ["saved", "Your Fall 2026 classes are available on this device. Last update 21 Dec.", "Update"]);
   assert.deepEqual(text("classes", cleanRecords({ order: ["CSE 1111"], courses: {} }))[0], "start", "added by hand");
-  assert.deepEqual(text("plan", cleanPlan({ term: "271", order: ["CSE 1111"], courses: { "CSE 1111": { taken: true } } })), ["saved", "Your Spring 2027 plan is saved.", "Update"]);
-  assert.deepEqual(text("results", cleanAcademicRecord(null))[2], "Save my results");
+  assert.deepEqual(text("plan", cleanPlan({ term: "271", order: ["CSE 1111"], courses: { "CSE 1111": { taken: true } } })), ["saved", "Your Spring 2027 plan is available in My plan.", "Update"]);
+  assert.deepEqual(text("results", cleanAcademicRecord(null))[2], "Import results");
   const exam = date => cleanExams({ kind: "final", savedAt: NOW, exams: [{ code: "CSE 1111", date, start: 540, end: 660 }] });
-  assert.deepEqual(text("exams", exam("2027-01-25")), ["saved", "Your final exams are saved. Last update 22 Dec.", "Update"]);
+  assert.deepEqual(text("exams", exam("2027-01-25")), ["saved", "Your final exams are available on this device. Last update 22 Dec.", "Update"]);
   assert.deepEqual(text("exams", exam("2026-12-01"))[0], "start", "they are over");
 });

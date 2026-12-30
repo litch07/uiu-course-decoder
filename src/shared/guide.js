@@ -7,9 +7,9 @@ export const guideUrl = (page, part = "") => `${GUIDE_URL}${page}.html${part && 
 
 /** name -> { title, text: the paragraphs of the info sheet, part: the section of the guide page it is about } */
 export const GUIDE = {
-  classes: { title: "Save your classes", text: [
-    "Saves your sections and class times from UCAM in one step. UCAM shows no rooms, but the registration PDF has them.",
-    "If something you saved would be replaced, you are asked first. Undo takes a save back."] },
+  classes: { title: "Import classes", text: [
+    "Imports your sections and class times from UCAM in one step. UCAM shows no rooms, but the registration PDF has them.",
+    "If something you saved would be replaced, you are asked first. Undo restores the previous routine."] },
   week: { title: "Your week", text: [
     "Your week follows UIU's academic calendar. Holidays and exam weeks are marked, and a make-up day shows the classes of the day it replaces.",
     "UIU can change dates. New calendars arrive by themselves; for an important date, look at UIU's website too."] },
@@ -17,7 +17,7 @@ export const GUIDE = {
     "Classes leave out the holidays and include the make-up days. Exams, deadlines and exam weeks have reminders.",
     "The file does not update itself. After a change, delete the UIU calendar in your calendar app and add a new file."] },
   exams: { title: "Exams", text: [
-    "The tentative days come from UIU's exam routines and are not dates. Save your exam routine once UIU publishes it.",
+    "The tentative days come from UIU's exam routines and are not dates. Import your exam routine once UIU publishes it.",
     "Your room is found with the student ID on the exam site's page. The ID and your password are never saved."] },
   plan: { title: "Plan your next trimester", text: [
     "This plan does not register you. Register in UCAM.",

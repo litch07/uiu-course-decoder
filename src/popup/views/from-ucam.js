@@ -14,11 +14,11 @@ import { readRoutine } from "./review.js";
 
 /** page: its name in the router; after: the page to show once something was saved */
 const KINDS = {
-  classes: { page: "add-classes", title: "Save my classes", after: "week", text: "UCAM gives sections and class times, not rooms." },
+  classes: { page: "add-classes", title: "Import classes", after: "week", text: "UCAM gives sections and class times, not rooms." },
   plan: { page: "update-plan", title: "Update my plan", after: "plan",
-    text: "Only the codes, titles and credits of your taken courses are read. Nothing is changed in UCAM." },
-  results: { page: "update-results", title: "Update my results", after: "results",
-    text: "Your courses, grades, program and batch are read. Your name, ID, photo and CGPA are not." }
+    text: "Preview your taken courses and confirm which ones to bring into My plan." },
+  results: { page: "update-results", title: "Preview UCAM results", after: "results",
+    text: "Review the courses, grades, program and batch from UCAM before importing them to this device." }
 };
 
 let kind = "classes";
@@ -79,6 +79,7 @@ export const [addClasses, updatePlan, updateResults] = ["classes", "plan", "resu
 
 /** A button on another page that saves with this one press. The page about it opens and shows how it goes. */
 export function startSaving(name) {
+  if (name === "results") return go(KINDS.results.page);
   // First, because the browser only shows its permission question straight from the click.
   loader.press(name);
   go(KINDS[name].page);

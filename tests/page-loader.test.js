@@ -80,7 +80,7 @@ test("not signed in: the sign-in page stays open, nothing is saved, and a second
   assert.deepEqual([log, saves, tabs.length], [["open " + START, "open " + START, "close"], [], 1]);
 });
 
-test("signed out, then signed in on that tab: the next press goes through the section to the page and saves", async () => {
+test("signed out, then signed in on that tab: the next press goes through the section and previews results", async () => {
   let signedIn = false;
   const { load, log, saves, tabs } = world({ site: {
     [START]: () => signedIn ? step : { status: "signed-out" }, [SECTION]: link(RESULTS), [RESULTS]: results
@@ -91,7 +91,8 @@ test("signed out, then signed in on that tab: the next press goes through the se
   Object.assign(tabs[0], { url: HOME, shows: step });
   const before = log.length; // the fake browser numbers its tabs by this list
   const second = await load("results");
-  assert.deepEqual([second.status, second.saved, saves.length], ["ok", true, 1]);
+  assert.deepEqual([second.status, second.review, saves.length], ["ok", true, 0]);
+  assert.deepEqual(second.capture, { kind: "results", attempts: [] });
   assert.deepEqual(log.slice(before), ["open " + SECTION, "go " + RESULTS, "close"]);
   assert.equal(tabs.length, 1, "the tab the student signed in on stays");
 });
@@ -112,7 +113,7 @@ const PAGE_OF = {
 };
 
 for (const [name, { found, home, at }] of Object.entries(PAGE_OF)) {
-  test(`${name}: signed out, then signed in, then saved`, async () => {
+  test(`${name}: signed out, then signed in, then read`, async () => {
     let signedIn = false;
     const site = Object.fromEntries(Object.entries({ ...home, ...(at ? { [at]: found } : {}) })
       .map(([address, shows]) => [address, () => signedIn ? shows : { status: "signed-out" }]));
@@ -122,9 +123,17 @@ for (const [name, { found, home, at }] of Object.entries(PAGE_OF)) {
     signedIn = true; // the student signs in on that tab, which then shows the home page
     Object.assign(tabs[0], { url: START, shows: home[START] });
     const second = await load(name);
-    assert.deepEqual([second.status, second.saved, saves.length, tabs.length], ["ok", true, 1, 1]);
     const { status, ...capture } = found;
-    assert.deepEqual(saves[0], capture);
+    assert.equal(second.status, "ok");
+    assert.equal(tabs.length, 1);
+    if (name === "results" || name === "plan") {
+      assert.equal(second.review, true);
+      assert.deepEqual(second.capture, capture);
+      assert.deepEqual(saves, []);
+    } else {
+      assert.equal(second.saved, true);
+      assert.deepEqual(saves, [capture]);
+    }
   });
 }
 
@@ -251,10 +260,10 @@ test("the wanted page is read, also UCAM's home page at the bare address", () =>
 
 test("signed out: where to sign in, and where to press then", () => {
   const steps = (...more) => loadProblem(...more).steps[1];
-  assert.equal(steps("classes", "signed-out"), "Then press “Save my classes” above your class routine on that page.");
-  assert.equal(steps("exams", "signed-out", { stays: false }), "Then press “Save my exams” above your exam routine on that page.");
-  assert.equal(steps("results", "signed-out"), "Come back to this page and press “Save my results” again.");
-  assert.equal(steps("classes", "signed-out", { stays: false, strips: false }), "Come back to the extension and press “Save my classes” again.");
+  assert.equal(steps("classes", "signed-out"), "Then press “Import classes” above your class routine on that page.");
+  assert.equal(steps("exams", "signed-out", { stays: false }), "Then press “Import exams” above your exam routine on that page.");
+  assert.equal(steps("results", "signed-out"), "Come back to this page and press “Fetch results” again.");
+  assert.equal(steps("classes", "signed-out", { stays: false, strips: false }), "Come back to the extension and press “Import classes” again.");
   assert.deepEqual(loadProblem("plan", "signed-out").button, { label: "Sign in to UCAM", act: "tab" });
 });
 

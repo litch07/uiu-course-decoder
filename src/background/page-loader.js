@@ -109,6 +109,8 @@ export function createPageLoader({ browser, save, wait = later, now = () => Date
     try {
       const { status, tabId, link, ...capture } = await read(page);
       if (status !== "ok") return { ok: true, status, tabId };
+      // Plans and results always go through review before any academic data is written.
+      if (page === "results" || page === "plan") return { ok: true, status, review: true, capture };
       const saved = await save(capture);
       return saved.empty ? { ok: true, status: "empty" } : { ...saved, status, capture };
     } catch (error) {

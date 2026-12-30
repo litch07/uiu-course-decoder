@@ -6,6 +6,7 @@ import { clockRange } from "../../shared/time.js";
 import { IMAGE_SHAPES, imageLayout, wrapLines } from "../../shared/timetable-image.js";
 import { withoutClassTime } from "../../shared/timetable.js";
 import { $, $$, plural } from "../dom.js";
+import { goOnce } from "../router.js";
 import { courseName, state } from "../store.js";
 
 const FONT = '"Segoe UI", system-ui, sans-serif';
@@ -123,4 +124,5 @@ export const timetableImage = {
 export function setupTimetableImage() {
   for (const input of $$('input[name="imageShape"], input[name="imageTheme"]')) input.addEventListener("change", draw);
   $("#imageDownload").addEventListener("click", download);
+  $("#imagePrint").addEventListener("click", () => goOnce("print-routine"));
 }

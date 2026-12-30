@@ -23,16 +23,27 @@ function plannedRow({ code, name, credits, taken, known }) {
     h("button", { type: "button", class: "icon-btn", title: `Remove ${code} from My plan`, "aria-label": `Remove ${code} from My plan`, onclick: () => requestRemove(code, "draft") }, icon("x")));
 }
 
-const examDay = ({ day, clash, exams }) => h("li", { class: clash ? "is-clash" : exams.length > 1 ? "is-full" : exams.length ? "is-taken" : "" }, h("strong", { text: day }),
-  exams.length ? exams.map(({ code, slot }) => h("span", { class: "line" }, slot && h("strong", { text: slot + " " }), code)) : h("span", { class: "sr-only", text: "No exam" }));
+function examRows({ day, clash, exams }) {
+  if (!exams.length) return [h("tr", { class: "is-free" },
+    h("th", { scope: "row", text: day }), h("td", { colspan: 2, text: "No exam" }))];
+  return exams.map(({ code, slot }) => {
+    // A third exam on a clash day may be in a different slot or have no slot yet.
+    const sameSlot = clash && slot && exams.some(other => other.code !== code && other.slot === slot);
+    const kind = sameSlot ? "is-clash" : exams.length > 1 ? "is-full" : "";
+    return h("tr", { class: kind },
+      h("th", { scope: "row", text: day }),
+      h("td", {}, slot ? h("span", { class: "tag", text: slot }) : "—"),
+      h("td", {}, code, sameSlot ? h("span", { class: "clash-label", text: "Clash" }) : null));
+  });
+}
 
-/** The exam days, under what to know about them. Two exams at one time or on one day colour the whole part. */
+/** Summarize the most serious issue above the table and highlight the affected rows. */
 function renderExams(codes) {
   const { kind, title, days } = planExamNews(codes, state.catalog);
   $("#planExams").hidden = !days.length;
   $("#planExams").className = "exam-banner" + (kind ? " is-" + kind : "");
   $("#planExamsTitle").textContent = title;
-  $("#planExamDays").replaceChildren(...days.map(examDay));
+  $("#planExamDays").replaceChildren(...days.flatMap(examRows));
   $("#planExamsNote").textContent = examDaysNote(codes, state.catalog);
 }
 
@@ -50,14 +61,14 @@ function render() {
   $("#planRegistered").hidden = !draft.length || !state.plan.term || state.plan.term !== state.records.term || !state.mine.length;
   $("#planRegisteredText").textContent = `You are registered for ${termName(state.plan.term)}. Clear this plan?`;
   $("#planSheet").hidden = $("#planSheetPhone").hidden = !draft.length;
-  $("#planUpdatePhone").hidden = !!draft.length;
   $("#planRemoveAll").hidden = draft.length < 2;
   renderMajorNote("plan");
   renderExams(draft);
   $("#planEmpty").hidden = !!rows.length;
   $(".plan-list").hidden = !rows.length;
   $("#planRows").replaceChildren(...rows.map(plannedRow));
-  $("#planNote").textContent = [count && count + ".", note, "This plan does not register you. Register in UCAM."].filter(Boolean).join(" ");
+  $("#planListTitle").textContent = count || "Planned courses";
+  $("#planNote").textContent = [note, "Complete registration in UCAM."].filter(Boolean).join(" ");
   $("#planMore").replaceChildren(...draft.length ? [] : [datesCard(state.calendar, ["registration", "final", "next-term", "classes-begin"])]);
 }
 

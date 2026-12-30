@@ -68,7 +68,7 @@ export function slotReview(changes, courseOf, isMine) {
 /** "3 exam slots are from UCAM. You can revert them in Course data.", or "" */
 export function liveText({ slots }) {
   const count = Object.keys(slots).length;
-  return count ? `${plural(count, "exam slot")} ${count === 1 ? "is" : "are"} from UCAM. You can revert ${count === 1 ? "it" : "them"} in Course data.` : "";
+  return count ? `${plural(count, "exam slot")} ${count === 1 ? "is" : "are"} from UCAM.` : "";
 }
 
 /** Saved exams of one day that run at the same time, two by two: ["Exam clash: CSE 2215 and CSE 3313"]. */

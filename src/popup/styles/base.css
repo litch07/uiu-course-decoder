@@ -9,10 +9,10 @@ html, body {
   background: var(--bg);
 }
 
-/* A page opened in a browser tab, see boot.js. It fills the window. From 760 px a menu on the left takes the place of the three tabs. */
+/* A page opened in a browser tab, see boot.js. It fills the window. From 760 px the masthead replaces the bottom navigation. */
 html:is(.in-tab, .on-phone) { width: auto; height: 100dvh; }
 :is(.in-tab, .on-phone) body { width: auto; height: 100dvh; }
-@media (width >= 760px) { .in-tab body { flex-direction: row; } }
+@media (width >= 760px) { .in-tab #tabs { display: none; } }
 #side { display: none; }
 
 /* Narrow side panels and short windows get the space they have. */
@@ -97,8 +97,8 @@ h1:focus, h2[tabindex="-1"]:focus { outline: none; }
 @media (width >= 760px) {
   .in-tab { --gap: 16px; --col-gap: 24px; --top: 12px; }
   .in-tab .to-settings { display: none; }
-  /* Every page is one column of at most 960 px in the middle of the screen. Only the seven days of My week take more. */
-  .in-tab .view > :is(.header, .body, .footer) { padding-inline: max(28px, (100% - 960px) / 2); }
+  /* Every page is one column of at most 1080 px in the middle of the screen. Only the seven days of My week take more. */
+  .in-tab .view > :is(.header, .body, .footer) { padding-inline: max(28px, (100% - 1080px) / 2); }
   .in-tab [data-view="week"] > :is(.header, .body) { padding-inline: max(28px, (100% - 1160px) / 2); }
   .in-tab .body { scrollbar-gutter: stable; }
   /* The header ends where the page below it does. popup.js measures the scrollbar. */
@@ -143,7 +143,6 @@ html:not(.in-tab, .on-phone) :is(.page-only, .phone-only) { display: none !impor
 /* For a finger: every control is at least 44 px high. The popup of a computer keeps its size. */
 @media (pointer: coarse), (width < 760px) {
   :is(.in-tab, .on-phone) { --row: 54px; --control: 44px; --control-small: 44px; --bar: 58px; }
-  :is(.in-tab, .on-phone) #side > button { min-height: 44px; }
   /* The buttons below a title fit into one line on a phone. */
   :is(.in-tab, .on-phone) .header-actions > .btn { padding-inline: 9px; white-space: nowrap; }
 }
@@ -200,25 +199,6 @@ html:not(.in-tab, .on-phone) body:has(.view:not([hidden]) > .footer.actions:not(
   :is(.in-tab, .on-phone) #tabs [aria-current]::before { content: none; }
   :is(.in-tab, .on-phone) #tabs [aria-current] .icon { background: var(--accent-tint); }
 }
-/* The menu beside the pages in a wide tab */
-@media (width >= 760px) {
-  .in-tab #tabs { display: none; }
-  .in-tab #side {
-    display: flex; flex-direction: column; gap: 4px; flex: none; width: 200px; padding: 20px 12px 16px;
-    border-right: 1px solid var(--border); background: var(--surface-2); overflow-y: auto;
-  }
-}
-#side > button {
-  display: flex; align-items: center; gap: 12px; flex: none; min-height: 40px; padding: 0 12px;
-  border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left;
-}
-#side > button:hover { background: var(--press); }
-#side > :focus-visible { outline-offset: -2px; }
-#side > [aria-current], #side > [aria-current]:hover { background: var(--accent-tint-hover); color: var(--accent); font-weight: 600; }
-#side .icon { width: 18px; height: 18px; }
-.side-name { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 4px 10px; }
-#side > .side-end { margin-top: auto; }
-
 /* The numbers of a page */
 .figures { display: flex; flex-wrap: wrap; row-gap: 12px; }
 /* The line stands behind each number, so a number that moves to the next line starts at the edge. */

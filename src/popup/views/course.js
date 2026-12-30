@@ -112,11 +112,6 @@ function renderExam(course) {
 
 /* ---------- Other courses ---------- */
 
-function toggleMap() {
-  $("#courseMap").hidden = !$("#courseMap").hidden;
-  renderMap(code, guessFrom);
-}
-
 function renderUsedIn() {
   const others = usedIn(state.programs, code).filter(({ program }) => program !== state.profile.program);
   const inMine = others.length < usedIn(state.programs, code).length;
@@ -174,12 +169,9 @@ export const course = {
     guessFrom = params.guessFrom || code;
     if (!state.catalog[code]) { back(); return; }
     $("#usedIn").open = restored?.usedIn ?? false;
-    $("#courseMap").hidden = !restored?.map;
-    $("#mapBefore").open = restored?.before ?? true;
-    $("#mapAfter").open = restored?.after ?? false;
     render();
   },
-  save: () => ({ usedIn: $("#usedIn").open, map: !$("#courseMap").hidden, before: $("#mapBefore").open, after: $("#mapAfter").open }),
+  save: () => ({ usedIn: $("#usedIn").open }),
   refresh() { if (state.catalog[code]) render(); }
 };
 
@@ -188,7 +180,7 @@ export function setupCourse() {
   $("#planAddBtn").addEventListener("click", () => requestAdd(code, "draft"));
   $("#mineAddBtn").addEventListener("click", () => requestAdd(code, "mine"));
   $("#doneBtn").addEventListener("click", () => mark(true));
-  $("#mapBtn").addEventListener("click", toggleMap);
+  $("#mapBtn").addEventListener("click", () => go("prerequisite-map", { code, guessFrom }));
   $("#detailsEditBtn").addEventListener("click", () => go("details-edit", { code }));
   $("#reportBtn").addEventListener("click", report);
   $("#trashCourseBtn").addEventListener("click", moveToTrash);

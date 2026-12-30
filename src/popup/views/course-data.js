@@ -1,13 +1,14 @@
 // Course data: the last check and update, the student's own changes, files, and suggestions for everyone.
 import { liveSlotsNote, liveSlotsText, myChanges, timeAgo, trashLine, updateCounts } from "../../shared/catalog-page.js";
+import { examLabel } from "../../shared/plan.js";
 import { CATALOG_FILE } from "../../shared/data-feed.js";
 import { buildCourseReport, reportUrl } from "../../shared/report.js";
 import { resetPlan, resetResult } from "../../shared/review.js";
 import { MESSAGES } from "../../shared/storage.js";
-import { $, $$, plural } from "../dom.js";
-import { send, state } from "../store.js";
+import { $, $$, h, plural } from "../dom.js";
+import { courseName, send, state } from "../store.js";
 import { showToast } from "../ui/toast.js";
-import { review } from "../ui/dialogs.js";
+import { confirm, review } from "../ui/dialogs.js";
 import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { renderChecks, showUpdate, undoUpdate } from "../ui/update.js";
 import { courseRow } from "./course.js";
@@ -21,7 +22,19 @@ function renderUpdate() {
   if (last) $("#lastUpdateText").textContent = [`Last update ${timeAgo(last.appliedAt)}`, updateCounts(last)].filter(Boolean).join(": ");
   $("#liveExamsText").textContent = liveSlotsText(state.layers.live);
   $("#liveExamsNote").textContent = liveSlotsNote(state.layers.live);
-  $("#liveExams").hidden = !$("#liveExamsText").textContent;
+  const slots = Object.entries(state.layers.live.slots).sort(([first], [second]) => first.localeCompare(second, undefined, { numeric: true }));
+  $("#liveExams").hidden = !slots.length;
+  const label = pair => examLabel(...pair) || "No exam slot listed";
+  $("#examOverrideList").replaceChildren(...slots.map(([code, { was, now, own }]) =>
+    h("li", { class: "exam-override" },
+      h("div", { class: "exam-override-copy" },
+        h("strong", { text: [code, courseName(code)].filter(Boolean).join(" · ") }),
+        h("dl", {},
+          h("div", {}, h("dt", { text: own ? "Your edit" : "Catalog" }), h("dd", { text: label(own ?? was) })),
+          h("div", {}, h("dt", { text: "UCAM" }), h("dd", { text: label(now) })))),
+      h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": "Revert UCAM slot for " + code,
+        text: "Revert", onclick: () => revertExams(code).catch(revertError) }))));
+  $("#revertExamsBtn").hidden = slots.length < 2;
 }
 
 function renderMine(open = null) {
@@ -52,13 +65,18 @@ function render(open) {
   renderMine(open);
 }
 
-async function revertExams() {
-  const own = Object.values(state.layers.live.slots).some(slot => slot.own);
-  await send({ type: MESSAGES.revertExamSlots });
+async function revertExams(code) {
+  const desc = code && state.layers.live.slots[code]?.own
+    ? "Your previous exam slot edit will apply again."
+    : code ? "The catalog exam slot will apply again." : "Catalog exam slots and your previous exam slot edits will apply again.";
+  if (!await confirm({ title: code ? `Revert the UCAM slot for ${code}?` : "Revert all UCAM exam slots?", desc, confirmLabel: "Revert" })) return;
+  await send({ type: MESSAGES.revertExamSlots, ...(code && { code }) });
   renderUpdate();
-  $("#updatesTitle").focus({ preventScroll: true });
-  showToast(own ? "The course catalog's exam slots and your edits are back" : "Tentative exam slots are from the course catalog again", "success");
+  ($("#examOverrideList button") ?? $("#updatesTitle")).focus({ preventScroll: true });
+  showToast(code ? `Reverted the UCAM slot for ${code}.` : "Reverted all UCAM exam slots.", "success");
 }
+
+const revertError = error => showToast(error.message, "error");
 
 async function resetChanges() {
   const plan = resetPlan(state.layers);
@@ -83,7 +101,7 @@ export const courseData = {
 export function setupCourseData() {
   $("#showUpdateBtn").addEventListener("click", showUpdate);
   $("#undoUpdateBtn").addEventListener("click", undoUpdate);
-  $("#revertExamsBtn").addEventListener("click", () => revertExams().catch(error => showToast(error.message, "error")));
+  $("#revertExamsBtn").addEventListener("click", () => revertExams().catch(revertError));
   $("#resetRow").addEventListener("click", resetChanges);
   $("#resetClose").addEventListener("click", () => {
     result = null;

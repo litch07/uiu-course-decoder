@@ -8,7 +8,7 @@ import { originPattern } from "../../shared/sites.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { isTabPage } from "../../shared/tab-pages.js";
 import { $, $$, h, icon } from "../dom.js";
-import { current, go, inTab, isPage, refresh } from "../router.js";
+import { current, go, isPage, refresh } from "../router.js";
 import { dayData, save, send, state } from "../store.js";
 import { courseFinder } from "../ui/find-courses.js";
 import { showLine } from "../ui/line.js";
@@ -16,7 +16,7 @@ import { checkSite, coveredBy, site, sitesWithoutAccess, switchSite } from "../u
 import { showUpdate } from "../ui/update.js";
 import { courseOf } from "../ui/next-strip.js";
 import { startSaving } from "./from-ucam.js";
-import { renderPage } from "./home-wide.js";
+import { renderPage, setupWebsiteControls } from "./home-wide.js";
 import { closeDayLine, dayLine } from "./today.js";
 import { renderStart, setupStart } from "./welcome.js";
 
@@ -128,7 +128,10 @@ function render() {
   // The rows about the student would only say that nothing is saved yet.
   $("#homeRows").hidden = start && !hasRecord(state.record);
   if (isPage()) renderPage({ lost: blocked, changed: readSites, start });
-  else renderRows();
+  else {
+    renderRows();
+    $("#popupSections").hidden = $("#homeRows").hidden;
+  }
   finder.render();
 }
 
@@ -148,14 +151,17 @@ export const home = {
   focus: ({ query }) => query && $("#homeSearch")
 };
 
-/** Outside the popup of a computer, the search stands beside the title and the websites open like a menu, see ui/menu.js. */
+/** In a full page, website controls expand in the layout beside or above the schedule. */
 function setupPage() {
   $('[data-view="home"] > .header').append($("#homeSearch").parentElement);
-  $("#siteRow").hidden = inTab(); // the website of the open tab: a tab of the extension has none
-  $("#homeDecode").classList.add("menu");
+  $("#siteRow").hidden = true;
+  setupWebsiteControls();
   const panel = $("#homeSite");
-  panel.classList.add("menu-list");
   panel.hidden = true;
+  $("#decodeBtn").addEventListener("click", event => {
+    panel.hidden = !panel.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+  });
   $("#siteTitle").classList.add("sr-only");
   // The display mode stands first, and the way to the settings last.
   $(".rows", panel).prepend($(".card-part", panel));
@@ -164,6 +170,12 @@ function setupPage() {
 
 export function setupHome() {
   if (isPage()) setupPage();
+  else {
+    const sections = $$("#popupSections button");
+    for (const button of sections) button.addEventListener("click", () => {
+      for (const item of sections) item.setAttribute("aria-pressed", String(item === button));
+    });
+  }
   finder = courseFinder("home");
   setupStart();
   $("#homeSaveBtn").addEventListener("click", () => startSaving("classes"));

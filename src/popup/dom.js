@@ -1,4 +1,4 @@
-// Small DOM helpers. Text always goes in through textContent, never innerHTML.
+// Small DOM helpers. Text always goes in through textContent.
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

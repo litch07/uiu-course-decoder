@@ -3,28 +3,28 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#faf9f5, #191919);
-  --surface: light-dark(#fffefa, #1f1f1f);
-  --surface-2: light-dark(#f1efe7, #282828);
-  --field-bg: light-dark(#fffefa, #191919);
-  --text: light-dark(#24221e, #efefef);
-  --muted: light-dark(#68645a, #b7b7b7);
-  --border: light-dark(#e3dfd4, #363636);
-  --control-border: light-dark(#8e8678, #6b6b6b);
-  --hover: light-dark(#e9e6dc, #303030);
-  --press: light-dark(#e3dfd4, #404040);
+  --bg: light-dark(#f7f7f8, #131417);
+  --surface: light-dark(#ffffff, #1d1e22);
+  --surface-2: light-dark(#eeeef1, #292b31);
+  --field-bg: light-dark(#ffffff, #131417);
+  --text: light-dark(#23232a, #f7f7fa);
+  --muted: light-dark(#535560, #babcc6);
+  --border: light-dark(#e2e2e6, #383a42);
+  --control-border: light-dark(#90919a, #777983);
+  --hover: light-dark(#e6e6ea, #33353b);
+  --press: light-dark(#e2e2e6, #404149);
 
-  --accent: light-dark(#97452f, #dc8966);
-  --accent-tint: light-dark(#f7e7df, #302621);
-  --accent-tint-hover: light-dark(#f1e0d6, #3a2b24);
-  --accent-edge: light-dark(#e0c4b5, #654535);
-  --action: light-dark(#a8492c, #b45636);
-  --action-hover: light-dark(#973d26, #ab4d31);
-  --action-press: light-dark(#87351f, #9f4329);
-  --on-action: #fff8f2;
+  --accent: light-dark(#9f3900, #ffa866);
+  --accent-tint: light-dark(#fff0e4, #3c2a20);
+  --accent-tint-hover: light-dark(#ffe4cd, #4b3020);
+  --accent-edge: light-dark(#f3c6a5, #865033);
+  --action: light-dark(#b54300, #b54500);
+  --action-hover: light-dark(#9c3700, #a13b00);
+  --action-press: light-dark(#872e00, #8e3200);
+  --on-action: #ffffff;
 
-  --success: light-dark(#076b4b, #8bc9a8);
-  --success-tint: light-dark(#e9f3ed, #23322a);
+  --success: light-dark(#235882, #99c9f4);
+  --success-tint: light-dark(#e8f3fc, #203346);
 
   --warning: light-dark(#7d4710, #f4d59c);
   --warning-tint: light-dark(#fbf2e2, #302a20);
@@ -38,9 +38,9 @@
 
   --match: light-dark(rgba(242, 101, 34, .14), rgba(251, 146, 60, .22));
   --backdrop: light-dark(rgba(36, 32, 25, .42), rgba(0, 0, 0, .68));
-  --toast: light-dark(#24221e, #efefef);
-  --on-toast: light-dark(#faf9f5, #191919);
-  --toast-action: light-dark(#f0b79f, #97452f);
+  --toast: light-dark(#23232a, #f7f7fa);
+  --on-toast: light-dark(#f7f7f8, #131417);
+  --toast-action: light-dark(#f0b79f, #9f3900);
   --shadow: 0 8px 24px light-dark(rgba(0, 0, 0, .14), rgba(0, 0, 0, .4));
 
   /* Text: the room of the next class, page title, numbers, title of the popup, section heading, everything else, second line. Nothing is smaller. */
@@ -59,8 +59,8 @@
   --gap-small: 8px;
   --gap-tiny: 4px;
 
-  --radius-card: 12px;
-  --radius: 8px;
+  --radius-card: 14px;
+  --radius: 10px;
   --radius-tag: 6px;
 
   /* Heights are minimums. A part grows with its text. */

@@ -120,13 +120,12 @@ function render() {
   const batch = record.batch || profile.batch;
   const choosing = !program && !filled;
   $("#resultsTitle").textContent = choosing ? "Choose your program" : "Results";
-  $("#resultsSubtitle").textContent = choosing ? "Shows your curriculum, electives and offered courses. Saving your results sets it from UCAM." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
-    record.attempts.length && record.loadedAt ? "Saved on " + shortDate(dateStamp(new Date(record.loadedAt))) : ""].filter(Boolean).join(". ");
+  $("#resultsSubtitle").textContent = choosing ? "Shows your curriculum, electives and offered courses. Import your UCAM results to set your program." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
+    record.attempts.length && record.loadedAt ? "Last updated " + shortDate(dateStamp(new Date(record.loadedAt))) : ""].filter(Boolean).join(". ");
   drawProgramCards($("#resultsProgram"), "h2");
   $("#resultsStart").hidden = filled || !program || ticking || phone;
-  $("#resultsUpdate").hidden = $("#resultsUpdateRow").hidden = !filled;
-  $("#resultsSave").hidden = $("#resultsSavePhone").hidden = filled;
   $("#resultsDelete").hidden = !filled;
+  $("#resultsMenu").parentElement.hidden = !filled && !(phone && program);
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
   renderMajorNote("results", !ticking);
@@ -181,7 +180,7 @@ export const results = {
 };
 
 export function setupResults() {
-  for (const button of $$("#resultsSave, #resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
+  for (const button of $$("#resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
   $("#resultsDelete").addEventListener("click", deleteResults);
   $("#degreeTabs").addEventListener("keydown", moveTab);
   for (const button of $$("[data-tick-courses]")) button.addEventListener("click", () => setTicking(!ticking));

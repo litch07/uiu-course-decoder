@@ -8,7 +8,7 @@ import { guessTerm, termName } from "../../shared/term.js";
 import { clockRange, dateStamp, formatDate, formatTimeRange, shortDate, weekdayOf } from "../../shared/time.js";
 import { hasClassTimes } from "../../shared/timetable.js";
 import { $, $$, h, plural } from "../dom.js";
-import { setParams } from "../router.js";
+import { go, setParams } from "../router.js";
 import { courseName, dayData, state } from "../store.js";
 import { codeOf, examWord, nameOf } from "../ui/class-rows.js";
 import { closePaper, openPaper, paperFoot, paperButtons, paperHead, usePaper } from "../ui/paper.js";
@@ -72,9 +72,6 @@ function weekParts(date) {
       h("td", { class: "paper-place", text: placeText(item) }))))) : null)) ?? null;
 }
 
-const routineClass = item => h("div", { class: "paper-class" }, h("strong", { text: courseName(item.code) || item.code }),
-  h("span", { class: "paper-muted", text: codeOf(item) }), item.place && h("span", { class: "paper-room", text: item.place }));
-
 /** The clashes and the courses without a class time, below the routine. */
 const routineNote = ({ notes, without }) => note([...notes, ...(without.length ? ["Without a class time: " + without.map(code => [courseName(code), code].filter(Boolean).join(", ")).join("; ") + "."] : [])]);
 
@@ -87,13 +84,13 @@ function routineWeek() {
 function routineParts() {
   const page = routinePage(state.records.courses);
   if (!page) return null;
-  const { days, rows } = page;
-  return [
-    h("div", { class: "paper-wide" }, h("table", { class: "paper-table paper-routine" },
-      h("thead", {}, h("tr", {}, h("th", { scope: "col", text: "Time" }), days.map(day => h("th", { scope: "col", text: DAY_NAMES[day] })))),
-      h("tbody", {}, rows.map(({ time, cells }) => h("tr", {}, h("th", { scope: "row", text: time }), cells.map(items => h("td", {}, items.map(routineClass)))))))),
-    routineNote(page)
-  ];
+  return [...page.days.filter(({ rows }) => rows.length).map(({ day, rows }) => h("section", { class: "paper-day" },
+    h("div", { class: "paper-day-head" }, h("h3", { text: DAY_NAMES[day] })),
+    table(DAY_NAMES[day], h("tbody", {}, rows.map(item => h("tr", {},
+      h("td", { class: "paper-time", text: item.time }),
+      h("td", {}, h("strong", { text: courseName(item.code) || item.code }), h("span", { class: "paper-muted", text: codeOf(item) })),
+      h("td", { class: "paper-place", text: item.place }))))))),
+    routineNote(page)];
 }
 
 /** A day of the exams: its date at the left, a card for each exam beside it. */
@@ -158,7 +155,7 @@ const weekTerm = () => termName(state.records.term || state.exams.term || guessT
 const PAGES = {
   "print-week": { heading: "Print my week", title: "My week", paper: "portrait", parts: weekParts, grid: weekGrid, empty: NO_CLASSES, needsClasses: true,
     term: weekTerm, about: date => [weekTerm(), weekRange(date)].filter(Boolean).join(" · ") },
-  "print-routine": { heading: "Print class routine", title: "Class routine", paper: "landscape", parts: routineParts, grid: routineWeek, empty: NO_CLASSES, needsClasses: true,
+  "print-routine": { heading: "Print class routine", title: "Class routine", paper: "portrait", parts: routineParts, grid: routineWeek, empty: NO_CLASSES, needsClasses: true,
     term: () => termName(state.records.term), about: () => termName(state.records.term) },
   "print-exams": examsSheet,
   "print-calendar": { heading: "Print calendar", title: "Academic calendar", paper: "portrait", narrowMargins: true, parts: calendarParts,
@@ -188,6 +185,9 @@ function render() {
   $("#printSaveClasses").hidden = !needsClasses;
   $("#printOpenExams").hidden = !isExams || needsClasses;
   $("#printLayout").hidden = !gridParts || !content;
+  const routine = open.name === "print-routine";
+  $("#printPngLabel").textContent = routine ? "Image options / Download PNG" : "Download PNG";
+  $("#printPngLabel").closest("button").title = $("#printPngLabel").textContent;
   $("#printDetailsRow").hidden = !details.length || !content;
   $("#printTools").hidden = ["#printExams", "#printLayout", "#printDetailsRow"].every(id => $(id).hidden);
   if (!content) return closePaper();
@@ -201,6 +201,11 @@ function render() {
     paperFoot(footer));
 }
 
+function runPaper(action) {
+  if (action === "png" && open.name === "print-routine") return go("timetable-image");
+  usePaper($("#printPaper"), action);
+}
+
 /** One of PAGES. params.code: a day of the week to print, as it stands in the address. params.action: what was chosen on the page before, see previewButtons */
 export const printPage = name => ({
   enter({ code, action } = {}) {
@@ -209,14 +214,14 @@ export const printPage = name => ({
     if (!action || $("#printPaper").hidden) return;
     setParams(name, { action: "" }); // only once, not again when the student comes back
     // The print window stops the page, so the page is on the screen first.
-    setTimeout(() => usePaper($("#printPaper"), action), 300);
+    setTimeout(() => { if (open.name === name) runPaper(action); }, 300);
   },
   leave: closePaper,
   refresh: render
 });
 
 export function setupPrintPages() {
-  paperButtons("#printButtons", "this page", action => usePaper($("#printPaper"), action));
+  paperButtons("#printButtons", "this page", runPaper, { pngLabelId: "printPngLabel" });
   $("#printDetails").addEventListener("change", render);
   for (const input of $$('input[name="printExams"]')) {
     input.addEventListener("change", () => { open.exams = input.value; render(); });

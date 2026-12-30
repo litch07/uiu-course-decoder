@@ -31,7 +31,7 @@ test("results: every kind of row gets its state, old codes under the current one
 test("results: a withdrawn course is told apart and does not count as done", () => {
   const cells = ["243", "PHY 2106", "Physics Laboratory", "1.00", "W", "0", "Withdraw"];
   for (const attempts of [readAttempts([cells]), parseResults(cells.join("\t")).attempts, parseResults(cells.join(" ")).attempts]) {
-    assert.deepEqual(attempts, [{ term: "243", code: "PHY 2106", title: "Physics Laboratory", credits: 1, grade: "W", status: "withdrawn" }]);
+    assert.deepEqual(attempts, [{ term: "243", code: "PHY 2106", title: "Physics Laboratory", credits: 1, grade: "W", point: 0, status: "withdrawn" }]);
     const [item] = Object.values(courseStates(cleanAcademicRecord({ attempts })));
     assert.deepEqual([stateLabel(item), attemptText(item.attempts[0])], ["Withdrawn", "Fall 2024: withdrawn"]);
     assert.equal(completedCredits({ item }), 0);
@@ -43,9 +43,10 @@ test("results: a withdrawn course is told apart and does not count as done", () 
 });
 
 test("results: columns are found by their names, and a renamed or missing one does no harm", () => {
-  const moved = [["Course Status", "Grade", "Course ID", "Trimester", "Credit", "Course Name"], ["", "B-", "CSE 1110", "243", "1.00", "Intro"], ["Dp", "", "CSE 1112", "243", "1.00", "Lab"]];
+  const moved = [["Course Status", "Grade", "Course ID", "Trimester", "Credit", "Course Name", "Grade Point"], ["", "B-", "CSE 1110", "243", "1.00", "Intro", "2.75"], ["Dp", "", "CSE 1112", "243", "1.00", "Lab"]];
   assert.deepEqual(readAttempts(moved).map(({ term, code, credits, grade, status }) => [term, code, credits, grade, status]),
     [["243", "CSE 1110", 1, "B-", ""], ["243", "CSE 1112", 1, "", "dropped"]]);
+  assert.equal(readAttempts(moved)[0].point, 2.75);
   assert.equal(resultColumns(["SL", "Code", "Title", "Credits", "Grade"]), null, "Taken Courses is another table");
   assert.deepEqual(readAttempts([["Trimester", "GPA", "CGPA"], ["243", "4.00", "4.00"]]), []);
   assert.deepEqual(readAttempts([["Course ID", "Course Name", "Credit"], ["ENG 1011", "English I", "3.00"]], { waived: true }),

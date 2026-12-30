@@ -1,6 +1,6 @@
 // Course catalog: every course from A to Z, with a subject or a program as a filter. It starts the same for every student.
-// It always opens in a browser tab. A wide one shows the chosen course beside the list, see BESIDE in router.js.
-import { courseCode, normalizeCourse } from "../../shared/catalog.js";
+// Selecting a course opens its own page. The catalog saves its search, filters and folds.
+import { normalizeCourse } from "../../shared/catalog.js";
 import { catalogText, listTitle, myChanges, programGroups, programNotes, subjectGroups } from "../../shared/catalog-page.js";
 import { examLabel } from "../../shared/plan.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
@@ -19,7 +19,6 @@ const LISTS = { mine: "My courses", draft: "My plan" };
 
 let view = { list: "", program: "", subject: "", major: "", offeredOnly: false };
 let finder;
-let chosen = ""; // the course beside the list
 
 /* ---------- Browse ---------- */
 
@@ -27,16 +26,9 @@ const open = params => goFrom("catalog", "course", params);
 
 function row(code) {
   const { examDay, examSlot } = normalizeCourse(state.catalog[code]);
-  return h("button", { type: "button", class: "row", dataset: { code }, "aria-current": code === chosen && "true", onclick: () => open({ code }) },
+  return h("button", { type: "button", class: "row", dataset: { code }, onclick: () => open({ code }) },
     courseText(code, { missing: "Name not listed" }),
     examDay !== "In-Class" && h("span", { class: "side", text: examLabel(examDay, examSlot) }));
-}
-
-function markChosen() {
-  for (const item of $$('[data-view="catalog"] .row[data-code]')) {
-    if (item.dataset.code === chosen) item.setAttribute("aria-current", "true");
-    else item.removeAttribute("aria-current");
-  }
 }
 
 /** A named list of rows. The name stays in sight while its courses go by. */
@@ -95,7 +87,13 @@ function renderBrowse(folds = null) {
   renderLists();
   const program = view.list ? undefined : state.programs[view.program];
   const { added, edited } = myChanges(state.layers);
-  $("#catalogText").textContent = catalogText(Object.keys(state.catalog), added.length + edited.length);
+  // Different curriculum years of the same degree count as one program.
+  const programs = new Set(Object.keys(state.programs).map(key => key.split("-")[0]));
+  const codes = Object.keys(state.catalog);
+  const summary = catalogText(codes, added.length + edited.length);
+  const coverage = programs.size ? listTitle(codes.length) + " · " + plural(programs.size, "UIU program") : summary;
+  $("#catalogText").textContent = coverage;
+  $("#catalogText").title = summary;
   // The top or the head of the list says the number already.
   $("#catalogCount").classList.toggle("sr-only", !!view.list || (!program && !view.subject));
   const select = $("#catalogProgram");
@@ -111,7 +109,6 @@ function renderBrowse(folds = null) {
   if (view.list) renderOwn();
   else if (program) renderProgram(program, folds);
   else renderSubjects(subjectGroups(Object.keys(state.catalog)));
-  markChosen();
 }
 
 /* ---------- Page ---------- */
@@ -126,7 +123,6 @@ function change(values, folds = null) {
 export const catalog = {
   enter(params, saved) {
     view = { list: "", program: "", subject: "", major: "", offeredOnly: false, ...params };
-    chosen = "";
     renderBrowse(saved?.open ?? []);
     finder.set(saved?.query ?? "");
   },
@@ -135,21 +131,13 @@ export const catalog = {
     renderBrowse();
     finder.render();
   },
-  beside({ code }) {
-    const isNew = !chosen;
-    chosen = courseCode(code);
-    markChosen();
-    // After a reload, the course can be far down the list.
-    const item = isNew && $('#catalogGroups [aria-current]');
-    if (item && item.getBoundingClientRect().top > innerHeight) item.scrollIntoView({ block: "center" });
-  },
   escape: () => finder.escape(),
   /** On a touch screen the keyboard would cover the list. */
   focus: () => matchMedia("(pointer: fine)").matches && $("#catalogSearch")
 };
 
 export function setupCatalog() {
-  finder = courseFinder("catalog", { open: code => open({ code }), onFound: markChosen });
+  finder = courseFinder("catalog", { open: code => open({ code }) });
   $("#catalogProgram").addEventListener("change", ({ target }) => change({ program: target.value, subject: "", major: target.value === state.profile.program ? state.major : "", offeredOnly: false }, []));
   $("#catalogSubject").addEventListener("change", ({ target }) => change({ subject: target.value }));
   $("#catalogMajor").addEventListener("change", ({ target }) => change({ major: target.value }));

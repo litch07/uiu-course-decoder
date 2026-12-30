@@ -5,7 +5,7 @@ import { cleanRecords } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
 import { mergeRoutine } from "../src/shared/routine-import.js";
-import { classesReview, planReview, resultsReview } from "../src/shared/save-review.js";
+import { classesReview, planReview, resultsByTrimester, resultsReview } from "../src/shared/save-review.js";
 import { testService } from "./helpers.js";
 
 const at = (day, start, end, room = "") => ({ day, start, end, room });
@@ -64,10 +64,10 @@ test("the classes review names the faculty, note and class times that are not ke
     section: "A", faculty: "ABC", note: "bring a calculator", meetings: [at("Sat", 510, 590, "305"), at("Thu", 660, 760, "Lab 4")] } } });
   const moved = review({ term: "263", courses: [course("CSE 1111", "B", at("Sat", 510, 590))] }, { before, kept: none });
   assert.match(texts(moved), /Its faculty \(ABC\) and note \(bring a calculator\) are not kept\./);
-  assert.match(texts(moved), /Saving removes this class time: Thu, 11:00 AM to 12:40 PM\./);
+  assert.match(texts(moved), /Importing removes this class time: Thu, 11:00 AM to 12:40 PM\./);
   const lab = review({ term: "263", courses: [course("CSE 1111", "A", at("Sat", 510, 590))] }, { before, kept: none });
   assert.equal(texts(lab).includes("faculty ("), false, "they stay with the same section");
-  assert.match(texts(lab), /Saving removes this class time: Thu, 11:00 AM to 12:40 PM, Lab 4\./);
+  assert.match(texts(lab), /Importing removes this class time: Thu, 11:00 AM to 12:40 PM, Lab 4\./);
 });
 
 test("a routine without changes says so", () => {
@@ -80,9 +80,10 @@ test("the plan review names courses not taken in UCAM and exam clashes", () => {
   const plan = cleanPlan({ term: "271", order: ["CSE 1111", "CSE 1112"], courses: {} });
   const show = removeMissing => planReview({ result: mergeTaken(plan, { term: "271", courses: [{ code: "CSE 1111" }, { code: "CSE 2213" }] }, { removeMissing }), saved: plan, catalog, removeMissing });
   const kept = show(false);
-  assert.deepEqual(titles(kept), [["New", "CSE 2213"], ["Not taken in UCAM", "CSE 1112"], ["Already in your plan", "CSE 1111"]]);
+  assert.deepEqual(titles(kept), [["Added", "CSE 2213"], ["Kept from your plan", "CSE 1112"], ["Unchanged", "CSE 1111"]]);
   assert.match(kept.summary, /^Spring 2027, 3 courses, 7 credits/);
   assert.match(texts(kept), /CSE 1111 and CSE 2213 have the same exam slot: Day 4, Slot T2/);
+  assert.deepEqual(titles(show(true))[1], ["Removed", "CSE 1112"]);
   assert.match(show(true).summary, /^Spring 2027, 2 courses, 6 credits/);
 });
 
@@ -93,9 +94,17 @@ test("the results review warns before results are lost", () => {
   assert.deepEqual(titles(first), [["Failed", "CSE 1111"], ["Completed", "CSE 1112"]]);
   const next = resultsReview({ states: states(["251", "CSE 1111", "F"], ["252", "CSE 1111", "B"]), saved: before, catalog, profile: { text: "Set", on: true } });
   assert.deepEqual(titles(next), [["New or changed", "CSE 1111"], ["Not in these results", "CSE 1112"]]);
-  assert.match(texts(next), /CSE 1112 is not in these results\. Saving removes it/);
+  assert.match(texts(next), /CSE 1112 is not in these results\. Importing removes it/);
   assert.deepEqual(next.choice, { text: "Set", on: true });
-  assert.match(texts(resultsReview({ states: before, saved: before, catalog })), /^Nothing changed/);
+  const attempts = cleanAcademicRecord({ attempts: [
+    { term: "262", code: "CSE 1111", credits: 3, grade: "F", point: 0 },
+    { term: "263", code: "CSE 1111", credits: 3, grade: "B", point: 3 }
+  ] }).attempts;
+  assert.deepEqual(resultsByTrimester(attempts, catalog).map(({ title, rows }) =>
+    [title.slice(0, 3), rows[0].grade, rows[0].point, rows[0].state]), [["263", "B", 3, "Completed"], ["262", "F", 0, "Failed"]]);
+  const corrected = resultsReview({ states: states(["251", "CSE 1111", "F"], ["251", "CSE 1112", "B"]), saved: before, catalog });
+  assert.deepEqual(titles(corrected)[0], ["New or changed", "CSE 1112"]);
+  assert.equal(texts(resultsReview({ states: before, saved: before, catalog })), "These results match your current records.");
 });
 
 test("a course that leaves with a routine takes its saved exam along, and Undo brings both back", async () => {

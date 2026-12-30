@@ -50,20 +50,19 @@ test("print: the dates of a week, also around New Year", () => {
   assert.equal(weekRange("2026-12-29"), "26 Dec 2026 to 1 Jan 2027");
 });
 
-test("print: the routine has a row for each class time and a column for each day with classes", () => {
+test("print: the routine list groups class rows by day and uses standard days", () => {
   const page = routinePage(courses);
-  assert.deepEqual(page.days, ["Sat", "Tue"]);
-  assert.deepEqual(page.rows, [
-    { time: "9:51 – 11:10 AM", cells: [[{ code: "MATH 1151", section: "B", place: "" }], []] },
-    { time: "1:51 – 3:10 PM", cells: [[{ code: "CSE 3711", section: "E", place: "Room 328" }], [{ code: "CSE 3711", section: "E", place: "Room 330" }]] }
+  assert.deepEqual(page.days.map(({ day }) => day), ["Sat", "Sun", "Mon", "Tue", "Wed"]);
+  assert.deepEqual(page.days.flatMap(({ day, rows }) => rows.map(({ time, code }) => [day, time, code])), [
+    ["Sat", "9:51 – 11:10 AM", "MATH 1151"], ["Sat", "1:51 – 3:10 PM", "CSE 3711"], ["Tue", "1:51 – 3:10 PM", "CSE 3711"]
   ]);
   assert.deepEqual([page.notes, page.without], [[], ["CSE 4889"]]);
   assert.equal(routinePage({ "CSE 4889": courses["CSE 4889"] }), null);
 });
 
-test("print: two classes at one time share a cell and are named as a clash", () => {
+test("print: two classes at one time have separate list rows and are named as a clash", () => {
   const page = routinePage({ ...courses, "PHY 2105": cleanRecord({ section: "C", meetings: [meeting("Sat", 591, 670, "501")] }) });
-  assert.deepEqual(page.rows[0].cells[0].map(({ code }) => code), ["MATH 1151", "PHY 2105"]);
+  assert.deepEqual(page.days[0].rows.slice(0, 2).map(({ code }) => code), ["MATH 1151", "PHY 2105"]);
   assert.deepEqual(page.notes, ["Class clash: MATH 1151 and PHY 2105 on Sat."]);
 });
 
@@ -115,10 +114,15 @@ test("print: the visual grid runs over full hours, with each class at its place"
   const { minutes, hours, columns, without } = routineGrid(courses);
   assert.deepEqual([minutes, hours.map(({ label }) => label).join(" ")], [420, "9 AM 10 AM 11 AM 12 PM 1 PM 2 PM 3 PM 4 PM"]);
   assert.deepEqual([hours[0].top, hours.at(-1).top], [0, 100]);
-  assert.deepEqual(columns.map(({ day, items }) => [day, items.map(({ code, place }) => code + " " + place)]), [["Sat", ["MATH 1151 ", "CSE 3711 Room 328"]], ["Tue", ["CSE 3711 Room 330"]]]);
+  assert.deepEqual(columns.map(({ day, items }) => [day, items.map(({ code, place }) => code + " " + place)]), [["Sat", ["MATH 1151 ", "CSE 3711 Room 328"]], ["Sun", []], ["Mon", []], ["Tue", ["CSE 3711 Room 330"]], ["Wed", []]]);
   const [first] = columns[0].items;
   assert.deepEqual([first.top, first.height, first.left, first.width], [51 / 420 * 100, 79 / 420 * 100, 0, 100]);
   assert.deepEqual(without, ["CSE 4889"]);
+  const lateWeek = { ...courses, "PHY 2105": cleanRecord({ meetings: [meeting("Thu", 600, 680), meeting("Fri", 600, 680)] }) };
+  for (const days of [routineGrid(lateWeek).columns, routinePage(lateWeek).days]) {
+    assert.equal(days.length, 7);
+    assert.deepEqual(days.slice(-2).map(({ day }) => day), ["Thu", "Fri"]);
+  }
   assert.equal(routineGrid({ "CSE 4889": courses["CSE 4889"] }), null);
 });
 

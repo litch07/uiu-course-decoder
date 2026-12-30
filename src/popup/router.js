@@ -10,10 +10,10 @@ import { closeMenu } from "./ui/menu.js";
 
 const TABS = ["home", "today", "tools"];
 const PHONE_TABS = [...TABS, "plan", "results"];
-/** The menu beside the pages in a wide browser tab. */
+/** The navigation above the pages in a wide browser tab. */
 const MENU = ["week", "exams", "dates", "plan", "results", "catalog", "settings"];
-/** Pages that stand beside the page they were opened from when the window has room for both: page -> the page below. Add course is a drawer. */
-const BESIDE = { course: "catalog", "plan-add": "plan" };
+// Deep links identify a child page independently of whether a drawer is visible.
+const DETAIL = { catalog: "course", plan: "plan-add" };
 const wide = matchMedia("(width >= 760px)");
 const roomy = matchMedia("(width >= 960px)");
 
@@ -21,7 +21,7 @@ const roomy = matchMedia("(width >= 960px)");
 export const inTab = () => document.documentElement.classList.contains("in-tab");
 /** The extension has a page of its own: everywhere but in the popup of a computer. */
 export const isPage = () => inTab() || document.documentElement.classList.contains("on-phone");
-/** The tab is wide enough for the menu beside the pages and the coloured top. */
+/** The tab is wide enough for the main navigation and page summary. */
 export const isWide = () => inTab() && wide.matches;
 /** A tab as narrow as a phone, or the extension opened from the menu of a phone: five tabs and one menu for rare actions. */
 export const isPhone = () => isPage() && !wide.matches;
@@ -38,8 +38,7 @@ const stack = createStack(isTab);
 const drawn = new Map(); // name -> the entry its markup shows
 
 /**
- * view: { enter(params, saved), leave?(), save?() -> state, canLeave?() -> Promise<boolean>, refresh?(keys), escape?() -> boolean, focus?(params) -> element,
- *   beside?(params) }  a list marks the page that stands beside it
+ * view: { enter(params, saved), leave?(), save?() -> state, canLeave?() -> Promise<boolean>, refresh?(keys), escape?() -> boolean, focus?(params) -> element }
  * parent: the page below it when it is opened from outside, unless it is a tab itself; "" for a tab everywhere
  * section: the data-view of its markup, when it shares it with another page
  */
@@ -58,7 +57,7 @@ const areaEntry = () => stack.entries().findLast(({ name }) => MENU.includes(nam
 /** The entry of the list that stands beside the open page, or null. */
 function listBeside() {
   const area = areaEntry();
-  return inTab() && roomy.matches && area && BESIDE[current().name] === area.name ? area : null;
+  return inTab() && roomy.matches && area && current().name === "plan-add" && area.name === "plan" ? area : null;
 }
 
 /* ---------- Focus ---------- */
@@ -165,8 +164,9 @@ async function leaveCurrent() {
 }
 
 /** What stands after the # in a tab, so a reload opens the same page, or the part of the menu it belongs to ("plan/", "catalog/CSE 1111"). */
-const addressOf = ({ name, params }, area) => area && area !== name && !isTabPage(name) ? area + "/" + (BESIDE[name] === area ? params.code : "")
-  : name + (params?.code ? "/" + params.code : "");
+const addressOf = ({ name, params }, area) => area && area !== name && !isTabPage(name) ? area + "/" + (DETAIL[area] === name ? params.code ?? "" : "")
+  : name + (params?.code ? "/" + params.code : "")
+    + (name === "prerequisite-map" && params.guessFrom && params.guessFrom !== params.code ? "/" + params.guessFrom : "");
 
 /** Other addresses of a page. */
 const ALIASES = { calendar: "dates", "academic-calendar": "dates" };
@@ -175,18 +175,18 @@ const ALIASES = { calendar: "dates", "academic-calendar": "dates" };
 export function pageOf(address) {
   const [text, code, action] = decodeURIComponent(address).split("/");
   const name = ALIASES[text] ?? text;
-  return { name: pages.has(name) ? name : "", params: { ...(code && { code }), ...(action && { action }) } };
+  const extra = action && (name === "prerequisite-map" ? { guessFrom: action } : { action });
+  return { name: pages.has(name) ? name : "", params: { ...(code && { code }), ...extra } };
 }
 
 /** Draws the list beside the open page, when it does not stand there already. */
-async function showList(list, params) {
+async function showList(list) {
   const { view } = pages.get(list.name);
   if (drawn.get(list.name) !== list) {
     drawn.set(list.name, list);
     await view.enter(list.params, list.saved ?? null);
     scroller(list.name).scrollTop = list.scroll ?? 0;
   }
-  view.beside?.(params);
 }
 
 /** Marks the open tab and the open part of the menu. */
@@ -209,7 +209,6 @@ async function show(direction) {
   for (const { section: name } of pages.values()) $(`[data-view="${name}"]`).hidden = !visible.includes($(`[data-view="${name}"]`));
   // The markup of a hidden page loses its place, so it is drawn again.
   for (const name of drawn.keys()) if (section(name).hidden) drawn.delete(name);
-  $("#views").classList.toggle("with-list", list?.name === "catalog");
   $("#views").classList.toggle("with-drawer", list?.name === "plan");
   markOpen();
   element.classList.remove("is-entering", "is-back");
@@ -220,7 +219,7 @@ async function show(direction) {
   }
   drawn.set(entry.name, entry);
   await pages.get(entry.name).view.enter(entry.params, entry.saved ?? null);
-  if (list && current() === entry) await showList(list, entry.params);
+  if (list && current() === entry) await showList(list);
   if (current() !== entry) return; // the page sent the student on, for example because its course is gone
   scroller(entry.name).scrollTop = entry.scroll ?? 0;
   // Opened for one part of the page, such as the exam of a course.
@@ -232,7 +231,7 @@ async function show(direction) {
 
 /** Leaves the popup for a page that needs a browser tab. Returns false when the page can open here. */
 function leavePopup(name, params) {
-  if (inTab() || !isTabPage(name)) return false;
+  if (inTab() || name === "prerequisite-map" || !isTabPage(name)) return false;
   openInTab(addressOf({ name, params }) + (params.action ? (params.code ? "/" : "//") + params.action : "")).then(() => window.close());
   return true;
 }
@@ -273,9 +272,9 @@ function stackUp(page, params) {
   const name = placeOf(page);
   const chain = [[name, params]];
   for (let page = name; !isTab(page) && pages.get(page).parent; page = pages.get(page).parent) chain.unshift([pages.get(page).parent]);
-  // "catalog/CSE 1111" is the list with that course beside it.
-  const beside = params.code && Object.keys(BESIDE).find(page => BESIDE[page] === name);
-  if (beside) chain.splice(-1, 1, [name], [beside, params]);
+  // Direct links must reconstruct the page that Back will reveal.
+  if (params.code && DETAIL[name]) chain.splice(-1, 1, [name], [DETAIL[name], params]);
+  if (name === "prerequisite-map") chain.splice(-1, 0, ["course", params]);
   stack.open(chain);
 }
 
@@ -358,7 +357,7 @@ wide.addEventListener("change", () => {
 });
 // A window that gets wider or narrower: the page moves beside its list, or takes the whole place.
 roomy.addEventListener("change", () => {
-  if (!inTab() || !current() || !BESIDE[current().name]) return;
+  if (!inTab() || !current() || current().name !== "plan-add") return;
   remember(current());
   follow();
   show("");

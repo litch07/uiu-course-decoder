@@ -23,6 +23,7 @@ import { courseData, setupCourseData } from "./views/course-data.js";
 import { exportPage, importCourses, setupCourseFiles } from "./views/course-files.js";
 import { classEdit, setupClassEdit } from "./views/class-edit.js";
 import { course, setupCourse } from "./views/course.js";
+import { prerequisiteMap, setupPrerequisiteMap } from "./views/roadmap.js";
 import { dates, setupDates } from "./views/dates.js";
 import { detailsEdit, setupDetailsEdit } from "./views/details-edit.js";
 import { electives, setupElectives } from "./views/electives.js";
@@ -53,14 +54,14 @@ const PAGES = [
   ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
   ["my-courses", myCourses, "week"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
-  ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "tools"],
+  ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "print-routine"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
   ["print-exams", printPage("print-exams"), "exams", "print"], ["print-calendar", printPage("print-calendar"), "dates", "print"],
   ["calendar-export", calendarExport, "tools"], ["calendar-guide", calendarGuide, "calendar-export"],
   ["update-plan", updatePlan, "plan", "from-ucam"], ["review-plan", reviewPlan, "plan", "review"], ["advising-sheet", advisingSheet, "plan"],
   ["electives", electives, "plan"], ["plan-add", planAdd, "plan"],
   ["update-results", updateResults, "results", "from-ucam"], ["results-paste", resultsPaste, "update-results", "paste"], ["review-results", reviewResults, "results", "review"],
-  ["course", course, "home"], ["details-edit", detailsEdit, "course"],
+  ["course", course, "home"], ["prerequisite-map", prerequisiteMap, "catalog"], ["details-edit", detailsEdit, "course"],
   ["add", add, "course-data", "details-edit"], ["trash", trash, "course-data"],
   ["import-courses", importCourses, "course-data"], ["export-courses", exportPage, "course-data"],
   ["settings", settings, "home"], ["web-pages", webPages, "tools"], ["program", program, "settings"],
@@ -68,7 +69,7 @@ const PAGES = [
 ];
 
 const SETUPS = [setupAdd, setupAdvisingSheet, setupBackup, setupCalendarExport, setupCalendarGuide, setupCatalog, setupCourseData, setupCourseFiles, setupPaper,
-  setupClassEdit, setupCourse, setupDates, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
+  setupClassEdit, setupCourse, setupPrerequisiteMap, setupDates, setupDetailsEdit, setupElectives, setupExams, setupFromUcam, setupHome, setupMyCourses, setupNext, setupOtherWays, setupPlan, setupPrintPages, setupProgram,
   setupResults, setupReview, setupSettings, setupTimetableImage, setupToday, setupTrash, setupWebPages, setupWeek];
 
 function buildSelects() {

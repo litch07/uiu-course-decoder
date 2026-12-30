@@ -59,7 +59,8 @@ function renderFound() {
   const text = !query ? "" : codes.length ? plural(codes.length, "course") : `No course has “${query}” in its code or name.`;
   $("#examFound").replaceChildren(...codes.slice(0, FOUND_SHOWN).map(code =>
     row({ code, known: true }, courseText(code), h("span", { class: "side", text: usualExamText(state.catalog[code]) }))));
-  $("#examFoundText").textContent = !query ? "Its tentative day and slot. UIU can change them." : more > 0 ? `${plural(more, "more course")}. Type more to find yours.` : codes.length ? "" : text;
+  $("#examFoundText").textContent = !query ? "" : more > 0 ? `${plural(more, "more course")}. Type more to find yours.` : codes.length ? "" : text;
+  $("#examFoundText").hidden = !$("#examFoundText").textContent;
   return text;
 }
 
@@ -76,7 +77,7 @@ function placeTentative(tentative) {
   if (!tentative) return;
   $("#tentativeTitle").hidden = inGroup; // the group has the title
   $("#tentativeCount").textContent = tentative.rows.length;
-  $("#usualNote").textContent = tentative.note;
+  $("#usualNote").textContent = tentative.rows.length ? tentative.about : tentative.note;
   $("#examSite").hidden = inGroup;
   $("#usualCard").hidden = !tentative.rows.length;
   $("#usualCard").replaceChildren(...tentative.warnings.map(({ kind, text }) => h("p", { class: "list-note is-" + kind, text })),
@@ -90,7 +91,7 @@ function render(open = null) {
   $("#examsSubtitle").textContent = subtitle;
   $("#savedExams").hidden = !main;
   $("#savedExamsTitle").textContent = main?.title ?? "";
-  $("#savedExamsDate").textContent = saved.savedAt ? `Saved on ${shortDate(dateStamp(new Date(saved.savedAt)))}` : "";
+  $("#savedExamsDate").textContent = saved.savedAt ? `Imported on ${shortDate(dateStamp(new Date(saved.savedAt)))}` : "";
   $("#savedExamsMissing").textContent = main?.missing ?? "";
   $("#savedExamsMissing").hidden = !main?.missing;
   $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
@@ -99,7 +100,7 @@ function render(open = null) {
   placeTentative(tentative);
   drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
     items.map(item => row(item, courseText(item.code, { name: item.name, status: [item.when] }), h("span", { class: "side", text: item.place }))))), open);
-  $("#removeExamsBtn").hidden = !saved.exams.length;
+  $("#examHistory").hidden = $("#removeExamsBtn").hidden = !saved.exams.length;
   $("#examsEmpty").hidden = !!tentative;
   const top = hasTop();
   const data = dayData();

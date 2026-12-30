@@ -271,17 +271,17 @@ export function examsStep({ saved, found: { records, skipped = 0 }, now }, answe
 /* ---------- Before the first click ---------- */
 
 const START = {
-  classes: ["Save these classes to", "Save my classes"], plan: ["Save these courses to", "Save my plan"],
-  results: ["Save these results to", "Save my results"], exams: ["Save these exams to", "Save my exams"]
+  classes: ["Import these classes into", "Import classes"], plan: ["Import these courses into", "Import plan"],
+  results: ["Import these results into", "Import results"], exams: ["Import these exams into", "Import exams"]
 };
 
 /** What is saved already: { text } or null. The names of the four pages are the same as in START. */
 const SAVED = {
-  classes: ({ term, order, importedAt }) => order.length && importedAt && `Your ${[termName(term), "classes"].filter(Boolean).join(" ")} are saved.${lastUpdate(importedAt)}`,
-  plan: ({ term, order, courses }) => order.some(code => courses[code].taken) && `Your ${[termName(term), "plan"].filter(Boolean).join(" ")} is saved.`,
-  results: ({ attempts, loadedAt }) => attempts.length && `Your results are saved.${lastUpdate(loadedAt)}`,
+  classes: ({ term, order, importedAt }) => order.length && importedAt && `Your ${[termName(term), "classes"].filter(Boolean).join(" ")} are available on this device.${lastUpdate(importedAt)}`,
+  plan: ({ term, order, courses }) => order.some(code => courses[code].taken) && `Your ${[termName(term), "plan"].filter(Boolean).join(" ")} is available in My plan.`,
+  results: ({ attempts, loadedAt }) => attempts.length && `Your results are available on this device.${lastUpdate(loadedAt)}`,
   // The next exams have the same table, so ones that are over do not count.
-  exams: (records, now) => !examProgress(records, now).over && `Your ${examsTitle(records).toLowerCase()} are saved.${lastUpdate(records.savedAt)}`
+  exams: (records, now) => !examProgress(records, now).over && `Your ${examsTitle(records).toLowerCase()} are available on this device.${lastUpdate(records.savedAt)}`
 };
 
 /** The strip before a click. saved: the cleaned data of this page */

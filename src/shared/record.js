@@ -2,7 +2,7 @@
 //
 // record:  { loadedAt, source, program, batch, degreeCredits, attempts, marked: [code] }
 // attempt: { term, code, title, credits, grade, status }  one for each time a course was taken, codes as UCAM prints them
-// status is "running", "dropped", "withdrawn", "waived" or "". No points are kept: the extension does not work with CGPA.
+// status is "running", "dropped", "withdrawn", "waived" or "". A source grade point is optional.
 import { courseCode, findCode, isCourseCode } from "./catalog.js";
 import { cleanCodes, cleanRecord } from "./course-records.js";
 import { sumCredits } from "./curriculum.js";
@@ -19,8 +19,10 @@ const positive = value => Number.isFinite(value) && value > 0 ? value : null;
 function cleanAttempt(value) {
   const { title, credits } = cleanRecord(value);
   const grade = text(value.grade, 20);
+  const point = value.point;
   return {
     term: isTerm(value.term) ? value.term : "", code: courseCode(value.code), title, credits, grade,
+    ...(Number.isFinite(point) && point >= 0 && { point }),
     status: STATUSES.includes(value.status) ? value.status : grade === "W" ? "withdrawn" : ""
   };
 }
@@ -46,12 +48,12 @@ export function resultColumns(cells) {
   const find = pattern => cells.findIndex(cell => pattern.test(cell));
   const columns = {
     code: find(/\bcourse\s*(?:id|code)\b/i), term: find(/\b(?:trimester|semester|term)\b/i), title: find(/\b(?:name|title)\b/i),
-    credits: find(/\bcredits?\b/i), grade: find(/\bgrade\b/i), status: find(/\bstatus\b/i)
+    credits: find(/\bcredits?\b/i), grade: find(/^(?!.*\bpoints?\b).*\bgrade\b/i), point: find(/^(?:grade\s+)?points?$/i), status: find(/\bstatus\b/i)
   };
   return columns.code < 0 ? null : columns;
 }
 
-const DEFAULT_COLUMNS = { term: 0, code: 1, title: 2, credits: 3, grade: 4, status: 6 };
+const DEFAULT_COLUMNS = { term: 0, code: 1, title: 2, credits: 3, grade: 4, point: 5, status: 6 };
 
 function readStatus(value) {
   if (/running/i.test(value)) return "running";
@@ -70,7 +72,7 @@ export function readAttempts(rows, { waived = false } = {}) {
     const term = cell("term").match(/^\d{3}\b/)?.[0] ?? "";
     // An unknown status without a grade is kept as written, so the student sees it.
     return [cleanAttempt({ term, code: cell("code"), title: cell("title"), credits: parseFloat(cell("credits")),
-      grade: cell("grade").toUpperCase() || (status ? "" : cell("status")), status })];
+      point: cell("point") ? Number(cell("point")) : undefined, grade: cell("grade").toUpperCase() || (status ? "" : cell("status")), status })];
   });
 }
 
@@ -133,6 +135,8 @@ export const attemptText = ({ term, grade, status }) => [termName(term),
 
 export const STATE_LABELS = { done: "Completed", running: "Running", failed: "Failed", withdrawn: "Withdrawn", dropped: "Dropped", other: "Other" };
 export const stateLabel = ({ state, retaking }) => retaking ? "Completed, retaking" : STATE_LABELS[state];
+
+export const attemptStatus = attempt => attempt.status === "waived" ? "Waived" : STATE_LABELS[stateOf([attempt])];
 
 /** Codes whose state is new or different from the record saved before: { code: "new" | "changed" }. */
 export function changedStates(before, after) {

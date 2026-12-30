@@ -83,12 +83,13 @@ function render() {
   const known = hasRecord(state.record);
   const facts = { states: state.states, statusOf, listed: code => isListed(offering, code, term) };
   showFigures($("#electivesFigures"), electiveFigures(program, choices, facts, { known, major: state.major, offeredIn: full ? term : "" }));
-  $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("Check prerequisites", "Save your results once. Each course then says whether its prerequisites are met.")]));
+  $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("Check prerequisites", "Save your results to see which prerequisites you meet.")]));
   $("#electivesHint").textContent = [
-    program.majors && !state.major && `Open a ${majorWord(program)} and press “This is my ${majorWord(program)}” to see it first next time. It is only a filter here and does not declare one.`,
+    program.majors && !state.major && `“This is my ${majorWord(program)}” pins the list here without declaring a ${majorWord(program)}.`,
     full && `The ${termName(term)} list can still change, so check UCAM too.`
   ].filter(Boolean).join(" ");
 
+  $("#electivesHelp").hidden = !$("#electivesResults").childElementCount && !$("#electivesHint").textContent;
   $("#electivesNone").hidden = !!chosen;
   $("#electivesCard").hidden = !chosen;
   showActions(full, chosen);

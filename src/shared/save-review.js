@@ -9,7 +9,7 @@ import { classTimes, creditsText, facultyText, resultRows, sectionText } from ".
 import { realSection, recordRooms, roomLabel } from "./course-records.js";
 import { examLabel as savedExamLabel, examOf } from "./exam-records.js";
 import { creditSummary, examClashes, examLabel } from "./plan.js";
-import { changedStates, completedCredits, stateLabel } from "./record.js";
+import { attemptStatus, changedStates, completedCredits, stateLabel } from "./record.js";
 import { termName } from "./term.js";
 import { dateStamp, shortDate } from "./time.js";
 import { classClashes, clashText } from "./timetable.js";
@@ -60,7 +60,7 @@ function lostDetails({ code, record, lostRooms }, saved) {
   return warning([
     lostRooms.length ? `${code} changed, so its old room is not kept: ${lostRooms.join(", ")}. Add the new one after saving.` : `${code} changed.`,
     details.length && `Its ${joined(details)} ${details.length === 1 ? "is" : "are"} not kept.`,
-    gone && `Saving removes this class time: ${gone}.`
+    gone && `Importing removes this class time: ${gone}.`
   ].filter(Boolean).join(" "));
 }
 
@@ -133,6 +133,7 @@ export function planReview({ result, saved, catalog, removeMissing = false }) {
   };
   const by = status => courses.filter(course => course.status === status).map(course => row(course.code, course));
   const unknown = plan.order.filter(code => !catalog[code]);
+  const removed = replaces ? saved.order : removeMissing ? missing : [];
   return {
     summary: [termName(plan.term), plural(plan.order.length, "course"), creditSummary(plan.order, catalog, plan.courses).label].join(", "),
     notes: [
@@ -142,9 +143,10 @@ export function planReview({ result, saved, catalog, removeMissing = false }) {
       !by("new").length && !missing.length && { text: "Nothing changed. Your plan has these courses already." }
     ].filter(Boolean),
     groups: shown([
-      { title: saved.order.length && !replaces ? "New" : "My plan", closed: false, rows: by("new") },
-      { title: "Not taken in UCAM", closed: false, rows: missing.map(code => row(code, saved.courses[code], removeMissing ? "Removed" : "Kept")) },
-      { title: "Already in your plan", closed: true, rows: by("same") }]),
+      { title: "Added", closed: false, rows: by("new") },
+      { title: "Removed", closed: false, rows: removed.map(code => row(code, saved.courses[code], "Removed")) },
+      { title: "Kept from your plan", closed: false, rows: removeMissing || replaces ? [] : missing.map(code => row(code, saved.courses[code], "Kept")) },
+      { title: "Unchanged", closed: true, rows: by("same") }]),
     choice: missing.length ? { text: `Remove what is not taken in UCAM: ${named(missing)}`, on: removeMissing } : null
   };
 }
@@ -156,7 +158,7 @@ const TITLES = { running: "Running", failed: "Failed", withdrawn: "Withdrawn", d
  * states and saved: from courseStates, of the new results and of what is kept now
  * profile: { text, on } when UCAM names another program or batch than the saved one
  */
-export function resultsReview({ states, saved, catalog, profile = null }) {
+export function resultsReview({ states, saved, catalog, profile = null, byStatus = false }) {
   const row = (code, state = stateLabel(states[code])) => ({
     code, detail: "", name: normalizeCourse(catalog[code]).name || (states[code] ?? saved[code]).title, state,
     lines: [resultRows(states[code] ?? saved[code]).map(({ term, result }) => `${term}: ${result}`).join(", ")]
@@ -166,18 +168,37 @@ export function resultsReview({ states, saved, catalog, profile = null }) {
   const changes = changedStates(saved, states);
   // A copy of only some rows would drop the rest of the results.
   const gone = Object.keys(saved).filter(code => saved[code].attempts.length && !states[code]);
-  const changed = codes.filter(code => changes[code]);
+  const gradeHistory = attempts => attempts.map(({ term, grade, status, credits, point }) =>
+    JSON.stringify([term, grade, status, credits, point])).sort().join("\n");
+  const changed = codes.filter(code => changes[code] || gradeHistory(states[code].attempts) !== gradeHistory(saved[code].attempts));
+  const changedCodes = new Set(changed);
   return {
     summary: `${plural(codes.length, "course")}, ${completedCredits(states)} credits completed`,
     notes: [
-      gone.length && warning(`${named(gone)} ${isAre(gone)} not in these results. Saving removes ${gone.length === 1 ? "it" : "them"} from your results.`),
-      repeat && !changed.length && !gone.length && { text: "Nothing changed since you saved your results." }
+      gone.length && warning(`${named(gone)} ${isAre(gone)} not in these results. Importing removes ${gone.length === 1 ? "it" : "them"} from your results.`),
+      repeat && !changed.length && !gone.length && { text: "These results match your current records." }
     ].filter(Boolean),
-    groups: shown(repeat ? [
+    groups: shown(repeat && !byStatus ? [
       { title: "New or changed", closed: false, rows: changed.map(code => row(code)) },
       { title: "Not in these results", closed: false, rows: gone.map(code => row(code, "Removed")) },
-      { title: "No change", closed: true, rows: codes.filter(code => !changes[code]).map(code => row(code)) }
-    ] : ORDER.map(name => ({ title: TITLES[name], closed: name === "done", rows: codes.filter(code => states[code].state === name).map(code => row(code, "")) }))),
+      { title: "No change", closed: true, rows: codes.filter(code => !changedCodes.has(code)).map(code => row(code)) }
+    ] : [
+      ...ORDER.map(name => ({ title: TITLES[name], closed: name === "done", rows: codes.filter(code => states[code].state === name).map(code => row(code)) })),
+      { title: "Not in these results", closed: false, rows: gone.map(code => row(code, "Removed")) }
+    ]),
     choice: profile
   };
+}
+
+/** Keep every attempt, including repeated courses and grades from older trimesters. */
+export function resultsByTrimester(attempts, catalog) {
+  const groups = new Map();
+  for (const attempt of attempts) {
+    const { term, code, title, credits, grade, point } = attempt;
+    if (!groups.has(term)) groups.set(term, []);
+    groups.get(term).push({ code, name: title || normalizeCourse(catalog[code]).name,
+      credits, grade, point, state: attemptStatus(attempt) });
+  }
+  return [...groups].sort(([first], [second]) => second.localeCompare(first)).map(([term, rows], index) =>
+    ({ title: term ? `${term} · ${termName(term)}` : "Trimester not listed", closed: index > 0, rows, attempts: true }));
 }

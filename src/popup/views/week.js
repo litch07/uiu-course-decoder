@@ -59,9 +59,11 @@ function render() {
   shownOn = today;
   const hasDays = hasClassTimes(data.courses) || data.exams.exams.length > 0;
   $("#weekSubtitle").textContent = termName(records.term || data.exams.term || guessTerm());
-  $("#weekSaved").textContent = records.importedAt ? `Saved on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
+  $("#weekSaved").textContent = records.importedAt ? `Imported on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
   $("#weekLinks").hidden = !state.mine.length;
   $("#weekTabBtn").hidden = $("#weekPaper").hidden = !hasDays;
+  $("#weekActions").hidden = !hasDays && !state.mine.length;
+  $("#weekSaved").hidden = !records.importedAt;
   const empty = !hasDays && !state.mine.length;
   const top = hasTop();
   $("#weekEmpty").hidden = !empty;
@@ -107,6 +109,14 @@ export const week = {
 };
 
 export function setupWeek() {
+  // Start with a readable agenda on a split screen. A manual choice survives resizing.
+  const compact = matchMedia("(width < 920px)");
+  const agenda = $('#weekMode input[value="agenda"]');
+  const grid = $('#weekMode input[value="grid"]');
+  const chooseLayout = () => { (compact.matches ? agenda : grid).checked = true; };
+  chooseLayout();
+  compact.addEventListener("change", chooseLayout);
+  $("#weekMode").addEventListener("change", () => compact.removeEventListener("change", chooseLayout), { once: true });
   $("#weekUcamBtn").addEventListener("click", () => startSaving("classes"));
   $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
   $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));

@@ -33,13 +33,13 @@ const allMeetings = courses => Object.entries(courses).flatMap(([code, { section
   .filter(({ day, start }) => day && start !== null).map(({ day, start, end, room }) => ({ code, section, day, start, end, place: room ? roomLabel(room) : "" })))
   .sort((a, b) => a.start - b.start || a.end - b.end);
 
-const usedDays = meetings => WEEKDAYS.filter(day => meetings.some(meeting => meeting.day === day));
+const routineDays = meetings => WEEKDAYS.filter((day, index) => index < 5 || meetings.some(meeting => meeting.day === day));
 
 /** The class routine as a visual grid: a column for each day with classes, or null without class times. The clashes and the codes without a time as in routinePage. */
 export function routineGrid(courses) {
   const meetings = allMeetings(courses);
   if (!meetings.length) return null;
-  return { ...gridPage(usedDays(meetings).map(day => ({ day, items: meetings.filter(meeting => meeting.day === day) }))),
+  return { ...gridPage(routineDays(meetings).map(day => ({ day, items: meetings.filter(meeting => meeting.day === day) }))),
     notes: classClashes(courses).map(clashText), without: withoutClassTime(courses) };
 }
 
@@ -65,22 +65,15 @@ export function gridPage(columns) {
   };
 }
 
-/**
- * The class routine as a table, or null without class times: { days: ["Sat"], rows: [{ time, cells: [[{ code, section, place }]] }], notes, without }.
- * A row holds the classes with the same times, with a cell for each day. without: the codes that have no class time.
- */
+/** The class routine as a day-by-day list, or null without class times. */
 export function routinePage(courses) {
   const meetings = allMeetings(courses);
   if (!meetings.length) return null;
-  const days = usedDays(meetings);
-  const rows = new Map();
-  for (const meeting of meetings) {
-    const time = formatTimeRange(meeting.start, meeting.end);
-    if (!rows.has(time)) rows.set(time, days.map(() => []));
-    const { code, section, place } = meeting;
-    rows.get(time)[days.indexOf(meeting.day)].push({ code, section, place });
-  }
-  return { days, rows: [...rows].map(([time, cells]) => ({ time, cells })), notes: classClashes(courses).map(clashText), without: withoutClassTime(courses) };
+  const days = routineDays(meetings).map(day => ({
+    day, rows: meetings.filter(item => item.day === day).map(({ code, section, place, start, end }) =>
+      ({ code, section, place, time: formatTimeRange(start, end) }))
+  }));
+  return { days, notes: classClashes(courses).map(clashText), without: withoutClassTime(courses) };
 }
 
 /** What a group of tentative exams says in place of a day. */

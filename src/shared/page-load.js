@@ -4,19 +4,19 @@ const UCAM_SITE = { site: "UCAM", signIn: "Sign in to UCAM", open: "Open UCAM" }
 
 /** save: the name of the button, here and on the page of UIU. shows: what the page is read for. way: how to get there by hand */
 const LOADS = {
-  classes: { ...UCAM_SITE, save: "Save my classes", shows: "your class routine", above: "your class routine", wait: "Getting your classes from UCAM…",
-    way: ["Open UCAM and sign in.", "Press “Save my classes” above your class routine on the home page."],
+  classes: { ...UCAM_SITE, save: "Import classes", shows: "your class routine", above: "your class routine", wait: "Getting your classes from UCAM…",
+    way: ["Open UCAM and sign in.", "Press “Import classes” above your class routine on the home page."],
     empty: "UCAM shows no classes for this trimester yet.",
     "not-found": "No class routine was found on UCAM's home page. Try again, or use the PDF or paste the routine." },
-  plan: { ...UCAM_SITE, save: "Save my plan", shows: "Pre Advising", above: "Taken Courses", wait: "Getting your taken courses from UCAM…",
-    way: ["Open UCAM and sign in.", "Open Registration, then Registration again, then Pre Advising (New course).", "Press “Save my plan” above Taken Courses."],
+  plan: { ...UCAM_SITE, save: "Fetch plan", shows: "Pre Advising", above: "Taken Courses", wait: "Getting your taken courses from UCAM…",
+    way: ["Open UCAM and sign in.", "Open Registration, then Registration again, then Pre Advising (New course).", "Press “Import plan” above Taken Courses."],
     empty: "UCAM shows no taken courses. The page may be closed outside pre-advising. Your plan is unchanged." },
-  results: { ...UCAM_SITE, save: "Save my results", shows: "Result History", above: "your results", wait: "Getting your results from UCAM…",
-    way: ["Open UCAM and sign in.", "Open Registration, then My View, then Result History.", "Press “Save my results” above your results."],
+  results: { ...UCAM_SITE, save: "Fetch results", shows: "Result History", above: "your results", wait: "Getting your results from UCAM…",
+    way: ["Open UCAM and sign in.", "Open Registration, then My View, then Result History.", "Press “Import results” above your results."],
     empty: "UCAM shows no results. What you have saved is unchanged." },
-  exams: { site: "The exam site", signIn: "Sign in on the exam site", open: "Open the exam site", save: "Save my exams", shows: "your exam routine", above: "your exam routine",
+  exams: { site: "The exam site", signIn: "Sign in on the exam site", open: "Open the exam site", save: "Import exams", shows: "your exam routine", above: "your exam routine",
     wait: "Getting your exams from the exam site…",
-    way: ["Open the exam site and sign in.", "Press “Save my exams” above your exam routine."],
+    way: ["Open the exam site and sign in.", "Press “Import exams” above your exam routine."],
     empty: "The exam site shows no exams with a date for you yet. What you have saved is unchanged." }
 };
 
@@ -26,6 +26,7 @@ export const waitText = name => LOADS[name].wait;
 /** What a press does, for the page with the button. */
 export const loadText = name => name === "exams"
   ? "Opens the exam site and reads your exam routine. You sign in there yourself. The extension never sees your password."
+  : name === "results" ? "Reads Result History in UCAM and opens a preview. Sign in on UCAM if prompted."
   : `Opens ${LOADS[name].shows} in UCAM, reads it and closes the page again. If you are not signed in, you sign in on UCAM yourself.`;
 
 /**

@@ -2,7 +2,8 @@
 import { describeChanges, withExam } from "../../shared/catalog.js";
 import { checkText, liveText } from "../../shared/exam-page.js";
 import { MESSAGES } from "../../shared/storage.js";
-import { $, h, plural } from "../dom.js";
+import { $, h, icon, plural } from "../dom.js";
+import { go } from "../router.js";
 import { isMine, send, state } from "../store.js";
 import { review } from "./dialogs.js";
 import { showToast } from "./toast.js";
@@ -28,14 +29,21 @@ function render() {
   $("#examCheckBtn").textContent = busy ? "Checking…" : "Check UCAM for changes";
   const box = $("#examCheck");
   const waits = hasChanges();
+  const live = liveText(state.layers.live);
+  $("#examOverrideLink").hidden = !live;
+  $("#examOverrideSummary").textContent = live;
   box.className = error ? "note is-error" : waits ? "note load-note" : "";
   if (waits) {
     const { title, text } = checkText(found, isMine);
     box.replaceChildren(h("div", { class: "note-copy" }, h("p", {}, h("strong", { text: title }), h("br"), text),
       h("div", { class: "load-actions" }, canUpdate() && button("Update exam slots", () => update().catch(fail), true), button("Review", showChanges, !canUpdate()))));
+  } else if (found && !error) {
+    const { title, text } = checkText(found, isMine);
+    box.className = "note check-result" + (found.failed ? " is-warning" : "");
+    box.replaceChildren(icon(found.failed ? "alert" : found.read ? "check" : "about"),
+      h("p", {}, h("strong", { text: title }), text && " " + text));
   } else {
-    const text = error || (found ? Object.values(checkText(found, isMine)).join(" ") : liveText(state.layers.live));
-    box.replaceChildren(...(text ? [h("p", { class: error ? "" : "hint", text })] : []));
+    box.replaceChildren(...(error ? [h("p", { text: error })] : []));
   }
   redraw();
 }
@@ -98,4 +106,5 @@ export const renderExamCheck = render;
 export function setupExamCheck(changed) {
   redraw = changed;
   $("#examCheckBtn").addEventListener("click", check);
+  $("#examOverrideBtn").addEventListener("click", () => go("course-data", { at: "#liveExams" }));
 }

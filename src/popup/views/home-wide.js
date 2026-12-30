@@ -4,13 +4,33 @@ import { decodeText, homeDay, homeFacts, siteSwitches } from "../../shared/home.
 import { DAY_NAMES } from "../../shared/academic-calendar.js";
 import { PROGRAM_LABELS } from "../../shared/programs.js";
 import { dateStamp, longDate, weekdayOf } from "../../shared/time.js";
+import { termName, guessTerm } from "../../shared/term.js";
+import { datesCard } from "./wide-cards.js";
 import { $, h, icon, plural } from "../dom.js";
-import { inTab } from "../router.js";
 import { dayData, state } from "../store.js";
 import { openItem } from "../ui/class-rows.js";
 import { courseOf, nextStrip, rowParts } from "../ui/next-strip.js";
 import { switchSite } from "../ui/site.js";
 import { hasDay } from "../ui/today-parts.js";
+
+const compact = matchMedia("(width < 760px)");
+
+export function placeWebsiteControls() {
+  const home = $("#homePage");
+  const controls = $("#homeDecode");
+  if (home.hidden) {
+    if (home.nextElementSibling !== controls) home.after(controls);
+  } else if (compact.matches) {
+    if (home.firstElementChild !== controls) home.prepend(controls);
+  } else {
+    const sidebar = $(".overview", home);
+    if (controls.parentElement !== sidebar) sidebar.append(controls);
+  }
+}
+
+export function setupWebsiteControls() {
+  compact.addEventListener("change", placeWebsiteControls);
+}
 
 const dayRow = ({ item, day, time, name, line, place, past }) =>
   h("button", { type: "button", class: "day-row" + (past ? " is-past" : ""), onclick: () => openItem(item) }, rowParts(day, time, name, line, place));
@@ -36,13 +56,16 @@ function renderSites(lost, changed) {
 export function renderPage({ lost, changed, start }) {
   const now = new Date();
   const today = dateStamp(now);
+  $("#homeTerm").textContent = termName(state.records.term || guessTerm()) + " · Overview";
   $("#homeTitle").textContent = start ? "Welcome" : `${DAY_NAMES[weekdayOf(today)]}, ${longDate(today)}`;
   $("#decodeText").textContent = decodeText({ mode: state.mode, sites: state.sites, lost });
-  if (inTab()) renderSites(lost, changed);
+  renderSites(lost, changed);
   $("#homePage").hidden = start;
+  placeWebsiteControls();
   if (start) return;
 
   const data = dayData();
+  $("#homeDates").replaceChildren(datesCard(data.calendar));
   const known = hasDay(data, state.mine);
   $("#homeSave").hidden = known;
   $("#homeDay").hidden = !known;
@@ -54,5 +77,5 @@ export function renderPage({ lost, changed, start }) {
 
   const { profile, programs, record, states, completed, draft, plan } = state;
   $("#homeFacts").replaceChildren(...homeFacts({ program: PROGRAM_LABELS[profile.program], results: { record, states, completed, program: programs[profile.program] }, planned: draft.length, planTerm: plan.term }, now)
-    .map(({ view, title, text }) => h("button", { type: "button", dataset: { open: view } }, h("strong", { text: title }), h("span", { text }))));
+    .map(({ view, title, text }) => h("button", { type: "button", dataset: { open: view } }, icon(view === "plan" ? "plan" : "success"), h("strong", { text: title }), h("span", { text }))));
 }

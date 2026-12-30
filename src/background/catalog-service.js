@@ -180,8 +180,16 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     return { ok: true, codes: wanted.map(({ code }) => code) };
   }
 
-  async function revertExamSlots() {
-    const next = { ...await readLayers(), live: cleanLiveExams() };
+  async function revertExamSlots({ code }) {
+    const layers = await readLayers();
+    let live = cleanLiveExams();
+    if (code !== undefined) {
+      if (!isCourseCode(code ?? "")) return { ok: false };
+      const slots = { ...layers.live.slots };
+      delete slots[courseCode(code)];
+      live = { ...layers.live, slots };
+    }
+    const next = { ...layers, live };
     await save(next, liveUpdate(next));
     return { ok: true };
   }

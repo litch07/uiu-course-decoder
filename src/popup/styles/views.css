@@ -31,10 +31,20 @@
 .class-row.is-next:hover { background: var(--accent-tint-hover); }
 .class-row.is-next .class-row-room { color: var(--accent); }
 
-/* Home. The popup has it without scrolling. */
+/* Home */
 [data-view="home"] > .body { padding-bottom: 10px; }
 #homeRest { gap: 8px; }
 #homeRows > .row { min-height: 0; padding-block: 5px; }
+html:not(.in-tab, .on-phone) [data-view="home"] {
+  --pad: 10px;
+  --gap: 8px;
+  --gap-small: 6px;
+  & .body { padding-block: 8px; }
+  & #homeSite .row { padding-block: 6px; }
+  & #homeSite .card-part { padding-block: 8px; }
+  & #homeRows > .row { padding-block: 4px; }
+  & .search-field input { border-color: var(--border); }
+}
 
 /* The first visit: one card, and two ways to look around right away */
 .start { display: flex; flex-direction: column; gap: var(--gap-small); }
@@ -81,16 +91,12 @@
   & #homeRest { flex: 1 0 auto; gap: 24px; }
   & #homePage { gap: 24px; }
   & .setup { padding: 16px; }
-  /* How codes are decoded: one line, and a panel that opens above it */
-  & .decode { display: flex; align-items: center; gap: 12px; margin-top: auto; color: var(--muted); }
-  & #decodeBtn { font-size: var(--text-14); }
-  & #decodeBtn > .icon { transition: transform var(--motion-fast); }
+  & .decode { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+  & #decodeBtn { width: 100%; border-radius: var(--radius-card); padding: 12px var(--pad); }
+  & #decodeBtn > .icon { margin-left: auto; transition: transform var(--motion-fast); }
   & #decodeBtn[aria-expanded="true"] > .icon { transform: rotate(180deg); }
-  & #homeSite {
-    top: auto; right: auto; bottom: calc(100% + 8px); left: 0; gap: 0; width: min(300px, 100%); padding: 4px;
-    border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--text);
-  }
-  & #homeSite > .card { border: 0; }
+  & #homeSite { padding: 0; border-top: 1px solid var(--border); }
+  & #homeSite > .card { border: 0; border-radius: 0; }
   & #homeSite > .section-toolbar { padding: 8px var(--pad); border-top: 1px solid var(--border); }
 }
 @media (width >= 760px) {
@@ -135,7 +141,6 @@
   display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; vertical-align: 1px;
   background: var(--accent-tint); color: var(--accent); font-size: var(--text-12); font-weight: 600; line-height: 20px; text-align: center;
 }
-@media (width >= 760px) { .in-tab .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); } }
 
 /* Trash: the buttons stand beside the course, or below it where there is little room */
 .trash-row { flex-wrap: wrap; }
@@ -204,25 +209,6 @@
 .in-tab .plain .list-head { top: calc(-1 * var(--top, var(--gap))); }
 .side > span { display: block; }
 
-/* A wide tab with a chosen course: the header of the list over both sides, below it the list and the course, which scroll on their own */
-@media (width >= 960px) {
-  .in-tab .with-list {
-    display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap);
-    --side: max(28px, (100vw - 1160px) / 2); /* 960 px beside the menu of 200 */
-    padding-inline: var(--side) calc(var(--side) + var(--scrollbar, 0px));
-  }
-  .in-tab .with-list > [data-view="catalog"]:not([hidden]) { display: contents; }
-  .in-tab .with-list > .view > :is(.header, .body) { padding-inline: 0; }
-  .in-tab .with-list > [data-view="catalog"] > .header { grid-column: 1 / -1; }
-  .in-tab .with-list > .view > .header::after { content: none; }
-  .in-tab .with-list > [data-view="catalog"] > .body { grid-area: 2 / 1; margin-inline: -6px; padding-inline: 6px; }
-  .in-tab .with-list > [data-view="course"] {
-    position: static; grid-area: 2 / 2; min-height: 0; margin-top: var(--top); padding-left: var(--col-gap); border-left: 1px solid var(--border);
-  }
-  .in-tab .with-list > [data-view="course"] > .header { min-height: 0; padding-block: 0 4px; border: 0; background: none; }
-  .in-tab .with-list > [data-view="course"] > .body { margin-inline: -6px; padding: 8px 6px 28px; }
-  .in-tab .with-list > [data-view="course"] > .has-cols { grid-template-columns: minmax(0, 1fr); }
-}
 .row[aria-current] { background: var(--accent-tint); }
 .row[aria-current]:not(:disabled):hover { background: var(--accent-tint-hover); }
 
@@ -277,8 +263,7 @@
 /* The whole week, in a wide browser tab */
 .week-grid { display: none; --minute: 1.2px; }
 .in-tab #weekTabBtn { display: none; }
-/* On a phone held sideways the days stay below each other, because the columns would be too narrow for a finger. */
-@media print, (width >= 960px), ((width >= 760px) and (not (pointer: coarse))) {
+@media print, (width >= 760px) {
   .in-tab :is(.week-strip, #weekDays, #dayToday) { display: none; }
   .in-tab .week-nav { gap: var(--gap-small); }
   .in-tab #weekTitle { display: block; min-width: 128px; text-align: center; }
@@ -323,15 +308,13 @@
 .sample small { font-size: var(--text-12); color: var(--muted); }
 
 /* Exams */
-.in-tab #examSite > .btn { align-self: flex-start; min-width: 200px; }
 .exam-intro { display: flex; flex-direction: column; gap: 2px; padding-inline: 8px; }
 /* Stays on the page while it is empty, so screen readers hear what a check found. */
-#examCheck:empty { margin-top: calc(-1 * var(--gap)); }
+#examCheck:empty, #examsClosed:empty { display: none; }
 .exam-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--gap-small); padding: 0 8px 8px; }
 .exam-more > .line { flex: 1 1 100%; }
 .exam-more > .line.is-warning { flex: 1 1 0; }
 
-#examSite > .hint { padding-inline: 8px; }
 #tentativeFold > .page-parts { padding: 12px 8px; }
 #tentativeFold .section-toolbar { justify-content: flex-end; }
 /* The dates and the search beside the exams are parts of the page too, without a card around them */
@@ -348,13 +331,6 @@
 .course-actions { display: flex; flex-wrap: wrap; gap: var(--gap-small) var(--edge); }
 .course-actions > .btn { flex: 1 0 100%; }
 .course-actions > .btn-secondary { flex: 1 0 auto; }
-/* The prerequisite map: a button, then two groups that open and close */
-.course-map { display: flex; flex-direction: column; gap: var(--gap-small); }
-#mapBtn > .icon { transition: transform var(--motion-fast); }
-#mapBtn[aria-expanded="true"] > .icon { transform: rotate(180deg); }
-#mapSummary { padding-inline: 8px; }
-.course-map-body { display: flex; flex-direction: column; gap: var(--gap); }
-.plain .course-map .list-head { position: static; border-top: 0; font-size: var(--text-12); color: var(--muted); }
 /* What to do with the course: side by side where they fit, the one that takes it away last */
 .course-tools { gap: var(--gap-small); }
 .course-tools > .btn { flex: 1 0 auto; }
@@ -417,19 +393,21 @@
 .exam-banner.is-warning h2 { color: var(--warning); }
 .exam-banner.is-danger { border-color: var(--danger); background: var(--danger-tint); }
 .exam-banner.is-danger h2 { color: var(--danger); }
-/* A day with several exams has more room */
-.exam-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.exam-days > li { flex: 1 1 56px; min-height: 64px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: var(--text-12); color: var(--muted); }
-.exam-days > li > strong { display: block; font-weight: 400; }
-.exam-days > li > .line { white-space: nowrap; color: var(--text); }
-.exam-days > .is-taken { flex: 1.5 1 104px; }
-.exam-days > .is-full { flex: 2 1 112px; border-color: var(--warning); }
-.exam-days > .is-clash { flex: 2 1 112px; border: 2px solid var(--danger); padding: 7px; }
-@media (width < 760px) {
-  .exam-banner { padding: 12px; }
-  .exam-days > li { flex-basis: 40px; min-height: 56px; padding-inline: 5px; }
-  .exam-days > .is-clash { padding-inline: 4px; }
-}
+/* One row per exam keeps each slot aligned, even on a shared day. */
+.exam-days { width: 100%; border-spacing: 0; table-layout: fixed; color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; }
+.exam-days th, .exam-days td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.exam-days th:first-child { width: 28%; }
+.exam-days th:nth-child(2) { width: 23%; }
+.exam-days thead { color: var(--muted); background: var(--surface-2); font-size: var(--text-12); }
+.exam-days thead th:first-child { border-radius: 8px 0 0 8px; }
+.exam-days thead th:last-child { border-radius: 0 8px 8px 0; }
+.exam-days thead th { border-bottom: 0; }
+.exam-days .tag { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+.exam-days .is-free > * { color: var(--muted); font-size: var(--text-12); padding-block: 6px; font-weight: 400; }
+.exam-days .is-full { background: var(--warning-tint); color: var(--warning); }
+.exam-days .is-clash { background: var(--danger-tint); color: var(--danger); font-weight: 600; }
+.exam-days .clash-label { float: right; margin-left: 6px; font-size: var(--text-12); }
+.exam-days :is(.is-clash,.is-full) .tag { background: var(--surface); color: inherit; }
 
 /* My plan: each course, what to check at its end, and the button that removes it */
 .plan-list { container-type: inline-size; }
@@ -439,7 +417,7 @@
 .plan-row > .row-copy { justify-content: center; min-height: 44px; }
 .plan-status { flex: none; max-width: 40%; text-align: right; }
 .plan-status > .line { font-size: var(--text-14); }
-.plan-row > .icon-btn { width: 44px; height: 44px; margin-right: -12px; }
+.plan-row > .icon-btn { width: 44px; height: 44px; }
 #planNote { padding: 12px 8px 0; border-top: 1px solid var(--border); }
 /* The lists to add from: a heading, and rows as in My plan */
 .plan-list h2 { font-size: var(--text-15); font-weight: 600; }
@@ -520,7 +498,7 @@
 @media (width >= 1120px) {
   #electivesSelect { display: none; }
   .list-panes { display: grid; grid-template-columns: clamp(220px, 21%, 300px) minmax(0, 1fr); align-items: start; gap: var(--col-gap); }
-  .list-side { position: sticky; top: 0; }
+  .list-side { position: sticky; top: 0; max-height: calc(100dvh - 210px); overflow-y: auto; scrollbar-width: thin; }
 }
 
 /* Results: the credits and a bar with a part for each trimester, below them the courses of one trimester */
@@ -662,12 +640,33 @@
 }
 
 /* Pages to print: white paper with dark text, also in the dark theme, so the page looks as it will be printed */
+@media screen {
+  .paper-wide { overflow: auto hidden; overscroll-behavior-inline: contain; }
+  .paper-grid { min-width: calc(var(--columns) * 112px + 46px); }
+  #datesList .date-row { padding-block: 14px; }
+  #datesList .date-day { color: var(--accent); font-weight: 600; }
+  #datesList .date-day span { font-weight: 400; }
+  #datesList .row-copy { gap: 5px; }
+}
+@media screen and (760px <= width < 960px) {
+  #sheetSide > .form-card:first-child { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (width >= 760px) {
+  .in-tab [data-view="print"]:has(.paper.is-portrait:not([hidden])) > :is(.header, .body) {
+    padding-inline: max(20px, (100% - 760px) / 2);
+  }
+}
 .paper-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) 16px; }
+.paper-tools > .segmented > label { min-height: var(--control); font-size: 13px; text-wrap: balance; }
+@media (width < 420px) {
+  #printExams > label { font-size: var(--text-12); padding-inline: 3px; }
+  #printExams:has(#printExamOther:not([hidden])) { grid-template-columns: repeat(2, 1fr); grid-auto-flow: row; }
+}
 /* A switch is as wide as the paper on a phone */
 .paper-tools > .segmented { flex: 1 0 100%; }
 @media (width >= 760px) {
-  .paper-tools > .segmented { flex: 0 1 240px; }
-  .paper-tools > #printExams { flex-basis: 440px; }
+  .paper-tools > .segmented { flex: 0 1 260px; }
+  .paper-tools > #printExams { flex-basis: 480px; }
 }
 .paper {
   color-scheme: light; --border: #cbc6ba;
@@ -718,12 +717,6 @@
 .paper-table .paper-place { width: 130px; padding-right: 0; text-align: right; }
 .paper-place { font-weight: 600; }
 .paper-wide { margin-top: 20px; }
-.paper-routine { table-layout: fixed; }
-.paper-routine :is(td, th) { padding: 8px; vertical-align: top; border: 1px solid var(--border); }
-.paper-routine thead th { border-bottom: 2px solid var(--text); font-weight: 600; }
-.paper-routine th:first-child { width: 108px; font-size: var(--text-12); font-weight: 600; font-variant-numeric: tabular-nums; }
-.paper-class + .paper-class { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
-.paper-class > * { display: block; }
 .paper-room { font-size: var(--text-12); font-weight: 600; }
 /* The visual grid: soft cards with a bar at the left on lines for the hours, like the routine as an image. Its colors are printed also when the browser leaves out backgrounds;
    the edge and the bar of a card stay visible in black and white. */
@@ -796,9 +789,6 @@
 .paper-foot { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-12); break-before: avoid; break-inside: avoid; }
 @media screen and (width < 760px) {
   .paper { padding: 16px; }
-  /* Without overflow-y, a pixel of rounding shows a second scrollbar */
-  .paper-wide { overflow: auto hidden; }
-  .paper-routine { min-width: 720px; }
   .paper-grid { min-width: calc(var(--columns) * 130px + 46px); }
   .paper-title { flex-basis: 100%; }
   .paper-time { width: 84px; white-space: normal; }
@@ -824,7 +814,7 @@
   .in-tab .is-printable > .header::after { content: none; }
   .is-printable :is(.col, .page-parts:not(:empty)) { display: block; }
   .is-printable :is(.body, .col, .page-parts) > * + * { margin-top: 10px; }
-  .is-printable :is(.btn, .icon-btn, .text-btn, .search-field, input, select), .is-printable > .header .icon-btn, .toast, #tabs, .in-tab #side, .in-tab #weekToday { display: none; }
+  .is-printable :is(.btn, .icon-btn, .text-btn, .search-field, input, select), .is-printable > .header .icon-btn, .toast, #tabs, .in-tab #side, .in-tab #weekMode, .in-tab #weekToday { display: none; }
 
   .sheet-view .header, #sheetSide { display: none; }
   .paper-tools { display: none; }
@@ -836,9 +826,6 @@
   .paper-month :is(.paper-muted, .tag) { font-size: 11px; line-height: 1.25; }
   .paper-foot { margin-top: 14px; }
   /* The code and the room share a line, so that a usual week fits on one page */
-  .paper-routine :is(td, th) { padding: 4px 6px; }
-  .paper-routine strong { font-size: var(--text-12); line-height: 1.25; }
-  .paper-class > span { display: inline-block; margin-right: 6px; font-size: 11px; }
   .is-printable > .body .paper { max-width: none; margin: 0; padding: 0; border: 0; }
   /* The visual grid takes what the rest leaves of one sideways page: 210mm less its margins, see print-pages.js */
   .is-printable > .body > .paper.is-grid { height: 189mm; overflow: hidden; break-inside: avoid; }
