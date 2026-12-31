@@ -1,9 +1,9 @@
-// The Undo button of the message after classes, the plan, results or exams were saved.
+// The Undo button of the message after classes, the plan, results, exams or a file with courses were saved.
 import { MESSAGES } from "../../shared/storage.js";
 import { showToast } from "./toast.js";
 
 const BACK = { classes: "Your earlier classes are back.", plan: "Your earlier plan is back.", results: "Your earlier results are back.",
-  exams: "Your earlier exams are back." };
+  exams: "Your earlier exams are back.", courses: "Your earlier course details are back." };
 
 async function run(id) {
   const response = await chrome.runtime.sendMessage({ type: MESSAGES.undoSave, id }).catch(() => null);

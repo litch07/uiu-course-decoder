@@ -12,6 +12,7 @@ import { saveMajor } from "../ui/major.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { checksOf, choiceRow, lineNode } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
+import { showPlanMenu } from "./plan.js";
 import { noResultsCard } from "./wide-cards.js";
 
 let view = { list: "", offeredOnly: false };
@@ -56,20 +57,17 @@ function showActions(full = false, chosen = null) {
   button.hidden = !chosen?.isMajor;
   if (button.hidden) return;
   const word = majorWord(state.programs[state.profile.program]);
-  button.className = "btn " + (chosen.mine ? "btn-secondary" : "btn-primary");
   button.textContent = chosen.mine ? `Not my ${word}` : `This is my ${word}`;
 }
 
 function showFigures(figures) {
   const list = $("#electivesFigures");
   list.hidden = !figures.length;
-  list.replaceChildren(...figures.map(({ title, value, text, planned, details = [] }) =>
+  list.replaceChildren(...figures.map(({ title, value, unit, text, planned, details = [] }) =>
     h("li", {},
-      h("div", { class: "elective-stat-head" }, h("span", { text: title || text }),
-        planned && h("span", { class: "figure-planned", text: `${planned} planned` })),
-      h("strong", { text: value }),
-      title && text !== "available" && h("p", { text }),
-      details.map(text => h("p", { text })))));
+      h("span", { class: "figure-label", text: title || text }),
+      h("div", { class: "figure-value" }, h("strong", { text: value }), planned && h("span", { class: "figure-planned", text: `${planned} planned` })),
+      [title && text !== "available" && text, unit, ...details].filter(Boolean).map(line => h("p", { text: line })))));
 }
 
 function clearMajorStatus() {
@@ -83,6 +81,7 @@ function showMajorStatus(message) {
 }
 
 function render() {
+  showPlanMenu();
   const program = state.programs[state.profile.program];
   drawProgramCards($("#electivesProgram"), "h2");
   $("#electivesPanes").hidden = !program;

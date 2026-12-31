@@ -1,9 +1,10 @@
-// Previews classes, plans and results before the student applies the import.
+// Previews classes, plans, results and exams before the student applies the import.
 import { mergeTaken } from "../../shared/course-plan.js";
+import { mergeExams } from "../../shared/exam-records.js";
 import { PROGRAM_LABELS, programFromUcam } from "../../shared/programs.js";
-import { cleanAcademicRecord, courseStates } from "../../shared/record.js";
+import { cleanAcademicRecord, completedCredits, courseStates, openMarks } from "../../shared/record.js";
 import { mergeRoutine, missedRows, parseRoutine } from "../../shared/routine-import.js";
-import { classesReview, planReview, resultsByTrimester, resultsReview } from "../../shared/save-review.js";
+import { classesReview, examsReview, marksChoice, planReview, resultsByTrimester, resultsReview, studentChoice } from "../../shared/save-review.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { guessTerm, plannedTerm, shiftTerm, termName } from "../../shared/term.js";
 import { $, h, icon, plural } from "../dom.js";
@@ -56,7 +57,7 @@ const plan = {
   replaces: () => mergedPlan().replaces,
   // Without a term on the page, pre-advising is for the trimester after this one.
   prepare() { found = { ...found, term: found.term || plannedTerm() }; },
-  review: () => planReview({ result: mergedPlan(), saved: state.plan, catalog: state.catalog, removeMissing: ticked }),
+  review: () => planReview({ result: mergedPlan(), saved: state.plan, catalog: state.catalog, missed: found.missed, removeMissing: ticked }),
   async save() {
     const count = mergedPlan().plan.order.length;
     const { undo } = await send({ type: MESSAGES.savePlan, taken: found, removeMissing: ticked });
@@ -77,32 +78,55 @@ function foundProfile() {
 const profileText = ({ program, batch }) => `Set my program to ${PROGRAM_LABELS[program]}${batch ? ", batch " + termName(batch) : ""}`;
 
 let grouping = "status";
+let dropMarks = false; // the student chose UCAM only
+let withStudent = true; // the name and ID are saved too
 
 const results = {
   title: "Review results",
   prepare() {
     const profile = foundProfile();
+    dropMarks = false;
+    withStudent = !state.studentLeftOut;
     // Another program than the chosen one is never set without the student's tick.
     ticked = !!profile && (!state.profile.program || state.profile.program === profile.program);
   },
   review() {
     const profile = foundProfile();
     const record = cleanAcademicRecord(found);
-    const review = resultsReview({ states: courseStates(record, state.catalog, state.aliases), saved: state.states, catalog: state.catalog,
-      profile: profile && { text: profileText(profile), on: ticked }, byStatus: true });
-    return grouping === "trimester" ? { ...review, groups: resultsByTrimester(record.attempts, state.catalog) } : review;
+    const states = courseStates(record, state.catalog, state.aliases);
+    const review = resultsReview({ states, saved: state.states, catalog: state.catalog,
+      completed: completedCredits(states, record), profile: profile && { text: profileText(profile), on: ticked }, missed: found.missed, byStatus: true });
+    const marks = marksChoice(openMarks(state.record, record.attempts, state.catalog, state.aliases), state.record.markedGrades);
+    const student = studentChoice(found.student);
+    return grouping === "trimester" ? { ...review, marks, student, groups: resultsByTrimester(record.attempts, state.catalog) } : { ...review, marks, student };
   },
   async save() {
     // The program is not in a pasted table, so what UCAM said before stays.
     const { program, batch, degreeCredits } = source === "paste" ? state.record : found;
     const profile = ticked && foundProfile();
-    const { undo } = await send({ type: MESSAGES.saveResults, source, results: { ...found, program, batch, degreeCredits }, ...(profile ? { profile } : {}) });
+    const { undo } = await send({ type: MESSAGES.saveResults, source, results: { ...found, program, batch, degreeCredits }, student: found.student && (withStudent ? found.student : false), dropMarks, ...(profile ? { profile } : {}) });
     return ["Results imported to this device.", undo];
   },
   after: () => finish("results")
 };
 
-const KINDS = { classes, plan, results };
+/* ---------- Exams ---------- */
+
+const mergedExams = () => mergeExams(state.exams, found.records, { removeMissing: ticked });
+
+const exams = {
+  title: "Review exams",
+  prepare() {},
+  review: () => examsReview({ result: mergedExams(), found, saved: state.exams, catalog: state.catalog, removeMissing: ticked }),
+  async save() {
+    const { undo } = await send({ type: MESSAGES.saveExams, records: found.records, removeMissing: ticked });
+    return [plural(found.records.exams.length, "exam") + " saved.", undo];
+  },
+  after: () => finish("exams")
+};
+
+const KINDS = { classes, plan, results, exams };
+const SAVE = { classes: "Import classes", plan: "Import plan", results: "Import results", exams: "Import exams" };
 
 /* ---------- Page ---------- */
 
@@ -128,11 +152,11 @@ function group({ title, closed, rows, attempts }) {
 }
 
 function render({ firstPreview = false } = {}) {
-  const { summary, notes, groups, choice, older = false } = kind.review();
+  const { summary, notes, groups, choice, marks = null, student = null, older = false } = kind.review();
   // Replacing a newer trimester is not the highlighted button.
   $("#checkCancelBtn").textContent = older ? "Keep saved" : "Cancel";
   $("#checkCancelBtn").className = "btn " + (older ? "btn-primary" : "btn-secondary");
-  $("#checkSaveBtn").textContent = older ? "Replace" : kind === plan ? "Import plan" : kind === results ? "Import results" : "Import classes";
+  $("#checkSaveBtn").textContent = older ? "Replace" : SAVE[Object.keys(KINDS).find(name => KINDS[name] === kind)];
   $("#checkSaveBtn").className = "btn " + (older ? "btn-secondary is-danger" : "btn-primary");
   const open = new Set([...$("#checkGroups").querySelectorAll("details[open]")].map(fold => fold.dataset.group));
   $("#checkTitle").textContent = kind.title;
@@ -144,12 +168,25 @@ function render({ firstPreview = false } = {}) {
   for (const fold of $("#checkGroups").querySelectorAll("details")) {
     fold.open = open.has(fold.dataset.group) || (firstPreview && kind === results && (fold.dataset.group === "Completed" || groups.length === 1));
   }
+  $("#checkMarks").hidden = !marks;
+  if (marks) {
+    $("#checkMarksText").textContent = marks.text;
+    $("#checkMarksKeep").textContent = marks.keep;
+    $("#checkMarksReplace").textContent = marks.replace;
+    $(`input[name="resultMarks"][value="${dropMarks ? "replace" : "keep"}"]`).checked = true;
+  }
+  $("#checkStudent").hidden = !student;
+  if (student) {
+    $("#checkStudentText").textContent = student.text;
+    $("#checkStudentLabel").textContent = student.label;
+    $("#checkStudentSave").checked = withStudent;
+  }
   $("#checkChoiceRow").hidden = !choice;
   $("#checkChoiceText").textContent = choice?.text ?? "";
   $("#checkChoice").checked = !!choice?.on;
 }
 
-/** What was read on UCAM and still waits for this review, or null. */
+/** What was read on UCAM or the exam site and still waits for this review, or null. */
 function captured() {
   const { capture } = state;
   if (!capture || KINDS[capture.kind ?? "classes"] !== kind) return null;
@@ -216,7 +253,7 @@ const page = name => ({
   }
 });
 
-export const [reviewClasses, reviewPlan, reviewResults] = ["classes", "plan", "results"].map(page);
+export const [reviewClasses, reviewPlan, reviewResults, reviewExams] = ["classes", "plan", "results", "exams"].map(page);
 
 export function setupReview() {
   $("#checkGrouping").addEventListener("change", event => {
@@ -224,6 +261,8 @@ export function setupReview() {
     render({ firstPreview: true });
   });
   $("#checkTerm").addEventListener("change", event => { term = event.target.value; termKnown = true; ticked = false; render(); });
+  $("#checkMarks").addEventListener("change", event => { dropMarks = event.target.value === "replace"; });
+  $("#checkStudentSave").addEventListener("change", event => { withStudent = event.target.checked; });
   $("#checkChoice").addEventListener("change", event => { ticked = event.target.checked; render(); });
   $("#checkSaveBtn").addEventListener("click", saveReview);
 }

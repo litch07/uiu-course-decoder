@@ -74,14 +74,17 @@ export function fakePage(html, href = "https://ucam.uiu.ac.bd/") {
   const row = ([, attributes, inner]) => ({ title: attributes.match(/title="(.*?)"/)?.[1] ?? "", parentElement: { tagName: "TBODY" },
     cells: [...inner.matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1>/g)].map(cell) });
   const tables = [...html.matchAll(/<table([^>]*)>([\s\S]*?)<\/table>/g)].map(([, attributes, inner]) => ({
-    id: attributes.match(/id="(.*?)"/)?.[1] ?? "", querySelector: () => null, rows: [...inner.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map(row) }));
+    id: attributes.match(/\bid="(.*?)"/)?.[1] ?? "", querySelector: () => null, rows: [...inner.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map(row) }));
   const labels = [...html.matchAll(/<(span|p)\b([^>]*)>(.*?)<\/\1>/g)].map(([, , attributes, inner]) =>
-    ({ id: attributes.match(/id="(.*?)"/)?.[1] ?? "", get textContent() { read.push(inner); return inner; } }));
+    ({ id: attributes.match(/\bid="(.*?)"/)?.[1] ?? "", get textContent() { read.push(inner); return inner; } }));
+  // The value of a box is looked at like the text of a label. What the box is for is not.
+  const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([tag]) =>
+    ({ id: tag.match(/\bid="(.*?)"/)?.[1] ?? "", get value() { const value = tag.match(/value="(.*?)"/)?.[1] ?? ""; read.push(value); return value; } }));
   return {
     read,
     doc: {
       location: { href }, querySelector: () => null, querySelectorAll: selector => selector === "table" ? tables : labels,
-      getElementById: id => [...tables, ...labels].find(item => item.id === id) ?? null
+      getElementById: id => [...tables, ...labels, ...inputs].find(item => item.id === id) ?? null
     }
   };
 }

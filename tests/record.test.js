@@ -13,17 +13,17 @@ const catalog = Object.fromEntries([["CSE 1111", 3], ["CSE 1115", 3], ["MATH 115
 const aliases = { "CSI 121": "CSE 1111" };
 
 /** The cells of the results table in the synthetic page, as the browser would give them. */
-const pageRows = () => fixture("ucam-history.html").split('id="ctl00_MainContainer_gvRegisteredCourse">')[1].split("</table>")[0]
-  .match(/<tr>.*<\/tr>/g).map(row => row.match(/<t[hd]>.*?<\/t[hd]>/g).map(cell => cell.replace(/<[^>]*>/g, "")));
+const pageRows = () => fixture("ucam-history.html").split('id="ctl00_MainContainer_gvRegisteredCourse"')[1].split("</table>")[0]
+  .match(/<tr\b.*<\/tr>/g).map(row => row.match(/<t[hd]\b.*?<\/t[hd]>/g).map(cell => cell.replace(/<[^>]*>/g, "")));
 const states = () => courseStates(cleanAcademicRecord({ attempts: readAttempts(pageRows()) }), catalog, aliases);
 
 test("results: every kind of row gets its state, old codes under the current one", () => {
   const all = states();
   assert.deepEqual(Object.fromEntries(Object.entries(all).map(([code, item]) => [code, stateLabel(item)])), {
-    "CSE 1110": "Completed", "CSE 1111": "Completed", "MATH 1151": "Running", "ENG 1011": "Dropped", "CSE 1115": "Completed, retaking",
+    "CSE 1110": "Completed", "CSE 1111": "Completed", "MATH 1151": "Running", "MATH 2183": "Completed", "PHY 2106": "Withdrawn", "ENG 1011": "Dropped", "CSE 1115": "Completed, retaking",
     "PHY 2105": "Failed", "BDS 1201": "Other", "CSE 2215": "Running"
   });
-  assert.equal(completedCredits(all), 7, "failed, dropped, running and unknown grades do not count, a retaken course counts once");
+  assert.equal(completedCredits(all), 10, "failed, dropped, running and unknown grades do not count, a retaken course counts once");
   assert.deepEqual(all["MATH 1151"].attempts.map(attemptText), ["Fall 2024: F", "Fall 2026: running"]);
   assert.equal(attemptText(all["BDS 1201"].attempts[0]), "Spring 2025: I");
 });
@@ -82,7 +82,7 @@ test("record: a new load shows what is new and what changed", () => {
   const before = courseStates(cleanAcademicRecord({ marked: ["CSE 1110"], attempts: [
     { term: "243", code: "CSI 121", grade: "C+" }, { term: "251", code: "CSE 1115", status: "running" }] }), catalog, aliases);
   const after = states();
-  assert.deepEqual(changedStates(before, after), { "CSE 1110": "new", "MATH 1151": "new", "ENG 1011": "new", "CSE 1115": "changed", "PHY 2105": "new", "BDS 1201": "new", "CSE 2215": "new" });
+  assert.deepEqual(changedStates(before, after), { "CSE 1110": "new", "MATH 1151": "new", "MATH 2183": "new", "PHY 2106": "new", "ENG 1011": "new", "CSE 1115": "changed", "PHY 2105": "new", "BDS 1201": "new", "CSE 2215": "new" });
   assert.deepEqual(changedStates(after, after), {});
 });
 

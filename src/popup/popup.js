@@ -37,7 +37,7 @@ import { planAdd, setupNext } from "./views/next.js";
 import { plan, setupPlan } from "./views/plan.js";
 import { printPage, setupPrintPages } from "./views/print-pages.js";
 import { program, setupProgram } from "./views/program.js";
-import { reviewClasses, reviewPlan, reviewResults, setupReview } from "./views/review.js";
+import { reviewClasses, reviewExams, reviewPlan, reviewResults, setupReview } from "./views/review.js";
 import { results, setupResults } from "./views/results.js";
 import { printResults, setupResultsExport } from "./views/results-export.js";
 import { applyTheme, settings, setupSettings } from "./views/settings.js";
@@ -55,7 +55,7 @@ import { setupWeek, week } from "./views/week.js";
 const PAGES = [
   ["home", home], ["today", today], ["tools", tools],
   ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
-  ["my-courses", myCourses, "week"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
+  ["my-courses", myCourses, "week"], ["review-exams", reviewExams, "exams", "review"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "print-routine"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],

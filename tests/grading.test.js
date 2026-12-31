@@ -19,11 +19,11 @@ test("estimated term and cumulative averages are credit-weighted and use graded 
     { code: "CSE 1111", term: "281", status: "running", credits: 3 }
   ] }));
   const estimate = gradeAverages(states);
-  assert.equal(estimate.terms.get("262"), 1);
-  assert.equal(estimate.terms.get("273"), 3.33);
+  assert.equal(estimate.terms.get("262").gpa, 1);
+  assert.equal(estimate.terms.get("273").gpa, 3.33);
   assert.equal(estimate.terms.has("281"), false);
   assert.equal(estimate.cgpa.toFixed(2), "3.50");
   assert.equal(estimate.estimated, true);
-  assert.equal(gradeAverages(states, 0).cgpa, 0);
-  assert.equal(gradeAverages(states, 3.42).estimated, false);
+  assert.equal(gradeAverages(states, { cgpa: 0 }).cgpa, 0);
+  assert.equal(gradeAverages(states, { cgpa: 3.42 }).estimated, false);
 });

@@ -25,7 +25,7 @@ export const waitText = name => LOADS[name].wait;
 
 /** What a press does, for the page with the button. */
 export const loadText = name => name === "exams"
-  ? "Opens the exam site and reads your exam routine. You sign in there yourself. The extension never sees your password."
+  ? "Opens the exam site, reads your exam routine and shows it before anything is saved. You sign in there yourself. The extension never sees your password."
   : name === "results" ? "Reads Result History in UCAM and opens a preview. Sign in on UCAM if prompted."
   : `Opens ${LOADS[name].shows} in UCAM, reads it and closes the page again. If you are not signed in, you sign in on UCAM yourself.`;
 

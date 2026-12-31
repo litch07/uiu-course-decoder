@@ -36,7 +36,7 @@ async function update(change) {
   finally { pending = false; }
 }
 
-/** Adds a course. One in the same usual exam slot asks first; one on the same day only says so afterwards. */
+/** Adds a course, and resolves with true when it did. One in the same usual exam slot asks first; one on the same day only says so afterwards. */
 export async function requestAdd(code, list = "mine") {
   const { codes, add, remove, title } = LISTS[list];
   if (pending || !state.catalog[code] || codes().includes(code)) return;
@@ -58,6 +58,7 @@ export async function requestAdd(code, list = "mine") {
       label: "Undo",
       run: () => update(() => remove([code])).catch(() => showToast("Could not undo. Try again.", "error"))
     });
+    return true;
   } catch {
     showToast(`Could not change ${title}. Try again.`, "error");
   }

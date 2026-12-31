@@ -1,7 +1,7 @@
 // What the Results page shows: the credits, and every course of the degree with how it stands. Pure functions.
 import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
-import { attemptText, courseStates, stateLabel } from "./record.js";
+import { attemptText, courseStates, markedTotals, stateLabel } from "./record.js";
 import { gradePoint } from "./grading.js";
 import { guessTerm, termNumber } from "./term.js";
 import { plural } from "./words.js";
@@ -11,15 +11,15 @@ const completedOnly = states => Object.fromEntries(Object.entries(states).filter
 
 /**
  * The credits: { title: "44 of 141 credits completed", percent: "31%" or "", done and running: 0 to 1 or null, more: "13 credits running · 6 planned", text, note }.
- * text: only when the student ticked courses, because those are not in UCAM
+ * text: only when the student marked courses, because those are not in UCAM
  * record: from cleanAcademicRecord; completed: the credits done; planned: the codes of My plan; creditsOf(code): the credits of a course, or null
  */
 export function creditCard({ record, states, completed, program = null, planned = [], creditsOf = () => null }) {
   const total = record.degreeCredits ?? program?.credits ?? null;
   const running = sumCredits(Object.values(states).filter(({ state }) => state === "running").map(({ credits }) => credits ?? 0));
   const next = sumCredits(planned.filter(code => !isStarted(states, code)).map(code => creditsOf(code) ?? 0));
-  const ticked = Object.values(states).filter(({ marked }) => marked).length;
-  const from = [record.attempts.length && "your UCAM results", ticked && plural(ticked, "course") + " you marked"].filter(Boolean).join(" and ");
+  const marked = markedTotals(states);
+  const waived = Object.values(states).some(({ attempts = [] }) => attempts.some(({ status }) => status === "waived"));
   const done = total ? Math.min(1, completed / total) : null;
   return {
     title: total ? `${completed} of ${total} credits completed` : plural(completed, "credit") + " completed",
@@ -27,9 +27,12 @@ export function creditCard({ record, states, completed, program = null, planned 
     percent: total ? (completed < total ? Math.min(99, Math.round(done * 100)) : 100) + "%" : "",
     done, running: total ? Math.min(1 - done, running / total) : null,
     more: [running && plural(running, "credit") + " running", next && (running ? next : plural(next, "credit")) + " planned"].filter(Boolean).join(" · "),
-    text: ticked ? `Counted from ${from}.` : "",
-    note: record.degreeCredits && program?.credits && record.degreeCredits !== program.credits
-      ? `UCAM lists ${record.degreeCredits} required credits. The bundled curriculum lists ${program.credits}, so your batch may have different requirements.` : ""
+    text: !marked.courses ? "" : (!record.attempts.length ? "Counted from " + plural(marked.courses, "course") : "Includes " + (marked.credits ? plural(marked.credits, "credit") : plural(marked.courses, "course"))) +
+      ` you marked${marked.grades ? ` and ${plural(marked.grades, "grade")} you added` : ""}.`,
+    note: [record.degreeCredits && program?.credits && record.degreeCredits !== program.credits
+      ? `UCAM lists ${record.degreeCredits} required credits. The bundled curriculum lists ${program.credits}, so your batch may have different requirements.` : "",
+      // Their table has not been seen with a row in it, so a total without courses is said.
+      record.waivedCredits && !waived ? `UCAM lists ${plural(record.waivedCredits, "waived or transferred credit")}, but their courses could not be read.` : ""].filter(Boolean).join(" ")
   };
 }
 
@@ -51,7 +54,7 @@ export function listFigures(program, states, major = "", draft = []) {
   electiveProgress(program, completedOnly(states), major).forEach(({ label, taken, needed, part }, index) => {
     const { taken: inProgress, planned, plannedElsewhere } = started[index];
     const running = inProgress - taken;
-    const value = (needed ? `${taken} of ${needed}` : taken) + " completed";
+    const value = needed ? `${taken} of ${needed}` : String(taken);
     const text = label + (running ? ` (${running} running)` : "");
     // What a list must have from the major stands with the list.
     if (part) {
@@ -62,7 +65,7 @@ export function listFigures(program, states, major = "", draft = []) {
       const plan = plannedElsewhere ? split : planned && `${planned} planned`;
       (figure.details ??= []).push(`${heading}: ${taken} of ${needed} done${plan ? ` · ${plan}` : ""}`);
     }
-    else figures.push({ value, text, ...(planned && { planned }) });
+    else figures.push({ value, unit: "completed", text, ...(planned && { planned }) });
   });
   return figures;
 }
@@ -106,9 +109,9 @@ function courseItem(code, states, planned) {
   const attempts = own?.attempts ?? [];
   const graded = attempts.findLast(({ grade }) => grade);
   return {
-    code, state, label: NAMES[state] ?? stateLabel(own),
-    grade: own?.marked ? "marked" : graded?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
-    point: state === "running" || state === "planned" ? null : gradePoint(graded),
+    code, state, label: own?.marked ? "Marked by you" : NAMES[state] ?? stateLabel(own),
+    grade: own?.marked ? own.grade ?? "" : graded?.grade ?? (attempts.some(({ status }) => status === "waived") ? "waived" : ""),
+    point: state === "running" || state === "planned" ? null : gradePoint(own?.marked ? own : graded),
     detail: own?.marked ? "Marked as completed by you" : attempts.map(attemptText).join(", ")
   };
 }
@@ -263,6 +266,18 @@ export function cardProgress({ credits, items, list }, known) {
   const done = list?.done ?? count("done");
   if (total && done >= total) return { kind: "done", text: "complete" };
   return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: total ? `${done} of ${total} completed` : `${done} completed` };
+}
+
+/** The same for a list on its button: { value, unit }, the count and what it counts. */
+export function cardFigure(card, known) {
+  const { credits, items, list } = card;
+  const total = list ? list.needed : items.length;
+  if (!known) {
+    const [, value = "", unit = ""] = cardProgress(card, false).text.match(/^(\S*) ?(.*)$/);
+    return { value, unit };
+  }
+  const done = list?.done ?? items.filter(({ state }) => state === "done").length;
+  return { value: total ? `${Math.min(done, total)} of ${total}` : String(done), unit: "completed" };
 }
 
 /** Prefer the dated trimester, with curriculum progress as a fallback when Results has no usable term codes. */

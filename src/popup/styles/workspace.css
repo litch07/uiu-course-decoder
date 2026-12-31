@@ -289,7 +289,8 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .plan-board { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--gap); }
 .plan-board:not(:has(> :not([hidden]))) { display: none; }
 .plan-board > .plan-list, #degreeCards:not(:empty) { border-radius: 16px; background: var(--surface); box-shadow: var(--depth); padding: var(--pad); }
-#planListTitle { padding: 0 4px 14px; color: var(--accent); font-size: 18px; }
+#planList > .section-toolbar { align-items: center; padding: 0 4px 12px; }
+#planListTitle { color: var(--accent); font-size: 18px; }
 #planNote { padding-inline: 4px; }
 .plan-board .plan-row { padding-inline: 4px; }
 #planExams { background: var(--surface); box-shadow: var(--depth); border-color: transparent; }
@@ -315,7 +316,6 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 }
 @media (width >= 760px) {
   .in-tab #views:not(.with-drawer) .plan-board:has(#planExams:not([hidden])) { grid-template-columns: minmax(0,1.65fr) minmax(290px,1fr); }
-  .in-tab #planExams { order: 1; }
 }
 @media (width < 760px) {
   #planExams { padding: 12px; gap: 8px; }
@@ -325,31 +325,35 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #examCheckBtn { padding-inline: 7px; }
   #usualCard .side { font-size: var(--text-12); }
 }
-.credit-summary { --campus-width: 94px; padding: 14px 16px 12px; border-radius: 13px; }
-.credit-summary .progress-head { position: relative; display: block; }
+/* The credits at the top, the CGPA as a figure below them, and the illustration in the free corner beside it. */
+.credit-summary {
+  --campus-width: clamp(112px, 40%, 170px); --title: 23px;
+  display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 13px;
+}
+.credit-summary .progress-head { display: block; }
 .credit-summary .progress-head span { white-space: normal; }
-.credit-summary .progress-head > .icon-btn { position: absolute; top: 0; right: 0; margin: -4px -4px 0 0; }
-.credit-summary :is(.hint, .icon-btn, .progress-head span) { color: #eee8e4; }
-.credit-summary .icon-btn:hover { background: #ffffff20; }
-.credit-summary .progress-head p { padding-right: 40px; }
-.credit-summary #creditTitle { font-size: 23px; letter-spacing: -.03em; }
-.credit-summary #creditPercent {
-  font-size: calc(23px * .8); font-weight: 500; color: #cfc8c3; vertical-align: baseline; white-space: nowrap;
-}
-.credit-summary #creditMore:not(:empty) { display: block; }
-.credit-summary #creditText { margin-top: 10px; }
+.credit-summary :is(.hint, .progress-head span) { color: #eee8e4; }
+.credit-summary #creditTitle { font-size: var(--title); letter-spacing: -.03em; }
+.credit-summary #creditPercent { font-size: calc(var(--title) * .8); font-weight: 500; color: #cfc8c3; vertical-align: baseline; white-space: nowrap; }
+.credit-summary #creditMore:not(:empty) { display: block; margin-top: 2px; }
 .credit-summary-footer {
-  display: grid; justify-items: start; align-content: end; gap: 4px;
-  margin-top: 4px; padding-right: var(--campus-width);
-  min-height: calc(var(--campus-width) * 9 / 16 - 4px);
+  flex: 1; display: grid; justify-items: start; align-content: end; gap: 10px;
+  margin-right: calc(var(--campus-width) + 8px); min-height: 84px;
 }
+#resultsCgpa { color: #eee8e4; font-size: 13px; }
+#resultsCgpa > span { display: block; }
+#resultsCgpa > strong { color: #fff; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+#creditText { margin-top: 2px; font-size: var(--text-12); }
 #resultsSummary { background: none; border: 0; padding: 0; }
 #resultsFigures { border: 0; padding: 0; gap: 8px; }
 #resultsFigures li { flex: 1 0 120px; padding: 12px; background: var(--surface); border-radius: 12px; }
 #resultsFigures strong { display: block; font-size: 18px; }
 #resultsFigures span { font-size: 12px; }
 #degreeTabs { border-radius: 14px; padding: 10px; background: var(--surface); }
-#resultsCgpa { color: #eee8e4; font-size: 13px; font-weight: 650; }
+/* A course to tick that is marked: its grade stands beside the label. */
+.tick-row { display: flex; align-items: center; gap: 8px; }
+.tick-row > label { flex: 1; min-width: 0; }
+.grade-select { flex: none; width: 126px; }
 .result-grade { margin-inline-start: auto; display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .result-grade span { color: var(--muted); font-size: var(--text-12); }
 #gradingDialog { width: min(520px, calc(100vw - 24px)); }
@@ -361,7 +365,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #resultsGradingBtn:hover { background: #ffffff24; }
 .results-details-fields { display: grid; gap: 8px; }
 @media (width < 760px) {
-  .credit-summary { --campus-width: min(112px, 34vw); }
+  .credit-summary { --title: min(20px, 5.2vw); }
 }
 /* While courses are marked: the trimester, the way to the next one and the way out stay in reach. */
 .tick-bar {
@@ -389,15 +393,18 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .results-paper-table thead tr:last-child th { font-size: 10px; padding-inline: 2px; }
   .results-paper-table col:nth-child(1) { width: 16%; }
   .results-paper-table col:nth-child(2) { width: 26%; }
-  .results-paper-table col:nth-child(3), .results-paper-table col:nth-child(4) { width: 13%; }
+  .results-paper-table col:nth-child(3), .results-paper-table col:nth-child(4) { width: 11.5%; }
   .results-paper-table col:nth-child(5) { width: 12%; }
-  .results-paper-table col:nth-child(6) { width: 20%; }
+  .results-paper-table col:nth-child(6) { width: 23%; }
+}
+@media (width >= 1140px) {
+  #resultsSummary { display: grid; grid-template-columns: 410px minmax(0,1fr); grid-template-rows: auto auto auto; gap: 16px 24px; }
+  #resultsSummary .credit-summary { grid-row: 1 / 3; }
+  #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; }
+  #resultsMajorRow .input { width: auto; field-sizing: content; } /* as wide as the major, so it fits beside the legend */
+  #resultsFigures { grid-column: 1 / -1; }
 }
 @media (width >= 960px) {
-  #resultsSummary { display: grid; grid-template-columns: 260px minmax(0,1fr); grid-template-rows: auto 1fr auto; gap: 16px 24px; }
-  #resultsSummary .credit-summary { grid-row: 1 / 3; align-self: start; }
-  #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; align-self: start; }
-  #resultsFigures { grid-column: 1 / -1; }
   .degree-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
   .degree-list > li:nth-child(2) { border: 0; }
 }
@@ -416,13 +423,20 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #electivesHelp .card-part > h2 { display: none; }
 #electivesHint { padding-top: 6px; }
 #electivesHelp .buttons { gap: 4px 12px; }
-#electivesFigures:empty, .electives-tools:not(:has(> :not([hidden]))) { display: none; }
+#electivesFigures:empty { display: none; }
+/* The header of the card: the list and its count, the filter and the button for the major. */
+#electivesCard > .section-toolbar { flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+#electivesCard .list-title { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 120px; }
+#electivesMajorStatus { flex: 1 0 100%; }
+#electivesLists { background: var(--surface); border-radius: 14px; box-shadow: var(--depth); padding: 6px; }
+#electivesSelect { background-color: var(--surface); box-shadow: var(--depth); }
 @media (width < 1120px) {
   #electivesPanes { gap: 6px; }
   #electivesPanes .list-side { gap: 0; }
 }
 @media (width < 760px) {
-  #electivesBody { gap: 10px; }
+  #electivesBody { gap: 10px; scroll-padding-top: 116px; }
+  #electivesCard #electivesOffered { order: 1; flex: 1 0 100%; min-height: 44px; }
   #electivesBody .plan-bar { gap: 2px; }
   #electivesCard .plan-row { padding: 6px 10px; gap: 2px 8px; }
   #electivesCard .plan-row > .btn { min-width: 78px; padding-inline: 7px; }
@@ -629,7 +643,8 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 @media (width >= 760px) {
   .compact-action, #weekLinks.is-export-only { display: none; }
   /* Here such a menu only holds what removes all of a page. */
-  .header .menu.is-dots:not(:has(.is-danger:not([hidden]))) { display: none; }
+  /* Plan keeps Import and Export there too. */
+  .header .menu.is-dots:not([data-plan-menu], :has(.is-danger:not([hidden]))) { display: none; }
 }
 @media (width < 760px) {
   .wide-action { display: none; }
@@ -689,40 +704,25 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 .data-overrides > .btn { margin: 0 var(--pad) 12px; }
 
 
-/* Elective progress and availability share the same card grid. */
-.elective-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  align-items: stretch;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
+/* The numbers of Electives, and the lists of Results: a muted label, the count, a caption. */
+.elective-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0; }
 .elective-stats > li {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 10px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
 }
-.elective-stats strong { font-size: var(--text-16); }
-.elective-stat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 22px;
+.figure-label { color: var(--muted); font-size: var(--text-12); font-weight: 600; overflow-wrap: anywhere; }
+.figure-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.figure-value > strong { font-size: var(--text-22); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.elective-stats p { color: var(--muted); font-size: var(--text-12); overflow-wrap: anywhere; }
+.figure-planned {
+  padding: 2px 8px; border-radius: var(--radius-tag); background: var(--accent-tint); color: var(--accent);
+  font-size: var(--text-12); font-weight: 600; white-space: nowrap;
 }
-.elective-stat-head > :first-child, .elective-stats p {
-  color: var(--muted);
-  font-size: var(--text-12);
-  overflow-wrap: anywhere;
+/* Two in a row when there is little room; a last one without a partner takes the whole row. */
+@media (width < 680px) {
+  .elective-stats, .term-more { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .elective-stats > li:last-child:nth-child(odd), .term-more > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-.elective-stat-head > :first-child { font-weight: 600; }
 .elective-major-status {
   display: flex;
   align-items: center;
@@ -735,18 +735,6 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 }
 .elective-major-status p { display: flex; align-items: center; gap: 8px; font-size: var(--text-13); }
 .elective-major-status p > .icon { flex: none; color: var(--accent); }
-.elective-stats .figure-planned {
-  padding: 2px 7px;
-  border-radius: var(--radius-tag);
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-size: var(--text-12);
-  font-weight: 600;
-  white-space: nowrap;
-}
 
 
-@media (width < 600px) {
-  .term-chip { flex-wrap: wrap; row-gap: 2px; max-width: 100%; }
-  .term-chip > .meta { flex: 0 1 auto; }
-}
+

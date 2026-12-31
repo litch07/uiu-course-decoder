@@ -1,25 +1,26 @@
 // What a Save button above a table of UIU does: save at once, ask first, or send the student to the review page. Pure functions.
 // One click saves when the page was read completely and nothing the student has is lost.
 //
-// step:   { strip }, or { values, done, asksMore } when something is saved. values: what to store, by its key in KEYS;
-//         done(undo): the strip to show afterwards; asksMore: it ends with a question
-// strip:  { kind: "start" | "saved" | "same" | "done" | "ask" | "warning", title, text, buttons }
+// step:   { strip }, or { values, done } when something is saved. values: what to store, by its key in KEYS;
+//         done(undo): the strip to show afterwards
+//         amends: true when it takes back a part of the save before, so that one keeps its Undo
+// strip:  { kind: "start" | "saved" | "same" | "done" | "ask" | "warning", title, text, buttons, note }  note: what stands after the title of a start strip
 // button: { label, main, act }, where act is one of
 //         { answer, asks } or { answer, codes }  send the page again with this answer
 //         { show: strip }                        nothing is sent; null shows the first strip again
 //         { undo }, { open: view }, { review: true }
 import { mergeTaken, removeFromPlan } from "./course-plan.js";
 import { meetingGroups, recordRooms } from "./course-records.js";
-import { cleanExams, examOf, examProgress, examsLost, examsTitle, examTotal, midtermsToKeep, withoutExams } from "./exam-records.js";
+import { cleanExams, examChange, examOf, examProgress, examsTitle, examTotal, mergeExams, withoutExams } from "./exam-records.js";
 import { changeProfile, PROGRAM_LABELS, programFromUcam } from "./programs.js";
-import { changedStates, cleanAcademicRecord, courseStates } from "./record.js";
+import { changedStates, cleanAcademicRecord, courseStates, officialFigures, openMarks, studentWords, withMarks } from "./record.js";
 import { mergeRoutine } from "./routine-import.js";
-import { noClassTime, removedTimes, savedDetails } from "./save-review.js";
+import { marksChoice, noClassTime, removedTimes, savedDetails } from "./save-review.js";
 import { KEYS } from "./storage.js";
 import { termName } from "./term.js";
 import { dateStamp, formatDate, formatTime, shortDate } from "./time.js";
 import { classClashes } from "./timetable.js";
-import { joined, plural } from "./words.js";
+import { joined, LOCAL_ONLY, plural } from "./words.js";
 
 /** More than this does not fit in a strip and opens in the review page. */
 const MAX_LINES = 3;
@@ -31,6 +32,8 @@ const undoButton = undo => undo ? [button("Undo", { undo })] : [];
 const REVIEW = [button("Review", { review: true }, true)];
 /** Too much for one line. The review page names every change before anything is saved. */
 const reviewMany = title => ({ strip: makeStrip("ask", title, "Review them before saving.", REVIEW) });
+/** Rows that were not understood are only counted here. The review page has the list to compare. */
+const reviewMissed = missed => ({ strip: makeStrip("warning", "", `${plural(missed, "row")} could not be read. Please check before saving.`, REVIEW) });
 const isAre = list => list.length === 1 ? "is" : "are";
 const itThem = list => list.length === 1 ? "it" : "them";
 const named = codes => codes.length > MAX_LINES ? plural(codes.length, "course") : joined(codes);
@@ -111,7 +114,7 @@ export function classesStep({ saved, routine, missed = 0, exams, now }, answer =
   const { records, courses, missing, replaces } = mergeRoutine(saved, routine, { source: "ucam", now });
   const by = status => courses.filter(course => course.status === status);
   const [fresh, changed] = [by("new"), by("changed")];
-  const save = (title, more = {}) => ({ values: { [KEYS.courseRecords]: records }, done: undo => classesDone(title, courses, undo), asksMore: false, ...more });
+  const save = (title, more = {}) => ({ values: { [KEYS.courseRecords]: records }, done: undo => classesDone(title, courses, undo), ...more });
   if (!replaces && !fresh.length && !changed.length && !missing.length && !missed && records.term === saved.term) {
     return { strip: makeStrip("same", "", `Nothing changed${since(saved.importedAt)}.`, [viewButton("View classes", "week")]) };
   }
@@ -142,7 +145,7 @@ export function classesStep({ saved, routine, missed = 0, exams, now }, answer =
     ? `If you remove it, its saved exam on ${formatDate(examined[0].date)} is also removed.`
     : `If you remove them, their saved exams are also removed: ${joined(examined.map(({ code }) => code))}.`)].filter(Boolean).join(" ");
   if (!total) return { strip: stayOrGo("", asks, missing, makeStrip("same", "", `${joined(missing)} ${missing.length === 1 ? "stays" : "stay"} in My courses.`, [viewButton("View classes", "week")])) };
-  return save(title, { asksMore: true, done: undo => stayOrGo(title, asks, missing, classesDone(title, courses, undo)) });
+  return save(title, { done: undo => stayOrGo(title, asks, missing, classesDone(title, courses, undo)) });
 }
 
 function removeClasses(saved, exams, codes) {
@@ -153,8 +156,7 @@ function removeClasses(saved, exams, codes) {
   return {
     values: { [KEYS.courseRecords]: { ...saved, order, courses: Object.fromEntries(order.map(code => [code, saved.courses[code]])) },
       ...(gone ? { [KEYS.examRecords]: left } : {}) },
-    done: undo => makeStrip("done", joined(codes) + " removed.", gone ? `${plural(gone, "saved exam")} ${gone === 1 ? "was" : "were"} also removed.` : "", [...undoButton(undo), viewButton("View classes", "week")]),
-    asksMore: false
+    done: undo => makeStrip("done", joined(codes) + " removed.", gone ? `${plural(gone, "saved exam")} ${gone === 1 ? "was" : "were"} also removed.` : "", [...undoButton(undo), viewButton("View classes", "week")])
   };
 }
 
@@ -172,12 +174,13 @@ function askOlder(saved, records, answer) {
 
 /** saved: My plan; taken: from cleanTaken, with its trimester. Courses the student added by hand stay without a question. */
 export function planStep({ saved, taken }, answer = null) {
+  if (taken.missed) return reviewMissed(taken.missed);
   const { plan, courses, missing, replaces } = mergeTaken(saved, taken);
   const view = viewButton("View plan", "plan");
   const finish = (title, undo) => makeStrip("done", title, "", [...undoButton(undo), view]);
   if (answer?.choice === "remove") {
     const { plan: left, removed } = removeFromPlan(saved, missing.filter(code => answer.codes?.includes(code)));
-    if (removed.length) return { values: { [KEYS.draftCourses]: left }, done: undo => finish(`${joined(removed.map(({ code }) => code))} removed.`, undo), asksMore: false };
+    if (removed.length) return { values: { [KEYS.draftCourses]: left }, done: undo => finish(`${joined(removed.map(({ code }) => code))} removed.`, undo) };
   }
   if (replaces) {
     const asks = `This replaces your ${termName(replaces)} plan with ${termName(plan.term)}.`;
@@ -190,22 +193,29 @@ export function planStep({ saved, taken }, answer = null) {
     : fresh.length ? `${named(fresh)} added to My plan.` : "Your plan is up to date.";
   const asks = `${named(gone)} ${isAre(gone)} not taken in UCAM any more.`;
   return {
-    values: { [KEYS.draftCourses]: plan }, asksMore: gone.length > 0,
+    values: { [KEYS.draftCourses]: plan },
     done: undo => gone.length ? stayOrGo(fresh.length ? title : "", asks, gone, finish(title, undo)) : finish(title, undo)
   };
 }
 
 /* ---------- Results ---------- */
 
-/** saved: the results on this device; found: from cleanResults; profile: the program and batch the student has. No strip names a grade. */
-export function resultsStep({ saved, found, profile, catalog, aliases, now }, answer = null) {
-  const record = cleanAcademicRecord({ ...found, source: "ucam", loadedAt: now, marked: saved.marked });
+/** saved: the results on this device; found: from cleanCapture; student: the saved name and ID, or false when the student left them out; profile: the program and batch the student has. No strip names a grade.
+ * Marked courses that UCAM has by now use its record. About the others the student is asked: they stay, or only UCAM's results do.
+ */
+export function resultsStep({ saved, found, student = null, profile, catalog, aliases, now }, answer = null) {
+  if (found.missed) return reviewMissed(found.missed);
+  const marks = openMarks(saved, found.attempts, catalog, aliases);
+  const record = withMarks({ ...found, source: "ucam", loadedAt: now }, saved, answer?.choice === "replace" ? [] : marks);
   const view = viewButton("View results", "results");
   const program = programFromUcam(found.program, found.batch);
   const next = changeProfile(profile, { program, batch: found.batch || profile.batch });
   const finish = (title, text, undo) => makeStrip("done", title, text, [...undoButton(undo), view]);
+  if (answer?.choice === "no-student") {
+    return { values: { [KEYS.studentDetails]: false }, amends: true, done: undo => finish("Results saved without your name and student ID.", "", undo) };
+  }
   if (answer?.choice === "program" && program) {
-    return { values: { [KEYS.studentProfile]: next }, done: undo => finish(`Your program is set to ${PROGRAM_LABELS[program]}.`, "", undo), asksMore: false };
+    return { values: { [KEYS.studentProfile]: next }, done: undo => finish(`Your program is set to ${PROGRAM_LABELS[program]}.`, "", undo) };
   }
   const [before, after] = [saved, record].map(item => courseStates(item, catalog, aliases));
   const gone = Object.keys(before).filter(code => before[code].attempts.length && !after[code]);
@@ -213,23 +223,37 @@ export function resultsStep({ saved, found, profile, catalog, aliases, now }, an
   const sets = !!program && !other && !same(next, profile);
   // UCAM's program is asked about once. After "Keep it" the student does not hear of it at every update.
   const asksProgram = other && saved.program !== found.program;
-  if (same(saved.attempts, record.attempts) && saved.cgpa === record.cgpa && !sets && !asksProgram) {
+  const newStudent = !!found.student && student !== false && !same(found.student, student);
+  const lost = `${joined(gone)} ${isAre(gone)} not in these results. Saving removes ${itThem(gone)} from your results.`;
+  // The strip stands on UCAM's page, so it names no grade and only counts a longer list.
+  const choice = marksChoice(marks);
+  const asks = [gone.length && lost, choice && (marks.length > MAX_LINES ? `You marked ${marks.length} courses as completed that UCAM does not have yet.` : choice.text)].filter(Boolean).join(" ");
+  if (gone.length <= MAX_LINES && choice && !agreed(answer, asks)) {
+    return { strip: makeStrip("ask", "Not saved yet.", asks, [...(gone.length ? [button("Not now", { show: null })] : []),
+      button(choice.replace, { answer: "replace", asks }), button(choice.keep, { answer: "keep", asks }, true)]) };
+  }
+  if (same(saved.attempts, record.attempts) && same(saved.marked, record.marked) && same(officialFigures(saved), officialFigures(record)) && !newStudent && !sets && !asksProgram) {
     return { strip: makeStrip("same", "", `Nothing changed${since(saved.loadedAt)}.`, [view]) };
   }
   if (gone.length > MAX_LINES) return reviewMany(`${gone.length} saved courses are not in these results.`);
-  if (gone.length) {
-    const asks = `${joined(gone)} ${isAre(gone)} not in these results. Saving removes ${itThem(gone)} from your results.`;
-    if (!agreed(answer, asks)) return question("Not saved yet.", asks, "Save anyway");
-  }
+  if (gone.length && !agreed(answer, asks)) return question("Not saved yet.", asks, "Save anyway");
   const changes = Object.keys(changedStates(before, after)).length;
   const title = saved.attempts.length ? "Results updated." : `${plural(Object.keys(after).length, "course")} saved in Results.`;
-  const text = [saved.attempts.length && changes && `${plural(changes, "course")} new or changed.`,
+  const official = saved.marked.length - marks.length;
+  const text = [official && `${plural(official, "course")} you marked now ${official === 1 ? "uses" : "use"} UCAM’s record.`,
+    marks.length > record.marked.length && `${plural(marks.length, "manual mark")} removed.`,
+    saved.attempts.length && changes && `${plural(changes, "course")} new or changed.`,
     sets && !profile.program && `Your program is set to ${PROGRAM_LABELS[program]}.`].filter(Boolean).join(" ");
+  const saves = newStudent ? `Your ${studentWords(found.student)} ${found.student.name && found.student.id ? "are" : "is"} saved on this device too.` : "";
+  const finished = undo => {
+    const strip = finish(title, [text, saves], undo);
+    return saves ? { ...strip, buttons: [button(found.student.name && found.student.id ? "Leave them out" : "Leave it out", { answer: "no-student" }), ...strip.buttons] } : strip;
+  };
   return {
-    values: { [KEYS.academicRecord]: record, ...(sets ? { [KEYS.studentProfile]: next } : {}) }, asksMore: asksProgram,
-    done: undo => !asksProgram ? finish(title, text, undo) : makeStrip("ask", title,
+    values: { [KEYS.academicRecord]: record, ...(newStudent ? { [KEYS.studentDetails]: found.student } : {}), ...(sets ? { [KEYS.studentProfile]: next } : {}) },
+    done: undo => !asksProgram ? finished(undo) : makeStrip("ask", title,
       `UCAM says your program is ${PROGRAM_LABELS[program]}, but you chose ${PROGRAM_LABELS[profile.program]}.`,
-      [button("Change it", { answer: "program" }), button("Keep it", { show: finish(title, text, undo) }, true)])
+      [button("Change it", { answer: "program" }), button("Keep it", { show: finished(undo) }, true)])
   };
 }
 
@@ -246,25 +270,30 @@ export function examsStep({ saved, found: { records, skipped = 0 }, now }, answe
   if (["term", "kind", "exams"].every(name => same(saved[name], clean[name]))) {
     return { strip: makeStrip("same", "", [`Nothing changed${since(saved.savedAt)}.`, leftOut(skipped)], [view]) };
   }
-  const { exams: lost, sameSitting } = examsLost(saved, clean, new Date(now));
-  let kept = [];
-  if (lost.length) {
-    const names = lost.length > MAX_LINES ? plural(lost.length, "saved exam") : joined(lost.map(({ code, date }) => `${code} on ${formatDate(date)}`));
-    const asks = sameSitting ? `${names} ${isAre(lost)} not in this list.`
-      : `This replaces your saved ${examsTitle(saved).toLowerCase()}, which are still to come: ${names}.`;
+  const at = new Date(now);
+  const { exams, missing, replaced } = mergeExams(saved, clean, { now: at });
+  const onDays = list => list.length > MAX_LINES ? plural(list.length, "saved exam") : joined(list.map(({ code, date }) => `${code} on ${formatDate(date)}`));
+  // A room that was not known yet replaces nothing.
+  const changed = exams.filter(({ replaces }) => replaces);
+  if (replaced.length) {
+    const asks = `This replaces your saved ${examsTitle(saved).toLowerCase()}, which are still to come: ${onDays(replaced)}.`;
+    if (!agreed(answer, asks)) return question("Not saved yet.", asks, "Replace");
+  } else if (changed.length && changed.length + missing.length > MAX_LINES) return reviewMany(`${changed.length + missing.length} changes.`);
+  else if (changed.length || missing.length) {
+    const asks = [...changed.map(({ exam, before }) => `${exam.code}: ${examChange(before, exam)}.`), missing.length && `${onDays(missing)} ${isAre(missing)} not in this list.`].filter(Boolean).join(" ");
     if (!agreed(answer, asks)) {
-      return !sameSitting ? question("Not saved yet.", asks, "Replace") : { strip: makeStrip("ask", "Not saved yet.", [asks, leftOut(skipped)],
-        [button("Remove " + itThem(lost), { answer: "remove", asks }), button("Keep " + itThem(lost), { answer: "keep", asks }, true)]) };
+      return !missing.length ? question(plural(changed.length, "change") + ":", asks, changed.length === 1 ? "Save change" : "Save changes", leftOut(skipped))
+        : { strip: makeStrip("ask", "Not saved yet.", [asks, leftOut(skipped)],
+          [button("Remove " + itThem(missing), { answer: "remove", asks }), button("Keep " + itThem(missing), { answer: "keep", asks }, true)]) };
     }
-    if (answer.choice === "keep" && sameSitting) kept = lost;
   }
-  const all = kept.length ? { ...clean, term: clean.term || saved.term, kind: clean.kind || saved.kind, exams: [...clean.exams, ...kept] } : clean;
-  const next = cleanExams({ ...all, midterms: midtermsToKeep(saved, all, new Date(now)) });
-  const { over, text } = examProgress(clean, new Date(now));
+  const removeMissing = answer?.choice === "remove";
+  const { over, text } = examProgress(clean, at);
+  const updated = exams.filter(({ status }) => status === "changed").length;
   return {
-    values: { [KEYS.examRecords]: next }, asksMore: false,
+    values: { [KEYS.examRecords]: mergeExams(saved, clean, { removeMissing, now: at }).records },
     done: undo => makeStrip("done", examCount(clean) + " saved.",
-      [kept.length && `Also kept: ${joined(kept.map(({ code }) => code))}.`, over && text && text + ".", leftOut(skipped)], [...undoButton(undo), view])
+      [updated && `${plural(updated, "exam")} updated.`, !removeMissing && missing.length && `Also kept: ${joined(missing.map(({ code }) => code))}.`, over && text && text + ".", leftOut(skipped)], [...undoButton(undo), view])
   };
 }
 
@@ -272,7 +301,7 @@ export function examsStep({ saved, found: { records, skipped = 0 }, now }, answe
 
 const START = {
   classes: ["Import these classes into", "Import classes"], plan: ["Import these courses into", "Import plan"],
-  results: ["Import these results into", "Import results"], exams: ["Import these exams into", "Import exams"]
+  results: ["Import these results, with your name and student ID, into", "Import results"], exams: ["Import these exams into", "Import exams"]
 };
 
 /** What is saved already: { text } or null. The names of the four pages are the same as in START. */
@@ -288,5 +317,5 @@ const SAVED = {
 export function startStrip(page, saved, now = new Date()) {
   const text = SAVED[page](saved, now);
   const [offer, label] = START[page];
-  return text ? makeStrip("saved", "", text, [button("Update", { answer: "" })]) : makeStrip("start", "Course Decoder", offer, [button(label, { answer: "" }, true)]);
+  return text ? makeStrip("saved", "", text, [button("Update", { answer: "" })]) : { ...makeStrip("start", "Course Decoder.", offer, [button(label, { answer: "" }, true)]), note: LOCAL_ONLY };
 }

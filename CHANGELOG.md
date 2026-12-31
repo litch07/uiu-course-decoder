@@ -5,7 +5,8 @@
 ### Your classes
 
 - **Save my classes** saves this trimester’s courses, sections, and class times: from UCAM, from the registration PDF (which adds the rooms), or by pasting the routine. A first save from UCAM takes one press. When something you saved would change or leave, you are asked first, and every save has **Undo**.
-- The save buttons in the extension work without opening UCAM first: one press opens the right page behind yours, reads it, and closes it again. If UIU asks for a sign-in, you sign in on its own page, and the extension says what to press next. **Save my exams** does the same with UIU’s exam site.
+- The save buttons in the extension work without opening UCAM first: one press opens the right page behind yours, reads it, closes it again, and shows what would change before you save. If UIU asks for a sign-in, you sign in on its own page, and the extension says what to press next. **Save my exams** does the same with UIU’s exam site.
+- Every import says how many rows it could not read, from UCAM, the registration PDF, or pasted text, so you can compare. Every import and review page says **Read and saved only on this device.**
 - UCAM’s home, Pre Advising, and Result History pages have a small strip above the table: **Save my classes**, **Save my plan**, or **Save my results**. It says what was saved, asks its questions right there, and turns into **Update** once your data is saved. The popup does not have to open.
 - The popup opens on **Home**: a search for any course, the website you have open with a switch for it, the display mode, your program, your next class, and your credits. On the first visit, one card asks for your program, with **Open UCAM** and **Browse course catalog** below it.
 - A course looks the same in every list and on the course card: its name on top, below it the code, the credits, and one more fact, and the room or grade at the right.
@@ -25,6 +26,7 @@
 ### Exams and your calendar
 
 - On UIU’s exam site, **Save my exams** keeps your exams in the extension with their dates, times, and your own room. **View exams** opens them. **My exams** lists them by day with the time and room, says how far away the first one is, and warns when two are at the same time. You can remove one exam or all of them. Your name, ID, and password are never saved.
+- When a saved exam gets another date, time, or room, you see the old and the new one before it is saved.
 - **My exams** keeps the exams that matter now on top: the saved **Midterm exam** or **Final exam** until its last exam has ended, and **Tentative exam** otherwise. The others are closed lists below it, and finished midterm exams stay beside the final exams of the same trimester.
 - **Check UCAM for changes** on **My exams** compares UIU’s newest exam routines with the tentative exam slots you see. **Review** shows each change, and **Update exam slots** takes them over. Saved exams, rooms, and notes stay as they are, and an exam slot you edited is replaced only when you choose it for that course. **Revert to catalog** in **Course data** takes the update back.
 - UCAM’s exam routine page shows a line at the top when a tentative exam slot there differs from the extension, with the same **Update exam slots** and **Review**. When nothing differs, there is no line.
@@ -47,6 +49,7 @@
 
 - **Results** opens in a browser tab, saves your results from UCAM’s Result History page and shows what is done, running, failed, withdrawn, or dropped, with your completed credits. Your results stay on your device, and you can delete them under **More**.
 - It shows a card for each trimester of your program with every course, says how many are still to complete up to your current trimester, and counts the electives of your major. **Mark completed courses** lets you select courses yourself on the same page.
+- **Results** shows the CGPA, completed credits, and trimester GPAs that UCAM gives. A number is only called estimated when the extension works it out. A course you mark as completed can have a grade, and exports say where the results come from and can include your name and student ID if you tick them. **Download HTML** saves the same page as one file that opens without internet. When you import again, the extension asks whether to keep marked courses that UCAM does not have yet.
 - The credits in **Results** also show the percentage of your degree and the credits in your plan. General education, electives, and majors have a button each below the trimesters, with the courses you completed, and planned courses are marked in the bar and in every list. **Electives** counts the same way: completed electives, with the running ones in brackets.
 - When your courses clearly point to one major, concentration, or track, **Plan** and **Results** suggest it. Save it, or press **Dismiss** and it is not suggested again.
 - Search results, the course page, its prerequisite map, and course cards on UCAM and eLMS say whether you can take a course or what is still missing.
@@ -59,7 +62,7 @@
 
 ### Backup
 
-- **Settings → Backup and restore** saves your courses, plan, exams, edits, and settings as a file, and restores them on another computer. Your results are only included if you tick the box.
+- **Settings → Backup and restore** saves your courses, plan, exams, edits, and settings as a file, and restores them on another computer. Your results are only included if you tick the box. Before a restore, you see what is saved now beside what is in the file, what will be removed, and how many damaged entries are left out. A restore with results clears the name and student ID saved before.
 
 ### One look for every page
 

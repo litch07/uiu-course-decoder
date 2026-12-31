@@ -156,6 +156,7 @@ export async function review(diff, kind, apply, onEdit = null) {
   const [title, description] = REVIEW_TEXT[kind];
   $("#reviewTitle").textContent = title;
   $("#reviewDesc").textContent = description;
+  $("#reviewLocal").hidden = kind !== "import" && kind !== "exams";
   const count = renderReview(diff, kind);
   const confirmButton = $("#reviewConfirm");
   const label = confirmButton.querySelector("span");

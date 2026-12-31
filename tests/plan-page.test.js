@@ -134,16 +134,12 @@ test("the courses to choose from are the department's list, or else the whole pr
 const record = name => ({ name, examDay: "", examSlot: "", prerequisites: [] });
 const codesOf = ({ matches }) => matches.map(([code]) => code);
 
-test("Add course searches the program with every major, the offered courses, the results and the student's own courses", () => {
+test("a search looks in the courses of the program with every major, and in no others", () => {
   const program = { majors: { word: "Major", items: { ai: "AI", web: "Web" } }, plan: [["CSE 1111"], ["@Electives"]], categories: [
     { name: "GED", choose: 1, courses: ["ECO 4101"] },
     { name: "Electives", choose: 1, groups: [{ major: "ai", courses: ["CSE 4883"] }, { major: "web", courses: ["CSE 4165"] }] }] };
-  const layers = catalogLayers({ "CSE 1111": record("Programming"), "MKT 2320": record("Marketing") },
-    { userCourses: { "XYZ 1234": record("My own course"), "MKT 2320": record("Marketing, edited") } });
-  const scope = programScope(program, { term: "271", courses: ["TEC 2499"] }, { "SOC 2101": { state: "failed" } }, layers);
-  assert.deepEqual([...scope].sort(), ["CSE 1111", "CSE 4165", "CSE 4883", "ECO 4101", "SOC 2101", "TEC 2499", "XYZ 1234"], "an edited course is not the student's own");
-  assert.ok(programScope(program, undefined, {}, layers).has("ECO 4101"), "a program without a list of offered courses");
-  assert.equal(programScope(undefined, undefined, {}, layers), null, "without a program, every course is searched");
+  assert.deepEqual([...programScope(program)].sort(), ["CSE 1111", "CSE 4165", "CSE 4883", "ECO 4101"]);
+  assert.equal(programScope(undefined), null, "without a program, every course is searched");
 });
 
 test("a search in the program says how many courses it leaves out, and one press shows them", () => {
@@ -161,22 +157,22 @@ test("a search without a match in the program still leads to the other courses",
   const found = [["ECO 1101", record("Economics")]];
   const none = scopedSearch(found, new Set(["CSE 1111"]));
   assert.deepEqual([none.matches, none.text, none.link], [[], "No course of your program matches", "Show all UIU courses (1 more)"]);
-  assert.equal(scopedSearch(found, new Set(["ECO 4101"]), { planned: true }).text, "No other course of your program matches", "the one that matches is planned");
   const nothing = scopedSearch([], new Set(["CSE 1111"]));
-  assert.deepEqual([nothing.text, nothing.link], ["No other course found. It may be in My plan already.", ""]);
+  assert.deepEqual([nothing.text, nothing.link], ["No course found.", ""]);
 });
 
 test("every program finds its own courses first in the real catalog", () => {
   const read = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
   const layers = catalogLayers(read("courses.json"), {});
   const all = mergeLayers(layers);
-  const [programs, offerings] = [cleanPrograms(read("data/programs.json")), cleanOfferings(read("data/offerings.json"))];
-  const scopes = Object.fromEntries(Object.entries(programs).map(([key, program]) => [key, programScope(program, offerings[key], {}, layers)]));
+  const programs = cleanPrograms(read("data/programs.json"));
+  const scopes = Object.fromEntries(Object.entries(programs).map(([key, program]) => [key, programScope(program)]));
   for (const [key, scope] of Object.entries(scopes)) {
     const known = [...scope].filter(code => Object.hasOwn(all, code));
     assert.ok(known.length > 10 && known.length < Object.keys(all).length / 2, key);
   }
-  for (const code of ["BIO 3105", "EEE 4261", "MATH 1151", "TEC 2499"]) assert.ok(scopes["BSCSE-current"].has(code), code);
+  for (const code of ["BIO 3105", "EEE 4261", "MATH 1151"]) assert.ok(scopes["BSCSE-current"].has(code), code);
+  assert.ok(!scopes["BSCSE-current"].has("TEC 2499"), "offered by the department, but not in the program");
   const economics = searchCatalog(all, "economics");
   assert.deepEqual(codesOf(scopedSearch(economics, scopes["BSCSE-current"])), ["ECO 4101"]);
   assert.ok(codesOf(scopedSearch(economics, scopes["BSECO-263"])).length > 20);

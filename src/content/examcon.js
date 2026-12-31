@@ -46,7 +46,13 @@ async function run(act) {
   return strip.kind === "done" ? { ...strip, buttons: [CALENDAR, ...strip.buttons] } : strip;
 }
 
-const showStrip = () => placeStrip("cce-exams", { what: "exams", find: () => findExams(document), start: firstStrip, run });
+async function review() {
+  const { records, skipped } = await read();
+  const response = await chrome.runtime.sendMessage({ type: MESSAGES.saveCapture, capture: { kind: "exams", records, skipped } });
+  if (!response?.ok) throw new Error("Not kept for the review");
+}
+
+const showStrip = () => placeStrip("cce-exams", { what: "exams", find: () => findExams(document), start: firstStrip, run, review });
 
 /** The table can arrive after the page, once the student has signed in. */
 export function start() {

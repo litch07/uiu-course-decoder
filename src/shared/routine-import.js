@@ -1,6 +1,6 @@
 // A class routine from UCAM or the registration PDF, and how it joins My courses. Pure functions.
 //
-// routine: { term, courses: [{ code, title, section, group, credits, meetings }] }
+// routine: { term, courses: [{ code, title, section, group, credits, meetings }], missed }  missed: rows with a course or a time that were not understood
 import { courseCode, isCourseCode } from "./catalog.js";
 import { cleanRecord, cleanRecords, recordRooms, splitSection } from "./course-records.js";
 import { isTerm, parseTerm } from "./term.js";
@@ -15,6 +15,25 @@ const CODE = String.raw`\b(?!(?:Fall|AM|PM|Room|Lab)\b)([A-Z]{2,5}\s?\d{3,4}[A-Z
 const SECTION = String.raw`\d{2,3}-\d{1,4}-[A-Z]{1,2}|[A-Z]{1,2}\d{0,3}|\d{1,3}`;
 /** What can follow a room in the PDF's text: money, the next class or a fee row. */
 const AFTER_ROOM = String.raw`-?\d{1,3}(?:,\d{3})+|${DAY}|(?:Tuition|Trimester|Semester|Late|Grand|Total)\b`;
+
+/** Something that is meant as a time, also when it is written in another way. */
+const TIME_LIKE = /(?<![\d:])(?:\d{1,2}:\d{2}|\d{1,4}(?=\s*[AP]\.?M\b))/gi;
+
+/**
+ * How many rows of a pasted text name a course that was not read, or a class time that was not.
+ * read: where the class times that were understood begin and end, [[start, end]]
+ */
+function unreadRows(text, courses, read) {
+  const codes = new Set(courses.map(({ code }) => code));
+  let from = 0;
+  return text.split("\n").filter(line => {
+    const start = from;
+    from += line.length + 1;
+    if ([...line.matchAll(new RegExp(CODE, "gi"))].some(([, code]) => !codes.has(courseCode(code)))) return true;
+    const isRow = new RegExp(`${CODE}|${DAY}|[-–—]`, "i").test(line);
+    return isRow && [...line.matchAll(TIME_LIKE)].some(({ index }) => !read.some(([first, last]) => start + index >= first && start + index < last));
+  }).length;
+}
 
 /** Collects courses by code, so a code that appears again adds its class times. */
 function collector() {
@@ -31,46 +50,53 @@ function collector() {
 
 function addMeeting(course, day, start, end, room = "") {
   const times = { start: parseTime(start), end: parseTime(end) };
-  if (!day || times.start === null || times.end === null || times.start >= times.end) return;
+  if (!day || times.start === null || times.end === null || times.start >= times.end) return false;
   if (!course.meetings.some(meeting => meeting.day === day && meeting.start === times.start)) course.meetings.push({ day, ...times, room });
+  return true;
 }
 
 /** UCAM's class schedule: a day, then "CSE 1111 (A)" and its time on every row. Line breaks and tabs do not matter. */
 function parseSchedule(text) {
   const { add, list } = collector();
+  const read = [];
   let day = "";
   let course = null;
-  const tokens = new RegExp(`${CODE}\\s*\\(\\s*(${SECTION})\\s*\\)|${RANGE}|(${DAY})`, "gi");
-  for (const [, code, section, start, end, weekday] of text.matchAll(tokens)) {
+  const tokens = new RegExp(`${CODE}\\s*\\(\\s*(${SECTION})\\s*\\)|${RANGE}|(${DAY})|${CODE}`, "gi");
+  for (const { 0: match, 1: code, 2: section, 3: start, 4: end, 5: weekday, index } of text.matchAll(tokens)) {
     if (weekday) { day = parseWeekday(weekday); course = null; }
     else if (code) course = add(code, section);
-    else if (course) addMeeting(course, day, start, end);
+    else if (!start) course = null; // a course without its section: its time is not one of the course before
+    else if (course && addMeeting(course, day, start, end)) read.push([index, index + match.length]);
   }
-  return list();
+  return { courses: list(), read };
 }
 
 /** Text copied out of the registration PDF: code, title, credits, section, then day, time and room for each class. */
 function parsePdfText(text) {
   const { add, list } = collector();
+  const read = [];
   const rows = [...text.matchAll(new RegExp(`${CODE}\\s+(\\S.*?)\\s+(\\d{1,2}\\.\\d{1,2})\\s+(${SECTION})(?=\\s|$)`, "gis"))];
   rows.forEach((row, index) => {
     const [match, code, title, credits, section] = row;
     const course = add(code, section, { title: title.replace(/\s+/g, " "), credits: Number(credits) || null });
-    const classes = text.slice(row.index + match.length, rows[index + 1]?.index);
+    const from = row.index + match.length;
+    const classes = text.slice(from, rows[index + 1]?.index);
     const pattern = new RegExp(`(${DAY})\\s+${RANGE}(?:\\s+(?=\\S)(?!${AFTER_ROOM})([^\\r\\n]+?)(?=\\s+(?:${AFTER_ROOM})|[ \\t]*(?:[\\r\\n]|$)))?`, "gi");
-    for (const [, weekday, start, end, room] of classes.matchAll(pattern)) addMeeting(course, parseWeekday(weekday), start, end, room);
+    for (const { 0: found, 1: weekday, 2: start, 3: end, 4: place, index: at } of classes.matchAll(pattern)) {
+      if (addMeeting(course, parseWeekday(weekday), start, end, place)) read.push([from + at, from + at + found.length]);
+    }
   });
-  return list();
+  return { courses: list(), read };
 }
 
 /** The routine in pasted or captured text, or null when no course was found. `titles` maps codes to course titles. */
 export function parseRoutine(text, { term = "", titles = {} } = {}) {
   const value = String(text ?? "").slice(0, 100_000);
-  let courses = parseSchedule(value);
-  if (!courses.length) courses = parsePdfText(value);
+  let { courses, read } = parseSchedule(value);
+  if (!courses.length) ({ courses, read } = parsePdfText(value));
   if (!courses.length) return null;
   for (const course of courses) course.title ||= titles[course.code] ?? "";
-  return { term: parseTerm(term) || parseTerm(value), courses };
+  return { term: parseTerm(term) || parseTerm(value), courses, missed: unreadRows(value, courses, read) };
 }
 
 /**

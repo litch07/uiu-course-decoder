@@ -8,17 +8,24 @@ import { courseCredits, courseName, state } from "../store.js";
 import { closePaper, exportButton, exportOptions, openPaper, usePaper } from "../ui/paper.js";
 import { showToast } from "../ui/toast.js";
 
-const FORMATS = [["csv", "list", "Download CSV"], ["markdown", "file", "Download Markdown"]];
+const FORMATS = [["csv", "list", "Download CSV"], ["markdown", "file", "Download Markdown"], ["html", "file", "Download HTML"]];
 const PAGE = "print-results";
 const DETAILS_KEY = "resultsPrintDetails";
 
+/** What was typed here goes with the results, like the name and ID from UCAM. */
+export const forgetDetails = () => localStorage.removeItem(DETAILS_KEY);
+/** The stored text, "" when nothing was typed or ticked, and the way back for an Undo. */
+export const typedDetails = () => localStorage.getItem(DETAILS_KEY) ?? "";
+export const putBackDetails = text => text ? localStorage.setItem(DETAILS_KEY, text) : forgetDetails();
+
+/** The boxes start with the name and ID from UCAM, and nothing is included until the student ticks it. */
 function restoreDetails() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(DETAILS_KEY)) ?? {}; } catch { /* Open with blank fields when the stored text is invalid. */ }
   for (const toggle of $$("[data-result-detail-toggle]")) {
     const key = toggle.dataset.resultDetailToggle;
     const input = $(`[data-result-detail="${key}"]`);
-    input.value = saved[key]?.value ?? "";
+    input.value = saved[key]?.value ?? state.student?.[key] ?? "";
     toggle.checked = !!saved[key]?.include;
     input.hidden = !toggle.checked;
   }
@@ -31,10 +38,12 @@ function updateDetails() {
     const input = $(`[data-result-detail="${key}"]`);
     input.hidden = !toggle.checked;
     const value = input.value.trim();
-    if (value) details[key] = { value, include: toggle.checked };
+    // Only what differs from UCAM is kept here, so there is one copy of the name and ID.
+    const typed = value !== (state.student?.[key] ?? "");
+    if (typed || toggle.checked) details[key] = { include: toggle.checked, ...(typed && { value }) };
   }
   if (Object.keys(details).length) localStorage.setItem(DETAILS_KEY, JSON.stringify(details));
-  else localStorage.removeItem(DETAILS_KEY);
+  else forgetDetails();
   renderPrintResults();
 }
 
@@ -42,7 +51,7 @@ function includedDetails() {
   return $$("[data-result-detail-toggle]:checked").flatMap(toggle => {
     const input = $(`[data-result-detail="${toggle.dataset.resultDetailToggle}"]`);
     const value = input.value.trim();
-    return value ? [h("div", {}, h("dt", { text: input.getAttribute("aria-label") }), h("dd", { text: value }))] : [];
+    return value ? [[input.getAttribute("aria-label"), value]] : [];
   });
 }
 
@@ -51,7 +60,7 @@ function report() {
   const program = programs[profile.program];
   return resultsReport({ record, states, catalog, program, programName: PROGRAM_LABELS[profile.program],
     profileBatch: profile.batch, major: program?.majors?.items[major], planned: draft, planTerm: plannedTerm(plan.term),
-    creditsOf: courseCredits, nameOf: courseName });
+    details: includedDetails(), creditsOf: courseCredits, nameOf: courseName });
 }
 
 function saveReport(data, action) {
@@ -62,8 +71,7 @@ function saveReport(data, action) {
 }
 
 export function showResultsExports(available) {
-  // With nothing to export the menu would only hold Settings, so the gear shows in its place.
-  $("#resultsExportButtons").hidden = $("#resultsExportCompact").hidden = $("#resultsActions").hidden = !available;
+  $("#resultsExportButtons").hidden = $("#resultsExportCompact").hidden = !available;
 }
 
 function termTable({ label, rows, gpa }) {
@@ -71,7 +79,7 @@ function termTable({ label, rows, gpa }) {
   const heading = h("thead", {},
     h("tr", { class: "results-paper-term" }, h("th", { colspan: RESULT_COLUMNS.length },
       h("span", { class: "results-term-heading" }, h("span", { text: label }),
-        gpa != null && h("span", { class: "results-term-gpa", text: `Estimated trimester GPA ${gpa.toFixed(2)}` })))),
+        gpa && h("span", { class: "results-term-gpa", text: `${gpa.label} ${gpa.value}` })))),
     h("tr", {}, RESULT_COLUMNS.map(text => h("th", { scope: "col", text }))));
   const body = h("tbody", {}, rows.map(row => h("tr", {},
     displayResultCells(row).map((value, index) => h(index === 0 ? "th" : "td", {
@@ -94,16 +102,15 @@ function renderPrintResults() {
     return;
   }
   const context = [data.program, data.batch && `Batch ${data.batch}`, data.major && `Major: ${data.major}`].filter(Boolean);
-  const details = includedDetails();
   paper.replaceChildren(
     h("header", { class: "results-paper-heading" },
       h("div", { class: "results-paper-top" }, h("h2", { text: data.title }),
-        h("span", { class: "results-paper-brand" }, h("img", { src: "../../icons/icon.png", alt: "", width: "24", height: "24" }),
+        h("span", { class: "results-paper-brand" }, h("img", { src: "../../icons/icon.svg", alt: "", width: "24", height: "24" }),
           h("span", { text: "UIU Course Code Decoder" }))),
       context.length > 0 && h("p", { text: context.join(" · ") }),
-      h("p", { class: "results-paper-note", text: `Generated ${fullDate(data.date)}` }),
-      h("p", { class: "results-paper-note", text: data.note }),
-      details.length > 0 && h("dl", { class: "results-paper-student" }, details)),
+      h("p", { class: "results-paper-note", text: `${data.note} · Generated ${fullDate(data.date)}` }),
+      h("p", { class: "results-paper-note", text: data.source }),
+      data.details.length > 0 && h("dl", { class: "results-paper-student" }, data.details.map(([label, value]) => h("div", {}, h("dt", { text: label }), h("dd", { text: value }))))),
     h("dl", { class: "results-paper-figures" }, data.figures.map(([label, value]) =>
       h("div", {}, h("dt", { text: label }), h("dd", { text: value })))),
     ...data.groups.map(termTable),
@@ -125,7 +132,7 @@ export function setupResultsExport() {
   for (const input of $$("[data-result-detail]")) input.addEventListener("input", updateDetails);
   exportButton("#resultsExportButtons", "results", PAGE, { compact: "#resultsExportCompact" });
   exportOptions("#printResultsButtons", action => {
-    if (action === "print") usePaper($("#printResultsPaper"), action);
+    if (action === "print" || action === "html") usePaper($("#printResultsPaper"), action);
     else saveReport(report(), action);
   }, { formats: FORMATS });
 }

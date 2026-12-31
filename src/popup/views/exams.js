@@ -11,13 +11,13 @@ import { dayData, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
 import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
 import { drawFolds, fold, openFolds } from "../ui/folds.js";
-import { pageLoader, showSaved } from "../ui/page-load.js";
+import { pageLoader } from "../ui/page-load.js";
 import { exportButton } from "../ui/paper.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
 
 const loader = pageLoader({
-  box: () => $("#examsMsg"), isOpen: () => current()?.name === "exams", done: (_name, response) => showSaved(response), changed: drawButtons
+  box: () => $("#examsMsg"), isOpen: () => current()?.name === "exams", done: (_name, capture) => go("review-exams", { found: capture, source: "ucam" }), changed: drawButtons
 });
 
 function drawButtons() {

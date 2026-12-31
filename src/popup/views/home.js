@@ -71,7 +71,7 @@ const KINDS = {
 
 function renderLine() {
   const news = banner(state.notice);
-  const line = homeLine({ lost, waiting: isTabPage("review-" + state.capture?.kind) ? state.capture.kind : "", news })
+  const line = homeLine({ lost, waiting: state.capture ? state.capture.kind ?? "classes" : "", news })
     ?? (isPage() && dayLine() ? { kind: "day", ...dayLine() } : null);
   // Without the copy from before the update, there is nothing to compare with.
   if (line?.kind === "news" && news.kind === "mine" && !state.backup) line.button = "";

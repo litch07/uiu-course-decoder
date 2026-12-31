@@ -67,7 +67,7 @@ export function studiedCourses() {
   if (!hasRecord(academicRecord)) return null;
   if (!studied) {
     const states = courseStates(academicRecord, courses, aliases);
-    studied = { states, credits: completedCredits(states) };
+    studied = { states, credits: completedCredits(states, academicRecord) };
   }
   return studied;
 }

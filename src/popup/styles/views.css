@@ -191,7 +191,17 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .ucam-way > .btn { margin-top: var(--gap-tiny); }
 .in-tab .ucam-way > .btn { align-self: flex-start; min-width: 200px; margin-left: 8px; }
 .plain #checkGroups { gap: 24px; }
-.plain :is(#checkTermRow, #checkChoiceRow) { padding-inline: 8px; }
+.plain :is(#checkTermRow, #checkMarks, #checkStudent, #checkChoiceRow, .view[data-view="review"] .local-only) { padding-inline: 8px; }
+.review-marks { display: grid; justify-items: start; gap: 6px; min-width: 0; margin: 0; padding-block: 0; border: 0; }
+.review-marks legend { padding: 0; margin-bottom: 4px; }
+
+/* Backup: what is here beside what is in the file */
+.backup-table { width: 100%; border-collapse: collapse; font-size: var(--text-12); }
+.backup-table :is(th, td) { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.backup-table th { font-weight: 600; }
+.backup-table thead th { color: var(--muted); }
+#backupRemoved h4 { font-size: var(--text-14); font-weight: 600; }
+#backupRemoved ul { margin: 4px 0 0; padding-inline-start: 18px; }
 
 /* Forms and file pages */
 .plain .empty-state { padding: 24px 8px; }
@@ -393,11 +403,12 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
 .plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
-.plan-source { display: flex; flex-wrap: wrap; gap: var(--gap-small); }
-/* On a phone the two buttons share the width of the tabs above them. */
-@media (width < 760px) { .plan-source { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; } .plan-source > .btn { min-height: 44px; padding-inline: 8px; white-space: nowrap; } }
-@media (width < 500px) { #planUpdatePhone > .icon { display: none; } }
-.electives-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) var(--edge); }
+/* The search of a phone, below the tabs. While it has words, the results stand in place of the plan. */
+@media (width < 760px) {
+  .plan-find { display: flex; flex-direction: column; gap: var(--gap-small); }
+  .plan-find > .text-btn { align-self: flex-start; min-height: 44px; }
+  #planBody.is-searching > .plan-find ~ *, #planBody.is-searching #planSuggest { display: none; }
+}
 @media (width < 760px) { .plan-tabs { flex: 1 1 100%; min-width: 0; } }
 
 /* What to know about the exam days, and the days */
@@ -536,12 +547,13 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .term-meter > .is-missed { background: var(--danger); }
 /* An outline, like its sign in the key: a pale fill alone is lost on the empty bar */
 .term-meter > .is-planned { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
-.term-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.term-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .term-more:empty { display: none; }
-.term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); text-align: left; }
-.term-chip > :not(:first-child) { flex: none; }
+.term-chip { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 8px 12px; border-color: var(--border); text-align: left; }
+.term-chip .figure-value > strong { font-size: var(--text-16); }
+.term-chip > .meta { white-space: normal; }
 :is(.term-tab, .term-chip)[aria-selected="true"] { border-color: var(--action); background: var(--accent-tint); color: var(--accent); font-weight: 700; }
-.term-chip[aria-selected="true"] > .meta { color: inherit; }
+.term-chip[aria-selected="true"] :is(.meta, .figure-label) { color: inherit; }
 .degree-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--edge); }
 .degree-bar:not(:has(> :not([hidden]))) { display: none; }
 .degree-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--text-12); color: var(--muted); }
@@ -557,7 +569,6 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   :is(.in-tab, .on-phone) #resultsMajorRow, :is(.in-tab, .on-phone) #resultsMajorRow .input { width: 100%; max-width: none; }
 }
 @media (pointer: coarse), (width < 760px) {
-  :is(.in-tab, .on-phone) .term-chip { min-height: 44px; }
   /* The card cuts off what is outside it, so the row of its text button is as high as the finger needs */
   :is(.in-tab, .on-phone) [data-view="course"] .card > .section-toolbar { min-height: 44px; }
 }
@@ -822,7 +833,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .results-paper-student dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 .results-paper-note { margin-top: 4px; color: #535560; font-size: 12px; }
 .results-paper-footer { margin-top: 14px; padding-top: 6px; border-top: 1px solid #d8d8db; }
-.results-paper-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.results-paper-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 12px 0 0; }
 .results-paper-figures > div { border: 1px solid #d8d8db; border-radius: 8px; padding: 6px 8px; }
 .results-paper-figures dt { color: #535560; font-size: 12px; }
 .results-paper-figures dd { margin: 0; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }

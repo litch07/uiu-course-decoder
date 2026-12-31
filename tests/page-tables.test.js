@@ -6,14 +6,14 @@ import { findOffered, findResults, findSchedule, findTaken, readResults, readSch
 import { fakePage, fixture } from "./helpers.js";
 
 const renamed = html => html.replace(/id="(?:ctl00_MainContainer_(?:gv|Class)|datatable)\w*(?:-\w+)?"/g, 'id="other"');
-const withoutTitles = html => html.replace(/<(\/?)th>/g, "<$1td>");
-const titles = html => new Set([...html.matchAll(/<th>(.*?)<\/th>/g)].map(match => match[1]));
+const withoutTitles = html => html.replace(/<(\/?)th\b/g, "<$1td");
+const titles = html => new Set([...html.matchAll(/<th\b[^>]*>(.*?)<\/th>/g)].map(match => match[1]));
 
 const PAGES = [
   ["class routine", "ucam-home.html", findSchedule, doc => readSchedule(doc).status === "ok"],
   ["taken courses", "ucam-preadvising.html", findTaken, doc => readTaken(doc).courses?.length === 3],
   ["offered courses", "ucam-preadvising.html", findOffered, null],
-  ["results", "ucam-history.html", findResults, doc => readResults(doc).attempts?.length === 10],
+  ["results", "ucam-history.html", findResults, doc => readResults(doc).attempts?.length === 13],
   ["exam routine", "examcon.html", findExams, doc => readExams(doc).records.exams.length === 3]
 ];
 
@@ -34,6 +34,14 @@ for (const [name, file, find, reads] of PAGES) {
     for (const version of [html, renamed(html), withoutTitles(renamed(html))]) assert.ok(reads(fakePage(version).doc));
   });
 }
+
+test("results: of the personal details only the name and ID are read, and only after the click", () => {
+  const { doc, read } = fakePage(fixture("ucam-history.html"));
+  findResults(doc);
+  assert.ok(!read.includes("Test Student") && !read.includes("0000000000"));
+  assert.deepEqual(readResults(doc).student, { name: "Test Student", id: "0000000000" });
+  assert.ok(!read.includes("Not read"), "probation and account status are left alone");
+});
 
 test("a page without the table gives nothing", () => {
   const { doc } = fakePage("<table><tr><th>Name</th></tr><tr><td>Not read</td></tr></table>");

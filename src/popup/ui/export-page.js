@@ -5,7 +5,7 @@ import { h } from "../dom.js";
 
 /** Around the paper. The file has no menu or header, so it brings its own page. */
 const PAGE_STYLE = `:root { color-scheme: light; }
-body { margin: 0; padding: 16px; background: #faf9f5; color: var(--text); font: var(--text-14)/1.4 var(--font); }
+body { margin: 0; padding: 16px; background: #f7f7f8; color: var(--text); font: var(--text-14)/1.4 var(--font); }
 .paper { margin: 0 auto; }
 .paper.is-landscape { max-width: 1120px; }
 @media print { body { padding: 0; background: none; } }`;
@@ -28,7 +28,7 @@ const asDataUrl = (type, text) => `data:${type},${encodeURIComponent(text)}`;
 
 /** The paper with its styles and icon as a document of its own. */
 async function pageOf(paper) {
-  const doc = document.implementation.createHTMLDocument(document.title);
+  const doc = document.implementation.createHTMLDocument(paper.getAttribute("aria-label") || document.title);
   const copy = paper.cloneNode(true);
   copy.removeAttribute("id");
   for (const image of copy.querySelectorAll("img")) image.setAttribute("src", asDataUrl("image/svg+xml", await (await fetch(image.src)).text()));

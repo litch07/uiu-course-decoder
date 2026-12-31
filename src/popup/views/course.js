@@ -18,6 +18,7 @@ import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { removeExam } from "../ui/saved-exams.js";
 import { showToast } from "../ui/toast.js";
 import { renderMap } from "./roadmap.js";
+import { gradeSelect } from "./tick.js";
 
 export const ORIGIN_TAGS = { custom: "Added by me", edited: "Edited by me", catalog: "" };
 
@@ -70,21 +71,24 @@ function renderClass() {
 
 async function mark(done) {
   const target = code;
+  const grade = state.states[target]?.grade; // Undo puts it back
   try { await send({ type: MESSAGES.markDone, code: target, done }); }
   catch { return showToast("Could not save. Nothing was changed.", "error"); }
   showToast(done ? `${target} is marked as completed.` : `${target} is no longer marked as completed.`, "success",
-    { label: "Undo", run: () => send({ type: MESSAGES.markDone, code: target, done: !done }).catch(() => showToast("Could not undo. Try again.", "error")) });
+    { label: "Undo", run: () => send({ type: MESSAGES.markDone, code: target, done: !done, grade }).catch(() => showToast("Could not undo. Try again.", "error")) });
 }
 
 const LINE_BUTTONS = {
   plan: () => smallButton("Remove from my plan", () => requestRemove(code, "draft"), true),
-  marked: () => smallButton("Remove mark", () => mark(false)),
+  marked: () => [gradeSelect(code), smallButton("Remove mark", () => mark(false))],
   result: () => null
 };
 
 function renderStanding() {
   const { lines, add, mark: canMark } = standing({ mine: state.mine.includes(code), planned: state.draft.includes(code), planTerm: state.plan.term, own: state.states[code] ?? null });
+  const choosing = document.activeElement?.matches("#standingRows .grade-select");
   $("#standingRows").replaceChildren(...lines.map(({ kind, text }) => h("div", { class: "row" }, h("strong", { class: "row-copy", text }), LINE_BUTTONS[kind]())));
+  if (choosing) $("#standingRows .grade-select")?.focus({ preventScroll: true });
   $("#courseActions").hidden = !add;
   $("#planAddBtn").className = "btn " + (add === "main" ? "btn-primary" : "btn-secondary");
   $("#doneBtn").hidden = !canMark;

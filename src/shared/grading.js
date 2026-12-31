@@ -14,6 +14,9 @@ export const GRADING_SCALE = [
   ["F", "F", 0, "0 – 54", "Fail"]
 ];
 
+/** The grades a student can give to a course they mark as completed. */
+export const PASSING_GRADES = GRADING_SCALE.filter(([, , point]) => point > 0).map(([grade]) => grade);
+
 const points = new Map(GRADING_SCALE.map(([grade, , point]) => [grade, point]));
 
 export function gradePoint(attempt) {
@@ -29,27 +32,38 @@ function average(rows) {
   return credits ? rows.reduce((sum, row) => sum + row.credits * row.point, 0) / credits : null;
 }
 
-/** Term estimates count graded attempts in that term. The cumulative estimate uses the latest graded attempt per course. */
-export function gradeAverages(states, reportedCgpa, creditsOf = () => null) {
-  const terms = new Map();
+/**
+ * { terms: Map of { gpa, estimated } by trimester, cgpa or null, estimated }. UCAM's own figures come first, each on its own.
+ * Term estimates count graded attempts in that term. The cumulative estimate uses the latest graded attempt per course.
+ * A grade the student gave to a marked course is not in UCAM's CGPA, so with one the CGPA is worked out again and is an estimate.
+ */
+export function gradeAverages(states, record = {}, creditsOf = () => null) {
+  const byTerm = new Map();
   const cumulative = [];
-  for (const [code, { attempts, credits }] of Object.entries(states)) {
-    const graded = attempts.flatMap(attempt => {
+  let added = false;
+  for (const [code, { attempts, credits, grade }] of Object.entries(states)) {
+    const graded = (grade ? [{ term: "", grade }] : attempts).flatMap(attempt => {
       const point = gradePoint(attempt);
       const weight = attempt.credits ?? credits ?? creditsOf(code);
       return point != null && weight > 0 ? [{ term: attempt.term, point, credits: weight }] : [];
     });
     for (const row of graded) {
       if (!row.term) continue;
-      if (!terms.has(row.term)) terms.set(row.term, []);
-      terms.get(row.term).push(row);
+      if (!byTerm.has(row.term)) byTerm.set(row.term, []);
+      byTerm.get(row.term).push(row);
     }
     const latest = graded.sort((a, b) => a.term.localeCompare(b.term)).at(-1);
     if (latest) cumulative.push(latest);
+    added ||= !!grade && !!latest;
   }
-  return {
-    terms: new Map([...terms].map(([term, rows]) => [term, average(rows)])),
-    cgpa: reportedCgpa ?? average(cumulative),
-    estimated: reportedCgpa == null
-  };
+  const own = average(cumulative);
+  // Before the first grade UCAM shows 0.00, which says nothing.
+  const official = !added && record.cgpa != null && (record.cgpa > 0 || own != null);
+  const terms = new Map([...byTerm].map(([term, rows]) => [term, { gpa: average(rows), estimated: true }]));
+  for (const [term, { credits, gpa }] of Object.entries(record.terms ?? {})) if (credits > 0) terms.set(term, { gpa, estimated: false });
+  return { terms, cgpa: official ? record.cgpa : own, estimated: !official };
 }
+
+/** "CGPA" or "Estimated CGPA", and the same for a trimester. */
+export const cgpaLabel = ({ estimated }) => estimated ? "Estimated CGPA" : "CGPA";
+export const termGpaLabel = ({ estimated }) => estimated ? "Estimated trimester GPA" : "Trimester GPA";

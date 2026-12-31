@@ -50,11 +50,13 @@ function readCells(line, columns) {
   return cells;
 }
 
-/** { term, courses } from the PDF, or null when it has no course table. */
+/** { term, courses, missed } from the PDF, or null when it has no course table. missed: rows whose course, day or time was not understood */
 export function parseRegistration(lines) {
   let columns = null;
   let term = "";
   let course = null;
+  let meeting = null; // the class that a second line of its room belongs to
+  let missed = 0;
   const courses = new Map();
   for (const line of lines) {
     const header = readHeader(line);
@@ -63,8 +65,10 @@ export function parseRegistration(lines) {
       term ||= parseTerm(line.map(item => item.text).join(" "));
       continue;
     }
-    if (line.some(item => TOTAL.test(clean(item.text)))) { course = null; continue; }
+    if (line.some(item => TOTAL.test(clean(item.text)))) { course = meeting = null; continue; }
     const cells = readCells(line, columns);
+    const time = parseTimeRange(cells.time);
+    const day = parseWeekday(cells.day);
     if (cells.code && CODE.test(cells.code)) {
       const code = courseCode(cells.code);
       course = courses.get(code) ?? { code, title: "", section: "", group: "", credits: null, meetings: [] };
@@ -72,17 +76,21 @@ export function parseRegistration(lines) {
       course.title ||= cells.title ?? "";
       course.credits ??= Number(cells.credits) || null;
       if (cells.section) Object.assign(course, splitSection(cells.section));
+      meeting = null;
+    } else if (cells.code && (day || time)) { // a class of a course whose code is not one
+      course = meeting = null;
+      missed++;
     } else if (cells.head && !cells.day) course = null; // "Semester Fee" and other money rows
     else if (course && cells.title) course.title = clean(course.title + " " + cells.title);
     if (!course) continue;
 
-    const time = parseTimeRange(cells.time);
-    const day = parseWeekday(cells.day);
-    if (day && time) course.meetings.push({ day, ...time, room: cells.room ?? "" });
-    else if (cells.room && course.meetings.length && !cells.code) {
-      const last = course.meetings.at(-1);
-      last.room = clean(last.room + " " + cells.room);
-    }
+    if (day && time) {
+      meeting = { day, ...time, room: cells.room ?? "" };
+      course.meetings.push(meeting);
+    } else if (cells.day || cells.time) { // its room is not one of the class before
+      meeting = null;
+      missed++;
+    } else if (cells.room && meeting) meeting.room = clean(meeting.room + " " + cells.room);
   }
-  return courses.size ? { term, courses: [...courses.values()] } : null;
+  return courses.size ? { term, courses: [...courses.values()], missed } : null;
 }

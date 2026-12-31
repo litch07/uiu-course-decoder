@@ -3,7 +3,6 @@ import { offeringStatus } from "./curriculum.js";
 import { electiveLists, isStarted } from "./eligibility.js";
 import { listFigures, wantedCourses } from "./progress-page.js";
 import { termName } from "./term.js";
-import { plural } from "./words.js";
 
 /** The key of the list with the courses of every major. */
 export const ALL = "all";
@@ -52,13 +51,13 @@ export function electiveFigures(program, choices, { states, statusOf, listed, dr
   const progress = listFigures(program, states, major, draft);
   if (!known) {
     const wanted = wantedCourses(program, major);
-    const available = all.length && { value: plural(all.length, "elective"), text: "available", title: "Available courses" };
-    const offered = offeredIn && { value: plural(runs.length, "course"), text: "offered in " + termName(offeredIn), title: "Offered courses" };
+    const available = all.length && { value: String(all.length), text: "available", title: "Available courses" };
+    const offered = offeredIn && { value: String(runs.length), text: "offered in " + termName(offeredIn), title: "Offered courses" };
     if (progress.some(figure => figure.planned)) return [...progress, offered || available].filter(Boolean);
-    return [wanted && { value: plural(wanted, "elective"), text: "required" }, available, offered].filter(Boolean);
+    return [wanted && { value: String(wanted), text: "required", title: "Electives" }, available, offered].filter(Boolean);
   }
   const free = runs.filter(code => !isStarted(states, code) && statusOf(code)?.kind !== "locked").length;
-  return [...progress, all.length && { value: plural(free, "course"), title: "Available courses", text: offeredIn ? `offered in ${termName(offeredIn)}, no prerequisite missing` : "with no prerequisite missing" }].filter(Boolean);
+  return [...progress, all.length && { value: String(free), title: "Available courses", text: offeredIn ? `offered in ${termName(offeredIn)}, no prerequisite missing` : "with no prerequisite missing" }].filter(Boolean);
 }
 
 /**

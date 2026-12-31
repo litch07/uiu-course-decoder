@@ -101,8 +101,8 @@ test("saving again asks before an exam that is still to come is lost", async () 
 
 test("saving again does not ask when nothing is lost", async () => {
   const all = readPage({ id: notice.id });
-  const moved = { ...all, exams: all.exams.map(exam => ({ ...exam, date: "2026-12-10", room: "999" })) };
-  assert.equal((await saver(all).save(moved)).saved, true, "a new date or room is an update");
+  const known = saver({ ...all, exams: all.exams.map(exam => ({ ...exam, room: "", rooms: [] })) });
+  assert.match((await known.save(all)).strip.text, /^3 exams updated\./, "a room that was not known yet");
   const renamed = { ...all, exams: all.exams.map(exam => exam.code === "MATH 1151" ? { ...exam, code: "MATH 183", aliases: [] } : exam) };
   assert.equal((await saver(all).save(renamed)).saved, true, "the same exam under another of its codes");
   const later = saver(all, () => new Date(2026, 11, 6, 9).getTime());
@@ -118,7 +118,8 @@ test("finished midterm exams are kept beside the final exams of the same trimest
   const codes = list => list?.map(({ code }) => code);
   await save(finals);
   assert.deepEqual(codes(state[KEYS.examRecords].midterms), ["CSE 1111", "PHY 1101", "MATH 1151"]);
-  await save({ ...finals, exams: finals.exams.map(exam => ({ ...exam, room: "999" })) });
+  const rooms = { ...finals, exams: finals.exams.map(exam => ({ ...exam, room: "999" })) };
+  await save(rooms, pressed(await save(rooms), "Save changes"));
   assert.equal(state[KEYS.examRecords].midterms.length, 3, "an update of the final exams keeps them too");
   const saved = cleanExams(state[KEYS.examRecords]);
   assert.equal(examTotal(saved), 6);

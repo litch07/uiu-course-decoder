@@ -3,9 +3,11 @@
 // few labels a feature needs are read, by id.
 // The find functions only say where a table is, for the buttons above it. They look at ids and column titles, never at the rows
 // below, unless they are passed everyRow. Only the read functions do that, after the student's click.
+import { isCourseCode } from "./catalog.js";
 import { cleanTaken } from "./course-plan.js";
+import { cleanExams } from "./exam-records.js";
 import { cellText, everyRow, headingRows, plainTables } from "./page-text.js";
-import { cleanResults, readAttempts, readCgpa, resultColumns } from "./record.js";
+import { cleanResults, cleanStudent, plainNumber, readResultRows, readSummary, resultColumns, withMissed } from "./record.js";
 import { isTerm, parseTerm } from "./term.js";
 import { parseWeekday } from "./time.js";
 
@@ -22,7 +24,13 @@ const OPEN_REQUEST_ID = "ctl00_MainContainer_gvCourseOpen";
 const TAKEN_TERM_ID = "ctl00_lblRegistration";
 const RESULTS_ID = "ctl00_MainContainer_gvRegisteredCourse";
 const WAIVED_ID = "ctl00_MainContainer_gvWaiVeredCourse";
-const LABEL_IDS = { program: "ctl00_MainContainer_lblStudentProgram", batch: "ctl00_MainContainer_lblStudentBatch", degreeCredits: "ctl00_MainContainer_lblDegreeReq" };
+const SUMMARY_ID = "ctl00_MainContainer_gvResult";
+const LABEL_IDS = {
+  program: "ctl00_MainContainer_lblStudentProgram", batch: "ctl00_MainContainer_lblStudentBatch", degreeCredits: "ctl00_MainContainer_lblDegreeReq",
+  cgpa: "ctl00_MainContainer_lblCGPA", completedCredits: "ctl00_MainContainer_lblCompletedCr", attemptedCredits: "ctl00_MainContainer_lblAttemptedCr",
+  waivedCredits: "ctl00_MainContainer_lblWaivedTransferCr", name: "ctl00_MainContainer_lblStudentName"
+};
+const STUDENT_ID = "ctl00_MainContainer_txtStudentId"; // a box that only shows the ID
 const COURSE_CELL = /^[A-Z]{2,5}\s*\d{3,4}[A-Z]?\s*\([\w-]+\)$/i;
 const MAX_CAPTURE = 20_000;
 
@@ -114,15 +122,19 @@ export function readTaken(doc) {
   }
   const { columns, rows } = listRows(table);
   const cell = (row, column) => column >= 0 && row.cells[column] ? cellText(row.cells[column]) : "";
+  const missed = rows.filter(row => {
+    const code = cell(row, columns.code);
+    return row.cells.length > Math.max(columns.code, columns.title) && (code || cell(row, columns.title)) && !isCourseCode(code) && !/^(?:grand\s+)?total\b/i.test(code || cell(row, columns.title));
+  }).length;
   const taken = cleanTaken({
     term: parseTerm(doc.getElementById(TAKEN_TERM_ID)?.textContent),
     courses: rows.map(row =>
       ({ code: cell(row, columns.code), title: cell(row, columns.title), credits: parseFloat(cell(row, columns.credits)) }))
   });
-  return taken ? { status: "ok", kind: "plan", ...taken } : { status: "empty" };
+  return taken ? { status: "ok", kind: "plan", ...taken, ...withMissed(missed) } : { status: "empty" };
 }
 
-const tableCells = (table, rowsOf = everyRow) => rowsOf(table).map(row => [...row.cells].map(cellText));
+const tableCells = (table, rowsOf = everyRow) => (table ? rowsOf(table) : []).map(row => [...row.cells].map(cellText));
 const isResults = (table, rowsOf) => tableCells(table, rowsOf).some(cells => (resultColumns(cells)?.grade ?? -1) >= 0);
 
 /** The table of results: by its id, or the first table with "Course ID" and "Grade" in its header if UCAM ever renames it. */
@@ -131,7 +143,7 @@ export function findResults(doc, rowsOf = headingRows) {
   return table && isResults(table, rowsOf) ? table : null;
 }
 
-/** { status: "ok", kind: "results", program, batch, degreeCredits, attempts }, or { status: "signed-out" | "other-page" | "empty" }. */
+/** { status: "ok", kind: "results", and what cleanResults gives, student: see cleanStudent }, or { status: "signed-out" | "other-page" | "empty" }. */
 export function readResults(doc) {
   const table = findResults(doc, everyRow);
   if (!table) {
@@ -139,27 +151,35 @@ export function readResults(doc) {
     return { status: isCourseHistory(doc.location?.href) ? "empty" : "other-page" };
   }
   const label = name => doc.getElementById(LABEL_IDS[name])?.textContent.trim() ?? "";
-  const waived = doc.getElementById(WAIVED_ID);
-  const summary = doc.getElementById("ctl00_MainContainer_gvResult");
+  const summary = readSummary(tableCells(doc.getElementById(SUMMARY_ID)));
   // Waived and transferred courses are read only when their table names a "Course ID" column.
-  const waivedRows = waived ? tableCells(waived) : [];
+  const waivedRows = tableCells(doc.getElementById(WAIVED_ID));
+  const own = readResultRows(tableCells(table));
+  const waived = waivedRows.some(resultColumns) ? readResultRows(waivedRows, { waived: true }) : { attempts: [], missed: 0 };
   const results = cleanResults({
     program: label("program"), batch: parseTerm(label("batch")) || label("batch").match(/^\d{3}\b/)?.[0], degreeCredits: parseFloat(label("degreeCredits")),
-    cgpa: summary ? readCgpa(tableCells(summary)) : undefined,
-    attempts: [...readAttempts(tableCells(table)), ...(waivedRows.some(resultColumns) ? readAttempts(waivedRows, { waived: true }) : [])]
+    ...Object.fromEntries(["completedCredits", "attemptedCredits", "waivedCredits"].map(name => [name, plainNumber(label(name))])),
+    cgpa: plainNumber(label("cgpa")) ?? summary.cgpa, terms: summary.terms,
+    attempts: [...own.attempts, ...waived.attempts]
   });
-  return results ? { status: "ok", kind: "results", ...results } : { status: "empty" };
+  const student = cleanStudent({ name: label("name"), id: doc.getElementById(STUDENT_ID)?.value?.trim() });
+  return results ? { status: "ok", kind: "results", ...results, ...withMissed(own.missed + waived.missed), ...(student && { student }) } : { status: "empty" };
 }
 
-/** A capture saved for the review, or null when it is not usable. One with kind "plan" holds taken courses, "results" a course history. */
+/** A capture saved for the review, or null when it is not usable. One with kind "plan" holds taken courses, "results" a course history, "exams" an exam routine. */
 export function cleanCapture(value) {
   if (value?.kind === "results") {
     const results = cleanResults(value);
-    return results && { kind: "results", ...results };
+    const student = cleanStudent(value.student);
+    return results && { kind: "results", ...results, ...withMissed(value.missed), ...(student && { student }) };
   }
   if (value?.kind === "plan") {
     const taken = cleanTaken(value);
-    return taken && { kind: "plan", ...taken };
+    return taken && { kind: "plan", ...taken, ...withMissed(value.missed) };
+  }
+  if (value?.kind === "exams") {
+    const records = cleanExams(value.records);
+    return records.exams.length ? { kind: "exams", records, skipped: withMissed(value.skipped).missed ?? 0 } : null;
   }
   if (typeof value?.text !== "string" || !value.text.trim() || value.text.length > MAX_CAPTURE) return null;
   const titles = Object.entries(value.titles ?? {}).filter(([, title]) => typeof title === "string").slice(0, 40);

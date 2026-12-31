@@ -1,5 +1,5 @@
 // What the Plan page says about the planned courses and the ones to add. Pure functions.
-import { courseOrigin, normalizeCourse } from "./catalog.js";
+import { normalizeCourse } from "./catalog.js";
 import { categoryCourses, isChoice, majorPlan, programCourses } from "./curriculum.js";
 import { runningText, shortText } from "./eligibility.js";
 import { usualExamText } from "./exam-page.js";
@@ -133,31 +133,23 @@ export function courseList(program, offering, term, catalog, major = "") {
   };
 }
 
-/**
- * The courses that Add course searches first: the whole program with every major, the department's list of offered courses, those of the
- * student's results, and those the student added to the catalog. Null without a program, so the search covers every course.
- * states: from courseStates; layers: from catalogLayers
- */
-export function programScope(program, offering, states, layers) {
-  if (!program) return null;
-  const own = Object.keys(layers.user).filter(code => courseOrigin(code, layers) === "custom");
-  return new Set([...programCourses(program), ...(offering?.courses ?? []), ...Object.keys(states), ...own]);
-}
+/** The courses of the student's program, where a search looks first. Null without a program. */
+export const programScope = program => program ? programCourses(program) : null;
 
 /**
  * A search in the courses of `scope`: { matches, text, link }. link: what the button beside the text says, or "" when there is nothing to change.
- * found: every match, from searchCatalog; planned: the search also finds planned courses of the program, which are left out of `found`
+ * found: every match, from searchCatalog, planned courses included
  * all: the student asked for every course; shown: how many rows stand below
  */
-export function scopedSearch(found, scope, { all = false, planned = false, shown = Infinity } = {}) {
+export function scopedSearch(found, scope, { all = false, shown = Infinity } = {}) {
   const inside = found.filter(([code]) => scope.has(code));
   const more = found.length - inside.length;
   const matches = all ? found : inside;
   const first = matches.length > shown ? `, the first ${shown} are shown` : "";
   return {
     matches,
-    text: !found.length ? "No other course found. It may be in My plan already."
-      : !matches.length ? `No ${planned ? "other " : ""}course of your program matches`
+    text: !found.length ? "No course found."
+      : !matches.length ? "No course of your program matches"
       : `${plural(matches.length, "course")} found${all ? "" : " in your program"}${first}`,
     link: !more ? "" : all ? "Show only your program" : `Show all UIU courses (${more} more)`
   };

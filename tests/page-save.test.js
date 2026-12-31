@@ -6,6 +6,7 @@ import { cleanExams } from "../src/shared/exam-records.js";
 import { classesStep, startStrip } from "../src/shared/page-save.js";
 import { cleanAcademicRecord } from "../src/shared/record.js";
 import { missedRows, parseRoutine } from "../src/shared/routine-import.js";
+import { LOCAL_ONLY } from "../src/shared/words.js";
 import { fixture, testService } from "./helpers.js";
 
 const NOW = new Date(2026, 11, 22, 10).getTime();
@@ -28,7 +29,7 @@ const press = (strip, label) => {
 
 test("the first classes are saved with one click when everything was read", () => {
   const first = step(cleanRecords(null), [one, two]);
-  assert.deepEqual([first.values.courseRecords.order, first.asksMore], [["CSE 1111", "CSE 1112"], false]);
+  assert.deepEqual(first.values.courseRecords.order, ["CSE 1111", "CSE 1112"]);
   assert.equal(say(first.done("x")), "2 courses saved. UCAM shows no rooms.");
   assert.deepEqual([labels(first.done("x")), labels(first.done(""))], [["Add rooms", "Undo", "View classes"], ["Add rooms", "View classes"]], "no Undo that cannot work");
 });
@@ -87,7 +88,7 @@ test("a course that is not in UCAM any more stays without an answer, and its exa
   const removed = step(saved, [one], { exams, answer: press(strip, "Remove it") });
   assert.deepEqual([removed.values.courseRecords.order, removed.values.examRecords.exams, say(removed.done("x"))], [["CSE 1111"], [], "CSE 1112 removed. 1 saved exam was also removed."]);
   const both = step(saved, [one, course("CSE 2213", "C", at("Wed", 510, 590))]);
-  assert.deepEqual([both.asksMore, both.values.courseRecords.order.length], [true, 3]);
+  assert.deepEqual(both.values.courseRecords.order.length, 3);
   assert.match(say(both.done("x")), /^CSE 2213 added\. CSE 1112 is not in UCAM any more\.$/);
 });
 
@@ -160,14 +161,6 @@ test("each kind keeps its own Undo", async () => {
   assert.equal((await send({ type: "UNDO_SAVE", id: plan.undo })).ok, true);
 });
 
-test("the popup saves only what needs no question", async () => {
-  const { send, state } = testService({ courseRecords: keep("263", two) }, { now: () => NOW });
-  const text = routineText;
-  assert.deepEqual(await send({ type: "SAVE_PAGE", capture: capture(text), safeOnly: true }), { ok: true, review: true });
-  assert.deepEqual(state.courseRecords.order, ["CSE 1112"], "a course is missing in UCAM, so nothing is saved yet");
-  assert.deepEqual(await send({ type: "SAVE_PAGE", capture: capture("Nothing here") }), { ok: false, empty: true });
-});
-
 test("the plan takes new courses and asks about those that left UCAM", async () => {
   const plan = cleanPlan({ term: "271", order: ["CSE 1111", "CSE 1112", "ENG 1011"], courses: { "CSE 1111": { taken: true }, "CSE 1112": { taken: true } } });
   const { send, state } = testService({ draftCourses: plan }, { now: () => NOW });
@@ -222,6 +215,8 @@ test("the first strip offers to save, or says what is saved", () => {
   const now = new Date(NOW);
   const text = (page, saved) => { const strip = startStrip(page, saved, now); return [strip.kind, strip.text, ...labels(strip)]; };
   assert.deepEqual(text("classes", cleanRecords(null)), ["start", "Import these classes into", "Import classes"]);
+  assert.equal(startStrip("classes", cleanRecords(null), now).note, LOCAL_ONLY);
+  assert.match(text("results", cleanAcademicRecord(null))[1], /with your name and student ID/);
   assert.deepEqual(text("classes", keep("263", one)), ["saved", "Your Fall 2026 classes are available on this device. Last update 21 Dec.", "Update"]);
   assert.deepEqual(text("classes", cleanRecords({ order: ["CSE 1111"], courses: {} }))[0], "start", "added by hand");
   assert.deepEqual(text("plan", cleanPlan({ term: "271", order: ["CSE 1111"], courses: { "CSE 1111": { taken: true } } })), ["saved", "Your Spring 2027 plan is available in My plan.", "Update"]);

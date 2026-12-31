@@ -33,11 +33,11 @@ export function siteCard({ host, status, wider = "", sites = [] }) {
 
 /**
  * The one line about the extension itself, the most urgent one first, or null: { kind: "access" | "waiting" | "news", text, button, view, warning }.
- * lost: websites without access. waiting: "plan" or "results" was read on UCAM and is not checked yet. news: the message from data-feed.js.
+ * lost: websites without access. waiting: "classes", "plan", "results" or "exams" was read on a page of UIU and is not checked yet. news: the message from data-feed.js.
  */
 export function homeLine({ lost = [], waiting = "", news = null }) {
   if (lost.length) return { kind: "access", warning: true, text: `Course codes are not decoded on ${joined(lost.map(siteName))}`, button: "Give access" };
-  if (waiting) return { kind: "waiting", warning: true, text: `Your ${waiting} from UCAM ${waiting === "plan" ? "is" : "are"} not saved yet`, button: "Review and save", view: "review-" + waiting };
+  if (waiting) return { kind: "waiting", warning: true, text: `Your ${waiting} from ${waiting === "exams" ? "UIU’s exam site" : "UCAM"} ${waiting === "plan" ? "is" : "are"} not saved yet`, button: "Review and save", view: "review-" + waiting };
   if (news) return { kind: "news", warning: news.kind !== "announcement", text: news.text, button: { calendar: "Open calendar", mine: "See what changed" }[news.kind] ?? "" };
   return null;
 }

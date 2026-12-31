@@ -3,27 +3,39 @@ import { normalizeCourse } from "./catalog.js";
 import { spreadsheetCsv } from "./csv.js";
 import { sumCredits } from "./curriculum.js";
 import { isStarted } from "./eligibility.js";
-import { gradeAverages, gradePoint } from "./grading.js";
-import { attemptStatus, completedCredits } from "./record.js";
+import { cgpaLabel, gradeAverages, gradePoint, termGpaLabel } from "./grading.js";
+import { attemptStatus, completedCredits, markedTotals } from "./record.js";
 import { isTerm, termName, termNumber } from "./term.js";
 import { dateStamp } from "./time.js";
+import { plural } from "./words.js";
 
 export const RESULT_COLUMNS = ["Course ID", "Course Name", "Credit", "Grade", "Grade Point", "Status"];
 const CSV_COLUMNS = ["Trimester", "Course Code", "Course Name", "Credits", "Grade", "Point", "Status"];
 const GRADED = new Set(["Completed", "Failed"]);
 
+/** Where the results come from, in one line: UCAM only, UCAM and marked courses, or only what the student typed or marked. */
+export function sourceLine(record, states) {
+  const { courses, credits, grades } = markedTotals(states);
+  const marked = courses && (credits ? plural(credits, "credit") : plural(courses, "course")) + " marked manually" + (grades ? `, ${plural(grades, "grade")} added manually` : "");
+  const from = !record.attempts.length ? "" : record.source === "ucam" ? "UCAM Course History" : "Pasted Course History";
+  return "Source: " + ([from, marked].filter(Boolean).join(" + ") || "My plan");
+}
+
+/** details: [["Student name", "…"], ...], only what the student chose to include. */
 export function resultsReport({ record, states, catalog, program, programName, profileBatch, major = "", planned = [], planTerm = "",
-  creditsOf = code => normalizeCourse(catalog[code]).credits, nameOf = code => normalizeCourse(catalog[code]).name, date = dateStamp() }) {
+  details = [], creditsOf = code => normalizeCourse(catalog[code]).credits, nameOf = code => normalizeCourse(catalog[code]).name, date = dateStamp() }) {
   const batch = record.batch || (isTerm(profileBatch) ? profileBatch : "");
-  const { terms, cgpa, estimated } = gradeAverages(states, record.cgpa, creditsOf);
+  const averages = gradeAverages(states, record, creditsOf);
+  const { terms, cgpa } = averages;
   const ordinal = term => program?.termName ? 0 : termNumber(batch, term);
   const groups = new Map();
+  const gpaOf = term => terms.has(term) ? { label: termGpaLabel(terms.get(term)), value: terms.get(term).gpa.toFixed(2) } : null;
   const addRow = (term, row, fallback) => {
     const key = term || fallback;
     if (!groups.has(key)) {
       const number = ordinal(term);
       const label = term ? [number && `Trimester ${number}`, `${termName(term)} (${term})`].filter(Boolean).join(" · ") : fallback;
-      groups.set(key, { term, label, gpa: terms.get(term), rows: [] });
+      groups.set(key, { term, label, gpa: gpaOf(term), rows: [] });
     }
     groups.get(key).rows.push(row);
   };
@@ -50,7 +62,7 @@ export function resultsReport({ record, states, catalog, program, programName, p
       running.push(latest.credits ?? own.credits ?? creditsOf(code) ?? 0);
       retaking ||= own.retaking;
     }
-    if (own.marked) addRow("", { code, name: nameOf(code), credits: own.credits ?? creditsOf(code), status: marked }, marked);
+    if (own.marked) addRow("", { code, name: nameOf(code), credits: own.credits ?? creditsOf(code), grade: own.grade, point: gradePoint(own), status: marked }, marked);
   }
   for (const code of new Set(planned)) {
     const own = states[code];
@@ -63,17 +75,17 @@ export function resultsReport({ record, states, catalog, program, programName, p
       status: retake ? "Planned (retake)" : "Planned" }, "Planned courses");
   }
   const required = record.degreeCredits ?? program?.credits;
-  const completed = completedCredits(states);
+  const completed = completedCredits(states, record);
   return {
     title: "Academic Results Summary", name: "uiu-results" + (batch ? "-batch-" + batch : ""),
     program: programName || record.program, batch, major, date,
-    note: record.source === "ucam" ? "Unofficial summary generated from imported UCAM data"
-      : record.source === "paste" ? "Unofficial summary generated from pasted results" : "Unofficial summary generated from your records on this device",
+    details, note: "Unofficial summary", source: sourceLine(record, states),
     figures: [
       ["Completed credits", required ? `${completed} / ${required}` : String(completed)],
       [retaking ? "Running credits, including retakes" : "Running credits", String(sumCredits(running))],
       [replanning ? "Planned credits, including retakes" : "Planned credits", String(sumCredits(plannedCredits))],
-      ...(cgpa == null ? [] : [[estimated ? "Estimated CGPA" : "CGPA", cgpa.toFixed(2)]])
+      ...(record.attemptedCredits ? [["Attempted credits", String(record.attemptedCredits)]] : []),
+      ...(cgpa == null ? [] : [[cgpaLabel(averages), cgpa.toFixed(2)]])
     ],
     groups: [...groups.values()].sort((a, b) => Number(!a.term) - Number(!b.term) || a.term.localeCompare(b.term))
   };
@@ -94,13 +106,13 @@ function markdownCell(value) {
 
 const markdownRow = row => "| " + row.map(markdownCell).join(" | ") + " |";
 
-export function resultsMarkdown({ title, program, batch, major, date, note, figures, groups }) {
+export function resultsMarkdown({ title, program, batch, major, date, details = [], note, source, figures, groups }) {
   const facts = [program, batch && `Batch ${batch}`, major && `Major: ${major}`, date && `Generated ${date}`].filter(Boolean).map(markdownCell);
   const summary = figures.map(([label, value]) => `- **${label}:** ${markdownCell(value)}`);
   const sections = groups.flatMap(({ label, gpa, rows }) => [
-    "## " + markdownCell(label), "", ...(gpa == null ? [] : [`Estimated trimester GPA: ${gpa.toFixed(2)}`, ""]),
+    "## " + markdownCell(label), "", ...(gpa == null ? [] : [`${gpa.label}: ${gpa.value}`, ""]),
     markdownRow(RESULT_COLUMNS), "| --- | --- | ---: | --- | ---: | --- |",
     ...rows.map(row => markdownRow(displayResultCells(row))), ""
   ]);
-  return [`# ${title}`, "", facts.join(" · "), "", note + ".", "", ...summary, "", ...sections].join("\n");
+  return [`# ${title}`, "", facts.join(" · "), "", ...details.flatMap(([label, value]) => [`${label}: ${markdownCell(value)}`, ""]), note + ".", "", markdownCell(source), "", ...summary, "", ...sections].join("\n");
 }

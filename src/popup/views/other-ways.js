@@ -27,7 +27,7 @@ async function readPdf(file) {
   try { routine = parseRegistration(await pdfLines(new Uint8Array(await file.arrayBuffer()))); } catch (error) {
     console.warn("[CourseDecoder] Could not read the PDF:", error);
   }
-  $("#pdfHint").textContent = "The file stays on this device.";
+  $("#pdfHint").textContent = "";
   if (routine) go("review-classes", { found: routine, source: "pdf" });
   else fail("No class table was found in this PDF. Open it, copy all its text, and paste it on the page “Paste class routine”.");
 }

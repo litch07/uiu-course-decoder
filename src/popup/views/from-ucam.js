@@ -4,32 +4,30 @@ import { isHostEnabled, originPattern } from "../../shared/sites.js";
 import { KEYS } from "../../shared/storage.js";
 import { UCAM_HOST } from "../../shared/ucam-page.js";
 import { $, $$ } from "../dom.js";
-import { current, finish, go } from "../router.js";
+import { current, go } from "../router.js";
 import { save, state } from "../store.js";
 import { showSaved as showSavedList } from "../ui/beside.js";
 import { showAbout } from "../ui/info.js";
-import { pageLoader, showSaved } from "../ui/page-load.js";
+import { pageLoader } from "../ui/page-load.js";
 import { showToast } from "../ui/toast.js";
 import { readRoutine } from "./review.js";
 
-/** page: its name in the router; after: the page to show once something was saved */
+/** page: its name in the router */
 const KINDS = {
-  classes: { page: "add-classes", title: "Import classes", after: "week", text: "UCAM gives sections and class times, not rooms." },
-  plan: { page: "update-plan", title: "Import my plan", after: "plan",
+  classes: { page: "add-classes", title: "Import classes", text: "You see the changes before anything is saved. UCAM gives sections and class times, not rooms." },
+  plan: { page: "update-plan", title: "Import my plan",
     text: "Preview your taken courses and confirm which ones to bring into My plan." },
-  results: { page: "update-results", title: "Preview UCAM results", after: "results",
-    text: "Review the courses, grades, program and batch from UCAM before importing them to this device." }
+  results: { page: "update-results", title: "Preview UCAM results",
+    text: "You review your courses, grades, program and batch before anything is saved. Your name and student ID can be saved too, or left out." }
 };
 
 let kind = "classes";
 
-const loader = pageLoader({ box: () => $("#ucamMsg"), isOpen: name => current()?.name === KINDS[name].page, done: saved, changed: drawButton });
+const loader = pageLoader({ box: () => $("#ucamMsg"), isOpen: name => current()?.name === KINDS[name].page, done: read, changed: drawButton });
 
-/** It is saved already when nothing is lost, as with the buttons on UCAM. Otherwise the review page shows what would change. */
-async function saved(name, response) {
-  if (response.review) return go("review-" + name, { found: name === "classes" ? readRoutine(response.capture) : response.capture, source: "ucam" });
-  await finish(KINDS[name].after);
-  showSaved(response);
+/** Nothing is saved yet: the review page shows what would change. */
+function read(name, capture) {
+  go("review-" + name, { found: name === "classes" ? readRoutine(capture) : capture, source: "ucam" });
 }
 
 function drawButton() {
@@ -77,7 +75,7 @@ const page = name => ({
 
 export const [addClasses, updatePlan, updateResults] = ["classes", "plan", "results"].map(page);
 
-/** A button on another page that saves with this one press. The page about it opens and shows how it goes. */
+/** A button on another page that gets them with this one press. The page about it opens and shows how it goes. */
 export function startSaving(name) {
   if (name === "results") return go(KINDS.results.page);
   // First, because the browser only shows its permission question straight from the click.

@@ -470,6 +470,7 @@
           <p class="hint" id="usualNote"></p>
           <div id="examSite">
             <button type="button" class="btn btn-primary" data-save-exams><svg class="icon"><use href="#i-import"/></svg>Import exams</button>
+            <p class="hint local-only">Read and saved only on this device.</p>
             <details class="inline-help">
               <summary>How import works</summary>
               <p class="hint" id="examsLoadText"></p>
@@ -492,6 +493,7 @@
         <strong>No exams saved yet</strong>
         <p>Save your routine or use your classes to see tentative exam days.</p>
         <button type="button" class="btn btn-primary" data-save-exams>Import exams</button>
+        <p class="hint local-only">Read and saved only on this device.</p>
         <button type="button" class="btn btn-secondary" data-open="add-classes">Import classes</button>
       </div>
       </div>
@@ -507,28 +509,33 @@
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="planTitle"></h1></div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary wide-action" id="planSheet" data-open="print-plan" title="Preview your plan for export"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
-        <button type="button" class="btn btn-primary wide-action" id="planAdd">Add course</button>
-        <div class="menu is-dots is-labeled" id="planActions">
+        <div class="menu is-dots is-labeled" id="planActions" data-plan-menu>
           <button type="button" class="btn btn-secondary" aria-controls="planActionsMenu" aria-expanded="false" aria-label="Plan actions" title="Plan actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="planActionsMenu" hidden>
-            <button type="button" class="row compact-action" data-open="print-plan">Export</button>
-            <button type="button" class="row is-danger" id="planRemoveAll">Clear plan</button>
+            <button type="button" class="row" id="planImport" data-open="update-plan">Import from UCAM</button>
+            <button type="button" class="row" data-open="print-plan" data-needs-plan>Export</button>
+            <button type="button" class="row is-danger" data-plan-clear data-needs-plan>Clear plan</button>
           </div>
         </div>
       </div>
       <button type="button" class="icon-btn" data-info="plan" title="How this page works" aria-label="How this page works" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
-    <div class="body">
+    <div class="body" id="planBody">
       <div class="plan-bar plan-overview">
         <nav class="segmented tabs plan-tabs" aria-label="Plan">
           <button type="button" data-plan-tab="plan" aria-current="page">My plan</button>
           <button type="button" data-plan-tab="electives">Electives</button>
         </nav>
-        <div class="plan-source">
-          <button type="button" class="btn btn-primary phone-only" id="planAddPhone">Add course</button>
-          <button type="button" class="btn btn-secondary" id="planUpdatePhone" data-open="update-plan"><svg class="icon"><use href="#i-import"/></svg>Import from UCAM</button>
+      </div>
+      <div class="plan-find compact-action">
+        <div class="search-field">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input type="search" id="planSearch" placeholder="Search a course code or name" aria-label="Search a course to add" autocomplete="off" spellcheck="false">
+          <button type="button" class="icon-btn" id="planSearchClear" title="Clear search" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
+        <button type="button" class="text-btn" id="planSuggest">Suggested courses</button>
+        <div class="search-scope" id="planScope" hidden><span></span><button type="button" class="text-btn"></button></div>
+        <div class="plan-list" id="planResults" hidden></div>
       </div>
       <div class="note" id="planRegistered" hidden>
         <p id="planRegisteredText"></p>
@@ -539,6 +546,14 @@
         <div><button type="button" class="btn btn-secondary btn-small" data-major-save></button><button type="button" class="text-btn" data-major-dismiss>Dismiss</button></div>
       </div>
       <div class="plan-board">
+        <section class="plan-list" id="planList" aria-labelledby="planListTitle">
+          <div class="section-toolbar">
+            <h2 id="planListTitle">Planned courses</h2>
+            <button type="button" class="btn btn-primary btn-small wide-action" id="planAdd">Add course</button>
+          </div>
+          <ul class="plan-rows" id="planRows" role="list"></ul>
+          <p class="hint" id="planNote"></p>
+        </section>
         <section class="exam-banner" id="planExams" aria-labelledby="planExamsTitle">
           <h2 id="planExamsTitle"></h2>
           <table class="exam-days" aria-labelledby="planExamsTitle" aria-describedby="planExamsNote">
@@ -547,14 +562,10 @@
           </table>
           <div class="hint" id="planExamsNote"></div>
         </section>
-        <section class="plan-list" aria-labelledby="planListTitle">
-          <h2 id="planListTitle">Planned courses</h2>
-          <ul class="plan-rows" id="planRows" role="list"></ul>
-          <p class="hint" id="planNote"></p>
-        </section>
       </div>
       <div class="plan-empty" id="planEmpty">
         <div><h2>No courses planned</h2><p class="hint">Add courses to see their exam days and prerequisites.</p></div>
+        <button type="button" class="btn btn-primary wide-action" id="planAddEmpty">Add course</button>
       </div>
       <div class="page-parts" id="planMore"></div>
     </div>
@@ -595,26 +606,26 @@
       <div class="header-text"><h1 id="resultsTitle">Results</h1><p id="resultsSubtitle"></p></div>
       <div class="header-actions">
         <div id="resultsExportButtons" class="results-export-buttons wide-action" hidden></div>
-        <button type="button" class="btn btn-primary" id="resultsSave" data-open="update-results" title="Import results from UCAM or pasted text"><span>Import<span class="wide-action"> results</span></span></button>
+        <button type="button" class="btn btn-primary wide-action" id="resultsSave" data-open="update-results" title="Import results from UCAM or pasted text">Import results</button>
         <div class="menu is-dots is-labeled" id="resultsActions">
           <button type="button" class="btn btn-secondary" aria-controls="resultsMenuList" aria-expanded="false" aria-label="Results actions" title="Results actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
           <div class="menu-list card rows" id="resultsMenuList" hidden>
+            <button type="button" class="row compact-action" data-open="update-results">Import results</button>
             <button type="button" class="row compact-action" id="resultsExportCompact" hidden>Export</button>
             <button type="button" class="row is-danger" id="resultsDelete" hidden>Delete my results</button>
           </div>
         </div>
       </div>
+      <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
     <div class="body">
       <section class="card progress-card" id="resultsSummary" aria-label="Progress">
         <div class="credit-summary">
           <div class="progress-head">
             <p><strong id="creditTitle"></strong>&nbsp;<span id="creditPercent"></span> <span id="creditMore"></span></p>
-            <button type="button" class="icon-btn" data-info="results" title="How the credits are counted" aria-label="How the credits are counted" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
           </div>
-          <p class="hint" id="creditText"></p>
           <div class="credit-summary-footer">
-            <p id="resultsCgpa" hidden></p>
+            <div><p id="resultsCgpa" hidden></p><p class="hint" id="creditText"></p></div>
             <button type="button" id="resultsGradingBtn" class="btn btn-secondary btn-small" aria-haspopup="dialog" aria-controls="gradingDialog" title="View the UIU grading scale">Grading system</button>
           </div>
         </div>
@@ -632,9 +643,9 @@
         <p></p>
         <div><button type="button" class="btn btn-secondary btn-small" data-major-save></button><button type="button" class="text-btn" data-major-dismiss>Dismiss</button></div>
       </div>
-      <button type="button" class="btn btn-primary" id="resultsSavePhone" hidden>Import results from UCAM</button>
       <p class="note" id="resultsStart"></p>
-      <p class="note" id="tickHint">Select your completed courses. Each change is saved at once. Courses from your UCAM results cannot be changed here.</p>
+      <button type="button" class="btn btn-primary compact-action" id="resultsSavePhone">Import results from UCAM</button>
+      <p class="note" id="tickHint">Select your completed courses. A grade is optional. Each change is saved at once. Courses from your UCAM results cannot be changed here.</p>
       <div class="note is-warning" id="creditNotes"></div>
       <div class="program-cards" id="resultsProgram"></div>
       <button type="button" class="btn btn-secondary btn-small" id="tickBtn" data-tick-courses>Mark completed courses</button>
@@ -653,9 +664,19 @@
   </section>
 
   <section class="view is-main" data-view="electives" aria-labelledby="electivesTitle" hidden>
-    <header class="header">
+    <header class="header has-compact-actions">
       <button type="button" class="icon-btn" data-back title="Back" aria-label="Back"><svg class="icon"><use href="#i-back-line"/></svg></button>
       <div class="header-text"><h1 id="electivesTitle">Electives</h1><p id="electivesSubtitle"></p></div>
+      <div class="header-actions">
+        <div class="menu is-dots is-labeled" data-plan-menu>
+          <button type="button" class="btn btn-secondary" aria-controls="electivesActionsMenu" aria-expanded="false" aria-label="Plan actions" title="Plan actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+          <div class="menu-list card rows" id="electivesActionsMenu" hidden>
+            <button type="button" class="row" data-open="update-plan">Import from UCAM</button>
+            <button type="button" class="row" data-open="print-plan" data-needs-plan>Export</button>
+            <button type="button" class="row is-danger" data-plan-clear data-needs-plan>Clear plan</button>
+          </div>
+        </div>
+      </div>
       <button type="button" class="icon-btn" data-info="plan" title="How this page works" aria-label="How this page works" aria-haspopup="dialog"><svg class="icon"><use href="#i-about"/></svg></button>
     </header>
     <div class="body" id="electivesBody">
@@ -664,14 +685,6 @@
           <button type="button" data-plan-tab="plan">My plan</button>
           <button type="button" data-plan-tab="electives" aria-current="page">Electives</button>
         </nav>
-        <div class="electives-tools">
-          <label class="check" id="electivesOffered"><input type="checkbox" id="electivesOfferedOnly"><span id="electivesOfferedText"></span></label>
-          <button type="button" class="btn" id="electivesMajorBtn"></button>
-        </div>
-      </div>
-      <div class="elective-major-status" id="electivesMajorStatus" hidden>
-        <p id="electivesMajorMessage" role="status" aria-live="polite"></p>
-        <button type="button" class="icon-btn" id="electivesMajorDismiss" aria-label="Dismiss major confirmation"><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
       <ul class="elective-stats" id="electivesFigures" role="list" aria-label="Elective summary"></ul>
       <div class="program-cards" id="electivesProgram"></div>
@@ -686,7 +699,15 @@
           </details>
         </div>
         <section class="plan-list" id="electivesCard" aria-labelledby="electivesListTitle">
-          <div class="section-toolbar"><h2 id="electivesListTitle"></h2><span class="meta" id="electivesListCount" role="status"></span></div>
+          <div class="section-toolbar">
+            <div class="list-title"><h2 id="electivesListTitle"></h2><span class="meta" id="electivesListCount" role="status"></span></div>
+            <label class="check" id="electivesOffered"><input type="checkbox" id="electivesOfferedOnly"><span id="electivesOfferedText"></span></label>
+            <button type="button" class="btn btn-secondary btn-small" id="electivesMajorBtn"></button>
+            <div class="elective-major-status" id="electivesMajorStatus" hidden>
+              <p id="electivesMajorMessage" role="status" aria-live="polite"></p>
+              <button type="button" class="icon-btn" id="electivesMajorDismiss" aria-label="Dismiss major confirmation"><svg class="icon"><use href="#i-x"/></svg></button>
+            </div>
+          </div>
           <div id="electivesRows"></div>
           <p class="list-note" id="electivesEmpty"></p>
         </section>
@@ -904,6 +925,7 @@
         <svg class="icon lead"><use href="#i-file"/></svg>
         <button type="button" class="btn btn-primary" id="importFileBtn">Choose the file</button>
         <p class="hint">or drop it here</p>
+        <p class="hint local-only">Read and saved only on this device.</p>
       </div>
       <p class="note is-error" id="importMsg" role="alert" hidden></p>
       </div>
@@ -1128,6 +1150,7 @@
         <p id="ucamText"></p>
         <p class="hint" id="ucamMore"></p>
         <button type="button" class="btn btn-primary" id="ucamSaveBtn"></button>
+        <p class="hint local-only">Read and saved only on this device.</p>
       </section>
       <div class="note load-note" id="ucamMsg" role="status" hidden></div>
       <section data-ucam-kind="classes" aria-labelledby="otherWaysTitle">
@@ -1181,7 +1204,8 @@
         <svg class="icon lead"><use href="#i-file"/></svg>
         <button type="button" class="btn btn-primary" id="pdfBtn">Choose the PDF</button>
         <p class="hint">or drop it here</p>
-        <p class="hint" id="pdfHint" role="status">The file stays on this device.</p>
+        <p class="hint" id="pdfHint" role="status"></p>
+        <p class="hint local-only">Read and saved only on this device.</p>
       </div>
       <p class="note is-error" id="pdfMsg" role="alert" hidden></p>
       </div>
@@ -1205,7 +1229,7 @@
           <textarea class="input paste-text" id="pasteText" spellcheck="false"></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Check text</button>
-        <p class="hint">The text is read on this device. Nothing is saved yet.</p>
+        <p class="hint local-only">Read and saved only on this device.</p>
       </form>
       </div>
       <div class="col is-aside beside">
@@ -1222,7 +1246,19 @@
     </header>
     <div class="body plain grouped">
       <div class="field" id="checkTermRow"><label class="label" for="checkTerm">Trimester</label><select class="input" id="checkTerm"></select></div>
+      <p class="hint local-only">Read and saved only on this device.</p>
       <div class="notes" id="checkNotes" role="status"></div>
+      <fieldset class="review-marks" id="checkMarks" aria-describedby="checkMarksText" hidden>
+        <legend class="label">Your marked courses</legend>
+        <p class="hint" id="checkMarksText"></p>
+        <label class="check"><input type="radio" name="resultMarks" value="keep" checked><span id="checkMarksKeep"></span></label>
+        <label class="check"><input type="radio" name="resultMarks" value="replace"><span id="checkMarksReplace"></span></label>
+      </fieldset>
+      <div class="review-marks" id="checkStudent" role="group" aria-labelledby="checkStudentTitle" hidden>
+        <h2 class="label" id="checkStudentTitle">Name and student ID</h2>
+        <p class="hint" id="checkStudentText"></p>
+        <label class="check"><input type="checkbox" id="checkStudentSave"><span id="checkStudentLabel"></span></label>
+      </div>
       <label class="check" id="checkChoiceRow"><input type="checkbox" id="checkChoice"><span id="checkChoiceText"></span></label>
       <div class="segmented review-grouping" id="checkGrouping" role="radiogroup" aria-label="Group results" hidden>
         <label><input type="radio" name="resultGroup" value="trimester">By trimester</label>
@@ -1621,12 +1657,21 @@
           <button type="button" class="btn btn-primary" id="backupSaveBtn"><svg class="icon"><use href="#i-download"/></svg>Save a backup</button>
           <button type="button" class="btn btn-secondary" id="backupOpenBtn"><svg class="icon"><use href="#i-restore"/></svg>Restore</button>
         </div>
+        <p class="hint local-only">Read and saved only on this device.</p>
         <input type="file" id="backupFile" accept=".json,application/json" aria-label="Backup file" hidden>
         <p class="note is-error" id="backupMsg" role="alert" hidden></p>
         <div class="part" id="backupReview" role="status" hidden>
           <h3 id="backupReviewTitle"></h3>
-          <ul class="hint" id="backupReviewList"></ul>
-          <p class="hint">Restoring replaces what you have saved here now.</p>
+          <table class="backup-table" aria-labelledby="backupReviewTitle">
+            <thead><tr><td></td><th scope="col">Now</th><th scope="col">In the file</th></tr></thead>
+            <tbody id="backupRows"></tbody>
+          </table>
+          <p class="note is-warning" id="backupSkipped" hidden></p>
+          <div id="backupRemoved" hidden>
+            <h4>Will be removed</h4>
+            <ul class="hint" id="backupRemovedList"></ul>
+          </div>
+          <p class="hint" id="backupKept"></p>
           <div class="buttons">
             <button type="button" class="btn btn-secondary btn-small" id="backupCancelBtn">Cancel</button>
             <button type="button" class="btn btn-primary btn-small" id="backupRestoreBtn"><svg class="icon"><use href="#i-restore"/></svg>Restore this backup</button>
@@ -1719,6 +1764,7 @@
         </div>
       <button type="submit" value="cancel" class="icon-btn" title="Close preview" aria-label="Close preview"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
+    <p class="hint local-only" id="reviewLocal">Read and saved only on this device.</p>
     <div class="review-summary" id="reviewSummary" aria-label="Change counts"></div>
     <div class="review-list" id="reviewList" role="region" aria-label="Course changes" tabindex="0"></div>
     <p class="note" id="reviewMsg" role="alert" hidden></p>

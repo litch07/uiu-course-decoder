@@ -20,7 +20,7 @@ Nothing is read until you choose one of these:
 | --- | --- |
 | **Save my classes** in the extension, or the same button or **Update** on the UCAM home page | The Class Routine table and the name of the current trimester. Your name, ID, contact details, bills, and results on that page are not used or kept. |
 | **Save my plan** in the extension, or the same button or **Update** on UCAM’s Pre Advising page | The codes, titles, and credits in the Taken Courses table, and the name of the registration trimester. Your name, ID, grades, CGPA, and everything else on that page are not used or kept. No button on the page is pressed. |
-| **Save my results** in the extension, or the same button or **Update** on UCAM’s Result History page | The results table and, if there is one, the waived courses table: trimester, code, title, credits, grade, and status. Also your program, batch, and degree credits. Your name, ID, photo, grade points, and CGPA are not kept. |
+| **Save my results** in the extension, or the same button or **Update** on UCAM’s Result History page | The results table and, if there is one, the waived courses table: trimester, code, title, credits, grade, grade point, and status. Also the credits and GPA of each trimester, your CGPA, your completed, attempted, waived, and required credits, your program, and your batch. Your name and student ID are read too, only so that you can include them in an export of your results. The extension says so, and you can leave them out: untick the box on the review page, or press **Leave them out** on UCAM. Later updates then do not save them either. Your photo, probation, account status, and everything else on that page are not used or kept. |
 | **Save my exams** or **Update** on the page **My exams**, or **Save my exams**, **Update**, or **Add to calendar** on UIU’s exam site | The exam routine table and the line above it, which names the exam and trimester. Your student ID in that line is used only to pick your room. Your name and ID are not saved and are not in the calendar file. The sign-in form is never read or filled. |
 | A registration **PDF** | The file is opened on your device. Course codes, titles, sections, credits, class times, rooms, and the trimester are used. Your name, ID, and the fees are not kept, and the file is not saved. |
 | **Paste** | The same details, from the text you paste. The text is not saved. |
@@ -54,7 +54,8 @@ For UIU, this is a normal visit to its page with the sign-in your browser alread
 | My courses: trimester, sections, class times, rooms, and any faculty name or note you type | Shows your class routine, next class, and overlaps, and your section and room on UCAM and eLMS. |
 | My plan: the trimester, your planned courses, and which of them you took in UCAM | Shows credits, exam clashes, and courses your department does not offer. |
 | Advising sheet: a trimester, your name, and your student ID, only if you type them there | Printed at the top of your advising sheet, and of the other pages to print unless you untick them there. Kept on this device until you empty the boxes. They are not in a backup file. |
-| My results: the trimester, code, title, credits, grade, and status of your courses, your program, batch, and degree credits, and courses you marked as completed | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results**. |
+| My results: the trimester, code, title, credits, grade, grade point, and status of your courses, the credits and GPA of each trimester, your CGPA and credit totals, your program and batch, and courses you marked as completed with any grade you gave them | Shows your completed and remaining courses, and which prerequisites you have met. Deleted when you select **More**, then **Delete my results** on **Results**. |
+| Your name and student ID from UCAM’s Result History page, or what you typed in their place in **Export options** of your results | Kept apart from your results. Included in a PDF, HTML, or Markdown export of your results only if you tick **Include student name** or **Include student ID**, which are off at first, and never in the CSV or a backup file. Deleted with **Delete my results**, and when you restore a backup with results, so they never stand beside the results of someone else. |
 | Exams you saved from UIU’s exam site: course, section, date, time, and room | Shows your exams with the days left, on exam days in place of classes, and beside your courses on websites. Kept after the last exam, marked as finished, until you save another routine or remove them in **My exams**. Finished midterm exams stay beside the final exams of the same trimester. Removing a course from **My courses** removes its saved exam too. |
 | Evening reminder: on or off, its time, and the day it was last shown | Shows one notification a day about tomorrow. |
 | Catalog, local additions and edits, tentative exam slots you updated from UCAM, and courses in Trash | Makes course lookup available offline and remembers changes you made. |
@@ -87,7 +88,7 @@ The **pages to print** of My week, your class routine, My exams, and the Academi
 
 An **advising sheet** is made on your device. It leaves your browser only if you print it, save it as a PDF, or download it as a picture or a web page. A downloaded file goes to your downloads and loads nothing from the internet. The sheet shows your planned courses, their exam slots, and credits, and your name and student ID if you typed them.
 
-A **backup file** is made on your device and saved to your downloads. It holds your courses, plan, exams, catalog edits, and settings, and your results only if you tick the box. The file is not encrypted, so keep it private. A backup you restore is read on your device.
+A **backup file** is made on your device and saved to your downloads. It holds your courses, plan, exams, catalog edits, and settings, and your results only if you tick the box. The file is not encrypted, so keep it private. A backup you restore is read on your device, and you see what it changes and removes first.
 
 Before sharing an issue, export, or screenshot, remove any student information you do not want to disclose.
 
@@ -108,7 +109,7 @@ Before sharing an issue, export, or screenshot, remove any student information y
 ## Remove saved data
 
 - Removing a course from **My courses** also removes its section, class times, rooms, and note. **Remove all courses** in My courses and **Clear plan** in Plan clear those lists.
-- **Delete my results** under **More** on **Results** deletes your results and the courses you marked as completed.
+- **Delete my results** under **More** on **Results** deletes your results, the name and student ID saved with them, and the courses you marked as completed.
 - **Revert to catalog** in **Course data** removes the tentative exam slots you updated from UCAM.
 - **Reset my changes** reverts local edits to shared courses and restores removed shared courses. Courses you added stay in your catalog.
 - Uninstall the extension to remove its local data from that browser profile. Manage downloaded exports and submitted GitHub issues separately.

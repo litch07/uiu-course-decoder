@@ -20,10 +20,15 @@ const SHOWN = 8;
 
 const usualExam = code => usualExamText(state.catalog[code]);
 
-/** A search result or a suggestion. It leaves the list when it is planned. */
-function addableRow(code, query = "") {
+/** A search result or a suggestion. A planned course stays among the results, with a button that removes it. */
+export function addableRow(code, query = "", add = () => requestAdd(code, "draft")) {
+  const planned = state.draft.includes(code);
   return choiceRow(code, { query, status: [usualExam(code)], checks: checkLines(code),
-    button: h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": `Add ${code} to My plan`, text: "Add", onclick: () => requestAdd(code, "draft") }) });
+    tags: planned ? [h("span", { class: "tag", text: "In my plan" })] : [],
+    // The two buttons of a result share an id, so the focus stays on the row after a press.
+    button: h("button", { type: "button", ...query && { id: "found-" + code.replace(" ", "-") }, class: "btn btn-secondary btn-small",
+      ...planned && { "data-remove": "" }, "aria-label": planned ? `Remove ${code} from My plan` : `Add ${code} to My plan`,
+      text: planned ? "Remove" : "Add", onclick: planned ? () => requestRemove(code, "draft") : add }) });
 }
 
 /** A course of the program. It stays in the list when it is planned. word: what its place in the program is called */
@@ -93,7 +98,7 @@ export const planAdd = {
 export function setupNext() {
   // While searching, the results stand in place of the list.
   search = courseSearch("draft", { row: addableRow, shown: 12,
-    scope: () => programScope(state.programs[state.profile.program], state.offerings[state.profile.program], state.states, state.layers),
+    scope: () => programScope(state.programs[state.profile.program]),
     onChange: query => { $("#suggestCard").hidden = !!query.trim() || !state.programs[state.profile.program]; } });
   $("#suggestAll").addEventListener("click", () => {
     const first = $("#suggestRows").children.length;

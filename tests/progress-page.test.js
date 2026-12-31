@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cleanPrograms } from "../src/shared/curriculum.js";
-import { cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, listFigures, resultFigures } from "../src/shared/progress-page.js";
+import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, listFigures, resultFigures } from "../src/shared/progress-page.js";
 import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
@@ -123,7 +123,7 @@ test("a course is done, running, planned, not passed or open, with its grade and
   assert.deepEqual(items.map(({ code, state }) => [code, state]), [["A 1", "done"], ["A 2", "planned"], ["A 3", "running"], ["A 4", "done"], ["P 1", "planned"]]);
   assert.equal(items[0].grade, "B+");
   assert.match(items[0].detail, /F.*, .*B\+/);
-  assert.deepEqual([items[3].grade, items[3].detail], ["marked", "Marked as completed by you"]);
+  assert.deepEqual([items[3].grade, items[3].label, items[3].detail], ["", "Marked by you", "Marked as completed by you"]);
   assert.equal(degreeCards(program, states, {})[0].items[1].state, "missed");
 });
 
@@ -270,25 +270,25 @@ test("planned credits stand beside the running ones and never count as completed
 test("the lists count the same on Electives and in the chips of Results", () => {
   const states = { "CSE 4811": { state: "done" }, "CSE 4815": { state: "running" }, "ECO 4101": { state: "done" } };
   const figures = listFigures(programs["BSCSE-current"], states);
-  assert.deepEqual(figures, [{ value: "1 of 3 completed", text: "General education, optional" }, { value: "1 of 5 completed", text: "Electives (1 running)" }]);
-  assert.deepEqual(["General education, optional", "Electives"].map(title => listOf("BSCSE-current", title, states)[1]), figures.map(({ value }) => value));
+  assert.deepEqual(figures, [{ value: "1 of 3", unit: "completed", text: "General education, optional" }, { value: "1 of 5", unit: "completed", text: "Electives (1 running)" }]);
+  assert.deepEqual(["General education, optional", "Electives"].map(title => listOf("BSCSE-current", title, states)[1]), figures.map(({ value }) => value + " completed"));
   const cse = programs["BSCSE-current"];
   const withMajor = listFigures(cse, states, "ai-data").find(({ details }) => details);
-  assert.deepEqual(withMajor, { value: "1 of 5 completed", text: "Electives (1 running)",
+  assert.deepEqual(withMajor, { value: "1 of 5", unit: "completed", text: "Electives (1 running)",
     details: ["Major: 1 of 4 done"] });
   const majorCard = degreeCards(cse, states, {}, { major: "ai-data" }).find(({ title }) => title === "Electives");
-  assert.equal(cardProgress(majorCard, true).text, withMajor.value);
+  assert.equal(cardProgress(majorCard, true).text, withMajor.value + " completed");
   assert.deepEqual(majorCard.majorDetails, ["Includes at least 4 from AI and Data Science."]);
   const draft = ["CSE 4883", "CSE 4883", "CSE 4811", "CSE 4815", "SOC 4101", "ECO 4101"];
   const plannedFigures = listFigures(cse, states, "ai-data", draft);
   assert.deepEqual(plannedFigures, [
-    { value: "1 of 3 completed", text: "General education, optional", planned: 1 },
-    { value: "1 of 5 completed", text: "Electives (1 running)", planned: 1,
+    { value: "1 of 3", unit: "completed", text: "General education, optional", planned: 1 },
+    { value: "1 of 5", unit: "completed", text: "Electives (1 running)", planned: 1,
       details: ["Major: 1 of 4 done · 1 planned"] }
   ]);
   const twoPlanned = ["CSE 4883", "CSE 4891"];
   const forMajor = major => listFigures(cse, {}, major, twoPlanned).find(({ details }) => details);
-  assert.deepEqual(forMajor("embedded-robotics"), { value: "0 of 5 completed", text: "Electives", planned: 2,
+  assert.deepEqual(forMajor("embedded-robotics"), { value: "0 of 5", unit: "completed", text: "Electives", planned: 2,
     details: ["Major: 0 of 4 done · 2 elsewhere"] });
   assert.deepEqual(forMajor("business-systems").details,
     ["Major: 0 of 4 done · 1 here, 1 elsewhere"]);
@@ -297,11 +297,11 @@ test("the lists count the same on Electives and in the chips of Results", () => 
   for (const figure of plannedFigures) {
     const card = plannerCards.find(({ title }) => figure.text.startsWith(title));
     assert.equal(card.items.filter(({ state }) => state === "planned").length, figure.planned);
-    assert.equal(cardProgress(card, true).text, figure.value);
+    assert.equal(cardProgress(card, true).text, figure.value + " completed");
   }
   const running = title => degreeCards(programs["BSCSE-current"], states, {}).find(card => card.title === title).list.running;
   assert.deepEqual([running("General education, optional"), running("Electives")], [0, 1]);
-  assert.deepEqual(listFigures(programs.MSCSE, { "CSE 6147": { state: "running" } }), [{ value: "0 completed", text: "Track courses (1 running)" }]);
+  assert.deepEqual(listFigures(programs.MSCSE, { "CSE 6147": { state: "running" } }), [{ value: "0", unit: "completed", text: "Track courses (1 running)" }]);
 });
 
 test("a list of one course that has its place in a trimester only shows with a course", () => {
@@ -310,4 +310,14 @@ test("a list of one course that has its place in a trimester only shows with a c
   const [first] = programs.ENG.categories.find(({ name }) => name === "Elective, term 5").courses;
   for (const [states, planned] of [[done(first), []], [{ [first]: { state: "failed" } }, []], [{}, [first]]]) assert.deepEqual(titles("ENG", states, { planned }), ["Elective, term 5", ...majors]);
   assert.ok(titles("EDS", {}).includes("Research, practicum or internship"), "no trimester has a place for it");
+});
+
+test("a button of a list says the count and what it counts", () => {
+  const list = (done, needed, credits = "") => ({ credits, items: [], list: { done, needed } });
+  assert.deepEqual(cardFigure(list(1, 5), true), { value: "1 of 5", unit: "completed" });
+  assert.deepEqual(cardFigure(list(4, 3), true), { value: "3 of 3", unit: "completed" }, "never more than the list asks");
+  assert.deepEqual(cardFigure(list(2, null), true), { value: "2", unit: "completed" });
+  assert.deepEqual(cardFigure(list(0, 3), false), { value: "3", unit: "courses" });
+  assert.deepEqual(cardFigure(list(0, 3, "9 credits"), false), { value: "9", unit: "credits" });
+  assert.deepEqual(cardFigure(list(0, null), false), { value: "", unit: "" });
 });

@@ -14,6 +14,7 @@ import { review } from "../ui/dialogs.js";
 import { clearErrors, fieldError } from "../ui/field-error.js";
 import { fillMajors } from "../ui/major.js";
 import { showToast } from "../ui/toast.js";
+import { undoAction } from "../ui/undo.js";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const TOO_LARGE = "This is larger than 2 MB. Split it into smaller files.";
@@ -61,7 +62,7 @@ async function reviewCourses(text, onError, onEdit) {
   showText("");
   await back();
   const counts = [[result.addedCount, "added"], [result.updatedCount, "changed"], [diff.errors.length, "skipped"]].filter(([count]) => count);
-  showToast(`Courses imported: ${counts.map(([count, word]) => count + " " + word).join(", ")}.`, "success");
+  showToast(`Courses imported: ${counts.map(([count, word]) => count + " " + word).join(", ")}.`, "success", undoAction(result.undo));
 }
 
 async function readFile(file) {

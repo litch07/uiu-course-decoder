@@ -108,6 +108,40 @@ export function midtermsToKeep(saved, next, now = new Date()) {
   return saved.kind === "midterm" ? saved.exams.filter(exam => !left.includes(exam)) : saved.midterms ?? [];
 }
 
+const whenOf = ({ date, start, end }) => [date, start, end].join();
+const roomOf = ({ room, rooms }) => room || rooms.join();
+
+/**
+ * Joins the exams of a page with the saved ones. removeMissing: saved exams still to come that the page does not have go.
+ * records: what to save; exams: [{ exam, before, status: "new" | "changed" | "same", replaces }], where replaces says that a saved date, time or room is lost;
+ * missing: the saved ones the page does not have; replaced: those of another sitting, which cannot stay
+ */
+export function mergeExams(saved, found, { removeMissing = false, now = new Date() } = {}) {
+  const { exams: lost, sameSitting } = examsLost(saved, found, now);
+  const kept = sameSitting && !removeMissing ? lost : [];
+  const all = kept.length ? { ...found, term: found.term || saved.term, kind: found.kind || saved.kind, exams: [...found.exams, ...kept] } : found;
+  return {
+    records: cleanExams({ ...all, midterms: midtermsToKeep(saved, all, now) }),
+    exams: found.exams.map(exam => {
+      const before = sameSitting ? saved.exams.find(old => [exam.code, ...exam.aliases].some(code => isFor(old, code))) : undefined;
+      const moved = !!before && whenOf(before) !== whenOf(exam);
+      const other = !!before && roomOf(before) !== roomOf(exam);
+      return { exam, before, status: !before ? "new" : moved || other ? "changed" : "same", replaces: moved || (other && !!roomOf(before)) };
+    }),
+    missing: sameSitting ? lost : [], replaced: sameSitting ? [] : lost, sameSitting
+  };
+}
+
+/** What is different: "Wed, 9 Dec, 2:30 – 4:30 PM, exam room 309 becomes …". Only the parts that changed are named. */
+export function examChange(before, exam) {
+  const isMoved = whenOf(before) !== whenOf(exam);
+  const isElsewhere = roomOf(before) !== roomOf(exam);
+  const say = item => [isMoved && `${formatDate(item.date)}, ${formatTimeRange(item.start, item.end)}`,
+    isElsewhere && (item.room ? examRoomLabel(item.room).replace(/^./, letter => letter.toLowerCase()) : item.rooms.length ? "exam room by student ID" : "no exam room")]
+    .filter(Boolean).join(", ");
+  return `${say(before)} becomes ${say(exam)}`;
+}
+
 /** The records without the exams of some courses. */
 export function withoutExams(records, codes) {
   const keep = exam => !codes.some(code => isFor(exam, code));

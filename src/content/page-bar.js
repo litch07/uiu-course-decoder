@@ -93,9 +93,9 @@ export function removeStrip(id) {
 function show(entry, strip, isFirst = false) {
   entry.shown = strip;
   entry.isFirst = isFirst;
-  const { kind, title, text, buttons } = strip;
+  const { kind, title, text, buttons, note } = strip;
   const strong = title ? [element("strong", "", title)] : [];
-  const nodes = (kind === "start" ? [text, ...strong] : [...strong, text]).filter(Boolean);
+  const nodes = (kind === "start" ? [text, ...strong, note] : [...strong, text]).filter(Boolean);
   fillStrip(entry.bar, ICONS[kind] ? kind : "app",
     nodes.flatMap((node, index) => index ? [" ", node] : [node]), buttons.map(({ label, act, main }) => textButton(label, () => press(entry, act), main)));
 }

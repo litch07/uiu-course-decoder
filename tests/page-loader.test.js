@@ -41,19 +41,18 @@ function world({ open = [], site = {}, slow = 0, onTick = () => {} } = {}) {
       return [{ result }];
     } }
   };
-  const saves = [];
   const wait = ms => new Promise(resolve => setImmediate(() => { if (ms < 3000) { time += ms; onTick({ time, tabs, find }); } resolve(); }));
-  const loader = createPageLoader({ browser, wait, now: () => time, log: {}, save: async capture => { saves.push(capture); return { ok: true, saved: true, undo: "u", strip: { kind: "done" } }; } });
-  return { tabs, log, saves, load: loader.load };
+  const loader = createPageLoader({ browser, wait, now: () => time, log: {} });
+  return { tabs, log, load: loader.load };
 }
 
-const classes = { status: "ok", term: "263", text: "x", titles: {} };
+const classes = { status: "ok", term: "263", text: "CSE 1111 (A)", titles: {} };
 const results = { status: "ok", kind: "results", attempts: [] };
 
 test("a page that is open already is read where it is", async () => {
-  const { load, log, saves } = world({ open: [{ url: U + "Student/Other.aspx", shows: link(HOME) }, { url: HOME, shows: classes }] });
-  assert.deepEqual(await load("classes"), { ok: true, saved: true, undo: "u", strip: { kind: "done" }, status: "ok", capture: { term: "263", text: "x", titles: {} } });
-  assert.deepEqual([log, saves.length], [[], 1]);
+  const { load, log } = world({ open: [{ url: U + "Student/Other.aspx", shows: link(HOME) }, { url: HOME, shows: classes }] });
+  assert.deepEqual(await load("classes"), { ok: true, status: "ok", capture: { term: "263", text: "CSE 1111 (A)", titles: {} } });
+  assert.deepEqual(log, []);
 });
 
 test("signed in on another page: UCAM's own menu link is opened in a new tab, read and closed", async () => {
@@ -72,26 +71,25 @@ test("no UCAM tab: its first page is opened, and the menu there leads on", async
 });
 
 test("not signed in: the sign-in page stays open, nothing is saved, and a second press shows that same tab", async () => {
-  const { load, log, saves, tabs } = world({ site: { [START]: { status: "signed-out" } } });
+  const { load, log, tabs } = world({ site: { [START]: { status: "signed-out" } } });
   const first = await load("results");
   assert.deepEqual(first, { ok: true, status: "signed-out", tabId: tabs[0].id });
   tabs[0].shows = { status: "signed-out" };
   assert.deepEqual(await load("results"), first);
-  assert.deepEqual([log, saves, tabs.length], [["open " + START, "open " + START, "close"], [], 1]);
+  assert.deepEqual([log, tabs.length], [["open " + START, "open " + START, "close"], 1]);
 });
 
 test("signed out, then signed in on that tab: the next press goes through the section and previews results", async () => {
   let signedIn = false;
-  const { load, log, saves, tabs } = world({ site: {
+  const { load, log, tabs } = world({ site: {
     [START]: () => signedIn ? step : { status: "signed-out" }, [SECTION]: link(RESULTS), [RESULTS]: results
   }, slow: 900 });
   assert.equal((await load("results")).status, "signed-out");
-  assert.equal(saves.length, 0);
   signedIn = true;
   Object.assign(tabs[0], { url: HOME, shows: step });
   const before = log.length; // the fake browser numbers its tabs by this list
   const second = await load("results");
-  assert.deepEqual([second.status, second.review, saves.length], ["ok", true, 0]);
+  assert.deepEqual([second.status, "saved" in second], ["ok", false]);
   assert.deepEqual(second.capture, { kind: "results", attempts: [] });
   assert.deepEqual(log.slice(before), ["open " + SECTION, "go " + RESULTS, "close"]);
   assert.equal(tabs.length, 1, "the tab the student signed in on stays");
@@ -117,32 +115,25 @@ for (const [name, { found, home, at }] of Object.entries(PAGE_OF)) {
     let signedIn = false;
     const site = Object.fromEntries(Object.entries({ ...home, ...(at ? { [at]: found } : {}) })
       .map(([address, shows]) => [address, () => signedIn ? shows : { status: "signed-out" }]));
-    const { load, saves, tabs } = world({ site, slow: 900 });
+    const { load, tabs } = world({ site, slow: 900 });
     const first = await load(name);
-    assert.deepEqual([first.status, first.tabId, saves.length], ["signed-out", tabs[0].id, 0]);
+    assert.deepEqual([first.status, first.tabId], ["signed-out", tabs[0].id]);
     signedIn = true; // the student signs in on that tab, which then shows the home page
     Object.assign(tabs[0], { url: START, shows: home[START] });
     const second = await load(name);
     const { status, ...capture } = found;
     assert.equal(second.status, "ok");
     assert.equal(tabs.length, 1);
-    if (name === "results" || name === "plan") {
-      assert.equal(second.review, true);
-      assert.deepEqual(second.capture, capture);
-      assert.deepEqual(saves, []);
-    } else {
-      assert.equal(second.saved, true);
-      assert.deepEqual(saves, [capture]);
-    }
+    assert.deepEqual(second, { ok: true, status: "ok", capture }, "it goes to the review and nothing is saved yet");
   });
 }
 
-test("exams: no routine, then the student signs in on the exam site, then saved", async () => {
-  const { load, saves, tabs } = world({ site: { [EXAMS]: { status: "signed-out" } } });
+test("exams: no routine, then the student signs in on the exam site, then read", async () => {
+  const { load, tabs } = world({ site: { [EXAMS]: { status: "signed-out" } } });
   assert.equal((await load("exams")).status, "signed-out");
   tabs[0].shows = exams; // the site answers the sign-in form with the routine, on the same address
   const second = await load("exams");
-  assert.deepEqual([second.status, second.saved, saves.length, tabs.length], ["ok", true, 1, 1]);
+  assert.deepEqual([second.status, second.capture.kind, tabs.length], ["ok", "exams", 1]);
 });
 
 test("a sign-in form that is gone a moment later does not count", async () => {
@@ -159,9 +150,9 @@ test("a link to the page itself counts before a link to its section", async () =
 });
 
 test("a section without the page: the tab is closed and the student hears where to find it", async () => {
-  const { load, log, saves } = world({ site: { [START]: step, [SECTION]: { status: "other-page" } } });
+  const { load, log } = world({ site: { [START]: step, [SECTION]: { status: "other-page" } } });
   assert.deepEqual(await load("results"), { ok: true, status: "other-page", tabId: undefined });
-  assert.deepEqual([log, saves], [["open " + START, "go " + SECTION, "close"], []]);
+  assert.deepEqual(log, ["open " + START, "go " + SECTION, "close"]);
 });
 
 test("a sign-in that ran out: the link leads to the sign-in page", async () => {
@@ -212,8 +203,8 @@ test("a tab the student moved to is not closed, and a sleeping tab is not asked"
 
 test("only the four pages, and an empty table saves nothing", async () => {
   assert.deepEqual(await world().load("constructor"), { ok: false });
-  const loader = createPageLoader({ save: async () => ({ ok: false, empty: true }), wait: async () => {}, log: {},
-    browser: { tabs: { query: async () => [{ id: 1, url: HOME }] }, scripting: { executeScript: async () => [{ result: classes }] } } });
+  const loader = createPageLoader({ wait: async () => {}, log: {},
+    browser: { tabs: { query: async () => [{ id: 1, url: HOME }] }, scripting: { executeScript: async () => [{ result: { ...classes, text: "No class" } }] } } });
   assert.deepEqual(await loader.load("classes"), { ok: true, status: "empty" });
 });
 

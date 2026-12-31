@@ -1,6 +1,8 @@
 // Loads the classes, plan, results or exams after the student pressed a button in the extension. A tab that shows the page is read
 // where it is. Otherwise the page is opened in a tab of its own behind the student's, read there, and closed again.
+// Nothing is saved here: what was read goes to the review page of the extension.
 // The student's own tabs are never sent to another page, and nobody is signed in: a sign-in form is left for the student.
+import { parseRoutine } from "../shared/routine-import.js";
 import { UIU_PAGES } from "../shared/uiu-pages.js";
 
 const LOOK_EVERY = 300;
@@ -17,10 +19,10 @@ const MAX_LINKS = 2;
 const later = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /**
- * browser: chrome; save(capture): saves it when nothing has to be asked, see savePage in catalog-service.js
+ * browser: chrome
  * wait, now: the clock, for tests
  */
-export function createPageLoader({ browser, save, wait = later, now = () => Date.now(), log = console }) {
+export function createPageLoader({ browser, wait = later, now = () => Date.now(), log = console }) {
   /** What the tab shows, see lookAt, or { status: "failed" } for a page that cannot be read, such as the browser's error page. */
   async function look(tabId, name) {
     const reading = browser.scripting.executeScript({
@@ -101,18 +103,14 @@ export function createPageLoader({ browser, save, wait = later, now = () => Date
   }
 
   /**
-   * page: "classes", "plan", "results" or "exams". Answers { ok: true, status }. With status "ok" also what save answered and the capture,
-   * for the review. With "signed-out" or "slow" also tabId, the tab to show. Other: "empty", "not-found", "other-page", "closed", "failed".
+   * page: "classes", "plan", "results" or "exams". Answers { ok: true, status }. With status "ok" also the capture, for the review. With "signed-out" or "slow" also tabId, the tab to show. Other: "empty", "not-found", "other-page", "closed", "failed".
    */
   async function load(page) {
     if (!Object.hasOwn(UIU_PAGES, page)) return { ok: false };
     try {
       const { status, tabId, link, ...capture } = await read(page);
       if (status !== "ok") return { ok: true, status, tabId };
-      // Plans and results always go through review before any academic data is written.
-      if (page === "results" || page === "plan") return { ok: true, status, review: true, capture };
-      const saved = await save(capture);
-      return saved.empty ? { ok: true, status: "empty" } : { ...saved, status, capture };
+      return page === "classes" && !parseRoutine(capture.text, capture) ? { ok: true, status: "empty" } : { ok: true, status, capture };
     } catch (error) {
       log.error?.("[CourseDecoder] Could not load the page:", error);
       return { ok: true, status: "failed" };

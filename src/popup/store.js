@@ -10,7 +10,7 @@ import { eligibility, forProgram, openRequirements, reachedTrimesters } from "..
 import { cleanExams } from "../shared/exam-records.js";
 import { cleanFeed, cleanNotice } from "../shared/data-feed.js";
 import { cleanProfile, guessProgram } from "../shared/programs.js";
-import { cleanAcademicRecord, completedCredits, courseStates, hasRecord } from "../shared/record.js";
+import { cleanAcademicRecord, cleanStudent, completedCredits, courseStates, hasRecord } from "../shared/record.js";
 import { DEFAULT_SITES } from "../shared/sites.js";
 import { DISPLAY_MODES, KEYS } from "../shared/storage.js";
 import { guessTerm, isTerm } from "../shared/term.js";
@@ -96,7 +96,9 @@ function apply(stored) {
   state.exams = cleanExams(stored[KEYS.examRecords]);
   state.record = cleanAcademicRecord(stored[KEYS.academicRecord]);
   state.states = courseStates(state.record, state.catalog, state.aliases);
-  state.completed = completedCredits(state.states);
+  state.completed = completedCredits(state.states, state.record);
+  state.student = cleanStudent(stored[KEYS.studentDetails]);
+  state.studentLeftOut = stored[KEYS.studentDetails] === false;
   state.capture = cleanCapture(stored[KEYS.pendingImport]);
   state.theme = ["light", "dark"].includes(stored[KEYS.theme]) ? stored[KEYS.theme] : "system";
   state.sites = Array.isArray(stored[KEYS.allowedSites]) ? stored[KEYS.allowedSites] : [...DEFAULT_SITES];

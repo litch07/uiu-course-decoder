@@ -7,13 +7,13 @@
 import { normalizeCourse } from "./catalog.js";
 import { classTimes, creditsText, facultyText, resultRows, sectionText } from "./course-page.js";
 import { realSection, recordRooms, roomLabel } from "./course-records.js";
-import { examLabel as savedExamLabel, examOf } from "./exam-records.js";
+import { examLabel as savedExamLabel, examOf, examProgress, examsTitle } from "./exam-records.js";
 import { creditSummary, examClashes, examLabel } from "./plan.js";
-import { attemptStatus, changedStates, completedCredits, stateLabel } from "./record.js";
+import { attemptStatus, changedStates, completedCredits, stateLabel, studentWords } from "./record.js";
 import { termName } from "./term.js";
 import { dateStamp, shortDate } from "./time.js";
 import { classClashes, clashText } from "./timetable.js";
-import { joined, plural } from "./words.js";
+import { joined, plural, unreadRows } from "./words.js";
 
 const warning = text => ({ text, warning: true });
 const isAre = codes => codes.length === 1 ? "is" : "are";
@@ -70,7 +70,7 @@ export const noClassTime = courses =>
 
 /**
  * result: from mergeRoutine; saved: My courses before; termKnown: the routine named its trimester
- * missed: how many rows of UCAM's table were not understood
+ * missed: how many rows of UCAM's table, the PDF or the pasted text were not understood
  * removeMissing: the student ticked the box. Nothing leaves My courses without it, except when another trimester takes its place.
  */
 export function classesReview({ result, saved, catalog, exams, termKnown = true, missed = 0, removeMissing = false }, today = dateStamp()) {
@@ -105,7 +105,7 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
         : `This replaces your ${termName(replaces)} classes with ${termName(records.term)}.`),
       ahead.length && { text: `Your saved exams of ${joined(ahead)} stay in My exams.` },
       !termKnown && warning("The trimester was not found. Check it above."),
-      missed && warning(`${plural(missed, "row")} of the class routine could not be read. Compare this list with UCAM.`),
+      missed && warning(unreadRows(missed, "the class routine")),
       noTime.length && warning(`No class time was found for ${joined(noTime)}.`),
       clashes.length && warning(clashes.map(clashText).join(" ")),
       ...courses.filter(({ status }) => status === "changed").map(course => lostDetails(course, saved.courses[course.code])),
@@ -124,7 +124,7 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
 }
 
 /** result: from mergeTaken; saved: the plan before */
-export function planReview({ result, saved, catalog, removeMissing = false }) {
+export function planReview({ result, saved, catalog, missed = 0, removeMissing = false }) {
   const { plan, courses, missing, replaces } = result;
   const row = (code, { title, credits }, state = "") => {
     const course = normalizeCourse(catalog[code]);
@@ -138,9 +138,10 @@ export function planReview({ result, saved, catalog, removeMissing = false }) {
     summary: [termName(plan.term), plural(plan.order.length, "course"), creditSummary(plan.order, catalog, plan.courses).label].join(", "),
     notes: [
       replaces && warning(`This replaces your ${termName(replaces)} plan with ${termName(plan.term)}.`),
+      missed && warning(unreadRows(missed, "Taken Courses")),
       ...examClashes(plan.order, catalog).map(({ day, slot, courses: codes }) => warning(`${joined(codes)} have the same exam slot: ${examLabel(day, slot)}.`)),
       unknown.length && warning(`${joined(unknown)} ${isAre(unknown)} not in the course catalog. The title and credits from UCAM are kept.`),
-      !by("new").length && !missing.length && { text: "Nothing changed. Your plan has these courses already." }
+      !by("new").length && !missing.length && !missed && { text: "Nothing changed. Your plan has these courses already." }
     ].filter(Boolean),
     groups: shown([
       { title: "Added", closed: false, rows: by("new") },
@@ -156,9 +157,10 @@ const TITLES = { running: "Running", failed: "Failed", withdrawn: "Withdrawn", d
 
 /**
  * states and saved: from courseStates, of the new results and of what is kept now
+ * completed: the credits UCAM counts, else they are added up
  * profile: { text, on } when UCAM names another program or batch than the saved one
  */
-export function resultsReview({ states, saved, catalog, profile = null, byStatus = false }) {
+export function resultsReview({ states, saved, catalog, completed = completedCredits(states), profile = null, missed = 0, byStatus = false }) {
   const row = (code, state = stateLabel(states[code])) => ({
     code, detail: "", name: normalizeCourse(catalog[code]).name || (states[code] ?? saved[code]).title, state,
     lines: [resultRows(states[code] ?? saved[code]).map(({ term, result }) => `${term}: ${result}`).join(", ")]
@@ -173,8 +175,9 @@ export function resultsReview({ states, saved, catalog, profile = null, byStatus
   const changed = codes.filter(code => changes[code] || gradeHistory(states[code].attempts) !== gradeHistory(saved[code].attempts));
   const changedCodes = new Set(changed);
   return {
-    summary: `${plural(codes.length, "course")}, ${completedCredits(states)} credits completed`,
+    summary: `${plural(codes.length, "course")}, ${completed} credits completed`,
     notes: [
+      missed && warning(unreadRows(missed, "your results")),
       gone.length && warning(`${named(gone)} ${isAre(gone)} not in these results. Importing removes ${gone.length === 1 ? "it" : "them"} from your results.`),
       repeat && !changed.length && !gone.length && { text: "These results match your current records." }
     ].filter(Boolean),
@@ -189,6 +192,46 @@ export function resultsReview({ states, saved, catalog, profile = null, byStatus
     choice: profile
   };
 }
+
+/**
+ * result: from mergeExams; found: { records, skipped } from the exam site; saved: the exams kept now
+ * removeMissing: the student ticked the box. Without it, exams still to come stay.
+ */
+export function examsReview({ result, found: { records, skipped = 0 }, saved, catalog, removeMissing = false }, now = new Date()) {
+  const { exams, missing, replaced } = result;
+  const row = (exam, more = [], state = "") => ({ code: exam.code, detail: sectionText({ section: exam.section, group: "" }), name: normalizeCourse(catalog[exam.code]).name || exam.title, state,
+    lines: [savedExamLabel({ ...exam, kind: "" }), ...more] });
+  const by = status => exams.filter(item => item.status === status).map(({ exam, before }) => row(exam, status === "changed" ? [`Before: ${savedExamLabel({ ...before, kind: "" })}`] : []));
+  const fresh = !exams.some(({ before }) => before) && !missing.length;
+  const { over, text } = examProgress(records, now);
+  return {
+    summary: `${plural(exams.length, examsTitle(records).toLowerCase().replace(/s$/, ""))} found`,
+    notes: [
+      replaced.length && warning(`This replaces your saved ${examsTitle(saved).toLowerCase()}, which are still to come.`),
+      skipped && warning(`${plural(skipped, "exam")} without a date ${skipped === 1 ? "is" : "are"} left out.`),
+      over && text && { text: `${examsTitle(records)}: ${text.replace(/^./, letter => letter.toLowerCase())}.` },
+      !missing.length && !fresh && !skipped && exams.every(({ status }) => status === "same") && { text: "Nothing changed." }
+    ].filter(Boolean),
+    groups: shown(fresh ? [{ title: examsTitle(records), closed: false, rows: by("new") },
+      { title: "Replaced", closed: false, rows: replaced.map(exam => row(exam, [], "Removed")) }] : [
+      { title: "New", closed: false, rows: by("new") }, { title: "Changed", closed: false, rows: by("changed") },
+      { title: "Not in this list", closed: false, rows: missing.map(exam => row(exam, [], removeMissing ? "Removed" : "Kept")) },
+      { title: "No change", closed: true, rows: by("same") }]),
+    choice: missing.length ? { text: `Remove what is not in this list: ${named(missing.map(({ code }) => code))}`, on: removeMissing } : null
+  };
+}
+
+/** What the review says about the name and ID that stand on UCAM's page: { text, label }, or null without them. */
+export const studentChoice = student => student ? {
+  text: `UCAM also shows your ${studentWords(student)}: ${[student.name, student.id].filter(Boolean).join(", ")}. Saved on this device too, and only in an export when you tick it there.`,
+  label: `Save my ${studentWords(student)} too`
+} : null;
+
+/** The choice about marked courses that new results do not have: its question and two answers, or null without any. marks: from openMarks */
+export const marksChoice = (marks, grades = {}) => marks.length ? {
+  text: `You marked ${joined(marks.map(code => code + (grades[code] ? ` (${grades[code]})` : "")))} as completed, but UCAM does not have ${marks.length === 1 ? "it" : "them"} yet.`,
+  keep: "Keep my manual marks", replace: "Replace with UCAM only"
+} : null;
 
 /** Keep every attempt, including repeated courses and grades from older trimesters. */
 export function resultsByTrimester(attempts, catalog) {

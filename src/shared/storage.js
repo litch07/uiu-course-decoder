@@ -28,6 +28,7 @@ export const KEYS = Object.freeze({
   draftCourses: "draftCourses",           // My plan, see course-plan.js
   advisingSheet: "advisingSheet",         // what was typed for the advising sheet, see advising-sheet.js
   academicRecord: "academicRecord",       // results and courses marked as done, see record.js
+  studentDetails: "studentDetails",       // the name and ID from UCAM's Result History, only for exports, see cleanStudent in record.js
   examRecords: "examRecords",             // exams saved from UIU's exam site, see exam-records.js
   pendingImport: "pendingImport",         // what a UCAM page showed, kept for the review page
   studentProfile: "studentProfile",       // see cleanProfile in programs.js
@@ -59,8 +60,10 @@ export const MESSAGES = Object.freeze({
   importRoutine: "IMPORT_ROUTINE",
   savePlan: "SAVE_PLAN",
   saveResults: "SAVE_RESULTS",
+  saveExams: "SAVE_EXAMS",
   savePage: "SAVE_PAGE",
   loadPage: "LOAD_PAGE",
+  isWaiting: "IS_WAITING",
   saveCapture: "SAVE_CAPTURE",
   undoSave: "UNDO_SAVE",
   canUndo: "CAN_UNDO",

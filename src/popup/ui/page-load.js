@@ -1,22 +1,17 @@
-// The save buttons for the pages of UIU: they ask the background to open and read the page, and say what to do when it could not.
+// The import buttons for the pages of UIU: they ask the background to open and read the page, and say what to do when it could not.
 import { createLoadNotes } from "../../shared/load-notes.js";
-import { loadProblem, saveLabel, waitText } from "../../shared/page-load.js";
+import { loadProblem, waitText } from "../../shared/page-load.js";
 import { isHostEnabled } from "../../shared/sites.js";
 import { LOAD_NOTES_KEY, MESSAGES } from "../../shared/storage.js";
 import { UCAM_HOST } from "../../shared/ucam-page.js";
 import { UIU_PAGES } from "../../shared/uiu-pages.js";
 import { h, icon } from "../dom.js";
-import { inTab } from "../router.js";
+import { go, inTab } from "../router.js";
 import { send, state } from "../store.js";
 import { showToast } from "./toast.js";
 import { openSite, showTab } from "./ucam.js";
-import { undoAction } from "./undo.js";
 
 const button = (label, run, more = {}) => h("button", { type: "button", class: "btn btn-secondary btn-small", onclick: run, ...more }, label);
-
-/** The message after a save. */
-export const showSaved = ({ strip, undo }) =>
-  showToast([strip.title, strip.text].filter(Boolean).join(" "), strip.kind === "same" ? "info" : "success", undoAction(undo));
 
 /** Made at the first use: without the extension there is no session storage to make it from. */
 let kept = null;
@@ -25,7 +20,7 @@ const notes = () => kept ??= createLoadNotes(chrome.storage.session);
 /**
  * box: the element for progress, steps, problems and questions, a live region
  * isOpen(name): the page with that box is still open
- * done(name, response): after something was saved, is the same as before, or has to be reviewed
+ * done(name, capture): after the page was read. Nothing is saved yet
  * changed(): the buttons of the page have to be drawn again, see busy() and waits()
  */
 export function pageLoader({ box, isOpen, done, changed }) {
@@ -55,24 +50,14 @@ export function pageLoader({ box, isOpen, done, changed }) {
       way ? button([way.label, icon("external")], run, { class: "btn btn-small " + (waits ? "btn-primary" : "btn-secondary") }) : null);
   }
 
-  /** The exams have no review page, so their question stands here with the buttons it has on the exam site. */
-  function ask(name, strip, capture) {
-    const answer = async ({ act }) => {
-      if (!act.answer) return show("");
-      await finish(name, () => send({ type: MESSAGES.savePage, capture, safeOnly: true, answer: { choice: act.answer, asks: act.asks } }), capture);
-    };
-    show("warning", h("p", {}, strip.title ? h("strong", { text: strip.title + " " }) : null, strip.text),
-      h("div", { class: "load-actions" }, strip.buttons.map(item => button(item.label, () => answer(item), { class: "btn btn-small " + (item.main ? "btn-primary" : "btn-secondary") }))));
-  }
-
-  async function finish(name, request, capture) {
+  async function finish(name, request) {
     const pressed = document.activeElement;
     busy = name;
     waits = false;
     show("", h("p", { text: waitText(name) }));
     changed();
     let response = null;
-    try { response = await request(); } catch (error) { console.warn("[CourseDecoder] Could not save the page:", error); }
+    try { response = await request(); } catch (error) { console.warn("[CourseDecoder] Could not read the page:", error); }
     busy = "";
     const here = isOpen(name);
     if (here) show("");
@@ -83,12 +68,9 @@ export function pageLoader({ box, isOpen, done, changed }) {
       const { title, text } = loadProblem(name, status);
       if (here) explain(name, status, response?.tabId);
       else showToast(title + " " + text, "error");
-    } else if (here && response.review && name === "exams") {
-      ask(name, response.strip, response.capture);
-    } else if (here) await done(name, { capture, ...response });
-    // The student is on another page by now, and still hears how it went.
-    else if (response.review) showToast(`Not saved yet. Press “${saveLabel(name)}” again to review the changes.`, "info");
-    else if (response.strip) showSaved(response);
+    } else if (here) await done(name, response.capture);
+    // The student is on another page by now. The background keeps what was read until it is reviewed.
+    else showToast(`Your ${name} ${name === "plan" ? "is" : "are"} not saved yet.`, "info", { label: "Review", run: () => go("review-" + name) });
     changed();
     // The button was off while it loaded, which takes the focus away.
     if (here && document.activeElement === document.body) pressed.focus({ preventScroll: true });
@@ -117,6 +99,11 @@ export function pageLoader({ box, isOpen, done, changed }) {
     else show("");
     changed();
   }
+
+  // While the button waits, the background hands over what it read. Otherwise it keeps it for the review.
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === MESSAGES.isWaiting && busy === message.page && isOpen(message.page)) sendResponse(true);
+  });
 
   chrome.storage.onChanged.addListener((changes, area) => {
     const change = area === "session" && changes[LOAD_NOTES_KEY];

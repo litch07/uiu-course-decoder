@@ -8,8 +8,8 @@ export const guideUrl = (page, part = "") => `${GUIDE_URL}${page}.html${part && 
 /** name -> { title, text: the paragraphs of the info sheet, part: the section of the guide page it is about } */
 export const GUIDE = {
   classes: { title: "Import classes", text: [
-    "Imports your sections and class times from UCAM in one step. UCAM shows no rooms, but the registration PDF has them.",
-    "If something you saved would be replaced, you are asked first. Undo restores the previous routine."] },
+    "Shows your sections and class times from UCAM before you save them. UCAM has no rooms, but the registration PDF does.",
+    "The button on UCAM itself saves at once and asks only before it replaces something. Undo brings the old routine back."] },
   week: { title: "Your week", text: [
     "Your week follows UIU's academic calendar. Holidays and exam weeks are marked, and a make-up day shows the classes of the day it replaces.",
     "UIU can change dates. New calendars arrive by themselves; for an important date, look at UIU's website too."] },
@@ -23,7 +23,7 @@ export const GUIDE = {
     "This plan does not register you. Register in UCAM.",
     "Red at the top means an exam clash, amber more than one exam on a day. Suggested courses come from your saved results; your department decides."] },
   results: { title: "Results", text: [
-    "Each completed, waived or marked course counts once. Failed, withdrawn and dropped ones do not. Results uses UCAM’s CGPA when available and labels any estimate.",
+    "Completed, waived and marked courses count once, failed, withdrawn and dropped ones never. Credits and CGPA are UCAM’s. A grade you add to a marked course makes the CGPA an estimate.",
     "The curriculum is UIU's newest for your program. Your batch's can differ."] },
   "web-pages": { title: "Website settings", text: [
     "On the websites in your list, point at a course code or press it to see its card. A phone or tablet needs a tap.",

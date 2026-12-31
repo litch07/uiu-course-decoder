@@ -1,5 +1,6 @@
 // Tick courses, for those who do not save their results from UCAM: a box for each course on the Results page.
 import { programGroups } from "../../shared/catalog-page.js";
+import { PASSING_GRADES } from "../../shared/grading.js";
 import { stateLabel } from "../../shared/record.js";
 import { MESSAGES } from "../../shared/storage.js";
 import { $, h } from "../dom.js";
@@ -19,14 +20,30 @@ function tickBox(code) {
     } });
 }
 
+/** The grade of a course the student marked. It can stay empty: then UCAM's CGPA stays as it is. */
+export function gradeSelect(code) {
+  const { grade = "" } = state.states[code];
+  const select = h("select", { class: "input grade-select", "aria-label": `Grade for ${code}, optional`, title: "Optional. A grade makes the CGPA an estimate.", dataset: { tick: code + " grade" },
+    onchange: async () => {
+      try { await send({ type: MESSAGES.markDone, code, done: true, grade: select.value }); }
+      catch { select.value = grade; showToast("Could not save. Try again.", "error"); }
+    } }, h("option", { value: "", text: grade ? "No grade" : "Add grade" }), PASSING_GRADES.map(value => h("option", { value, text: value })));
+  select.value = grade;
+  return select;
+}
+
+/** A course to tick. A marked one has its grade beside it, outside the label, so a press there does not take the mark away. */
+function tickRow(code, name, end = null) {
+  const label = h("label", { class: name }, tickBox(code), courseText(code), end);
+  return state.states[code]?.marked ? h("div", { class: "tick-row" }, label, gradeSelect(code)) : label;
+}
+
 /** A course in a trimester. */
-export const tickItem = code => h("label", { class: "degree-row" }, tickBox(code), courseText(code));
+export const tickItem = code => tickRow(code, "degree-row");
 
 function row(code) {
   const own = state.states[code];
-  return h("label", { class: "row" }, tickBox(code),
-    courseText(code),
-    own && !own.marked ? h("span", { class: "meta", text: stateLabel(own) }) : null);
+  return tickRow(code, "row", own && !own.marked ? h("span", { class: "meta", text: stateLabel(own) }) : null);
 }
 
 /** The lists to choose from, which stand in no trimester. box: where they are drawn. */

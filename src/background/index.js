@@ -57,7 +57,7 @@ const examCheck = createExamCheck({
 });
 
 const loadNotes = createLoadNotes(chrome.storage.session);
-const loader = createPageLoader({ browser: chrome, save: capture => catalog.handle({ type: MESSAGES.savePage, capture, safeOnly: true }) });
+const loader = createPageLoader({ browser: chrome });
 
 /** A dot on the toolbar icon while something read on UCAM waits for a review or Classes has a new message. */
 async function showBadge() {
@@ -146,6 +146,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Kept here too, because the popup may be closed before the answer is there.
     loader.load(message.page).then(async response => {
       await loadNotes.keep(message.page, response);
+      // A popup closes when the student clicks elsewhere. The review then waits until it is opened again.
+      const isThere = !response.capture || await chrome.runtime.sendMessage({ type: MESSAGES.isWaiting, page: message.page }).catch(() => false);
+      if (!isThere) await catalog.handle({ type: MESSAGES.saveCapture, capture: response.capture });
       sendResponse(response);
     });
     return true;

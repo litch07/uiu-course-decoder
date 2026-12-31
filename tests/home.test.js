@@ -30,6 +30,7 @@ test("the one line about the extension: access first, then what waits, then the 
   const waiting = homeLine({ ...all, lost: [] });
   assert.deepEqual([waiting.kind, waiting.text, waiting.view], ["waiting", "Your results from UCAM are not saved yet", "review-results"]);
   assert.equal(homeLine({ waiting: "plan" }).text, "Your plan from UCAM is not saved yet");
+  assert.equal(homeLine({ waiting: "exams" }).text, "Your exams from UIU’s exam site are not saved yet");
   assert.deepEqual([homeLine({ news: all.news }).button, homeLine({ news: all.news }).warning], ["Open calendar", true]);
   assert.deepEqual([homeLine({ news: { kind: "announcement", text: "Hello" } }).button, homeLine({ news: { kind: "announcement", text: "Hello" } }).warning], ["", false]);
   assert.equal(homeLine({}), null);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanAcademicRecord, cleanResults, courseStates, readCgpa } from "../src/shared/record.js";
+import { cleanAcademicRecord, cleanResults, courseStates, readSummary } from "../src/shared/record.js";
 import { resultsCsv, resultsMarkdown, resultsReport } from "../src/shared/results-export.js";
 import { resultsStep } from "../src/shared/page-save.js";
 
@@ -66,10 +66,10 @@ test("credits say when they include retakes, because Results leaves those out", 
 
 test("only a reported CGPA is exported and a CGPA-only change is stored", () => {
   const rows = [["Trimester", "GPA", "CGPA"], ["273", "", ""], ["272", "4", "3.66"], ["271", "4", "3.4"]];
-  assert.equal(readCgpa(rows), 3.66);
-  assert.equal(readCgpa([rows[0], ["271", "0", "0.00"]]), 0);
-  assert.equal(readCgpa([rows[0], ["271", "4", "—"]]), undefined);
+  assert.equal(readSummary(rows).cgpa, 3.66);
+  assert.equal(readSummary([rows[0], ["271", "0", "0.00"]]).cgpa, 0);
+  assert.equal(readSummary([rows[0], ["271", "4", "—"]]).cgpa, undefined);
   assert.equal(cleanResults({ attempts, cgpa: 4.1 }).cgpa, undefined);
-  const step = resultsStep({ saved: record, found: { ...record, cgpa: 3.66 }, profile: {}, catalog, aliases, now: 1 });
+  const step = resultsStep({ found: { ...record, cgpa: 3.66, marked: [] }, saved: { ...record, marked: [] }, profile: {}, catalog, aliases, now: 1 });
   assert.equal(step.values.academicRecord.cgpa, 3.66);
 });
