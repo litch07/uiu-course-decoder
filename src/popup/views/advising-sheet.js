@@ -73,6 +73,6 @@ export function setupAdvisingSheet() {
     const name = planFile(term) + ".csv";
     downloadFile(name, "\uFEFF" + planCsv(term, planRows()), "text/csv;charset=utf-8");
     showToast("Download started: " + name);
-  }, { formats: [...PAPER_FORMATS, ["csv", "list", "CSV spreadsheet"]] });
+  }, { formats: [...PAPER_FORMATS, ["csv", "list", "Download CSV"]] });
   for (const [key, id] of Object.entries(FIELDS)) $(id).addEventListener("input", event => type(key, event.target.value));
 }

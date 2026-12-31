@@ -19,7 +19,7 @@ function render() {
   $("#datesEmpty").hidden = $("#datesHint").hidden = false;
   $("#datesEmpty").hidden = events.length > 0;
   $("#datesHint").hidden = !events.length;
-  $("#datesPaper").hidden = $("#datesExportCompact").hidden = !calendarPage(state.calendar).length;
+  $("#datesPaper").hidden = $("#datesActions").hidden = !calendarPage(state.calendar).length;
   const select = $("#datesMonth");
   const months = [...new Set(events.flatMap(({ from, to = from }) => [from.slice(0, 7), to.slice(0, 7)]))].sort();
   const selected = select.value;

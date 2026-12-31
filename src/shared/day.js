@@ -53,7 +53,7 @@ export function noTime(courses) {
   const missing = withoutClassTime(courses).length;
   if (!missing) return null;
   const title = plural(missing, "course") + (missing === 1 ? " has" : " have") + " no class time";
-  return hasClassTimes(courses) ? { title, button: "See my courses", view: "my-courses" } : { title, button: "Update from UCAM", view: "add-classes" };
+  return hasClassTimes(courses) ? { title, button: "See my courses", view: "my-courses" } : { title, button: "Import from UCAM", view: "add-classes" };
 }
 
 /** The line under the date: a holiday, an exam week, a make-up day or that there is nothing. "" on an ordinary day with classes. */

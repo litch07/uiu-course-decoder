@@ -8,7 +8,7 @@ import { courseCredits, courseName, state } from "../store.js";
 import { closePaper, exportButton, exportOptions, openPaper, usePaper } from "../ui/paper.js";
 import { showToast } from "../ui/toast.js";
 
-const FORMATS = [["csv", "list", "CSV spreadsheet"], ["markdown", "file", "Markdown"]];
+const FORMATS = [["csv", "list", "Download CSV"], ["markdown", "file", "Download Markdown"]];
 const PAGE = "print-results";
 const DETAILS_KEY = "resultsPrintDetails";
 

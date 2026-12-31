@@ -116,8 +116,10 @@ h1:focus, h2[tabindex="-1"]:focus { outline: none; }
   .in-tab :is(.body, .col, .is-form .fields) > .btn:not(.btn-small) { align-self: flex-start; min-width: 200px; }
   /* A form is easier to fill in when it is not wider than this. With columns, something stands beside it. */
   .in-tab .is-form > .body:not(.has-cols) > * { max-width: 680px; }
-  .in-tab .footer.actions { justify-content: flex-start; padding-block: 12px; }
+  .in-tab .footer.actions { justify-content: flex-end; padding-block: 12px; }
   .in-tab .footer.actions > .btn { flex: 0 0 160px; }
+  /* The buttons end where the form above them does, as in the header. */
+  .in-tab .footer.actions::after { content: ""; flex: none; width: var(--scrollbar, 0px); margin-left: calc(-1 * var(--gap-small)); }
 }
 @media (width >= 960px) {
   .in-tab .has-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; align-items: start; gap: var(--gap) var(--col-gap); }

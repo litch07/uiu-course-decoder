@@ -54,8 +54,14 @@ test("exports preserve attempts and show trimester 13 and later plans with disti
   assert.match(fourteenth.label, /^Trimester 14/);
   assert.deepEqual(fourteenth.rows.map(({ status }) => status), ["Planned", "Planned (retake)"]);
   assert.equal(marked.rows[0].status, "Marked completed");
-  assert.deepEqual(report.figures.slice(0, 3), [["Completed credits", "7 / 138"], ["Running credits", "3"], ["Planned credits", "6"]]);
+  assert.deepEqual(report.figures.slice(0, 3), [["Completed credits", "7 / 138"], ["Running credits, including retakes", "3"], ["Planned credits, including retakes", "6"]]);
   assert.match(resultsCsv(report), /281,CSE 4891,Data Mining,3,,,Planned/);
+});
+
+test("credits say when they include retakes, because Results leaves those out", () => {
+  const own = cleanAcademicRecord({ source: "ucam", batch: "233", attempts: [{ term: "273", code: "CSE 1111", credits: 3, status: "running" }] });
+  const { figures } = resultsReport({ record: own, states: courseStates(own, catalog, {}), catalog, planned: ["CSE 4891"], planTerm: "281", date: "2027-12-01" });
+  assert.deepEqual(figures.slice(1, 3), [["Running credits", "3"], ["Planned credits", "3"]]);
 });
 
 test("only a reported CGPA is exported and a CGPA-only change is stored", () => {

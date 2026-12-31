@@ -36,7 +36,7 @@ function render() {
   $("#updateText").textContent = sources.length && importedAt ? `Saved on ${shortDate(dateStamp(new Date(importedAt)))}.` : "";
   // With no courses, the button below the text does this.
   $("#updateBtn").hidden = !order.length;
-  $("#removeCoursesBtn").hidden = !order.length;
+  $("#myCoursesActions").hidden = !order.length;
 }
 
 export const myCourses = { enter: render, refresh: render };

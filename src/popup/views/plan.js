@@ -67,8 +67,7 @@ function render() {
   $("#planTitle").textContent = "Plan for " + termName(plannedTerm(state.plan.term));
   $("#planRegistered").hidden = !draft.length || !state.plan.term || state.plan.term !== state.records.term || !state.mine.length;
   $("#planRegisteredText").textContent = `You are registered for ${termName(state.plan.term)}. Clear this plan?`;
-  $("#planSheet").hidden = $("#planSheetPhone").hidden = !draft.length;
-  $("#planRemoveAll").hidden = draft.length < 2;
+  $("#planSheet").hidden = $("#planActions").hidden = !draft.length;
   renderMajorNote("plan");
   renderExams(draft);
   $("#planEmpty").hidden = !!rows.length;

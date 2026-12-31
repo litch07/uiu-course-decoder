@@ -13,6 +13,7 @@ import { showToast } from "./toast.js";
 
 let checking = false;
 let checkingBoth = false;
+let failed = false; // the last check failed and its message was not brought into view yet
 let combined = null;
 
 /** Fills every place that shows the calendar in use or the last check. */
@@ -28,6 +29,11 @@ export function renderChecks() {
   for (const element of $$("[data-check-error]")) {
     element.textContent = error;
     element.hidden = !error || checking;
+  }
+  // On a phone the button can be the last thing on the screen, with the message below it.
+  if (failed && error && !checking) {
+    failed = false;
+    $$("[data-check-error]").find(element => element.checkVisibility())?.scrollIntoView({ block: "nearest" });
   }
   for (const button of $$("[data-check-now]")) {
     button.disabled = checking;
@@ -47,6 +53,7 @@ async function checkNow(withExams = false) {
   if (checking) return;
   const pressed = document.activeElement;
   checking = true;
+  failed = false;
   checkingBoth = withExams;
   renderChecks();
   try {
@@ -60,7 +67,7 @@ async function checkNow(withExams = false) {
     const news = [changed && "Course data updated: " + plural(changed, "course") + " changed", calendar && "Academic calendar updated"].filter(Boolean);
     showToast(news.join(". ") || "Your course data and calendar are up to date", "success");
   } catch {
-    // renderChecks shows the stored reason.
+    failed = true; // renderChecks shows the stored reason
   } finally {
     checking = false;
     checkingBoth = false;

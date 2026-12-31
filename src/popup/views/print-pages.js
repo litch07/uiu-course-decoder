@@ -186,8 +186,8 @@ function render() {
   $("#printOpenExams").hidden = !isExams || needsClasses;
   $("#printLayout").hidden = !gridParts || !content;
   const routine = open.name === "print-routine";
-  $("#printPngLabel").textContent = routine ? "Image options / Download PNG" : "Download PNG";
-  $("#printPngLabel").closest("button").title = $("#printPngLabel").textContent;
+  $("#printPngLabel").textContent = routine ? "Image options" : "Download PNG";
+  $("#printPngLabel").closest("button").title = routine ? "Choose a size and download a PNG" : "Download PNG";
   $("#printDetailsRow").hidden = !details.length || !content;
   $("#printTools").hidden = !content && !isExams;
   if (!content) return closePaper(routine ? "" : heading);

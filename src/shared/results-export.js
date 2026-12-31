@@ -2,6 +2,7 @@
 import { normalizeCourse } from "./catalog.js";
 import { spreadsheetCsv } from "./csv.js";
 import { sumCredits } from "./curriculum.js";
+import { isStarted } from "./eligibility.js";
 import { gradeAverages, gradePoint } from "./grading.js";
 import { attemptStatus, completedCredits } from "./record.js";
 import { isTerm, termName, termNumber } from "./term.js";
@@ -29,6 +30,8 @@ export function resultsReport({ record, states, catalog, program, programName, p
   const noTerm = "Trimester not recorded";
   const marked = "Marked completed";
   const running = [];
+  // Results counts running and planned credits without courses that are done or running already, so the labels say when these are in.
+  let [retaking, replanning] = [false, false];
   const plannedCredits = [];
   for (const [code, own] of Object.entries(states)) {
     const attempts = [...own.attempts].sort((a, b) => a.term.localeCompare(b.term));
@@ -43,7 +46,10 @@ export function resultsReport({ record, states, catalog, program, programName, p
       if (!gradedTerm && attempt.term && GRADED.has(status)) gradedTerm = attempt.term;
     }
     const latest = attempts.at(-1);
-    if (latest?.status === "running") running.push(latest.credits ?? own.credits ?? creditsOf(code) ?? 0);
+    if (latest?.status === "running") {
+      running.push(latest.credits ?? own.credits ?? creditsOf(code) ?? 0);
+      retaking ||= own.retaking;
+    }
     if (own.marked) addRow("", { code, name: nameOf(code), credits: own.credits ?? creditsOf(code), status: marked }, marked);
   }
   for (const code of new Set(planned)) {
@@ -52,6 +58,7 @@ export function resultsReport({ record, states, catalog, program, programName, p
     const credits = creditsOf(code) ?? own?.credits;
     const retake = own?.attempts.some(attempt => (!planTerm || !attempt.term || attempt.term < planTerm) && GRADED.has(attemptStatus(attempt)));
     plannedCredits.push(credits ?? 0);
+    replanning ||= isStarted(states, code);
     addRow(planTerm, { code, name: nameOf(code) || own?.title || "", credits,
       status: retake ? "Planned (retake)" : "Planned" }, "Planned courses");
   }
@@ -64,8 +71,8 @@ export function resultsReport({ record, states, catalog, program, programName, p
       : record.source === "paste" ? "Unofficial summary generated from pasted results" : "Unofficial summary generated from your records on this device",
     figures: [
       ["Completed credits", required ? `${completed} / ${required}` : String(completed)],
-      ["Running credits", String(sumCredits(running))],
-      ["Planned credits", String(sumCredits(plannedCredits))],
+      [retaking ? "Running credits, including retakes" : "Running credits", String(sumCredits(running))],
+      [replanning ? "Planned credits, including retakes" : "Planned credits", String(sumCredits(plannedCredits))],
       ...(cgpa == null ? [] : [[estimated ? "Estimated CGPA" : "CGPA", cgpa.toFixed(2)]])
     ],
     groups: [...groups.values()].sort((a, b) => Number(!a.term) - Number(!b.term) || a.term.localeCompare(b.term))

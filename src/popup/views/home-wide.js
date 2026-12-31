@@ -21,7 +21,9 @@ export function placeWebsiteControls() {
   if (home.hidden) {
     if (home.nextElementSibling !== controls) home.after(controls);
   } else if (compact.matches) {
-    if (home.firstElementChild !== controls) home.prepend(controls);
+    // The next class and the day come first.
+    const agenda = $(".agenda", home);
+    if (agenda.nextElementSibling !== controls) agenda.after(controls);
   } else {
     const sidebar = $(".overview", home);
     if (controls.parentElement !== sidebar) sidebar.append(controls);

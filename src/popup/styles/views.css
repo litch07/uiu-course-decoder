@@ -5,8 +5,10 @@
 .one-line.is-warning { background: var(--warning-tint); }
 :is(.one-line, #weekMissing) > p { flex: 1; }
 .one-line > .text-btn { margin: 0; }
+#weekMissing { align-items: center; }
 .one-line > .icon-btn { margin: -4px -8px -4px -6px; }
 :is(.one-line, #weekMissing).is-warning > .text-btn { color: inherit; text-decoration: underline; }
+:is(.one-line, #weekMissing).is-warning > .text-btn:hover { text-decoration-thickness: 2px; }
 
 /* A day or an exam: its name, then its card */
 .day { display: flex; flex-direction: column; gap: 6px; }
@@ -142,7 +144,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 
 /* All tools: under each heading a row for each tool, two beside each other from 760 px */
 .body.tools { gap: 24px; }
-.tools .group-label { padding: 0 8px 6px; border-bottom: 1px solid var(--border); font-size: var(--text-15); font-weight: 600; color: var(--text); }
+.tools .group-label { padding-inline: 8px; font-size: var(--text-15); font-weight: 600; color: var(--text); }
 .tool-list { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tool-list > .row { gap: 12px; min-height: 52px; padding: 8px; border-bottom: 1px solid var(--border); }
 .tool-list > .row > .lead { color: var(--accent); }
@@ -391,14 +393,12 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 .plan-tabs { align-self: flex-start; min-width: min(320px, 100%); }
 .plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-small) var(--edge); }
-.plan-nav { display: flex; align-items: center; gap: var(--gap-small); min-width: 0; }
-.plan-nav > .icon-btn { flex: none; }
 .plan-source { display: flex; flex-wrap: wrap; gap: var(--gap-small); }
-#planRemoveAll { align-self: flex-start; }
-/* Three buttons in one row on a phone. */
-@media (width < 500px) { .plan-source > .btn { padding-inline: 10px; } #planUpdatePhone > .icon { display: none; } }
+/* On a phone the two buttons share the width of the tabs above them. */
+@media (width < 760px) { .plan-source { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; } .plan-source > .btn { min-height: 44px; padding-inline: 8px; white-space: nowrap; } }
+@media (width < 500px) { #planUpdatePhone > .icon { display: none; } }
 .electives-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-small) var(--edge); }
-@media (width < 760px) { .plan-nav { flex: 1 1 100%; } .plan-nav > .plan-tabs { flex: 1; min-width: 0; } }
+@media (width < 760px) { .plan-tabs { flex: 1 1 100%; min-width: 0; } }
 
 /* What to know about the exam days, and the days */
 .exam-banner { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); }
@@ -534,7 +534,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 /* Stripes, so a running course is not taken for a red one */
 .term-meter > .is-running { background: repeating-linear-gradient(135deg, var(--action) 0 3px, var(--accent-tint) 3px 5px); }
 .term-meter > .is-missed { background: var(--danger); }
-.term-meter > .is-planned { background: color-mix(in srgb, var(--action) 28%, var(--surface)); }
+/* An outline, like its sign in the key: a pale fill alone is lost on the empty bar */
+.term-meter > .is-planned { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
 .term-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .term-more:empty { display: none; }
 .term-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-color: var(--border); text-align: left; }
@@ -563,7 +564,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 
 .degree-list { margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
 .degree-list > li + li { border-top: 1px solid var(--border); }
-.term-panel > .section-toolbar { padding-inline: 8px; }
+.term-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding-inline: 8px; }
+.term-head > .meta { grid-column: 1 / -1; white-space: normal; }
 .term-panel > .hint { margin-top: 4px; padding-inline: 8px; }
 .degree-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px; border: 0; background: none; text-align: left; }
 :is(button, label).degree-row { cursor: pointer; }
@@ -600,8 +602,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .meeting-row > .field-error { grid-area: 2 / 1 / auto / -1; }
 .narrow { width: 50%; }
 .fields > .btn-small { align-self: flex-start; }
-/* Compact popup: a time field needs half the width. */
-@media (width < 340px) {
+/* A narrow page: a time field needs half the width, or AM and PM are cut off. */
+@media (width < 400px) {
   .meeting-row { grid-template-columns: 1fr 1fr; }
   .meeting-row > :first-child { grid-column: 1 / -1; }
   .meeting-row > :nth-child(4) { grid-column: 1; }
@@ -755,7 +757,12 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 /* A low card has the room and the time before the code, so that they stay when the code has no room. */
 @container (height < 74px) { .paper-card strong { -webkit-line-clamp: 2; line-clamp: 2; } }
 @container (height < 57px) { .paper-card > div { padding: 1px 0 0; line-height: 1.1; } }
-@container (height < 52px) { .paper-card > div { line-height: 1.05; } .paper-code { order: 1; } }
+@container (height < 52px) {
+  /* Two lines of name, the room with the time, and the code. The name keeps room for letters such as g, and gives it back below. */
+  .paper-card > div { font-size: 10px; line-height: 1.1; }
+  .paper-card strong { margin-bottom: -2px; padding-bottom: 2px; font-size: 10.5px; }
+  .paper-code { order: 1; }
+}
 @container (height < 38px) { .paper-card strong { -webkit-line-clamp: 1; line-clamp: 1; } }
 /* Two classes at one time */
 @container (width < 90px) {
@@ -781,6 +788,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .paper-exam::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--action); }
 .paper-exam > div { flex: 1; min-width: 0; }
 .paper-exam > div > * { display: block; }
+.paper-exam strong { text-wrap: balance; }
 .paper-exam-when { width: 150px; font-variant-numeric: tabular-nums; }
 .paper-exam-rooms { flex-basis: 100%; font-size: var(--text-12); }
 .paper .paper-note { margin-top: 10px; font-size: var(--text-12); }
@@ -870,7 +878,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .is-grid .paper-foot { margin-top: 8px; }
 
   /* My exams: a closed group stays out, and no exam is cut in two */
-  [data-view="exams"] :is(.col.is-aside, #examSite, #examCheck, #examsMsg, #examsEmpty, .fold:not([open]), .fold summary .icon) { display: none; }
+  [data-view="exams"] :is(.col.is-aside, #examFind, #examSite, #examCheck, #examsMsg, #examsEmpty, .fold:not([open]), .fold summary .icon) { display: none; }
   [data-view="exams"] :is(.fold, .rows) { overflow: visible; }
   [data-view="exams"] .rows > * { break-inside: avoid; }
   [data-view="exams"] :is(.section-toolbar, .exam-intro, summary) { break-after: avoid; break-inside: avoid; }

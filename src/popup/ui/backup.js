@@ -21,6 +21,9 @@ function fail(text) {
 function renderBackup() {
   $("#backupRecordRow").hidden = !hasRecord(state.record);
   $("#backupReview").hidden = !chosen;
+  // One filled button at a time: with a file open, that is Restore this backup.
+  $("#backupSaveBtn").classList.toggle("btn-primary", !chosen);
+  $("#backupSaveBtn").classList.toggle("btn-secondary", !!chosen);
   showContents();
   if (!chosen) return;
   $("#backupReviewTitle").textContent = chosen.createdAt ? "Backup from " + formatDate(dateStamp(new Date(chosen.createdAt))) : "Backup";

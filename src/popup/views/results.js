@@ -71,7 +71,10 @@ function renderDegree(program, known, timeline, count, averages) {
   drawTickSteps(cards, at);
   const panel = $("#degreeCards");
   panel.hidden = !card;
-  if (!card) return panel.replaceChildren();
+  if (!card) {
+    panel.before($("#tickBtn"));
+    return panel.replaceChildren();
+  }
   if (cards.length < 2) panel.removeAttribute("aria-labelledby");
   else panel.setAttribute("aria-labelledby", "degree-tab-" + at);
   // The chip of a list already says how far it is.
@@ -79,10 +82,13 @@ function renderDegree(program, known, timeline, count, averages) {
   const gpa = averages.terms.get(term);
   const facts = [card.credits, known && (card.term || cards.length < 2) && cardProgress(card, known).text,
     gpa != null && `Estimated trimester GPA ${gpa.toFixed(2)}`].filter(Boolean).join(" · ");
-  panel.replaceChildren(h("div", { class: "section-toolbar" }, h("h2", { text: card.title }), facts ? h("span", { class: "meta", text: facts }) : null),
+  const mark = $("#tickBtn"); // it moves with the heading, and keeps the focus
+  const focused = document.activeElement === mark;
+  panel.replaceChildren(h("div", { class: "term-head" }, h("h2", { text: card.title }), mark, facts ? h("span", { class: "meta", text: facts }) : null),
     ...(card.majorDetails ?? []).map(text => h("p", { class: "hint", text })),
     ...(card.note ? [h("p", { class: "hint", text: card.note })] : []),
     h("ul", { class: "degree-list" }, card.items.map(itemNode)));
+  if (focused) mark.focus({ preventScroll: true });
 }
 
 /** The trimesters that Previous and Next walk along. A list outside the plan stands after the last one. */
@@ -155,14 +161,14 @@ function render() {
   const batch = record.batch || profile.batch;
   const choosing = !program && !filled;
   $("#resultsTitle").textContent = choosing ? "Choose your program" : "Results";
-  $("#resultsSubtitle").textContent = choosing ? "Shows your curriculum, electives and offered courses. Import your UCAM results to set your program." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
+  $("#resultsSubtitle").textContent = choosing ? "Sets your curriculum and electives." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
     record.attempts.length && record.loadedAt ? "Last updated " + shortDate(dateStamp(new Date(record.loadedAt))) : ""].filter(Boolean).join(". ");
   drawProgramCards($("#resultsProgram"), "h2");
-  $("#resultsStart").hidden = filled || !program || ticking || phone;
+  $("#resultsStart").hidden = filled || ticking || (program && phone);
+  $("#resultsStart").textContent = choosing ? "Or import your UCAM results, which set your program too." : "Import your results from UCAM or mark completed courses manually.";
   $("#resultsDelete").hidden = !filled;
   const canExport = filled || state.draft.length > 0;
   showResultsExports(canExport);
-  $("#resultsMenu").hidden = !filled;
   $("#resultsMajorRow").hidden = !program?.majors;
   if (program) renderMajor($("#resultsMajor"));
   renderMajorNote("results", !ticking);

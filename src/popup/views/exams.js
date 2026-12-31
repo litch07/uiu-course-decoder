@@ -51,7 +51,7 @@ const dayCard = ({ title, when, tag, clashes, items }) => h("section", { class: 
 
 const FOUND_SHOWN = 6;
 
-/** The usual exam day of any course: only the popup of a computer has no room for the search. */
+/** The usual exam day of any course. */
 function renderFound() {
   const query = $("#examSearch").value.trim();
   const codes = query ? searchCatalog(state.catalog, query, [], state.aliases).map(([code]) => code) : [];
