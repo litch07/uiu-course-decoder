@@ -3,30 +3,31 @@ import { calendarFileName, calendarParts } from "../../shared/calendar-events.js
 import { downloadFile } from "../../shared/download.js";
 import { buildIcs } from "../../shared/ics.js";
 import { termName } from "../../shared/term.js";
-import { $, h } from "../dom.js";
+import { $, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { courseName, dayData, state } from "../store.js";
 import { renderChecks } from "../ui/update.js";
 
+const ICONS = { classes: "clock", exams: "exams", dates: "calendar" };
 const skipped = new Set(); // parts the student switched off
 
 const term = () => state.records.term || state.calendar?.term || state.exams.term;
 const parts = () => calendarParts(dayData(), state.profile.program, courseName);
 const chosen = () => parts().filter(({ name, events }) => events.length && !skipped.has(name));
 
-/** Turns the download on or off, and says why when it is off. */
+/** How much goes into the file, or why there is nothing to download. */
 function renderButton() {
-  $("#exportBtn").disabled = !chosen().length;
-  $("#exportReason").hidden = chosen().length > 0;
-  $("#exportReason").textContent = parts().some(({ events }) => events.length) ? "Choose at least one part."
-    : "There is nothing to add right now. Each part says what it needs.";
+  const count = chosen().flatMap(({ events }) => events).length;
+  $("#exportBtn").disabled = !count;
+  $("#exportEvents").textContent = count ? plural(count, "event") : "Nothing to download";
+  $("#exportReason").textContent = count ? "in this file" : parts().some(({ events }) => events.length) ? "Choose at least one part." : "Each part says what it needs.";
 }
 
 function render() {
   $("#exportTerm").textContent = [termName(term()), "a file for your calendar app"].filter(Boolean).join(", ");
   $("#exportParts").replaceChildren(...parts().map(({ name, title, about, events }) =>
     h("label", { class: "row" },
-      h("input", { type: "checkbox", value: name, checked: events.length > 0 && !skipped.has(name), disabled: !events.length }),
+      h("input", { type: "checkbox", value: name, checked: events.length > 0 && !skipped.has(name), disabled: !events.length }), icon(ICONS[name], "lead"),
       h("span", { class: "row-copy" }, h("strong", { text: title }), h("span", { text: about })))));
   renderButton();
   renderChecks();

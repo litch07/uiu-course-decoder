@@ -1,9 +1,8 @@
-// Keeps why the last load from a page of UIU saved nothing, so the page of the extension still says so when the student comes back:
-// after another page, after the popup closed, or when it closed before the load was over. Kept until something of that kind is saved.
+// Keeps why a load from a page of UIU saved nothing for a popup that closed before the load was over. It is said once and then forgotten.
 import { KEYS, LOAD_NOTES_KEY } from "./storage.js";
 
 /** The page whose note is over when this saved data changes, however it was saved. */
-const SAVED_AS = { [KEYS.courseRecords]: "classes", [KEYS.draftCourses]: "plan", [KEYS.academicRecord]: "results", [KEYS.examRecords]: "exams" };
+export const SAVED_AS = { [KEYS.courseRecords]: "classes", [KEYS.draftCourses]: "plan", [KEYS.academicRecord]: "results", [KEYS.examRecords]: "exams" };
 
 /** area: chrome.storage.session */
 export function createLoadNotes(area) {
@@ -22,7 +21,13 @@ export function createLoadNotes(area) {
   }
 
   return {
-    get: async page => (await all())[page] ?? null,
+    /** The note, which is gone after this. */
+    async take(page) {
+      await queue;
+      const note = (await all())[page] ?? null;
+      await set(page, null);
+      return note;
+    },
     drop: page => set(page, null),
     /** response: from page-loader.js. Keeps a note when nothing was saved, and forgets the older one when something was. */
     keep(page, response) {

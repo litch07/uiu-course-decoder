@@ -271,12 +271,25 @@ details[open] > summary > .icon:last-child { transform: rotate(180deg); }
   font-size: var(--text-12); font-weight: 600; list-style: none;
 }
 
-/* Empty page: one sentence and one button */
+/* Empty page: one sentence, the import as the filled button and the way by hand beside it */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--gap-tiny); padding: 24px var(--edge); text-align: center; }
 .empty-state > .icon { width: 28px; height: 28px; margin-bottom: 4px; color: var(--muted); }
 .empty-state strong { font-size: var(--text-14); }
 .empty-state p { max-width: 260px; color: var(--muted); }
-.empty-state .btn { margin-top: 8px; }
+.empty-state > .btn, .empty-state > .empty-actions { margin-top: 8px; }
+.empty-state > .local-only { align-self: center; }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-small); }
+/* The two main actions of a page: beside its title, and a row of their own below it when there is little room */
+.header-buttons { display: flex; gap: var(--gap-small); order: 1; }
+.header-buttons > .btn { white-space: nowrap; }
+#myCoursesSubtitle { overflow: visible; white-space: normal; }
+@media (width < 760px) {
+  .header:has(> .header-buttons:not([hidden])) { flex-wrap: wrap !important; row-gap: 8px; padding-bottom: 10px; }
+  .header > .header-buttons { order: 8; flex: 1 0 100%; padding-inline: calc(var(--edge) - 8px); }
+  .header-buttons > .btn { flex: 1; }
+  .plan-empty > .empty-actions { flex: 1 0 100%; }
+  .plan-empty > .empty-actions > .btn { flex: 1 1 130px; }
+}
 
 /* Dialogs (native <dialog>: focus trap and Escape come built in) */
 .modal {

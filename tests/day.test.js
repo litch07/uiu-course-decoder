@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { checkCalendar } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
-import { dayMark, dayText, itemsOn, nextItem, noTime, overlapTexts, placeText, shownItems, weekDays } from "../src/shared/day.js";
+import { dayMark, dayText, gridText, itemsOn, nextItem, noTime, overlapTexts, placeText, shownItems, weekDays } from "../src/shared/day.js";
 import { cleanExams } from "../src/shared/exam-records.js";
 import { withoutClassTime } from "../src/shared/timetable.js";
 
@@ -108,6 +108,7 @@ test("my week: the chosen day, then the six days after it that have something to
     ["Thursday", "24 Dec", "No classes", ["Last date of 2nd Installment, then a fine of Tk 500"], 0],
     ["Saturday", "26 Dec", "", [], 1]]);
   assert.deepEqual(days("2026-12-25")[0], ["Friday", "25 Dec", "No classes", [], 0], "the chosen day always shows");
+  assert.deepEqual(weekDays(data, "2026-12-22", at(22, 10), "2026-12-25").map(({ date }) => date.slice(8)), ["22", "23", "24"], "no further than the last day");
   // The exam week is named once, and then only the student's own exams.
   assert.deepEqual(days("2027-01-25").map(([title, , text, , count]) => [title, text, count]),
     [["Monday", "No classes: Final exam", 0], ["Tuesday", "Final exam", 1], ["Saturday", "Final exam", 1]]);
@@ -117,4 +118,15 @@ test("my week: the chosen day, then the six days after it that have something to
 test("courses without a class time, leaving out projects", () => {
   assert.deepEqual(withoutClassTime({ ...courses, "CSE 1": cleanRecord({ meetings: [{ room: "604" }] }), "CSE 2": cleanRecord({ group: "4" }),
     "CSE 3": cleanRecord({ section: "X" }), "CSE 4": cleanRecord({}) }), ["CSE 1", "CSE 4"]);
+});
+
+test("the visual grid names a day off in short, and says nothing on an empty day", () => {
+  assert.deepEqual(["2026-12-16", "2027-01-21", "2026-12-20", "2026-12-17", "2027-01-26"].map(date => gridText(data, date)),
+    ["Victory Day", "Suspended", "", "Regular Wednesday classes, online", "Final exam"]);
+});
+
+test("a week that is over keeps its midterm exams once the final ones are saved", () => {
+  const exams = cleanExams({ term: "263", kind: "final", exams: finals.exams, midterms: [exam("CSE 1111", "2026-12-08", 540, 600, "305")] });
+  assert.deepEqual(itemsOn({ ...data, exams }, "2026-12-08").map(({ code, kind, room }) => [code, kind, room]), [["CSE 1111", "midterm", "305"]]);
+  assert.equal(itemsOn({ ...data, exams }, "2027-01-26")[0].kind, "final");
 });

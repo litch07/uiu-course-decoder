@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanAcademicRecord, cleanResults, courseStates, readSummary } from "../src/shared/record.js";
+import { testService } from "./helpers.js";
 import { resultsCsv, resultsMarkdown, resultsReport } from "../src/shared/results-export.js";
-import { resultsStep } from "../src/shared/page-save.js";
 
 const catalog = {
   "CSE 1111": { name: "Structured Programming", credits: 3 },
@@ -61,15 +61,27 @@ test("exports preserve attempts and show trimester 13 and later plans with disti
 test("credits say when they include retakes, because Results leaves those out", () => {
   const own = cleanAcademicRecord({ source: "ucam", batch: "233", attempts: [{ term: "273", code: "CSE 1111", credits: 3, status: "running" }] });
   const { figures } = resultsReport({ record: own, states: courseStates(own, catalog, {}), catalog, planned: ["CSE 4891"], planTerm: "281", date: "2027-12-01" });
-  assert.deepEqual(figures.slice(1, 3), [["Running credits", "3"], ["Planned credits", "3"]]);
+  assert.deepEqual(figures, [["Running credits", "3"], ["Planned credits", "3"]], "a count of zero is left out");
 });
 
-test("only a reported CGPA is exported and a CGPA-only change is stored", () => {
+test("attempted credits are UCAM's: passed and failed, with the marked courses like the completed credits", () => {
+  const figures = (marked, grade) => {
+    const own = cleanAcademicRecord({ source: "ucam", completedCredits: 3, attemptedCredits: 6, marked, attempts: [
+      { term: "233", code: "CSE 1111", credits: 3, grade: "A", point: 4 }, { term: "233", code: "CSE 3421", credits: 3, grade, point: 0 }] });
+    return resultsReport({ record: own, states: courseStates(own, catalog, {}), catalog, date: "2027-12-01" }).figures.filter(([label]) => /^(?:Completed|Attempted)/.test(label));
+  };
+  assert.deepEqual(figures([], "F"), [["Completed credits", "3"], ["Attempted credits, including failed", "6"]]);
+  assert.deepEqual(figures(["CSE 1112"], "F"), [["Completed credits", "4"], ["Attempted credits, including failed", "7"]]);
+  assert.equal(figures([], "B")[1][0], "Attempted credits");
+});
+
+test("only a reported CGPA is exported and a CGPA-only change is stored", async () => {
   const rows = [["Trimester", "GPA", "CGPA"], ["273", "", ""], ["272", "4", "3.66"], ["271", "4", "3.4"]];
   assert.equal(readSummary(rows).cgpa, 3.66);
   assert.equal(readSummary([rows[0], ["271", "0", "0.00"]]).cgpa, 0);
   assert.equal(readSummary([rows[0], ["271", "4", "—"]]).cgpa, undefined);
   assert.equal(cleanResults({ attempts, cgpa: 4.1 }).cgpa, undefined);
-  const step = resultsStep({ found: { ...record, cgpa: 3.66, marked: [] }, saved: { ...record, marked: [] }, profile: {}, catalog, aliases, now: 1 });
-  assert.equal(step.values.academicRecord.cgpa, 3.66);
+  const { send, state } = testService({ academicRecord: record });
+  await send({ type: "SAVE_RESULTS", source: "ucam", results: { ...record, cgpa: 3.66 } });
+  assert.equal(state.academicRecord.cgpa, 3.66);
 });

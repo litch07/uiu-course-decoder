@@ -1,7 +1,7 @@
 // Exams saved from UIU's exam site. Pure functions.
 //
 // { term, kind, savedAt, exams: [exam], midterms? }  kind is "midterm", "final", or "" when the page did not say
-// midterms: the finished midterm exams of the same trimester, kept beside the final exams. Only My exams shows them.
+// midterms: the finished midterm exams of the same trimester, kept beside the final exams, for My exams and the weeks that are over.
 // They stay until the student saves the next routine or removes them. Exams that are over are marked as such.
 // exam: { code, aliases, section, title, date, start, end, room, rooms }
 // room is the student's own exam room. When it could not be picked, room is "" and rooms lists every room with its ID range.
@@ -113,7 +113,7 @@ const roomOf = ({ room, rooms }) => room || rooms.join();
 
 /**
  * Joins the exams of a page with the saved ones. removeMissing: saved exams still to come that the page does not have go.
- * records: what to save; exams: [{ exam, before, status: "new" | "changed" | "same", replaces }], where replaces says that a saved date, time or room is lost;
+ * records: what to save; exams: [{ exam, before, status: "new" | "changed" | "same" }];
  * missing: the saved ones the page does not have; replaced: those of another sitting, which cannot stay
  */
 export function mergeExams(saved, found, { removeMissing = false, now = new Date() } = {}) {
@@ -126,26 +126,33 @@ export function mergeExams(saved, found, { removeMissing = false, now = new Date
       const before = sameSitting ? saved.exams.find(old => [exam.code, ...exam.aliases].some(code => isFor(old, code))) : undefined;
       const moved = !!before && whenOf(before) !== whenOf(exam);
       const other = !!before && roomOf(before) !== roomOf(exam);
-      return { exam, before, status: !before ? "new" : moved || other ? "changed" : "same", replaces: moved || (other && !!roomOf(before)) };
+      return { exam, before, status: !before ? "new" : moved || other ? "changed" : "same" };
     }),
     missing: sameSitting ? lost : [], replaced: sameSitting ? [] : lost, sameSitting
   };
-}
-
-/** What is different: "Wed, 9 Dec, 2:30 – 4:30 PM, exam room 309 becomes …". Only the parts that changed are named. */
-export function examChange(before, exam) {
-  const isMoved = whenOf(before) !== whenOf(exam);
-  const isElsewhere = roomOf(before) !== roomOf(exam);
-  const say = item => [isMoved && `${formatDate(item.date)}, ${formatTimeRange(item.start, item.end)}`,
-    isElsewhere && (item.room ? examRoomLabel(item.room).replace(/^./, letter => letter.toLowerCase()) : item.rooms.length ? "exam room by student ID" : "no exam room")]
-    .filter(Boolean).join(", ");
-  return `${say(before)} becomes ${say(exam)}`;
 }
 
 /** The records without the exams of some courses. */
 export function withoutExams(records, codes) {
   const keep = exam => !codes.some(code => isFor(exam, code));
   return cleanExams({ ...records, exams: records.exams.filter(keep), midterms: records.midterms?.filter(keep) });
+}
+
+/** Only the exams of these courses, for Undo: see restoreExams. */
+export function examsOf({ term, kind, savedAt, exams, midterms = [] }, codes) {
+  const own = exam => codes.some(code => isFor(exam, code));
+  return { term, kind, savedAt, exams: exams.filter(own), midterms: midterms.filter(own) };
+}
+
+/** Puts exams from examsOf back. Exams that were imported meanwhile stay as they are. */
+export function restoreExams(records, taken) {
+  if (!examTotal(taken)) return records;
+  if (!examTotal(records)) return cleanExams(taken);
+  // When the last final exam left, the midterm exams took its place.
+  const now = taken.kind === "final" && records.kind === "midterm" ? { ...records, kind: "final", exams: [], midterms: records.exams } : records;
+  if (now.term !== taken.term || now.kind !== taken.kind) return records;
+  const join = (kept = [], more = []) => [...kept, ...more.filter(({ code }) => !kept.some(exam => isFor(exam, code)))];
+  return cleanExams({ ...now, exams: join(now.exams, taken.exams), midterms: join(now.midterms, taken.midterms) });
 }
 
 /** "Midterm", "Final" or "Exam" */

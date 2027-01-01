@@ -1,7 +1,8 @@
 // My courses: this trimester's courses with their section, class times and rooms. Pure functions.
 //
 // { term, sources, importedAt, order: [code], courses: { code: record } }
-// record:  { title, section, group, credits, faculty, note, meetings }  title is only shown for courses not in the catalog
+// record:  { title, section, group, credits, faculty, note, meetings, source? }  title is only shown for courses not in the catalog
+// source:  where the course came from, "ucam", "pdf", "paste" or "manual". Courses saved by an older version have none
 // meeting: { day, start, end, room }  day is "" and the times are null while they are not known
 import { courseCode, isCourseCode, uniqueCodes } from "./catalog.js";
 import { isTerm } from "./term.js";
@@ -9,6 +10,9 @@ import { WEEKDAYS } from "./time.js";
 
 export const MAX_TEXT = 60;
 const MAX_TITLE = 120;
+
+/** Where a course can come from, as it reads after "Imported from". */
+const IMPORTS = { ucam: "UCAM", pdf: "your registration PDF", paste: "a class routine you pasted" };
 
 const plainObject = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 const text = (value, max = MAX_TEXT) => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -58,7 +62,8 @@ export function cleanRecord(value) {
     faculty: text(record.faculty),
     note: text(record.note),
     meetings: (Array.isArray(record.meetings) ? record.meetings : []).map(cleanMeeting)
-      .filter(meeting => meeting.day || meeting.start !== null || meeting.room).sort(byTime)
+      .filter(meeting => meeting.day || meeting.start !== null || meeting.room).sort(byTime),
+    ...(record.source === "manual" || Object.hasOwn(IMPORTS, record.source ?? "") ? { source: record.source } : {})
   };
 }
 
@@ -105,6 +110,40 @@ export function removeRecords(records, codes) {
     records: { ...records, order, courses: Object.fromEntries(order.map(code => [code, records.courses[code]])) },
     removed
   };
+}
+
+/**
+ * Where a course of My courses came from. One of an older version has no source: without any import it was added by hand; otherwise its
+ * section or class times point to an import.
+ */
+export function courseSource({ courses, sources }, code) {
+  const { source, section, meetings } = courses[code];
+  const imports = sources.filter(name => Object.hasOwn(IMPORTS, name));
+  if (source === "manual" || (!source && !imports.length)) return "Added manually";
+  if (source) return "Imported from " + IMPORTS[source];
+  return `Probably ${section || meetings.length ? "imported from " + IMPORTS[imports.at(-1)] : "added manually"}. An older version did not save the source`;
+}
+
+/** The sources of several courses in one line, "4 imported from UCAM, 1 added manually", or the one of a single course. */
+export function sourcesText(sources) {
+  if (sources.length === 1) return sources[0];
+  const names = sources.map(source => source.split(".")[0].replace(/^./, letter => letter.toLowerCase()));
+  return [...new Set(names)].map(name => `${names.filter(other => other === name).length} ${name}`).join(", ");
+}
+
+/**
+ * What the question before courses are removed from My courses or My plan says: [[name, value]].
+ * sources: of each course, from courseSource or planSource; details: they have class details; exams: how many saved exams go too
+ * inCatalog: false when the catalog does not have them, such as a course only the import knew
+ */
+export function removalFacts({ list, sources, details = false, exams = 0, inCatalog = true }) {
+  const one = sources.length === 1;
+  const gone = [details && "class details", exams > 0 && `saved ${exams === 1 ? "exam" : "exams"}`].filter(Boolean).join(" and ");
+  return [
+    ["Source", sourcesText(sources) + "."],
+    ["What happens", [`Removed from ${list} only${gone && `, with ${one ? "its" : "their"} ${gone}`}.`,
+      inCatalog && `${one ? "It stays" : "They stay"} in the Course catalog.`, "You can undo it."].filter(Boolean).join(" ")]
+  ];
 }
 
 /** Class times with the days that share them: [{ days, start, end, room }]. */

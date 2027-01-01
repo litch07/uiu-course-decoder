@@ -184,25 +184,6 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .plain .card-part { padding-block: 12px; border-block: 1px solid var(--border); }
 .plain :is(.day, .card-part, .form-card) :is(h2) { font-size: var(--text-15); font-weight: 600; }
 
-/* The way from UCAM, and the review of what was read */
-.ucam-way { display: flex; flex-direction: column; gap: var(--gap-small); }
-.ucam-way > .group-label { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.ucam-way > p { padding-inline: 8px; }
-.ucam-way > .btn { margin-top: var(--gap-tiny); }
-.in-tab .ucam-way > .btn { align-self: flex-start; min-width: 200px; margin-left: 8px; }
-.plain #checkGroups { gap: 24px; }
-.plain :is(#checkTermRow, #checkMarks, #checkStudent, #checkChoiceRow, .view[data-view="review"] .local-only) { padding-inline: 8px; }
-.review-marks { display: grid; justify-items: start; gap: 6px; min-width: 0; margin: 0; padding-block: 0; border: 0; }
-.review-marks legend { padding: 0; margin-bottom: 4px; }
-
-/* Backup: what is here beside what is in the file */
-.backup-table { width: 100%; border-collapse: collapse; font-size: var(--text-12); }
-.backup-table :is(th, td) { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
-.backup-table th { font-weight: 600; }
-.backup-table thead th { color: var(--muted); }
-#backupRemoved h4 { font-size: var(--text-14); font-weight: 600; }
-#backupRemoved ul { margin: 4px 0 0; padding-inline-start: 18px; }
-
 /* Forms and file pages */
 .plain .empty-state { padding: 24px 8px; }
 .plain .fold > .form-card { border-top: 0; }
@@ -238,9 +219,9 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .links:has(> .btn) { gap: var(--gap-small); }
 .links > .hint { flex: 1; }
 .week { display: flex; flex-direction: column; gap: var(--gap-small); }
-.week-nav { display: flex; align-items: center; margin-inline: -8px; }
+.week-nav { display: flex; flex-wrap: wrap; align-items: center; margin-inline: -8px; }
 .week-nav > .icon-btn { width: 28px; }
-.week-strip { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; min-width: 0; }
+.week-strip { flex: 1 0 210px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; min-width: 0; }
 #weekTitle, #weekToday { display: none; }
 .flip .icon { transform: scaleX(-1); }
 .week-day {
@@ -275,7 +256,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 /* On a phone the seven days have the whole width, below the dates of the week and its arrows. */
 @media (width < 760px) {
   :is(.in-tab, .on-phone) {
-    & .week-nav { flex-wrap: wrap; margin-inline: calc(4px - var(--edge)); }
+    & .week-nav { margin-inline: calc(4px - var(--edge)); }
     & #weekTitle { display: block; flex: 1; text-align: center; }
     & .week-strip { order: 1; flex: 1 0 100%; gap: 0; }
   }
@@ -295,6 +276,9 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 .grid-head { min-height: 48px; padding: 2px 4px; }
 .grid-head span { display: block; font-size: var(--text-12); line-height: 1.25; color: var(--warning); }
+/* A day without classes: tinted, with the reason in quiet text below its date */
+.grid-head.is-off span { color: var(--muted); }
+.grid-track.is-off { background-color: var(--surface-2); }
 .grid-column.is-today .grid-head strong { color: var(--accent); }
 .grid-hours, .grid-track { position: relative; }
 .grid-hours span { position: absolute; right: 4px; font-size: var(--text-12); color: var(--muted); transform: translateY(-50%); white-space: nowrap; }
@@ -365,9 +349,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   display: flex; flex-direction: column; align-items: center; gap: var(--gap-small); padding: 24px var(--pad); text-align: center;
   border: 1px dashed var(--control-border); border-radius: var(--radius); transition: background-color var(--motion-fast);
 }
-@media (width >= 960px) { .in-tab .drop-zone { justify-content: center; min-height: 260px; } .in-tab #pasteText { min-height: 320px; } }
+@media (width >= 960px) { .in-tab .drop-zone { justify-content: center; min-height: 200px; } .in-tab #pasteText { min-height: 280px; } }
 .drop-zone.is-over { border-color: var(--accent); background: var(--accent-tint); }
-#importForm { overflow: hidden; }
 #importForm pre { padding: 8px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--text-12); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 #codeTaken { align-items: center; }
 
@@ -375,9 +358,9 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .review-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tiny) var(--gap-small); }
 #resetResult, #importPaste { scroll-margin-top: var(--gap); }
 .review-list { display: flex; flex-direction: column; gap: var(--gap); min-height: 96px; overflow-y: auto; scrollbar-width: thin; }
-.review-section > h3 { padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: var(--text-15); }
-.review-item { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; }
-.review-section > .rows { border-bottom: 1px solid var(--border); }
+.review-section { flex: none; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: clip; }
+.review-section > h3 { padding: 8px var(--pad); border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: var(--text-14); }
+.review-item { display: flex; flex-direction: column; gap: 2px; padding: 12px var(--pad); }
 .review-item h4 { font-size: var(--text-14); }
 .review-code { font-size: var(--text-12); color: var(--muted); }
 .review-pair :is(a, .review-code) { display: block; }
@@ -388,6 +371,9 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .review-pair small { display: block; font-size: var(--text-12); color: var(--muted); }
 .review-pair span { overflow-wrap: anywhere; }
 .confirm-courses { max-height: 180px; border-block: 1px solid var(--border); overflow-y: auto; }
+.confirm-facts { display: grid; gap: 10px; margin: 8px 0 0; }
+.confirm-facts dt { font-size: var(--text-12); font-weight: 600; color: var(--muted); }
+.confirm-facts dd { margin: 2px 0 0; }
 .confirm-courses h3 { padding: 8px 8px 0; font-size: var(--text-12); font-weight: 600; color: var(--muted); }
 .confirm-courses li { padding: 8px; }
 .confirm-courses li + li { border-top: 1px solid var(--border); }
@@ -436,6 +422,14 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 
 /* My plan: each course, what to check at its end, and the button that removes it */
 .plan-list { container-type: inline-size; }
+/* A course that opens, and the button that removes it */
+.row-pair { display: flex; align-items: center; }
+.row-pair > .row { flex: 1; min-width: 0; }
+.row-pair > .icon-btn { flex: none; width: 44px; height: 44px; }
+.remove-btn { flex: none; min-width: 44px; min-height: max(36px, var(--control-small)); margin-right: 8px; padding-inline: 10px; border: 0; background: none; color: var(--muted); font-size: var(--text-12); font-weight: 500; }
+.remove-btn:hover, .remove-btn:focus-visible { background: var(--danger-tint); color: var(--danger); }
+@media (width < 600px) { .remove-btn { margin-right: 0; } .remove-btn > span { display: none; } }
+#myCoursesSaved { padding-inline: 8px; }
 .plan-rows { margin: 0; padding: 0; list-style: none; }
 .plan-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px; }
 .plan-row + .plan-row { border-top: 1px solid var(--border); }
@@ -537,9 +531,9 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .term-bar:where(:has(> :nth-child(13))) { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
 @container (width < 560px) { .term-bar { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container (width < 290px) { .term-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.term-tab, .term-chip { border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }
-.term-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 6px 4px 4px; font-size: var(--text-12); color: var(--muted); }
-.term-tab:hover, .term-chip:hover { background: var(--surface-2); }
+.term-chip { padding: 0; text-align: left; cursor: pointer; }
+.term-tab { border: 1px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 6px 4px 4px; font-size: var(--text-12); color: var(--muted); }
+.term-tab:hover { background: var(--surface-2); }
 .term-meter { display: flex; align-self: stretch; height: 8px; overflow: hidden; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
 .term-meter > .is-done { background: var(--success); }
 /* Stripes, so a running course is not taken for a red one */
@@ -547,13 +541,8 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .term-meter > .is-missed { background: var(--danger); }
 /* An outline, like its sign in the key: a pale fill alone is lost on the empty bar */
 .term-meter > .is-planned { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
-.term-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .term-more:empty { display: none; }
-.term-chip { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 8px 12px; border-color: var(--border); text-align: left; }
-.term-chip .figure-value > strong { font-size: var(--text-16); }
-.term-chip > .meta { white-space: normal; }
-:is(.term-tab, .term-chip)[aria-selected="true"] { border-color: var(--action); background: var(--accent-tint); color: var(--accent); font-weight: 700; }
-.term-chip[aria-selected="true"] :is(.meta, .figure-label) { color: inherit; }
+.term-tab[aria-selected="true"] { border-color: var(--action); background: var(--accent-tint); color: var(--accent); font-weight: 700; }
 .degree-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--edge); }
 .degree-bar:not(:has(> :not([hidden]))) { display: none; }
 .degree-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--text-12); color: var(--muted); }
@@ -622,8 +611,6 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 }
 
 @media (width >= 760px) {
-  .in-tab #checkTermRow { max-width: 340px; }
-  .in-tab #checkGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start; column-gap: var(--col-gap); }
   .in-tab .meeting-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
 }
 
@@ -669,7 +656,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 /* Pages to print: white paper with dark text, also in the dark theme, so the page looks as it will be printed */
 @media screen {
   .paper-wide { overflow: auto hidden; overscroll-behavior-inline: contain; }
-  .paper-grid { min-width: calc(var(--columns) * 112px + 46px); }
+  .paper-grid { min-width: calc(var(--columns) * 96px + 46px); }
   #datesList .date-row { padding-block: 14px; }
   #datesList .date-day { color: var(--accent); font-weight: 600; }
   #datesList .date-day span { font-weight: 400; }
@@ -742,7 +729,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .paper-column .paper-mark { padding: 2px 6px; border-radius: var(--radius-tag); background: var(--accent-tint); font-size: 11px; line-height: 1.25; }
 .paper-track { position: relative; border-left: 1px solid var(--line); }
 .paper-column:last-child .paper-track { border-right: 1px solid var(--line); }
-.paper-track.is-off { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 8px; background: #f6f4ee; }
+.paper-track.is-off { background: #f6f4ee; }
 /* A line of a card that has no room goes to a second column, which is cut off: so no line is cut in half. */
 .paper-card {
   position: absolute; top: calc(var(--top) + 1px); left: calc(var(--left) + 3px); width: calc(var(--width) - 6px); height: calc(var(--height) - 2px);
@@ -783,25 +770,23 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .paper-card p.paper-where { display: contents; }
   .paper-where > * { width: 100%; }
 }
-/* My exams: the date at the left and the same cards beside it */
-.paper-exam-day {
-  display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--border); break-inside: avoid;
-  print-color-adjust: exact; -webkit-print-color-adjust: exact;
-}
-.paper :is(.paper-head, .paper-note) + .paper-exam-day { border-top: 0; }
-.paper-exam-day h3 { padding: 8px 8px 0 0; font-weight: 700; line-height: 1.3; }
-.paper-exam-day h3 span { display: block; color: var(--muted); font-size: var(--text-12); font-weight: 400; }
-.paper-exam-day > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.paper-exam {
-  position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; overflow: hidden; padding: 8px 12px 8px 16px;
-  border: 1px solid #e0b8a6; border-radius: 6px; background: var(--accent-tint); break-inside: avoid;
-}
-.paper-exam::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--action); }
-.paper-exam > div { flex: 1; min-width: 0; }
-.paper-exam > div > * { display: block; }
-.paper-exam strong { text-wrap: balance; }
-.paper-exam-when { width: 150px; font-variant-numeric: tabular-nums; }
-.paper-exam-rooms { flex-basis: 100%; font-size: var(--text-12); }
+/* My exams: one table, with a stronger line above each day */
+.paper-exams { margin-top: 16px; table-layout: fixed; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.paper-exams tbody { break-inside: avoid; }
+.paper-exams thead th { padding-block: 7px; border: 0; background: var(--accent-tint); color: var(--accent); font-size: var(--text-12); font-weight: 700; }
+.paper-exams :is(td, th):first-child:not(tr:not(:first-child) > td) { padding-left: 12px; }
+.paper-exams tbody > tr:first-child > * { border-top-color: #b9b3a6; }
+.paper-exams tbody:first-of-type > tr:first-child > * { border-top: 0; }
+.paper-exams tbody:last-child > tr:last-child > *, .paper-exams tbody:last-child > tr > th { border-bottom: 1px solid #b9b3a6; }
+.paper-exams th > :is(strong, span) { display: block; }
+.paper-exams th > span { font-weight: 400; }
+.paper-exams th:nth-child(1) { width: 112px; }
+.paper-exams th:nth-child(2) { width: 76px; }
+.paper-exams:has(th span) th:nth-child(2) { width: 176px; }
+.paper-exams th:nth-child(4) { width: 116px; text-align: right; }
+.paper-exams :is(.paper-place, th:nth-child(4)) { padding-right: 12px; }
+.paper-exams .paper-place { white-space: nowrap; }
+.paper-exam-when { font-variant-numeric: tabular-nums; }
 .paper .paper-note { margin-top: 10px; font-size: var(--text-12); }
 .paper-foot { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-12); break-before: avoid; break-inside: avoid; }
 @media screen and (width < 760px) {
@@ -809,9 +794,20 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .paper-grid { min-width: calc(var(--columns) * 130px + 46px); }
   .paper-title { flex-basis: 100%; }
   .paper-time { width: 84px; white-space: normal; }
-  .paper-exam-day { grid-template-columns: 76px minmax(0, 1fr); }
-  .paper-exam > div { order: -1; flex-basis: 100%; }
-  .paper-exam-when { width: auto; flex: 1 0 auto; }
+  .paper-exams :is(td, th) { padding-right: 8px; }
+  .paper-exams :is(td, th):first-child:not(tr:not(:first-child) > td), .paper-exams :is(.paper-place, th:nth-child(4)) { padding-inline: 8px; }
+  .paper-exams th:nth-child(1) { width: 68px; }
+  .paper-exams th:nth-child(2) { width: 44px; }
+  .paper-exams .paper-place, .paper-exams th:nth-child(4) { width: 84px; }
+  /* Saved exams have a time and a room: the time stands below the course */
+  .paper-exams:has(th span), .paper-exams:has(th span) tbody { display: block; }
+  .paper-exams:has(th span) thead { display: none; }
+  .paper-exams:has(th span) tr { display: grid; grid-template: auto auto / 76px minmax(0, 1fr) auto; padding-block: 8px; border-top: 1px solid var(--border); }
+  .paper-exams:has(th span) tr > * { width: auto; padding: 0; border: 0; }
+  .paper-exams:has(th span) tr > th { grid-area: 1 / 1 / 3; }
+  .paper-exams:has(th span) td:not([class]) { grid-area: 1 / 2; padding-right: 8px; }
+  .paper-exams:has(th span) .paper-exam-when { grid-area: 2 / 2; }
+  .paper-exams:has(th span) .paper-place { grid-area: 1 / 3; }
   .paper-table .paper-place { width: 84px; }
   /* The kind of a date stands below its name */
   .paper-month tr { display: grid; grid-template: auto 1fr / 96px minmax(0, 1fr); padding-block: 5px; border-top: 1px solid var(--border); }
@@ -825,7 +821,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .results-paper-heading { padding-bottom: 12px; border-bottom: 2px solid #a94b1f; }
 .results-paper-heading h2 { margin-bottom: 4px; font-size: 25px; line-height: 1.2; }
 .results-paper-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 4px 12px; }
-.results-paper-brand { display: inline-flex; align-items: center; gap: 6px; color: #535560; font-size: 11px; font-weight: 600; }
+.results-paper-brand { display: inline-flex; align-items: center; gap: 6px; color: #535560; font-size: 12px; font-weight: 600; }
 .results-paper-brand img { filter: grayscale(.45); }
 .results-paper-student { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; }
 .results-paper-student > div { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -850,7 +846,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
 .results-paper-table td { overflow-wrap: anywhere; }
 .results-paper-term th { border-bottom-color: #a94b1f; font-size: 14px; }
 .results-term-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
-.results-term-gpa { color: #535560; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.results-term-gpa { color: #535560; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .grading-table { border-collapse: collapse; width: 100%; font-size: var(--text-12); }
 .grading-table :is(th, td) { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 .grading-table :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: right; font-variant-numeric: tabular-nums; }
@@ -889,7 +885,7 @@ html:not(.in-tab, .on-phone) [data-view="home"] {
   .is-grid .paper-foot { margin-top: 8px; }
 
   /* My exams: a closed group stays out, and no exam is cut in two */
-  [data-view="exams"] :is(.col.is-aside, #examFind, #examSite, #examCheck, #examsMsg, #examsEmpty, .fold:not([open]), .fold summary .icon) { display: none; }
+  [data-view="exams"] :is(.col.is-aside, #examFind, #examSite, #examCheck, #examsEmpty, .fold:not([open]), .fold summary .icon) { display: none; }
   [data-view="exams"] :is(.fold, .rows) { overflow: visible; }
   [data-view="exams"] .rows > * { break-inside: avoid; }
   [data-view="exams"] :is(.section-toolbar, .exam-intro, summary) { break-after: avoid; break-inside: avoid; }

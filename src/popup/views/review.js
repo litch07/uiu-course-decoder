@@ -1,17 +1,20 @@
 // Previews classes, plans, results and exams before the student applies the import.
 import { mergeTaken } from "../../shared/course-plan.js";
 import { mergeExams } from "../../shared/exam-records.js";
+import { termTotals } from "../../shared/grading.js";
 import { PROGRAM_LABELS, programFromUcam } from "../../shared/programs.js";
 import { cleanAcademicRecord, completedCredits, courseStates, openMarks } from "../../shared/record.js";
 import { mergeRoutine, missedRows, parseRoutine } from "../../shared/routine-import.js";
 import { classesReview, examsReview, marksChoice, planReview, resultsByTrimester, resultsReview, studentChoice } from "../../shared/save-review.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { guessTerm, plannedTerm, shiftTerm, termName } from "../../shared/term.js";
-import { $, h, icon, plural } from "../dom.js";
+import { $, h, plural } from "../dom.js";
 import { back, finish } from "../router.js";
-import { save, send, state } from "../store.js";
-import { courseText } from "../ui/course-copy.js";
+import { courseCredits, refreshStored, save, send, state } from "../store.js";
+import { factRows, showFacts } from "../ui/beside.js";
 import { confirm } from "../ui/dialogs.js";
+import { showSheet } from "../ui/info.js";
+import { drawGroups } from "../ui/result-groups.js";
 import { showToast } from "../ui/toast.js";
 import { undoAction } from "../ui/undo.js";
 
@@ -98,7 +101,7 @@ const results = {
       completed: completedCredits(states, record), profile: profile && { text: profileText(profile), on: ticked }, missed: found.missed, byStatus: true });
     const marks = marksChoice(openMarks(state.record, record.attempts, state.catalog, state.aliases), state.record.markedGrades);
     const student = studentChoice(found.student);
-    return grouping === "trimester" ? { ...review, marks, student, groups: resultsByTrimester(record.attempts, state.catalog) } : { ...review, marks, student };
+    return grouping === "trimester" ? { ...review, marks, student, groups: resultsByTrimester(record.attempts, state.catalog, termTotals(states, record, courseCredits)) } : { ...review, marks, student };
   },
   async save() {
     // The program is not in a pasted table, so what UCAM said before stays.
@@ -130,44 +133,22 @@ const SAVE = { classes: "Import classes", plan: "Import plan", results: "Import 
 
 /* ---------- Page ---------- */
 
-function courseRow({ code, detail, name, lines, state: word }) {
-  return h("div", { class: "row" },
-    courseText(code, { name, credits: /credit/i.test(detail) ? false : undefined, status: [detail], lines }),
-    word ? h("span", { class: "meta", text: word }) : null);
-}
+const nameOfKind = () => Object.keys(KINDS).find(name => KINDS[name] === kind);
 
-function attemptRow({ code, name, credits, grade, point, state: status }) {
-  const fact = (label, value) => h("div", {}, h("dt", { text: label }), h("dd", { text: String(value ?? "—") }));
-  return h("div", { class: "row result-attempt" },
-    h("div", { class: "row-copy" }, h("strong", { text: name || code }), name && h("span", { text: code })),
-    h("dl", { class: "attempt-facts" }, fact("Credits", credits), fact("Grade", grade || null), fact("Point", point), fact("Status", status)));
-}
-
-function group({ title, closed, rows, attempts }) {
-  const count = String(rows.length);
-  const content = rows.map(attempts ? attemptRow : courseRow);
-  return closed
-    ? h("details", { class: "fold", dataset: { group: title } }, h("summary", {}, h("span", { text: title }), h("span", { class: "count", text: count }), icon("expand")), h("div", { class: "rows" }, content))
-    : h("section", {}, h("h2", { class: "group-label" }, h("span", { text: title }), h("span", { text: count })), h("div", { class: "card rows" }, content));
-}
-
-function render({ firstPreview = false } = {}) {
+function render() {
   const { summary, notes, groups, choice, marks = null, student = null, older = false } = kind.review();
   // Replacing a newer trimester is not the highlighted button.
   $("#checkCancelBtn").textContent = older ? "Keep saved" : "Cancel";
   $("#checkCancelBtn").className = "btn " + (older ? "btn-primary" : "btn-secondary");
-  $("#checkSaveBtn").textContent = older ? "Replace" : SAVE[Object.keys(KINDS).find(name => KINDS[name] === kind)];
+  $("#checkSaveBtn").textContent = older ? "Replace" : SAVE[nameOfKind()];
   $("#checkSaveBtn").className = "btn " + (older ? "btn-secondary is-danger" : "btn-primary");
-  const open = new Set([...$("#checkGroups").querySelectorAll("details[open]")].map(fold => fold.dataset.group));
   $("#checkTitle").textContent = kind.title;
   $("#checkSummary").textContent = summary;
   $("#checkTermRow").hidden = kind !== classes;
   $("#checkGrouping").hidden = kind !== results;
   $("#checkNotes").replaceChildren(...notes.map(({ text, warning }) => h("p", { class: "note" + (warning ? " is-warning" : ""), text })));
-  $("#checkGroups").replaceChildren(...groups.map(group));
-  for (const fold of $("#checkGroups").querySelectorAll("details")) {
-    fold.open = open.has(fold.dataset.group) || (firstPreview && kind === results && (fold.dataset.group === "Completed" || groups.length === 1));
-  }
+  drawGroups($("#checkGroups"), groups);
+  $("#checkList").hidden = !groups.length;
   $("#checkMarks").hidden = !marks;
   if (marks) {
     $("#checkMarksText").textContent = marks.text;
@@ -184,6 +165,9 @@ function render({ firstPreview = false } = {}) {
   $("#checkChoiceRow").hidden = !choice;
   $("#checkChoiceText").textContent = choice?.text ?? "";
   $("#checkChoice").checked = !!choice?.on;
+  // Without a question the card would be an empty box.
+  $("#checkOptions").hidden = kind !== classes && !marks && !student && !choice;
+  showFacts($("#checkFacts"), nameOfKind(), source);
 }
 
 /** What was read on UCAM or the exam site and still waits for this review, or null. */
@@ -205,11 +189,21 @@ function start(value, from) {
   ticked = false;
   kind.prepare();
   $("#checkGroups").replaceChildren();
-  render({ firstPreview: true });
+  render();
 }
 
-/** What waited is over once it is saved or cancelled. */
-const clearCapture = () => state.capture ? save({ [KEYS.pendingImport]: null }) : null;
+/** What the card beside the list says, for a page without room for it. */
+function showImport() {
+  const list = h("dl", { class: "about-list" }, factRows(nameOfKind(), source));
+  showSheet("About this import", [h("p", { text: `Nothing is saved until you press ${$("#checkSaveBtn").textContent}.` }), list], nameOfKind());
+}
+
+/** What waited is over once it is saved or cancelled. Something of another kind can have arrived meanwhile: that still waits. */
+async function clearCapture() {
+  const own = kind;
+  await refreshStored();
+  if (state.capture && KINDS[state.capture.kind ?? "classes"] === own) await save({ [KEYS.pendingImport]: null });
+}
 
 async function saveReview() {
   if (saving || $("dialog[open]")) return;
@@ -233,8 +227,10 @@ async function saveReview() {
 
 /** params: { found, source }, or nothing when it waits in the storage */
 const page = name => ({
-  enter(params) {
+  async enter(params) {
     kind = KINDS[name];
+    // A page of UIU can open this one before the browser has said that something new waits.
+    if (!params.found && !captured()) await refreshStored();
     const waiting = params.found ? null : captured();
     if (!params.found && !waiting) { back(); return; }
     grouping = $('input[name="resultGroup"]:checked').value;
@@ -258,11 +254,12 @@ export const [reviewClasses, reviewPlan, reviewResults, reviewExams] = ["classes
 export function setupReview() {
   $("#checkGrouping").addEventListener("change", event => {
     grouping = event.target.value;
-    render({ firstPreview: true });
+    render();
   });
   $("#checkTerm").addEventListener("change", event => { term = event.target.value; termKnown = true; ticked = false; render(); });
   $("#checkMarks").addEventListener("change", event => { dropMarks = event.target.value === "replace"; });
   $("#checkStudentSave").addEventListener("change", event => { withStudent = event.target.checked; });
   $("#checkChoice").addEventListener("change", event => { ticked = event.target.checked; render(); });
   $("#checkSaveBtn").addEventListener("click", saveReview);
+  $("#checkAbout").addEventListener("click", showImport);
 }

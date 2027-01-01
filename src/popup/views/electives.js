@@ -12,8 +12,8 @@ import { saveMajor } from "../ui/major.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { checksOf, choiceRow, lineNode } from "../ui/plan-rows.js";
 import { drawProgramCards } from "../ui/program-cards.js";
-import { showPlanMenu } from "./plan.js";
-import { noResultsCard } from "./wide-cards.js";
+import { planSubtitle, showPlanHeader } from "./plan.js";
+import { figureParts, noResultsCard } from "./wide-cards.js";
 
 let view = { list: "", offeredOnly: false };
 
@@ -63,11 +63,12 @@ function showActions(full = false, chosen = null) {
 function showFigures(figures) {
   const list = $("#electivesFigures");
   list.hidden = !figures.length;
-  list.replaceChildren(...figures.map(({ title, value, unit, text, planned, details = [] }) =>
-    h("li", {},
-      h("span", { class: "figure-label", text: title || text }),
-      h("div", { class: "figure-value" }, h("strong", { text: value }), planned && h("span", { class: "figure-planned", text: `${planned} planned` })),
-      [title && text !== "available" && text, unit, ...details].filter(Boolean).map(line => h("p", { text: line })))));
+  // A figure with a title counts courses to choose from; its text is a line of its own unless it is one word.
+  list.replaceChildren(...figures.map(({ title, value, unit, text, running, planned, details = [] }) => {
+    const isWord = title && !text.includes(" ");
+    return h("li", { class: "figure-card" + (title ? " is-open" : "") },
+      figureParts({ title: title || text, value, unit: isWord ? text : unit, running, planned, lines: [title && !isWord && text, ...details].filter(Boolean) }));
+  }));
 }
 
 function clearMajorStatus() {
@@ -81,12 +82,12 @@ function showMajorStatus(message) {
 }
 
 function render() {
-  showPlanMenu();
+  showPlanHeader();
   const program = state.programs[state.profile.program];
   drawProgramCards($("#electivesProgram"), "h2");
   $("#electivesPanes").hidden = !program;
   $("#electivesTitle").textContent = program ? "Plan for " + termName(plannedTerm(state.plan.term)) : "Choose your program";
-  $("#electivesSubtitle").textContent = program ? "" : "Shows its majors and elective courses.";
+  $("#electivesSubtitle").textContent = program ? planSubtitle() : "Shows its majors and elective courses.";
   if (!program) {
     showFigures([]);
     return showActions();

@@ -21,10 +21,9 @@ function fail(text) {
 
 function renderBackup() {
   $("#backupRecordRow").hidden = !hasRecord(state.record);
-  $("#backupReview").hidden = !chosen;
-  // One filled button at a time: with a file open, that is Restore this backup.
-  $("#backupSaveBtn").classList.toggle("btn-primary", !chosen);
-  $("#backupSaveBtn").classList.toggle("btn-secondary", !!chosen);
+  // With a file open, the page is the review of it, with the same bar of buttons as every review.
+  for (const part of ["#backupReview", "#backupReviewAside", "#backupActions", "#backupNotes"]) $(part).hidden = !chosen;
+  for (const part of ["#backupStart", "#backupAside"]) $(part).hidden = !!chosen;
   showContents();
   if (!chosen) return;
   $("#backupReviewTitle").textContent = chosen.createdAt ? "Backup from " + formatDate(dateStamp(new Date(chosen.createdAt))) : "Backup";
@@ -39,12 +38,10 @@ async function showComparison(backup) {
   if (chosen !== backup) return;
   const { rows, removed, kept } = compareBackup(backup.data, makeBackup(stored, { withRecord: true }).data, hasPersonal(stored, typedDetails().includes('"value"')));
   $("#backupRows").replaceChildren(...rows.map(({ label, now, file }) => h("tr", {}, h("th", { scope: "row", text: label }), h("td", { text: now }), h("td", { text: file }))));
-  $("#backupSkipped").textContent = backup.skipped ? `${plural(backup.skipped, "damaged entry", "damaged entries")} in the file ${backup.skipped === 1 ? "is" : "are"} left out.` : "";
-  $("#backupSkipped").hidden = !backup.skipped;
+  const notes = [backup.skipped && { warning: true, text: `${plural(backup.skipped, "damaged entry", "damaged entries")} in the file ${backup.skipped === 1 ? "is" : "are"} left out.` }, kept && { text: kept }].filter(Boolean);
+  $("#backupNotes").replaceChildren(...notes.map(({ text, warning }) => h("p", { class: "note" + (warning ? " is-warning" : ""), text })));
   $("#backupRemoved").hidden = !removed.length;
-  $("#backupRemovedList").replaceChildren(...removed.map(text => h("li", { text })));
-  $("#backupKept").textContent = kept;
-  $("#backupKept").hidden = !kept;
+  $("#backupRemovedList").replaceChildren(...removed.map(({ label, text }) => h("div", {}, h("dt", { text: label }), h("dd", { text }))));
 }
 const wantsRecord = () => $("#backupRecord").checked && hasRecord(state.record);
 
@@ -72,6 +69,7 @@ async function readFile({ target }) {
     chosen = readBackup(await file.text());
   } catch (error) { fail(error.message); }
   renderBackup();
+  if (chosen) $("#backupReviewTitle").focus();
 }
 
 /** Websites and the reminder work only with the browser's permission. What was not allowed is left out. */
@@ -103,6 +101,7 @@ async function restore() {
     renderBackup();
     const result = complete ? "Your backup is restored" : "Restored, except websites or reminders you did not allow";
     const note = replaced.length ? `. Your prerequisites for ${replaced.join(", ")} go in a circle with the catalog, so the shared ones are used` : "";
+    $("#backupOpenBtn").focus();
     showToast(result + note, "success", { label: "Undo", run: async () => {
       try {
         await send({ type: MESSAGES.restoreBackup, data: before, exact: true, personal });
@@ -110,7 +109,9 @@ async function restore() {
         showToast("Your previous data is restored", "success");
       } catch { showToast("Could not undo. Try again.", "error"); }
     } });
-  } catch (error) { fail(error.message); } finally { restoring = false; }
+  } catch (error) {
+    $("#backupNotes").replaceChildren(h("p", { class: "note is-error", text: error.message }));
+  } finally { restoring = false; }
 }
 
 function closeBackup() {
@@ -128,6 +129,6 @@ export function setupBackup() {
   $("#backupRecord").addEventListener("change", showContents);
   $("#backupOpenBtn").addEventListener("click", () => pickFile($("#backupFile"), "backup"));
   $("#backupFile").addEventListener("change", readFile);
-  $("#backupCancelBtn").addEventListener("click", () => { closeBackup(); renderBackup(); });
+  $("#backupCancelBtn").addEventListener("click", () => { closeBackup(); renderBackup(); $("#backupOpenBtn").focus(); });
   $("#backupRestoreBtn").addEventListener("click", restore);
 }

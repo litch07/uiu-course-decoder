@@ -198,6 +198,7 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #week { padding: var(--pad); border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 #week .week-nav { padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-inline: 0; }
 #weekTitle { font-size: 16px; }
+.print-week { display: flex; align-items: center; justify-content: space-between; }
 #week .grid-head { padding: 10px 6px; border-radius: 8px 8px 0 0; }
 #week .grid-column.is-today .grid-head { background: var(--accent-tint); }
 #week .grid-track { border-radius: 0 0 8px 8px; }
@@ -209,6 +210,9 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 @media (width < 760px) {
   #week { padding: 6px; }
   #week .week-nav { margin-inline: -6px; }
+  #datesToolbar:has(> #datesTerm:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  #datesToolbar:has(> #datesTerm:not([hidden])) > h2 { grid-column: 1 / -1; }
+  #datesToolbar:has(> #datesTerm:not([hidden])) > .input { width: 100%; max-width: none; }
   #week .week-strip { padding-top: 6px; }
   #week .day { margin-top: 10px; }
   #homeNext .row-place { order: 2; }
@@ -216,7 +220,9 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #homeDay .row-when { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; width: auto; }
   #homeDay .row-place { max-width: 90px; }
 }
-#datesMonth { width: auto; max-width: 54%; }
+#datesToolbar > .input { width: auto; min-width: 0; max-width: 54%; }
+#datesToolbar:has(> #datesTerm:not([hidden])) { flex-wrap: wrap; }
+#datesToolbar:has(> #datesTerm:not([hidden])) > h2 { flex: 1 0 auto; }
 #datesToolbar h2, .exam-intro h2 { font-size: 17px; letter-spacing: -.02em; }
 #datesList { border: 0; box-shadow: var(--depth); }
 #datesList .date-day { position: relative; width: 66px; padding: 6px 2px; border-radius: 10px; text-align: center; background: var(--accent-tint); }
@@ -251,13 +257,9 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 }
 #usualCard .row { padding: 8px var(--pad); gap: 12px; }
 #usualCard .side { color: var(--accent); font-size: 13px; font-weight: 600; max-width: 36%; font-variant-numeric: tabular-nums; }
+@media (width >= 760px) { .in-tab #examSite { display: none; } } /* the header has the button */
 #examSite { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-#examSite .inline-help summary { padding-block: 8px; }
-#examSite .inline-help[open] { display: grid; gap: 6px; }
-#examSite .inline-help[open] #examSiteBtn { justify-self: start; }
 #examSite > .btn { min-height: max(34px, var(--control-small)); font-size: 13px; }
-#examSiteBtn { margin: 0; min-height: var(--control-small); }
-#examSiteBtn::after { inset: 0; }
 .inline-help { font-size: var(--text-12); color: var(--muted); }
 .inline-help summary { cursor: pointer; font-weight: 600; width: fit-content; padding-block: 6px; }
 .inline-help summary:hover { color: var(--accent); }
@@ -280,7 +282,12 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .in-tab [data-view="exams"] .has-cols > .is-aside { grid-area: 2 / 2; }
 }
 @media (width < 960px) {
-  [data-view="dates"] .is-aside > .form-card { order: 1; }
+  /* Which calendar is in use stands above its dates in one low card, the button at its end */
+  [data-view="dates"] .is-aside > .form-card:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 10px 12px; }
+  [data-view="dates"] .form-card :is(.fields:not([hidden]), .section-toolbar) { display: contents; }
+  [data-view="dates"] .form-card > .hint, [data-view="dates"] .form-card [data-check-time] { grid-column: 1; }
+  [data-view="dates"] .form-card [data-check-now] { grid-area: 1 / 2 / span 3; }
+  [data-view="dates"] .form-card [data-check-error] { grid-column: 1 / -1; margin-top: 6px; }
   .exam-intro { padding-inline: 0; }
   .exam-intro .section-toolbar { flex-wrap: wrap; }
 }
@@ -289,6 +296,12 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .plan-board { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--gap); }
 .plan-board:not(:has(> :not([hidden]))) { display: none; }
 .plan-board > .plan-list, #degreeCards:not(:empty) { border-radius: 16px; background: var(--surface); box-shadow: var(--depth); padding: var(--pad); }
+/* The name of the trimester on a band, as above every list of courses */
+#degreeCards:not(:empty) { padding: 0 0 6px; overflow: clip; }
+#degreeCards > .term-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+#degreeCards > .term-head h2 { font-size: var(--text-16); }
+#degreeCards > .hint { margin: 0; padding: 10px 16px 0; }
+#degreeCards > .degree-list { margin: 0; padding-inline: 8px; border: 0; }
 #planList > .section-toolbar { align-items: center; padding: 0 4px 12px; }
 #planListTitle { color: var(--accent); font-size: 18px; }
 #planNote { padding-inline: 4px; }
@@ -325,30 +338,41 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   #examCheckBtn { padding-inline: 7px; }
   #usualCard .side { font-size: var(--text-12); }
 }
-/* The credits at the top, the CGPA as a figure below them, and the illustration in the free corner beside it. */
+/* The credits with their bar, and below them the CGPA beside the illustration. */
 .credit-summary {
   --campus-width: clamp(112px, 40%, 170px); --title: 23px;
-  display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 13px;
+  display: grid; gap: 12px; padding: 16px; border-radius: 14px;
 }
 .credit-summary .progress-head { display: block; }
 .credit-summary .progress-head span { white-space: normal; }
 .credit-summary :is(.hint, .progress-head span) { color: #eee8e4; }
-.credit-summary #creditTitle { font-size: var(--title); letter-spacing: -.03em; }
+.credit-summary #creditTitle { font-size: var(--title); line-height: 1.25; letter-spacing: -.03em; }
 .credit-summary #creditPercent { font-size: calc(var(--title) * .8); font-weight: 500; color: #cfc8c3; vertical-align: baseline; white-space: nowrap; }
 .credit-summary #creditMore:not(:empty) { display: block; margin-top: 2px; }
+/* The signs of the key, in the colors that stand out on the dark card in both themes */
+.credit-summary > .term-meter { background: #ffffff1f; box-shadow: none; gap: 2px; }
+.credit-summary > .term-meter > .is-done { background: #99c9f4; }
+.credit-summary > .term-meter > .is-running { background: repeating-linear-gradient(135deg, #ffa866 0 3px, #3c2a20 3px 5px); }
+.credit-summary > .term-meter > .is-planned { background: none; box-shadow: inset 0 0 0 2px #ffa866; }
 .credit-summary-footer {
-  flex: 1; display: grid; justify-items: start; align-content: end; gap: 10px;
-  margin-right: calc(var(--campus-width) + 8px); min-height: 84px;
+  display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px 16px;
+  margin-right: calc(var(--campus-width) + 8px); min-height: 80px;
 }
 #resultsCgpa { color: #eee8e4; font-size: 13px; }
 #resultsCgpa > span { display: block; }
-#resultsCgpa > strong { color: #fff; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+#resultsCgpa > strong { display: block; color: #fff; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 #creditText { margin-top: 2px; font-size: var(--text-12); }
 #resultsSummary { background: none; border: 0; padding: 0; }
 #resultsFigures { border: 0; padding: 0; gap: 8px; }
-#resultsFigures li { flex: 1 0 120px; padding: 12px; background: var(--surface); border-radius: 12px; }
-#resultsFigures strong { display: block; font-size: 18px; }
-#resultsFigures span { font-size: 12px; }
+/* A number on a tile and what it counts. What is still open is the one to act on, so its tile has the color of a notice. */
+#resultsFigures li { flex: 1 0 200px; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--depth); }
+#resultsFigures .row-copy > strong { font-size: var(--text-15); font-weight: 600; }
+.figure-tile { display: grid; place-items: center; flex: none; min-width: 48px; height: 48px; margin: 0; padding-inline: 8px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--text-22); font-variant-numeric: tabular-nums; }
+#resultsFigures .is-warning { border-color: var(--warning-edge); }
+.is-warning > .figure-tile { background: var(--warning-tint); }
+#resultsFigures .is-warning .row-copy strong { color: var(--text); }
+#resultsFigures .is-warning .row-copy span { color: var(--muted); }
+.is-done > .figure-tile { background: var(--success-tint); color: var(--success); }
 #degreeTabs { border-radius: 14px; padding: 10px; background: var(--surface); }
 /* A course to tick that is marked: its grade stands beside the label. */
 .tick-row { display: flex; align-items: center; gap: 8px; }
@@ -367,19 +391,44 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 @media (width < 760px) {
   .credit-summary { --title: min(20px, 5.2vw); }
 }
-/* While courses are marked: the trimester, the way to the next one and the way out stay in reach. */
+/* With the whole width, the CGPA stands beside the credits and the card stays low. */
+@media (760px <= width < 1140px) { .credit-summary { grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 32px; padding-right: calc(var(--campus-width) + 26px); } .credit-summary-footer { grid-area: 1 / 2 / 3; margin-right: 0; } }
+@media (width >= 1140px) { .is-history .credit-summary { grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 32px; padding-right: calc(var(--campus-width) + 26px); } .is-history .credit-summary-footer { grid-area: 1 / 2 / 3; margin-right: 0; } }
+.is-history :is(#degreeTabs, .degree-bar, #resultsFigures, .major-note, #resultsProgram, #tickBtn, #degreeCards) { display: none; }
+#resultsHistory { --inset: var(--pad); --flow-top: var(--gap); }
+.in-tab #resultsHistory { --flow-top: var(--top); }
+#resultsHistory, #resultsGroups { display: grid; gap: 12px; }
+#resultsHistory h2 { font-size: var(--text-16); }
+/* A card for each trimester, so the page moves on in clear steps. Its name stays at the top while its courses go by and leaves with the card. */
+#resultsGroups > .flow-group { min-width: 0; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); scroll-margin-top: 12px; }
+#resultsGroups .flow-band { min-height: 48px; border-top: 0; background: var(--surface); }
+#resultsGroups .flow-band:hover, #resultsGroups .rows > button.row:hover { background: var(--surface-2); }
+#resultsGroups .flow-group:not([open]) > .flow-band { border-bottom: 0; }
+#resultsGroups .flow-group > .rows { padding-block: 4px; }
+#resultsGroups .flow-group > .rows > .row { scroll-margin-top: 60px; } /* the keyboard does not stop below the name */
+#resultsGroups .flow-group::details-content { transition: opacity var(--motion-panel) var(--ease); }
+#resultsGroups .flow-group:not([open])::details-content { opacity: 0; }
+/* The trimester, the way to the next one and, while courses are marked, the way out stay in reach. */
 .tick-bar {
   position: sticky; bottom: 0; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--gap-small);
   padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px 12px 0 0;
+  transition: opacity var(--motion-fast), visibility var(--motion-fast);
 }
+.tick-bar.is-idle:not(.is-ticking, :focus-within) { visibility: hidden; opacity: 0; }
 /* The page ends with the bar, so it stays where it is at the end of the scroll. */
 #views .body:has(> .tick-bar:not([hidden])) { padding-bottom: 0; }
-.tick-bar p { flex: 1; min-width: 0; text-align: center; line-height: 1.3; }
-.tick-bar p > * { display: block; }
-.tick-bar p span { color: var(--muted); font-size: var(--text-12); }
+.tick-term { flex: 1; display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.tick-term > .input { width: 100%; max-width: 280px; min-height: 44px; text-align: center; text-align-last: center; font-weight: 600; }
+.tick-term > span { color: var(--muted); font-size: var(--text-12); }
+.tick-term > span:empty { display: none; }
 .tick-bar .icon-btn { flex: none; width: 44px; height: 44px; border: 1px solid var(--border); }
 .tick-bar > .btn { flex: none; min-height: 44px; }
+.tick-bar:not(.is-ticking) > .btn { display: none; }
 .tick-bar > :disabled { opacity: .4; }
+@media (width >= 960px) {
+  .tick-bar:not(.is-ticking) { display: none; }
+  #views .body:has(> .tick-bar:not(.is-ticking)) { padding-bottom: 28px; }
+}
 @media (width < 760px) {
   .tick-bar { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-width: 1px 0 0; border-radius: 0; }
 }
@@ -387,20 +436,20 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
   .grading-table :is(th, td) { padding-inline: 5px; }
   .results-paper { padding: 14px; }
   .results-paper-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
-  .results-paper-table table { font-size: 11px; }
-  .results-paper-table :is(th, td) { padding-inline: 3px; overflow-wrap: anywhere; }
+  .results-paper-figures > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* The grade is in sight. On the narrowest phones the last column needs a scroll, because smaller text is not readable. */
+  .results-paper-table { overflow-x: auto; scrollbar-width: thin; }
+  .results-paper-table table { min-width: 334px; }
+  .results-paper-table :is(th, td) { padding-inline: 2px; }
   .results-paper-table tbody th { white-space: normal; }
-  .results-paper-table thead tr:last-child th { font-size: 10px; padding-inline: 2px; }
-  .results-paper-table col:nth-child(1) { width: 16%; }
-  .results-paper-table col:nth-child(2) { width: 26%; }
-  .results-paper-table col:nth-child(3), .results-paper-table col:nth-child(4) { width: 11.5%; }
-  .results-paper-table col:nth-child(5) { width: 12%; }
-  .results-paper-table col:nth-child(6) { width: 23%; }
+  .results-paper-table col:nth-child(1) { width: 15%; }
+  .results-paper-table col:nth-child(2) { width: 28%; }
+  .results-paper-table col:is(:nth-child(3), :nth-child(4), :nth-child(5)) { width: 12%; }
 }
 @media (width >= 1140px) {
-  #resultsSummary { display: grid; grid-template-columns: 410px minmax(0,1fr); grid-template-rows: auto auto auto; gap: 16px 24px; }
-  #resultsSummary .credit-summary { grid-row: 1 / 3; }
-  #resultsSummary :is(#degreeTabs,.degree-bar) { grid-column: 2; }
+  #resultsSummary { display: grid; grid-template-columns: 410px minmax(0,1fr); gap: 12px 24px; }
+  .degree-bar { grid-column: 1 / -1; }
+  .is-history > .body > #resultsSummary { grid-template-columns: minmax(0,1fr); }
   #resultsMajorRow .input { width: auto; field-sizing: content; } /* as wide as the major, so it fits beside the legend */
   #resultsFigures { grid-column: 1 / -1; }
 }
@@ -428,7 +477,10 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #electivesCard > .section-toolbar { flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 #electivesCard .list-title { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 120px; }
 #electivesMajorStatus { flex: 1 0 100%; }
-#electivesLists { background: var(--surface); border-radius: 14px; box-shadow: var(--depth); padding: 6px; }
+.pick-card { overflow: clip; border-radius: 14px; background: var(--surface); box-shadow: var(--depth); }
+.pick-card > h2 { padding: 12px 14px; background: var(--surface-2); font-size: var(--text-15); font-weight: 600; }
+#electivesLists { padding: 6px; }
+@media (width < 1120px) { .pick-card { display: none; } }
 #electivesSelect { background-color: var(--surface); box-shadow: var(--depth); }
 @media (width < 1120px) {
   #electivesPanes { gap: 6px; }
@@ -516,10 +568,21 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 @media (width >= 760px) {
   #weekMode { width: 210px; margin-left: auto; }
   #weekMode label { min-height: var(--control); font-size: 13px; }
-  #week:has([value="agenda"]:checked) {
-    & .week-nav { flex-wrap: wrap; }
+  #week:has([value="list"]:checked) {
     & #weekStrip { display: grid; order: 1; flex-basis: 100%; }
-    & #weekDays { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); padding-block: 12px; }
+    /* One day below the other: its name at the left, its classes in the same columns as on every other day */
+    & #weekDays { display: block; }
+    & .day { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 0 16px; margin: 0; padding: 6px 0; }
+    & .day + .day { border-top: 1px solid var(--border); }
+    & .day > * { grid-column: 2; }
+    & .day > .section-toolbar { grid-area: 1 / 1 / span 9; flex-direction: column; align-items: flex-start; align-self: start; gap: 2px; padding: 12px 8px; }
+    & .day.is-today h2 { color: var(--accent); }
+    & .day > .line { padding: 12px 8px; }
+    & .day > .line + .rows { border-top: 1px solid var(--border); }
+    & .day > .rows { border-block: 0; }
+    & .class-row { min-height: 56px; }
+    & .class-row-time { width: 84px; }
+    & .class-row-room { max-width: 220px; }
     & #dayToday { display: inline-flex; }
     & :is(#weekGrid,#weekToday) { display: none; }
     & .week-day { padding: 10px; }
@@ -643,8 +706,7 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 @media (width >= 760px) {
   .compact-action, #weekLinks.is-export-only { display: none; }
   /* Here such a menu only holds what removes all of a page. */
-  /* Plan keeps Import and Export there too. */
-  .header .menu.is-dots:not([data-plan-menu], :has(.is-danger:not([hidden]))) { display: none; }
+  .header .menu.is-dots:not(:has(.is-danger:not([hidden]))) { display: none; }
 }
 @media (width < 760px) {
   .wide-action { display: none; }
@@ -672,14 +734,103 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
   .load-actions > .btn { flex: 1 1 auto; }
 }
 
-.review-grouping { align-self: flex-start; min-width: min(270px, 100%); }
-.result-attempt { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 1fr); align-items: center; gap: 10px 20px; }
-.attempt-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(82px, 1.4fr); gap: 8px; margin: 0; }
-.attempt-facts dt { color: var(--muted); font-size: var(--text-12); }
-.attempt-facts dd { margin: 3px 0 0; font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
-@media (width < 600px) {
-  .result-attempt { grid-template-columns: minmax(0, 1fr); }
-  .review-grouping { align-self: stretch; }
+/* Every page that imports, reviews or restores: notices on top, one card for the task, and beside it what can be chosen.
+   The bar with the buttons is the same on all of them. */
+.import-flow { gap: 16px; }
+.flow-card { min-width: 0; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.import-flow { --inset: var(--pad); --flow-top: 12px; padding-top: var(--flow-top); }
+.flow-head, .import-flow .flow-card > h2 { padding: 12px var(--inset); font-size: var(--text-16); font-weight: 600; line-height: 1.35; color: var(--text); }
+.flow-head:focus { outline: none; }
+.flow-part { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; margin: 0; padding: 14px var(--inset) 16px; border: 0; border-top: 1px solid var(--border); }
+.flow-part > p:not(.note, .hint) { max-width: 68ch; }
+.flow-part > :is(.field, .note, .drop-zone, pre) { width: 100%; }
+.flow-part.field { gap: 6px; align-items: stretch; }
+.flow-part.check { flex-direction: row; gap: var(--gap-small); }
+.flow-part > .btn { min-width: 200px; }
+.flow-part > .hint + .check, .flow-part > .check + .check { margin-top: -4px; }
+fieldset.flow-part > legend { float: left; width: 100%; padding: 0; } /* inside the padding, like every other label here */
+.flow-card > .rows { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+.flow-card > .rows .row { padding-inline: var(--inset); }
+.flow-card > h2 + .hint { margin-top: -8px; padding: 0 var(--inset) 12px; }
+.flow-card > .hint:not(.local-only) + .hint:not(.local-only) { padding: 0 var(--inset) 12px; }
+.flow-card > .text-btn { margin: 0 calc(var(--inset) - 4px) 10px; }
+.flow-card > .about-list { padding: 4px var(--inset); border-top: 1px solid var(--border); }
+.flow-card > .about-list > div { padding-block: 10px; }
+.flow-card > .about-list dt { flex: none; }
+.flow-card > .about-list dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.flow-facts { margin: 0; border-top: 1px solid var(--border); }
+.flow-facts > div { padding: 10px var(--inset); }
+.flow-facts > div + div { border-top: 1px solid var(--border); }
+.flow-facts dt { font-weight: 600; }
+.flow-facts dd { margin: 2px 0 0; font-size: var(--text-12); color: var(--muted); overflow-wrap: anywhere; }
+
+/* Where the data stays: the last line of a card, or the start of the bar with the buttons */
+.local-only { display: flex; align-items: center; gap: 6px; }
+.local-only > .icon { flex: none; width: 14px; height: 14px; }
+.flow-card > .local-only { padding: 10px var(--inset); border-top: 1px solid var(--border); }
+.footer.actions:has(> .local-only) { flex-wrap: wrap; row-gap: 6px; }
+.footer.actions > .local-only { flex: 1 0 100%; justify-content: center; }
+
+/* What was found: one list, with a band above each group that stays while its rows pass */
+#checkGrouping { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; }
+#checkGrouping > h2 { font-size: inherit; }
+#checkGrouping > .segmented { flex: 0 1 270px; }
+.flow-band {
+  position: sticky; top: calc(-1 * var(--flow-top)); z-index: 1; /* up to the header, over the space above the first card */
+  display: flex; align-items: center; gap: var(--gap-small); min-height: 40px; padding: 8px var(--inset);
+  border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: var(--text-14); font-weight: 600; list-style: none;
+}
+.flow-band::-webkit-details-marker { display: none; }
+summary.flow-band { cursor: pointer; }
+summary.flow-band:hover { background: var(--hover); }
+summary:is(.flow-band, .flow-head):focus-visible { outline-offset: -2px; border-radius: inherit; }
+.flow-group ~ .flow-group > .flow-band, #checkGrouping:not([hidden]) + * .flow-group:first-child > .flow-band { border-top: 1px solid var(--border); }
+.flow-group:last-child:is(details:not([open])) > .flow-band { border-bottom: 0; }
+.flow-group > .rows > .row { padding: 10px var(--inset); }
+.flow-totals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 16px; padding: 8px var(--inset); border-top: 1px solid var(--border); background: var(--success-tint); color: var(--muted); font-size: var(--text-12); }
+.flow-totals strong { color: var(--success); font-size: var(--text-14); font-variant-numeric: tabular-nums; }
+.review-grade { min-width: 72px; }
+.review-grade > strong { font-size: var(--text-16); font-variant-numeric: tabular-nums; }
+
+/* One panel for all notices, with a line between them */
+.import-flow > .notes:not(:empty) { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: clip; }
+.import-flow > .notes > .note { padding: 10px var(--inset); border-radius: 0; }
+.import-flow > .notes > .note + .note { border-top: 1px solid var(--border); }
+
+summary.flow-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+summary.flow-head::-webkit-details-marker { display: none; }
+
+.backup-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.backup-table :is(th, td) { padding: 10px var(--inset) 10px 0; border-top: 1px solid var(--border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.backup-table :is(th, td):first-child { width: 30%; padding-inline-start: var(--inset); }
+.backup-table tbody th { font-weight: 600; }
+.backup-table thead :is(th, td) { padding-block: 8px; background: var(--surface-2); font-size: var(--text-12); font-weight: 600; color: var(--muted); }
+
+@media (width < 760px) {
+  .import-flow { gap: 12px; }
+  #checkGrouping > h2 { display: none; }
+  #checkGrouping > .segmented { flex: 1 1 100%; }
+  .flow-part > .btn { width: 100%; }
+  .backup-table { font-size: var(--text-12); }
+  .backup-table :is(th, td) { padding-inline-end: 8px; }
+}
+/* The way to a page that belongs to a card: its last row */
+.flow-link { width: 100%; padding-inline: var(--inset); border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; text-align: left; }
+.flow-link:focus-visible { outline-offset: -2px; }
+.export-count { color: var(--muted); }
+.export-count > strong { display: block; color: var(--text); font-size: var(--text-20); }
+#exportParts .row { padding-block: 14px; }
+#exportParts .lead { color: var(--accent); }
+@media (width >= 760px) {
+  .in-tab .footer.actions:has(> .local-only) { flex-wrap: nowrap; }
+  .in-tab .footer.actions > .local-only { flex: 1 1 auto; justify-content: flex-start; }
+}
+@media (width >= 960px) {
+  /* What can be chosen stays in sight beside a long list. */
+  .in-tab #checkAbout { display: none; } /* the card beside the list says it */
+  .in-tab [data-view="review"] .import-flow > .is-aside { position: sticky; top: 0; }
+  .in-tab .import-flow { gap: 20px; }
+  .in-tab .import-flow > .col { gap: 20px; }
 }
 
 .data-workspace > .col { gap: var(--gap); }
@@ -704,24 +855,33 @@ html:not(.in-tab,.on-phone) #popupSections:not([hidden]):has([aria-controls="hom
 .data-overrides > .btn { margin: 0 var(--pad) 12px; }
 
 
-/* The numbers of Electives, and the lists of Results: a muted label, the count, a caption. */
-.elective-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0; }
-.elective-stats > li {
-  display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+/* The cards of a count, on Electives and for the lists of Results: the name on a tinted band, the number, and its bar with a part for each course.
+   The three rows are shared by the cards beside each other, so numbers and bars line up below a long name. */
+.elective-stats, .term-more { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.figure-card {
+  --tone: var(--success); --tone-tint: var(--success-tint); --tone-edge: color-mix(in srgb, var(--success) 26%, var(--success-tint));
+  display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; overflow: clip;
+  border: 1px solid var(--tone-edge); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--depth);
 }
-.figure-label { color: var(--muted); font-size: var(--text-12); font-weight: 600; overflow-wrap: anywhere; }
-.figure-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.figure-value > strong { font-size: var(--text-22); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.elective-stats p { color: var(--muted); font-size: var(--text-12); overflow-wrap: anywhere; }
-.figure-planned {
-  padding: 2px 8px; border-radius: var(--radius-tag); background: var(--accent-tint); color: var(--accent);
-  font-size: var(--text-12); font-weight: 600; white-space: nowrap;
-}
+.figure-card.is-open, .figure-card[aria-selected="true"] { --tone: var(--accent); --tone-tint: var(--accent-tint); --tone-edge: var(--accent-edge); }
+.figure-card[aria-selected="true"] { border-color: var(--action); box-shadow: 0 0 0 1px var(--action); }
+.term-chip:hover { background: color-mix(in srgb, var(--tone-tint) 45%, var(--surface)); }
+.figure-label { display: flex; align-items: center; padding: 9px 14px; background: var(--tone-tint); color: var(--tone); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.figure-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding: 12px 14px 0; color: var(--muted); }
+.figure-value > strong { color: var(--text); font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.figure-foot { display: grid; align-content: start; gap: 6px; padding: 8px 14px 14px; color: var(--muted); font-size: var(--text-12); overflow-wrap: anywhere; }
+.figure-more { color: var(--accent); font-weight: 600; }
+.count-bar { display: flex; gap: 3px; height: 8px; }
+.count-bar > i { flex: 1 1 0; min-width: 3px; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.count-bar > .is-done { background: var(--success); box-shadow: none; }
+.count-bar > .is-running { background: repeating-linear-gradient(135deg, var(--action) 0 3px, var(--accent-tint) 3px 5px); box-shadow: none; }
+.count-bar > .is-planned { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
 /* Two in a row when there is little room; a last one without a partner takes the whole row. */
 @media (width < 680px) {
-  .elective-stats, .term-more { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .elective-stats > li:last-child:nth-child(odd), .term-more > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .elective-stats, .term-more { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 8px; }
+  .figure-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .figure-label, .figure-value, .figure-foot { padding-inline: 12px; }
+  .term-chip > .figure-label { font-size: var(--text-12); }
 }
 .elective-major-status {
   display: flex;

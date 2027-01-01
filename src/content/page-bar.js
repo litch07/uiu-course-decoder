@@ -1,5 +1,5 @@
 // The strip the extension puts above a table on UIU's pages: an icon, one or two sentences and up to three buttons.
-// What it says after a press comes from page-save.js, worked out in the background worker, so nothing saved is handed to the page.
+// A press on an import button saves nothing: the background worker keeps what was read and opens the review page of the extension.
 import { guideUrl } from "../shared/guide.js";
 import { MESSAGES } from "../shared/storage.js";
 
@@ -11,10 +11,6 @@ const ICONS = {
 const again = act => [{ label: "Try again", act, main: true }];
 const reload = [{ label: "Reload page", act: { reload: true }, main: true }];
 const UPDATED = { kind: "warning", title: "", text: "The extension was updated.", buttons: reload };
-const UNDONE = {
-  classes: "Undone. Your classes are as they were before.", plan: "Undone. Your plan is as it was before.",
-  results: "Undone. Your results are as they were before.", exams: "Undone. Your exams are as they were before."
-};
 /** For a page where the table is there no more, or has nothing to save. text: "No classes found here." */
 export const notFound = text => ({ kind: "warning", title: text, text: "The page may still be loading.",
   buttons: [{ label: "Help", act: { help: true }, main: false }, ...reload] });
@@ -80,7 +76,7 @@ export function fillStrip(bar, kind, nodes, buttons) {
   if (hadFocus) bar.focus({ preventScroll: true });
 }
 
-/** Strips with buttons that save: id -> { bar, options, shown, isFirst }. Bars left by an older copy of this script are not in it. */
+/** Strips with buttons that import: id -> { bar, options, shown, isFirst }. Bars left by an older copy of this script are not in it. */
 const placed = new Map();
 const placing = new Map();
 
@@ -100,24 +96,11 @@ function show(entry, strip, isFirst = false) {
     nodes.flatMap((node, index) => index ? [" ", node] : [node]), buttons.map(({ label, act, main }) => textButton(label, () => press(entry, act), main)));
 }
 
-const send = message => chrome.runtime.sendMessage(message);
-
-/** Does what a button stands for and returns the strip to show, or null to leave it as it is. */
-async function run({ options, shown }, act) {
-  if ("show" in act) return act.show ?? options.start();
-  if (act.open) return void await send({ type: MESSAGES.openView, view: act.open });
-  if (act.undo) {
-    const response = await send({ type: MESSAGES.undoSave, id: act.undo });
-    const { buttons } = await options.start();
-    if (response?.ok) return { kind: "same", title: "", text: UNDONE[options.what], buttons };
-    if (response?.changed) return { ...shown, title: "", text: "Not undone, because something was changed after saving.", buttons: shown.buttons.filter(button => !button.act.undo) };
-    throw new Error("Undo failed");
-  }
-  if (act.review) {
-    await options.review();
-    return options.start();
-  }
-  return options.run(act);
+/** Hands what a page shows to the review page of the extension. Returns false when there is nothing in it to review. */
+export async function openReview(capture) {
+  const response = await chrome.runtime.sendMessage({ type: MESSAGES.saveCapture, capture });
+  if (!response?.ok && !response?.empty) throw new Error("Not kept for the review");
+  return response.ok;
 }
 
 async function press(entry, act) {
@@ -126,19 +109,23 @@ async function press(entry, act) {
   if (act.help) return void window.open(guideUrl(entry.options.what, "problems"), "_blank", "noopener");
   entry.busy = true;
   entry.bar.setAttribute("aria-busy", "true");
+  const { options } = entry;
   let next;
-  try { next = await run(entry, act); }
-  catch { next = { kind: "warning", title: "Could not save.", text: "Nothing was changed.", buttons: again(act) }; }
+  let isFirst = false;
+  try {
+    next = await (act.review ? options.review() : options.run(act));
+    if (!next) [next, isFirst] = [await options.start(), true];
+  } catch { next = { kind: "warning", title: act.review ? "Could not open the review." : "That did not work.", text: "Nothing was changed.", buttons: again(act) }; }
   if (!chrome.runtime?.id) next = UPDATED;
   entry.busy = false;
   entry.bar.removeAttribute("aria-busy");
-  if (next) show(entry, next, act.show === null || !!act.review);
+  show(entry, next, isFirst);
 }
 
 /**
  * Puts a strip above the table that options.find returns. Safe to call again: one that is still in front of its table stays.
- * options: { find: () => table or null, start: async () => the first strip, run: async act => the strip after a press,
- *            review: async () => keeps the page for the review page and opens it, what: "classes" | "plan" | "results" | "exams" }
+ * options: { find: () => table or null, start: async () => the first strip, review: async () => opens the review page, or returns the strip that says why not,
+ *            run: async act => the strip after a press on another button, what: "classes" | "plan" | "results" | "exams" }
  */
 export async function placeStrip(id, options) {
   const table = options.find();
@@ -160,16 +147,14 @@ export async function placeStrip(id, options) {
   place.before(next.bar);
 }
 
-/** Call when saved data changed: the first strip follows it, and Undo goes away once it would erase something newer. */
+/** Call when saved data changed: the first strip follows it. */
 export async function refreshStrips() {
   for (const entry of placed.values()) {
-    if (entry.busy) continue;
-    const { shown, isFirst, options } = entry;
-    const id = shown.buttons.find(({ act }) => act.undo)?.act.undo;
+    if (entry.busy || !entry.isFirst) continue;
+    const { shown, options } = entry;
     try {
-      const next = isFirst ? await options.start()
-        : id && !(await send({ type: MESSAGES.canUndo, id }))?.ok ? { ...shown, buttons: shown.buttons.filter(({ act }) => !act.undo) } : shown;
-      if (entry.shown === shown && !entry.busy && JSON.stringify(next) !== JSON.stringify(shown)) show(entry, next, isFirst);
+      const next = await options.start();
+      if (entry.shown === shown && !entry.busy && JSON.stringify(next) !== JSON.stringify(shown)) show(entry, next, true);
     } catch { return; } // the extension was updated
   }
 }

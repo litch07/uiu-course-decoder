@@ -1,12 +1,12 @@
-// The strips on UCAM that save the class routine of the home page, the Taken Courses of Pre Advising and the results of
-// Result History. The rows of a table are read only after a press.
+// The strips on UCAM that import the class routine of the home page, the Taken Courses of Pre Advising and the results of
+// Result History. The rows of a table are read only after a press, and go to the review page.
 import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { startStrip } from "../shared/page-save.js";
 import { cleanAcademicRecord } from "../shared/record.js";
-import { KEYS, MESSAGES } from "../shared/storage.js";
+import { KEYS } from "../shared/storage.js";
 import { findResults, findSchedule, findTaken, readResults, readSchedule, readTaken } from "../shared/ucam-page.js";
-import { notFound, placeStrip, removeStrip } from "./page-bar.js";
+import { notFound, openReview, placeStrip, removeStrip } from "./page-bar.js";
 
 const ID = "cce-capture";
 const PAGES = {
@@ -24,16 +24,8 @@ export function showSaveStrip(page) {
     what: page, find: () => find(document),
     start: async () => startStrip(page, clean((await chrome.storage.local.get(key))[key])),
     async review() {
-      const response = await chrome.runtime.sendMessage({ type: MESSAGES.saveCapture, capture: read(document) });
-      if (!response?.ok) throw new Error("Not kept for the review");
-    },
-    async run(act) {
       const capture = read(document);
-      if (capture.status !== "ok") return notFound(none);
-      const response = await chrome.runtime.sendMessage({ type: MESSAGES.savePage, capture, answer: { choice: act.answer, asks: act.asks, codes: act.codes } });
-      if (response?.empty) return notFound(none);
-      if (!response?.ok) throw new Error("Not saved");
-      return response.strip;
+      return capture.status === "ok" && await openReview(capture) ? null : notFound(none);
     }
   });
 }

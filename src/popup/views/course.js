@@ -24,6 +24,7 @@ export const ORIGIN_TAGS = { custom: "Added by me", edited: "Edited by me", cata
 
 let code = "";
 let guessFrom = "";
+let trashing = false; // moveToTrash goes back itself
 
 /** The program whose prerequisites are shown: My program, or a guess from the course where the student started. */
 export const curriculumFor = start => state.profile.program || guessProgram(start);
@@ -154,6 +155,7 @@ async function moveToTrash() {
   const target = code;
   if (!(await confirm({ title: "Move to Trash?", courses: [{ code: target, name: courseName(target) }], desc: "This hides it in the catalog and on web pages. You can bring it back from Trash, in All tools.",
     confirmLabel: "Move to Trash", tone: "danger" }))) return;
+  trashing = true;
   try {
     await send({ type: MESSAGES.updateTrash, action: "move", code: target });
     await back();
@@ -164,6 +166,7 @@ async function moveToTrash() {
       } catch { showToast("Could not undo. Try again.", "error"); }
     } }, { label: "Open Trash", run: () => go("trash") });
   } catch (error) { showToast(error.message, "error"); }
+  finally { trashing = false; }
 }
 
 /** params: { code, guessFrom?, at? }  at: the part to scroll to, such as "#courseExam" */
@@ -176,7 +179,10 @@ export const course = {
     render();
   },
   save: () => ({ usedIn: $("#usedIn").open }),
-  refresh() { if (state.catalog[code]) render(); }
+  refresh() {
+    if (state.catalog[code]) render();
+    else if (!trashing) back(); // it went to Trash in another tab
+  }
 };
 
 export function setupCourse() {

@@ -25,10 +25,10 @@ const OFFICIAL = { cgpa: isCgpa, completedCredits: isCredits, attemptedCredits: 
 /** A grade that passes a course, the only kind a marked course can have. */
 export const isPass = grade => PASSED.test(grade);
 
-/** UCAM's credits and GPA of each trimester: { "243": { credits, gpa } }, or null. */
+/** UCAM's credits and GPA of each trimester: { "243": { credits, gpa, cgpa? } }, or null. */
 function cleanTerms(value) {
   const terms = Object.entries(value && typeof value === "object" ? value : {}).filter(([term, own]) => isTerm(term) && isCredits(own?.credits) && isCgpa(own?.gpa));
-  return terms.length ? Object.fromEntries(terms.map(([term, { credits, gpa }]) => [term, { credits, gpa }])) : null;
+  return terms.length ? Object.fromEntries(terms.map(([term, { credits, gpa, cgpa }]) => [term, { credits, gpa, ...(isCgpa(cgpa) && { cgpa }) }])) : null;
 }
 
 /** UCAM's own figures in a record or in what was read. */
@@ -221,6 +221,10 @@ export const STATE_LABELS = { done: "Completed", running: "Running", failed: "Fa
 export const stateLabel = ({ state, retaking }) => retaking ? "Completed, retaking" : STATE_LABELS[state];
 
 export const attemptStatus = attempt => attempt.status === "waived" ? "Waived" : STATE_LABELS[stateOf([attempt])];
+
+/** The attempt that makes the course what it is, such as the one that was passed. For a course that is only marked: undefined. */
+export const decidingAttempt = ({ state, attempts }) =>
+  attempts.findLast(attempt => stateOf([attempt]) === state) ?? attempts.at(-1);
 
 /** The marked courses that new results still do not have. For the others UCAM's record counts from now on. */
 export function openMarks(saved, attempts, catalog = {}, aliases = {}) {

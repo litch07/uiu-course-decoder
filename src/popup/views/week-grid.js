@@ -1,5 +1,5 @@
 // The whole week side by side. It takes the place of the days and the day card in a wide browser tab.
-import { dayText, itemsOn, nextItem, placeText } from "../../shared/day.js";
+import { dayText, gridText, itemsOn, nextItem, placeText } from "../../shared/day.js";
 import { dateStamp, formatDate, formatTime, formatTimeRange, weekdayOf } from "../../shared/time.js";
 import { withLanes } from "../../shared/timetable.js";
 import { $, h } from "../dom.js";
@@ -22,10 +22,10 @@ function block(item, from, isNext, { open, nameOf, codeOf }) {
   return element;
 }
 
-/** item functions: { open, nameOf, codeOf } */
+/** An empty Friday is left out, unless the week begins with it. item functions: { open, nameOf, codeOf } */
 export function renderGrid(data, dates, item) {
   const columns = dates.map(date => ({ date, note: dayText(data, date), items: withLanes(itemsOn(data, date)) }))
-    .filter(({ date, items, note }) => weekdayOf(date) !== "Fri" || items.length || !/^No (classes|exams)$/.test(note));
+    .filter(({ date, items, note }) => weekdayOf(date) !== "Fri" || date === dates[0] || items.length || !/^No (classes|exams)$/.test(note));
   // The hours stay the same from week to week.
   const times = Object.values(data.courses).flatMap(record => record.meetings).filter(meeting => meeting.start !== null)
     .concat(columns.flatMap(({ items }) => items.filter(({ exam }) => exam)));
@@ -43,10 +43,10 @@ export function renderGrid(data, dates, item) {
     hours.append(label);
   }
   $("#weekGrid").replaceChildren(h("div", { class: "grid-column" }, h("div", { class: "grid-head" }), hours), ...columns.map(({ date, note, items }) => {
-    const track = h("div", { class: "grid-track" }, items.map(entry => block(entry, from, next?.date === date && next.code === entry.code && next.start === entry.start, item)));
+    const track = h("div", { class: "grid-track" + (items.length ? "" : " is-off") }, items.map(entry => block(entry, from, next?.date === date && next.code === entry.code && next.start === entry.start, item)));
     track.style.height = height;
     track.style.backgroundSize = "100% " + minutes(60);
-    return h("section", { class: "grid-column" + (date === dateStamp() ? " is-today" : ""), "aria-label": formatDate(date) },
-      h("div", { class: "grid-head" }, h("strong", { text: formatDate(date) }), h("span", { text: note })), track);
+    return h("section", { class: "grid-column" + (date === dateStamp() ? " is-today" : ""), "aria-label": [formatDate(date), note].filter(Boolean).join(", ") },
+      h("div", { class: "grid-head" + (items.length ? "" : " is-off") }, h("strong", { text: formatDate(date) }), h("span", { text: gridText(data, date) })), track);
   }));
 }

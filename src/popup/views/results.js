@@ -1,7 +1,8 @@
-// Results: the credits, a bar with a part for each trimester, and the courses of one trimester. It always opens in a browser tab.
-import { PROGRAM_LABELS } from "../../shared/programs.js";
-import { cgpaLabel, gradeAverages, GRADING_POLICY, termGpaLabel } from "../../shared/grading.js";
-import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures } from "../../shared/progress-page.js";
+// Results: the credits, and below them the degree plan (a bar with a part for each trimester and the courses of one) or every recorded course by trimester.
+// It always opens in a browser tab.
+import { programLine } from "../../shared/programs.js";
+import { cgpaLabel, gradeAverages, GRADING_POLICY, termGpaLabel, termTotals } from "../../shared/grading.js";
+import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures, resultHistory } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
 import { isTerm, plannedTerm, shiftTerm } from "../../shared/term.js";
@@ -12,17 +13,19 @@ import { go, isPhone } from "../router.js";
 import { courseCredits, reached, save, state } from "../store.js";
 import { confirm, openDialog } from "../ui/dialogs.js";
 import { courseText } from "../ui/course-copy.js";
+import { showOpened } from "../ui/folds.js";
 import { renderMajor, renderMajorNote } from "../ui/major.js";
 import { drawProgramCards } from "../ui/program-cards.js";
+import { drawGroups } from "../ui/result-groups.js";
 import { showToast } from "../ui/toast.js";
-import { startSaving } from "./from-ucam.js";
 import { gradingRows } from "./grading-export.js";
 import { forgetDetails, showResultsExports } from "./results-export.js";
 import { drawTickLists, keepTicked, tickItem } from "./tick.js";
-import { showFigures } from "./wide-cards.js";
+import { figureParts, showFigures } from "./wide-cards.js";
 
 let ticking = false; // the circles are boxes to tick
 let chosen = ""; // the title of the trimester or list that is open
+let byTerm = false; // the recorded courses by trimester stand in place of the degree plan; it stays until the tab closes
 
 const dot = kind => h("i", { class: "dot is-" + kind, "aria-hidden": "true" });
 
@@ -39,15 +42,6 @@ function itemNode({ code, state: kind, label, grade, point, detail, category, te
       h("strong", { text: grade }), point != null && h("span", { title: "Grade point", "aria-label": `Grade point ${point.toFixed(2)}`, text: `${point.toFixed(2)} pts` })) : null));
 }
 
-/** A list outside the plan: its name, how far it is, and what that counts. */
-function chipLines(card, known, running, planned) {
-  const { value, unit } = cardFigure(card, known);
-  const caption = [unit, running && `${running} running`].filter(Boolean).join(" · ");
-  return [h("span", { class: "figure-label", text: card.title }),
-    h("span", { class: "figure-value" }, h("strong", { text: value }), planned ? h("span", { class: "figure-planned", text: `${planned} planned` }) : null),
-    caption && h("span", { class: "meta", text: caption })];
-}
-
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
 function degreeTab(card, index, known) {
   const running = known && card.list?.running;
@@ -56,12 +50,12 @@ function degreeTab(card, index, known) {
   const label = [card.title, text].filter(Boolean).join(", ");
   const selected = card.title === chosen;
   const share = cardShares(card);
-  return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip",
+  return h("button", { type: "button", role: "tab", id: "degree-tab-" + index, class: card.term ? "term-tab" : "term-chip figure-card",
     "aria-selected": String(selected), "aria-controls": "degreeCards", tabindex: selected ? "0" : "-1", "aria-label": label,
     title: [label, ...(card.majorDetails ?? [])].join("\n"), onclick: ({ detail }) => choose(card.title, detail > 0) },
     card.term ? [h("span", { class: "term-meter", "aria-hidden": "true" }, Object.entries(share).map(([kind, part]) => h("i", { class: "is-" + kind, style: `width: ${part * 100}%` }))),
       h("span", { text: card.term })]
-      : chipLines(card, known, running, planned));
+      : figureParts({ title: card.title, ...cardFigure(card, known), running: running || 0, planned }));
 }
 
 /** The bar of the degree and, below the summary, the courses of the trimester or list that is chosen. */
@@ -77,7 +71,7 @@ function renderDegree(program, known, timeline, count, averages) {
 
   const at = cards.findIndex(({ title }) => title === chosen);
   const card = cards[at];
-  drawTickSteps(cards, at);
+  drawTermBar(cards, at);
   const panel = $("#degreeCards");
   panel.hidden = !card;
   if (!card) {
@@ -103,21 +97,30 @@ function renderDegree(program, known, timeline, count, averages) {
 /** The trimesters that Previous and Next walk along. A list outside the plan stands after the last one. */
 let steps = [];
 
-function drawTickSteps(cards, at) {
+/** The bar at the bottom: on a narrow screen it changes the trimester once the row of them is out of sight, and it is there while courses are marked. */
+function drawTermBar(cards, at) {
   steps = cards.filter(card => card.term).map(card => card.title);
   const here = steps.indexOf(chosen);
   const step = here < 0 ? steps.length : here;
-  $("#tickTerm").textContent = cards[at]?.title ?? "";
+  $("#tickBar").hidden = !ticking && steps.length < 2;
+  $("#tickBar").classList.toggle("is-ticking", ticking);
+  $("#tickTerm").replaceChildren(...cards.map(({ title }) => h("option", { value: title, text: title })));
+  $("#tickTerm").value = cards[at]?.title ?? "";
   $("#tickPrev").disabled = step <= 0;
   $("#tickNext").disabled = step >= steps.length - 1;
 }
 
-/** by: -1 or 1. The courses of the new trimester come into view, the bar stays where it is. */
-function stepTerm(by) {
-  const here = steps.indexOf(chosen);
-  chosen = steps[(here < 0 ? steps.length : here) + by] ?? chosen;
+/** From the bar: the courses of the new trimester come into view, the bar stays where it is. */
+function show(title) {
+  chosen = title;
   render();
   $("#degreeCards").scrollIntoView();
+}
+
+/** by: -1 or 1 */
+function stepTerm(by) {
+  const here = steps.indexOf(chosen);
+  show(steps[(here < 0 ? steps.length : here) + by] ?? chosen);
   const pressed = $(by < 0 ? "#tickPrev" : "#tickNext");
   (pressed.disabled ? $(by < 0 ? "#tickNext" : "#tickPrev") : pressed).focus({ preventScroll: true });
 }
@@ -145,12 +148,15 @@ function moveTab(event) {
 /** The summary: the credits and what is still open, or without results what the program asks for. */
 function renderSummary(program, known, count, averages) {
   const { record, states } = state;
-  const { title, percent, more, text, note } = creditCard({ record, states, completed: state.completed, program, planned: state.draft, creditsOf: courseCredits });
+  const { title, percent, more, text, note, ...shares } = creditCard({ record, states, completed: state.completed, program, planned: state.draft, creditsOf: courseCredits });
   $("#resultsSummary").hidden = !known && !program;
   showFigures($("#resultsFigures"), program ? resultFigures(program, { states, known, count, major: state.major }) : []);
   $("#creditTitle").textContent = known ? title : "Your degree";
   $("#creditPercent").textContent = known && percent ? `(${percent})` : "";
   $("#creditMore").textContent = known ? more : "";
+  const parts = known ? ["done", "running", "planned"].filter(kind => shares[kind]) : [];
+  $("#creditBar").hidden = !known || shares.done == null;
+  $("#creditBar").replaceChildren(...parts.map(kind => h("i", { class: "is-" + kind, style: `width: ${shares[kind] * 100}%` })));
   const { cgpa } = averages;
   $("#resultsCgpa").hidden = cgpa == null;
   $("#resultsCgpa").replaceChildren(...cgpa == null ? [] : [h("span", { text: cgpaLabel(averages) }), " ", h("strong", { text: cgpa.toFixed(2) })]);
@@ -162,20 +168,40 @@ function renderSummary(program, known, count, averages) {
   $("#creditNotes").replaceChildren(...notes.map(line => h("p", { text: line })));
 }
 
+/** Every recorded course by trimester, as the review of an import shows them. */
+function renderHistory() {
+  const { record, states, catalog } = state;
+  const box = $("#resultsGroups");
+  drawGroups(box, resultHistory({ record, states, catalog, totals: termTotals(states, record, courseCredits) }).map(group =>
+    ({ ...group, rows: group.rows.map(({ open, ...row }) => ({ ...row, ...(catalog[open] && { onclick: () => go("course", { code: open }) }) })) })));
+  nameFolds();
+}
+
+const foldsOpen = () => $$("#resultsGroups details").every(fold => fold.open);
+const nameFolds = () => { $("#resultsFolds").textContent = foldsOpen() ? "Collapse all" : "Expand all"; };
+
 function render() {
   const phone = isPhone();
   const { record, profile } = state;
   const program = state.programs[profile.program];
   const filled = hasRecord(record);
   if (!program) ticking = false;
+  const history = byTerm && record.attempts.length > 0;
+  if (history) ticking = false;
+  $('[data-view="results"]').classList.toggle("is-history", history);
+  $("#resultsView").hidden = !record.attempts.length;
+  $(`#resultsView [value="${history ? "terms" : "plan"}"]`).checked = true;
+  $("#resultsHistory").hidden = !history;
   const batch = record.batch || profile.batch;
   const choosing = !program && !filled;
   $("#resultsTitle").textContent = choosing ? "Choose your program" : "Results";
-  $("#resultsSubtitle").textContent = choosing ? "Sets your curriculum and electives." : [!program ? batch && "Batch " + batch : [PROGRAM_LABELS[profile.program], batch && "batch " + batch].filter(Boolean).join(", "),
+  $("#resultsSubtitle").textContent = choosing ? "Sets your curriculum and electives." : [programLine(program && profile.program, batch),
     record.attempts.length && record.loadedAt ? "Last updated " + shortDate(dateStamp(new Date(record.loadedAt))) : ""].filter(Boolean).join(". ");
   drawProgramCards($("#resultsProgram"), "h2");
-  $("#resultsStart").hidden = $("#resultsSavePhone").hidden = filled || ticking;
-  $("#resultsStart").textContent = choosing ? "Or import your UCAM results, which set your program too." : "Import your results from UCAM or mark completed courses manually.";
+  $("#resultsStart").hidden = filled || ticking;
+  $("#resultsStartMark").hidden = !program;
+  $("#resultsSave").hidden = !filled; // the card has the button then
+  $("#resultsStartText").textContent = program ? "Import them from UCAM, or mark the courses you completed." : "Import them from UCAM. That sets your program too.";
   $("#resultsDelete").hidden = !filled;
   const canExport = filled || state.draft.length > 0;
   showResultsExports(canExport);
@@ -186,9 +212,8 @@ function render() {
   const note = $('[data-view="results"] [data-major-note]');
   const before = $(phone ? "#degreeCards" : "#resultsSummary");
   if (note.previousElementSibling !== before) before.after(note);
-  $("#tickBtn").hidden = !program || ticking; // the bar at the bottom ends it
+  $("#tickBtn").hidden = !program || !filled || ticking; // the bar at the bottom ends it
   $("#tickHint").hidden = !ticking;
-  $("#tickBar").hidden = !ticking;
   $("#tickCount").textContent = ticking ? plural(record.marked.length, "course") + " marked" : "";
   $("#degreeKey").hidden = ticking || !program;
   const timeline = degreeTimeline(program, record, profile.batch, plannedTerm(state.plan.term));
@@ -201,6 +226,10 @@ function render() {
     if (ticking) drawTickLists($("#tickFolds"), program);
     else $("#tickFolds").replaceChildren();
   });
+  if (history) {
+    $("#tickBar").hidden = true;
+    renderHistory();
+  } else $("#resultsGroups").replaceChildren();
 }
 
 async function deleteResults() {
@@ -215,16 +244,19 @@ function setTicking(value) {
   ticking = value;
   render();
   // The button that was pressed is gone, so the focus goes to the one that took its place.
-  $(value ? "#tickDone" : "#tickBtn").focus({ preventScroll: true });
+  $(value ? "#tickDone" : $("#tickBtn").hidden ? "#resultsStartMark" : "#tickBtn").focus({ preventScroll: true });
 }
 
 export const results = {
   enter(params, saved) {
     ticking = saved?.ticking ?? false;
+    $("#resultsGroups").replaceChildren();
     chosen = saved?.chosen ?? "";
     render();
+    for (const fold of $$("#resultsGroups details")) fold.open = saved?.folds?.[fold.dataset.group] ?? fold.open;
+    nameFolds();
   },
-  save: () => ({ ticking, chosen }),
+  save: () => ({ ticking, chosen, folds: Object.fromEntries($$("#resultsGroups details").map(fold => [fold.dataset.group, fold.open])) }),
   refresh: () => render(),
   escape() {
     if (!ticking) return false;
@@ -245,11 +277,28 @@ export function setupResults() {
   let backdropPressed = false;
   grading.addEventListener("pointerdown", event => { backdropPressed = event.target === grading; });
   grading.addEventListener("click", event => { if (backdropPressed && event.target === grading) grading.close(); });
-  for (const button of $$("#resultsSavePhone")) button.addEventListener("click", () => startSaving("results"));
   $("#resultsDelete").addEventListener("click", deleteResults);
   $("#degreeTabs").addEventListener("keydown", moveTab);
+  $("#resultsView").addEventListener("change", ({ target }) => {
+    byTerm = target.value === "terms";
+    render();
+  });
+  $("#resultsFolds").addEventListener("click", () => {
+    const open = !foldsOpen();
+    for (const fold of $$("#resultsGroups details")) fold.open = open;
+    nameFolds();
+  });
+  showOpened($("#resultsGroups"));
+  $("#resultsGroups").addEventListener("toggle", nameFolds, true); // it does not bubble
   $("#tickDone").addEventListener("click", () => setTicking(false));
   $("#tickPrev").addEventListener("click", () => stepTerm(-1));
   $("#tickNext").addEventListener("click", () => stepTerm(1));
+  $("#tickTerm").addEventListener("change", ({ target }) => show(target.value));
+  $("#resultsStartMark").addEventListener("click", () => {
+    setTicking(true);
+    $("#degreeCards").scrollIntoView();
+  });
+  // The bar would repeat the row of trimesters while that is on screen.
+  new IntersectionObserver(([{ isIntersecting }]) => $("#tickBar").classList.toggle("is-idle", isIntersecting)).observe($("#degreeTerms"));
   $("#tickBtn").addEventListener("click", () => setTicking(true));
 }

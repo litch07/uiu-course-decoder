@@ -21,14 +21,17 @@ export function cancelDialog() {
 
 /**
  * Asks before an action. tone "danger" paints the confirm button red. safe: the way back is the highlighted button instead.
+ * facts: optional [[name, value]], listed below the description.
  * courses: optional [{ code, name }] the question is about, listed under coursesTitle.
  */
-export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", safe = false, courses = [], coursesTitle = "", focusConfirm = false }) {
+export async function confirm({ title, desc = "", warning = "", confirmLabel = "Continue", cancelLabel = "Cancel", tone = "", safe = false, facts = [], courses = [], coursesTitle = "", focusConfirm = false }) {
   const dialog = $("#confirmDialog");
   $("#confirmTitle").textContent = title;
   const description = $("#confirmDesc");
   description.replaceChildren(desc, warning ? h("strong", { class: "is-danger", text: " " + warning }) : "");
   description.hidden = !desc && !warning;
+  $("#confirmFacts").replaceChildren(...facts.map(([name, value]) => h("div", {}, h("dt", { text: name }), h("dd", { text: value }))));
+  $("#confirmFacts").hidden = !facts.length;
   $("#confirmCourseList").replaceChildren(...courses.map(({ code, name }) =>
     h("li", {}, h("strong", { text: name || code }), name ? h("span", { text: code }) : null)));
   $("#confirmCoursesTitle").textContent = coursesTitle || (courses.length === 1 ? "Course" : "Courses");

@@ -4,7 +4,7 @@ import test from "node:test";
 import { buildAll } from "../scripts/catalog-files.js";
 import { cleanPrograms, coursePlace, majorOf, majorPlan, programCourses, programSections, shownGroups } from "../src/shared/curriculum.js";
 import { electiveLists, electiveProgress, likelyMajor, missingCourses, reachedTrimesters, suggestedCourses } from "../src/shared/eligibility.js";
-import { calendarAudience, changeProfile, cleanProfile, dismissedMajors, dismissMajor, programFields, PROGRAM_GROUPS, PROGRAM_LABELS } from "../src/shared/programs.js";
+import { calendarAudience, changeProfile, cleanProfile, dismissedMajors, dismissMajor, programFields, PROGRAM_GROUPS, PROGRAM_LABELS, programLine } from "../src/shared/programs.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
 const programs = cleanPrograms(file("data/programs.json"));
@@ -250,4 +250,11 @@ test("mistakes with majors stop the build", () => {
   broken((p, c) => { c.groups.push({ courses: ["ENG 1005"] }); }, /needs "major" or "name"/);
   broken((p, c) => { c.withLab = true; });
   broken((p, c) => { c.withLab = true; c.groups[0].courses = ["ENG 1001", "ENG 1005"]; }, /lab of ENG 1001/);
+});
+
+test("the line below a title names the program and the batch that are known", () => {
+  assert.equal(programLine("BSCSE-current", "231"), "B.Sc. in CSE, batch 231");
+  assert.equal(programLine("BSCSE-current", ""), "B.Sc. in CSE");
+  assert.equal(programLine("", "231"), "Batch 231");
+  assert.equal(programLine(undefined, ""), "");
 });

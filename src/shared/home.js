@@ -1,5 +1,5 @@
 // What Home, the first page, shows: the website in the open tab, one line about the extension, and the student at a glance. Pure functions.
-import { datesAhead } from "./academic-calendar.js";
+import { upcomingEvents } from "./academic-calendar.js";
 import { courseLine } from "./course-row.js";
 import { dayText, isPlainText, itemsOn, nextItem, overlapTexts, placeText } from "./day.js";
 import { examKindName, nextExam } from "./exam-records.js";
@@ -165,7 +165,7 @@ function dateWords({ from, to = from }, today) {
 }
 
 /** UIU's next dates: [{ title, when }]. What else there is to know stands on Academic calendar. kinds: only these, see EVENT_KINDS */
-export const homeDates = (calendar, now = new Date(), kinds = null) => datesAhead(calendar, dateStamp(now)).filter(({ kind }) => !kinds || kinds.includes(kind)).slice(0, DATES_SHOWN)
+export const homeDates = (calendar, now = new Date(), kinds = null) => upcomingEvents(calendar, dateStamp(now)).filter(({ kind }) => !kinds || kinds.includes(kind)).slice(0, DATES_SHOWN)
   .map(event => ({ title: event.title, when: dateWords(event, dateStamp(now)) }));
 
 const SITES_SHOWN = 5;

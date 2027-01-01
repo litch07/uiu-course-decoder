@@ -1,4 +1,5 @@
-// Getting classes, the plan and results from UCAM: one page for the three, with the other ways to get them below.
+// Getting classes, the plan and results from UCAM, and exams from UIU's exam site: one page for the four, with the other ways to get them below.
+import { EXAMCON } from "../../shared/examcon.js";
 import { loadText, saveLabel } from "../../shared/page-load.js";
 import { isHostEnabled, originPattern } from "../../shared/sites.js";
 import { KEYS } from "../../shared/storage.js";
@@ -18,7 +19,8 @@ const KINDS = {
   plan: { page: "update-plan", title: "Import my plan",
     text: "Preview your taken courses and confirm which ones to bring into My plan." },
   results: { page: "update-results", title: "Preview UCAM results",
-    text: "You review your courses, grades, program and batch before anything is saved. Your name and student ID can be saved too, or left out." }
+    text: "You review your courses, grades, program and batch before anything is saved. Your name and student ID can be saved too, or left out." },
+  exams: { page: "import-exams", title: "Import exams", text: "You choose what to save. Saved exams stay until you remove them or import a newer routine." }
 };
 
 let kind = "classes";
@@ -46,7 +48,8 @@ function render() {
   $("#ucamMore").textContent = text;
   showSavedList($("#ucamSaved"), kind);
   showAbout($("#ucamAbout"), kind);
-  $("#ucamOff").hidden = isHostEnabled(UCAM_HOST, state.sites);
+  $("#ucamCardTitle").textContent = kind === "exams" ? "From UIU’s exam site" : "From UCAM";
+  $("#ucamOff").hidden = kind === "exams" || isHostEnabled(UCAM_HOST, state.sites);
   for (const part of $$("[data-ucam-kind]")) part.hidden = part.dataset.ucamKind !== kind;
   drawButton();
 }
@@ -73,7 +76,7 @@ const page = name => ({
   }
 });
 
-export const [addClasses, updatePlan, updateResults] = ["classes", "plan", "results"].map(page);
+export const [addClasses, updatePlan, updateResults, importExams] = ["classes", "plan", "results", "exams"].map(page);
 
 /** A button on another page that gets them with this one press. The page about it opens and shows how it goes. */
 export function startSaving(name) {
@@ -85,5 +88,6 @@ export function startSaving(name) {
 
 export function setupFromUcam() {
   $("#ucamSaveBtn").addEventListener("click", () => loader.press(kind));
+  $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));
   $("#ucamOnBtn").addEventListener("click", turnOn);
 }

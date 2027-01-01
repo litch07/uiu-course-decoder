@@ -2,6 +2,7 @@
 // The tabs My plan and Electives are on both pages. It always opens in a browser tab.
 // On a phone a search on the page adds courses; in a wide tab the button Add course opens the drawer.
 import { myPlan, planExamNews, planExamOmissions, planStatus, programScope } from "../../shared/plan-page.js";
+import { programLine } from "../../shared/programs.js";
 import { KEYS } from "../../shared/storage.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, $$, h, icon } from "../dom.js";
@@ -10,6 +11,7 @@ import { save, state } from "../store.js";
 import { courseCopy } from "../ui/course-copy.js";
 import { courseSearch } from "../ui/course-search.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
+import { exportButton } from "../ui/paper.js";
 import { renderMajorNote } from "../ui/major.js";
 import { checksOf, lineNode } from "../ui/plan-rows.js";
 import { showToast } from "../ui/toast.js";
@@ -81,10 +83,14 @@ function render() {
   $("#planTitle").textContent = "Plan for " + termName(plannedTerm(state.plan.term));
   $("#planRegistered").hidden = !draft.length || !state.plan.term || state.plan.term !== state.records.term || !state.mine.length;
   $("#planRegisteredText").textContent = `You are registered for ${termName(state.plan.term)}. Clear this plan?`;
-  showPlanMenu();
+  showPlanHeader();
+  $("#planSubtitle").textContent = planSubtitle();
+  // The empty plan has Import in its card.
+  $('[data-view="plan"] [data-plan-import]').hidden = !draft.length;
   renderMajorNote("plan");
   renderExams(draft);
   $("#planEmpty").hidden = !!rows.length;
+  $("#planSuggest").hidden = !rows.length; // Add course opens the same page
   $("#planList").hidden = !rows.length;
   $("#planRows").replaceChildren(...rows.map(plannedRow));
   $("#planListTitle").textContent = count || "Planned courses";
@@ -93,8 +99,12 @@ function render() {
   search.render();
 }
 
-/** The menu in the header of both tabs: Export and Clear plan need a course. */
-export function showPlanMenu() {
+/** The line below the title, the same on both tabs. */
+export const planSubtitle = () => programLine(state.programs[state.profile.program] && state.profile.program, state.record.batch || state.profile.batch)
+  || "Courses for your next trimester";
+
+/** The header of both tabs: Export and Clear plan need a course. */
+export function showPlanHeader() {
   for (const row of $$("[data-needs-plan]")) row.hidden = !state.draft.length;
 }
 
@@ -114,6 +124,7 @@ export const plan = {
 };
 
 export function setupPlan() {
+  for (const view of ["plan", "electives"]) exportButton(`#${view}Paper`, "my plan", "print-plan", { compact: `#${view}ExportCompact` });
   search = courseSearch("draft", { name: "plan", row: foundRow, shown: 12,
     scope: () => programScope(state.programs[state.profile.program]),
     // The results stand in place of the plan.

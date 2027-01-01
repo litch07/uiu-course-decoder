@@ -15,6 +15,7 @@ const PARTNER = { Sat: "Tue", Tue: "Sat", Sun: "Wed", Wed: "Sun" };
 
 let code = "";
 let snapshot = "";
+let shown = ""; // the class the form was filled from
 let busy = false;
 
 const pad = number => String(number).padStart(2, "0");
@@ -101,28 +102,39 @@ async function saveForm(event) {
   } finally { busy = false; }
 }
 
+function fillForm(record) {
+  shown = JSON.stringify(record);
+  $("#classTitle").textContent = courseName(code) || "Not in the course catalog";
+  $("#classLine").textContent = code + " · Edit class";
+  $("#classSection").value = record.section;
+  $("#classFaculty").value = record.faculty;
+  $("#classNote").value = record.note;
+  $("#classGroup").hidden = !record.group;
+  $("#classGroup").textContent = "Project group " + record.group;
+  $("#meetingRows").replaceChildren(...record.meetings.map(meetingRow));
+  fail("");
+  snapshot = JSON.stringify(readForm());
+}
+
 /** params: { code, room?, time? }  room: which class time to fill in the room of; time: start with a new class time */
 export const classEdit = {
   enter(params) {
     code = params.code;
     const record = state.records.courses[code];
     if (!record) { back(); return; }
-    $("#classTitle").textContent = courseName(code) || "Not in the course catalog";
-    $("#classLine").textContent = code + " · Edit class";
-    $("#classSection").value = record.section;
-    $("#classFaculty").value = record.faculty;
-    $("#classNote").value = record.note;
-    $("#classGroup").hidden = !record.group;
-    $("#classGroup").textContent = "Project group " + record.group;
-    $("#meetingRows").replaceChildren(...record.meetings.map(meetingRow));
-    fail("");
+    fillForm(record);
     if (params.time) addMeeting();
     snapshot = JSON.stringify(readForm());
   },
   /** The field the student came for. */
   focus: ({ room, time }) => time ? field(rows().at(-1), "day") : room >= 0 ? field(rows()[room], "room") : null,
   canLeave: () => !state.records.courses[code] || !hasChanges() || confirmLeave(),
-  refresh() { if (!state.records.courses[code]) back(); }
+  refresh() {
+    const record = state.records.courses[code];
+    if (!record) return back();
+    // Changed in another tab. What the student typed here stays.
+    if (!busy && !hasChanges() && JSON.stringify(record) !== shown) fillForm(record);
+  }
 };
 
 export function setupClassEdit() {

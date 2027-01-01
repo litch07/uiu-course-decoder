@@ -116,6 +116,7 @@ test("the PDF adds rooms to what UCAM gave and keeps the project group", async (
   assert.deepEqual(missing, ["CSE 1112"]);
   assert.deepEqual(records.order, first.records.order);
   assert.deepEqual(records.sources, ["ucam", "pdf"]);
+  assert.deepEqual([records.courses["CSE 1112"].source, records.courses["CSE 1111"].source], ["ucam", "pdf"]);
   assert.deepEqual([records.courses["CSE 4000A"].section, records.courses["CSE 4000A"].group], ["B", "263-101"]);
   assert.deepEqual(records.courses["CSE 1111"].meetings.map(meeting => meeting.room), ["305", "305", "0410 (Lab)"]);
   assert.deepEqual(courses.find(course => course.code === "CSE 1111").changes, ["rooms"]);

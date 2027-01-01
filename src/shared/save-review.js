@@ -1,15 +1,16 @@
 // What the review page shows before classes, a plan or results are saved. Pure functions.
 //
-// Each review: { summary, notes: [{ text, warning }], groups: [{ title, closed, rows }], choice }
-// row: { code, detail, name, lines: [text], state }  closed groups only show how many there are
+// Each review: { summary, notes: [{ text, warning }], groups: [{ title, closed, rows, totals? }], choice }
+// row: { code, detail, name, lines: [text], state, grade, point }  grade and point: only of results; closed: the group starts closed, so it only shows how many there are
+// totals: [{ label, value }]  the GPA and CGPA below a trimester
 // choice: a tick box { text, on }, or null
 // older: the classes review would replace a newer trimester, so keeping what is saved is the main action
 import { normalizeCourse } from "./catalog.js";
 import { classTimes, creditsText, facultyText, resultRows, sectionText } from "./course-page.js";
-import { realSection, recordRooms, roomLabel } from "./course-records.js";
+import { recordRooms } from "./course-records.js";
 import { examLabel as savedExamLabel, examOf, examProgress, examsTitle } from "./exam-records.js";
 import { creditSummary, examClashes, examLabel } from "./plan.js";
-import { attemptStatus, changedStates, completedCredits, stateLabel, studentWords } from "./record.js";
+import { attemptStatus, changedStates, completedCredits, decidingAttempt, studentWords } from "./record.js";
 import { termName } from "./term.js";
 import { dateStamp, shortDate } from "./time.js";
 import { classClashes, clashText } from "./timetable.js";
@@ -21,6 +22,9 @@ const isAre = codes => codes.length === 1 ? "is" : "are";
 const named = codes => codes.length > 3 ? plural(codes.length, "course") : joined(codes);
 const shown = groups => groups.filter(({ rows }) => rows.length);
 const timeLines = record => classTimes(record).map(({ when, room }) => [when, room].filter(Boolean).join(", "));
+
+/** UCAM gives withdrawn and dropped courses 0.00, which says nothing. */
+const pointOf = ({ grade, status, point }) => grade && !["withdrawn", "dropped"].includes(status) ? point ?? null : null;
 
 /** What the saved record had in place of what changed: "Before: Section A, Sat and Tue, 8:30 AM to 9:50 AM". */
 function before(saved, record, changes) {
@@ -35,22 +39,11 @@ function before(saved, record, changes) {
  * The saved class times that the new record has no class for, such as a lab the student added by hand: "" when none leave.
  * rooms: also name their rooms
  */
-export function removedTimes(saved, record, rooms = true) {
+function removedTimes(saved, record, rooms = true) {
   const fits = (old, next) => (!old.day || old.day === next.day) && (old.start === null || old.start === next.start);
   const meetings = saved.meetings.filter(old => (old.day || old.start !== null) && !record.meetings.some(next => fits(old, next)));
   return classTimes({ meetings }).map(({ when, room }) => [when, rooms && room].filter(Boolean).join(", ")).join("; ");
 }
-
-/**
- * Each saved course with what goes with it: "CSE 1111 (section A, room 301, faculty, note)".
- * Faculty and notes are only named, because a strip stands on UCAM's page.
- */
-export const savedDetails = ({ order, courses }) => order.map(code => {
-  const record = courses[code];
-  const rooms = recordRooms(record).map(room => roomLabel(room).replace(/^Room/, "room"));
-  const has = [realSection(record) && "section " + realSection(record), ...rooms, record.faculty && "faculty", record.note && "note"].filter(Boolean);
-  return has.length ? `${code} (${has.join(", ")})` : code;
-});
 
 /** What a changed course does not keep, in one warning, or null. */
 function lostDetails({ code, record, lostRooms }, saved) {
@@ -65,7 +58,7 @@ function lostDetails({ code, record, lostRooms }, saved) {
 }
 
 /** The courses without a class time that should have one. Projects have none. courses: from mergeRoutine */
-export const noClassTime = courses =>
+const noClassTime = courses =>
   courses.filter(({ record }) => !record.meetings.length && !record.group && record.section !== "X").map(({ code }) => code);
 
 /**
@@ -104,7 +97,7 @@ export function classesReview({ result, saved, catalog, exams, termKnown = true,
         ? `${termName(records.term)} is older than your saved ${termName(replaces)} classes. Replacing them removes every saved course, including any you added yourself.`
         : `This replaces your ${termName(replaces)} classes with ${termName(records.term)}.`),
       ahead.length && { text: `Your saved exams of ${joined(ahead)} stay in My exams.` },
-      !termKnown && warning("The trimester was not found. Check it above."),
+      !termKnown && warning("The trimester was not found. Check the one that is selected."),
       missed && warning(unreadRows(missed, "the class routine")),
       noTime.length && warning(`No class time was found for ${joined(noTime)}.`),
       clashes.length && warning(clashes.map(clashText).join(" ")),
@@ -161,10 +154,14 @@ const TITLES = { running: "Running", failed: "Failed", withdrawn: "Withdrawn", d
  * profile: { text, on } when UCAM names another program or batch than the saved one
  */
 export function resultsReview({ states, saved, catalog, completed = completedCredits(states), profile = null, missed = 0, byStatus = false }) {
-  const row = (code, state = stateLabel(states[code])) => ({
-    code, detail: "", name: normalizeCourse(catalog[code]).name || (states[code] ?? saved[code]).title, state,
-    lines: [resultRows(states[code] ?? saved[code]).map(({ term, result }) => `${term}: ${result}`).join(", ")]
-  });
+  // The group says how it went, so the row says when and with which grade. Other attempts stand below.
+  const row = (code, state = "") => {
+    const own = states[code] ?? saved[code];
+    const main = decidingAttempt(own);
+    const others = resultRows({ attempts: own.attempts.filter(attempt => attempt !== main) }).map(({ term, result }) => `${term}: ${result}`);
+    return { code, detail: main ? termName(main.term) || "Trimester not listed" : "", name: normalizeCourse(catalog[code]).name || own.title, credits: main?.credits ?? undefined, state,
+      grade: main?.grade ?? "", point: main ? pointOf(main) : null, lines: others.length ? ["Also " + others.join(", ")] : [] };
+  };
   const codes = Object.keys(states);
   const repeat = Object.values(saved).some(({ attempts }) => attempts.length);
   const changes = changedStates(saved, states);
@@ -186,7 +183,7 @@ export function resultsReview({ states, saved, catalog, completed = completedCre
       { title: "Not in these results", closed: false, rows: gone.map(code => row(code, "Removed")) },
       { title: "No change", closed: true, rows: codes.filter(code => !changedCodes.has(code)).map(code => row(code)) }
     ] : [
-      ...ORDER.map(name => ({ title: TITLES[name], closed: name === "done", rows: codes.filter(code => states[code].state === name).map(code => row(code)) })),
+      ...ORDER.map(name => ({ title: TITLES[name], closed: false, rows: codes.filter(code => states[code].state === name).map(code => row(code)) })),
       { title: "Not in these results", closed: false, rows: gone.map(code => row(code, "Removed")) }
     ]),
     choice: profile
@@ -233,15 +230,15 @@ export const marksChoice = (marks, grades = {}) => marks.length ? {
   keep: "Keep my manual marks", replace: "Replace with UCAM only"
 } : null;
 
-/** Keep every attempt, including repeated courses and grades from older trimesters. */
-export function resultsByTrimester(attempts, catalog) {
+/** Keep every attempt, including repeated courses and grades from older trimesters. totals: from termTotals */
+export function resultsByTrimester(attempts, catalog, totals = new Map()) {
   const groups = new Map();
   for (const attempt of attempts) {
-    const { term, code, title, credits, grade, point } = attempt;
+    const { term, code, title, credits, grade } = attempt;
     if (!groups.has(term)) groups.set(term, []);
     groups.get(term).push({ code, name: title || normalizeCourse(catalog[code]).name,
-      credits, grade, point, state: attemptStatus(attempt) });
+      credits, grade, point: pointOf(attempt), state: attemptStatus(attempt) });
   }
   return [...groups].sort(([first], [second]) => second.localeCompare(first)).map(([term, rows], index) =>
-    ({ title: term ? `${term} · ${termName(term)}` : "Trimester not listed", closed: index > 0, rows, attempts: true }));
+    ({ title: term ? `${term} · ${termName(term)}` : "Trimester not listed", closed: index > 0, rows, totals: totals.get(term) ?? [] }));
 }

@@ -1,4 +1,4 @@
-// The strip above the student's routine on UIU's exam site: save the exams, or download them as a calendar file.
+// The strip above the student's routine on UIU's exam site: review and import the exams, or download them as a calendar file.
 import { examFileName, examEvents } from "../shared/calendar-events.js";
 import { downloadFile } from "../shared/download.js";
 import { cleanExams, examsTitle } from "../shared/exam-records.js";
@@ -8,7 +8,7 @@ import { startStrip } from "../shared/page-save.js";
 import { KEYS, MESSAGES } from "../shared/storage.js";
 import { termName } from "../shared/term.js";
 import { plural } from "../shared/words.js";
-import { notFound, placeStrip, refreshStrips } from "./page-bar.js";
+import { notFound, openReview, placeStrip, refreshStrips } from "./page-bar.js";
 import { examOptions } from "./read-page.js";
 
 const NONE = notFound("No exam with a date and time found here.");
@@ -35,24 +35,12 @@ async function download() {
   return { kind: "done", title: `Calendar file with ${plural(records.exams.length, "exam")} downloaded.`, text: "The guide shows how to add it.", buttons };
 }
 
-async function run(act) {
-  if (act.calendar) return download();
-  const { records, skipped } = await read();
-  if (!records.exams.length) return NONE;
-  const response = await chrome.runtime.sendMessage({ type: MESSAGES.savePage, capture: { kind: "exams", records, skipped },
-    answer: { choice: act.answer, asks: act.asks } });
-  if (!response?.ok) throw new Error("Not saved");
-  const { strip } = response;
-  return strip.kind === "done" ? { ...strip, buttons: [CALENDAR, ...strip.buttons] } : strip;
-}
-
 async function review() {
   const { records, skipped } = await read();
-  const response = await chrome.runtime.sendMessage({ type: MESSAGES.saveCapture, capture: { kind: "exams", records, skipped } });
-  if (!response?.ok) throw new Error("Not kept for the review");
+  return records.exams.length && await openReview({ kind: "exams", records, skipped }) ? null : NONE;
 }
 
-const showStrip = () => placeStrip("cce-exams", { what: "exams", find: () => findExams(document), start: firstStrip, run, review });
+const showStrip = () => placeStrip("cce-exams", { what: "exams", find: () => findExams(document), start: firstStrip, run: download, review });
 
 /** The table can arrive after the page, once the student has signed in. */
 export function start() {

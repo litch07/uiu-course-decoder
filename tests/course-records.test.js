@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanRecord, cleanRecords, meetingGroups, normalizeSection, recordLabel } from "../src/shared/course-records.js";
+import { cleanRecord, cleanRecords, meetingGroups, normalizeSection, recordLabel, removalFacts, courseSource, sourcesText } from "../src/shared/course-records.js";
+import { cleanExams } from "../src/shared/exam-records.js";
 import { testService } from "./helpers.js";
 
 const day = { day: "Sat", start: 510, end: 590, room: "328" };
@@ -50,6 +51,23 @@ test("removes a course and restores its position and class details", async () =>
   assert.deepEqual(records(), before);
 });
 
+test("the saved exams of a course leave and come back with it in one write", async () => {
+  const exam = (code, date) => ({ code, date, start: 540, end: 660 });
+  const exams = { term: "263", kind: "final", savedAt: 5, exams: [exam("CSE 1111", "2027-01-16")], midterms: [exam("CSE 1111", "2026-12-05"), exam("CSE 1112", "2026-12-06")] };
+  const { send, state, writes } = testService({ courseRecords: { term: "263", order: ["CSE 1111", "CSE 1112"], courses: {} }, examRecords: exams });
+  const before = cleanExams(exams);
+  const gone = await send({ type: "REMOVE_COURSE_RECORDS", codes: ["CSE 1111"] });
+  assert.equal(writes.length, 1);
+  assert.deepEqual([state.examRecords.kind, state.examRecords.exams.map(({ code }) => code)], ["midterm", ["CSE 1112"]]);
+  await send({ type: "ADD_COURSE_RECORDS", entries: gone.removed, exams: gone.exams });
+  assert.deepEqual(cleanExams(state.examRecords), before);
+  const all = await send({ type: "REMOVE_COURSE_RECORDS", codes: ["CSE 1111", "CSE 1112"] });
+  assert.equal(state.examRecords, null);
+  state.examRecords = { term: "271", kind: "midterm", savedAt: 9, exams: [exam("CSE 1111", "2027-04-01")] };
+  await send({ type: "ADD_COURSE_RECORDS", entries: all.removed, exams: all.exams });
+  assert.deepEqual(cleanExams(state.examRecords).exams.map(({ date }) => date), ["2027-04-01"], "newer exams stay");
+});
+
 test("undoes Remove all without overwriting a re-added course's newer room", async () => {
   const { send, records } = myCourses({ "CSE 1111": record, "CSE 1112": { section: "3" } });
   const { removed } = await send({ type: "REMOVE_COURSE_RECORDS", codes: ["CSE 1111", "CSE 1112"] });
@@ -77,4 +95,45 @@ test("class times read as one line for the days that share them", () => {
   ] });
   assert.deepEqual(record.meetings.map(meeting => meeting.day), ["", "Sat", "Tue", "Wed"]);
   assert.deepEqual(meetingGroups(record).map(({ days, room }) => [days.join(), room]), [["", "604"], ["Sat,Tue", "328"], ["Wed", "Lab 2"]]);
+});
+
+test("a removal says where the course came from", () => {
+  const source = (more, sources = ["ucam"]) => courseSource(cleanRecords({ sources, order: ["CSE 1111"], courses: { "CSE 1111": more } }), "CSE 1111");
+  assert.deepEqual(["ucam", "pdf", "paste", "manual"].map(name => source({ ...record, source: name })),
+    ["Imported from UCAM", "Imported from your registration PDF", "Imported from a class routine you pasted", "Added manually"]);
+  // Courses of an older version have no source.
+  assert.match(source(record), /^Probably imported from UCAM\. An older version/);
+  assert.match(source({}), /^Probably added manually\./);
+  assert.equal(source(record, []), "Added manually");
+  assert.equal(cleanRecord({ source: "toString" }).source, undefined);
+  assert.equal(sourcesText(["Imported from UCAM", "Added manually", "Imported from UCAM"]), "2 imported from UCAM, 1 added manually");
+});
+
+test("a removal says what happens: only the list changes, never the catalog", () => {
+  const facts = more => removalFacts({ list: "My courses", sources: ["Added manually"], ...more }).map(([, value]) => value);
+  assert.deepEqual(facts(), ["Added manually.", "Removed from My courses only. It stays in the Course catalog. You can undo it."]);
+  assert.equal(facts({ details: true, exams: 1 })[1], "Removed from My courses only, with its class details and saved exam. It stays in the Course catalog. You can undo it.");
+  assert.equal(facts({ inCatalog: false })[1], "Removed from My courses only. You can undo it.");
+  assert.equal(facts({ sources: ["Added manually", "Added manually"], exams: 2 })[1], "Removed from My courses only, with their saved exams. They stay in the Course catalog. You can undo it.");
+});
+
+test("removing a course writes only the list and its exams, never the catalog", async () => {
+  const { send, writes } = testService({ courseRecords: { term: "263", order: ["CSE 1111"], courses: { "CSE 1111": record } }, coursePlan: { order: ["CSE 1111"], courses: {} } });
+  const before = writes.length;
+  await send({ type: "REMOVE_COURSE_RECORDS", codes: ["CSE 1111"] });
+  await send({ type: "SAVE_PLAN", plan: null });
+  const keys = new Set(writes.slice(before).flatMap(Object.keys));
+  assert.ok(keys.size > 0);
+  assert.deepEqual([...keys].filter(key => !["courseRecords", "coursePlan", "examRecords"].includes(key)), []);
+});
+
+test("a course keeps its source through edits, removal and undo", async () => {
+  const { send, records } = myCourses({ "CSE 1111": { ...record, source: "ucam" } });
+  await send({ type: "ADD_COURSE_RECORDS", entries: [{ code: "MATH 1151" }] });
+  assert.equal(records().courses["MATH 1151"].source, "manual");
+  await send({ type: "SAVE_COURSE_RECORD", code: "CSE 1111", record: { section: "B" } });
+  assert.deepEqual([records().courses["CSE 1111"].section, records().courses["CSE 1111"].source], ["B", "ucam"]);
+  const { removed } = await send({ type: "REMOVE_COURSE_RECORDS", codes: ["CSE 1111"] });
+  await send({ type: "ADD_COURSE_RECORDS", entries: removed });
+  assert.equal(records().courses["CSE 1111"].source, "ucam");
 });

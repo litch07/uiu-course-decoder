@@ -4,7 +4,7 @@ import { createExamCheck } from "../src/background/exam-check.js";
 import { catalogLayers, catalogRevision, mergeLayers } from "../src/shared/catalog.js";
 import { myChanges } from "../src/shared/catalog-page.js";
 import { compareRoutines, readCsv, readSheet, ROUTINE_PAGE, routineLinks } from "../src/shared/exam-check.js";
-import { checkText, slotReview, slotStrip } from "../src/shared/exam-page.js";
+import { checkText, slotStrip } from "../src/shared/exam-page.js";
 import { isExamRoutine } from "../src/shared/ucam-page.js";
 import { testService } from "./helpers.js";
 
@@ -166,21 +166,10 @@ test("exam strip: only on the exam routine page, and in the words of what is lef
   const [plain, mine, own] = [{ code: "A 1", own: false }, { code: "A 2", own: false }, { code: "B 1", own: true }];
   const isMine = code => code === "A 2";
   const say = (...args) => Object.values(slotStrip(...args)).join(" ");
-  assert.equal(say([plain, mine, own], 0, isMine), "2 tentative exam slots here differ from the extension. 1 is in your courses or plan. 1 course you edited differs too.");
-  assert.equal(say([plain], 0, isMine), "1 tentative exam slot here differs from the extension. ");
-  assert.equal(say([mine], 0, null), "1 tentative exam slot here differs from the extension. ", "My courses is switched off for websites");
-  assert.equal(say([own], 0, isMine), "1 course you edited differs from this page. Your exam slot stays unless you choose UCAM's in the review.");
-  assert.equal(say([own], 2, isMine), "2 exam slots updated. 1 course you edited differs from this page.");
-  assert.equal(say([], 1, isMine).trim(), "1 exam slot updated.");
-});
-
-test("exam strip: the review names both slots, the student's courses first and those they edited next", () => {
-  const changes = [{ code: "A 1", now: ["Day 1", "T1"], own: false }, { code: "A 2", now: ["Day 2", ""], own: false }, { code: "B 1", now: ["Day 5", "T3"], own: true }];
-  const courses = { "A 1": { name: "One" }, "A 2": { name: "Two", examDay: "Day 3", examSlot: "T2" }, "B 1": { name: "Three", examDay: "Day 5", examSlot: "T1" } };
-  assert.deepEqual(slotReview(changes, code => courses[code], code => code === "A 2").map(row => Object.values(row)), [
-    ["A 2", false, "Two (A 2)", "Now: Day 3, Slot T2", "On UCAM: Day 2"],
-    ["B 1", true, "Three (B 1)", "Your edit: Day 5, Slot T1", "On UCAM: Day 5, Slot T3"],
-    ["A 1", false, "One (A 1)", "Now: Exam time not listed", "On UCAM: Day 1, Slot T1"]]);
+  assert.equal(say([plain, mine, own], isMine), "2 tentative exam slots here differ from the extension. 1 is in your courses or plan. 1 course you edited differs too.");
+  assert.equal(say([plain], isMine), "1 tentative exam slot here differs from the extension. ");
+  assert.equal(say([mine], null), "1 tentative exam slot here differs from the extension. ", "My courses is switched off for websites");
+  assert.equal(say([own], isMine), "1 course you edited differs from this page. Your exam slot stays unless you choose UCAM's in the review.");
 });
 
 test("exam check: a course the student added is compared as well", () => {

@@ -123,8 +123,18 @@ export function dayNote({ kind, title, runs, online, tentative }) {
 /** Events that are running or still to come, soonest first. */
 export const upcomingEvents = (calendar, today = dateStamp()) => (calendar?.events ?? []).filter(event => lastDay(event) >= today);
 
-/** What is ahead for a student: without the day teachers hand in grades. */
-export const datesAhead = (calendar, today = dateStamp()) => upcomingEvents(calendar, today).filter(({ kind }) => kind !== "grades");
+/**
+ * The trimesters to choose from on Academic calendar, the earliest first: [{ term, text: "Fall 2026 (now)" }].
+ * calendars: those here, by term. current: see pickCalendar; it is a choice without UIU's calendar too
+ */
+export const calendarChoices = (calendars, current) => [...new Set([...Object.keys(calendars), current?.term].filter(Boolean))].sort()
+  .map(term => ({ term, text: termName(term) + (term === current?.term ? " (now)" : "") }));
+
+/** What Academic calendar lists: { title, events }, the dates ahead, or every date of a trimester that is over. */
+export function listedDates(calendar, today = dateStamp()) {
+  const ahead = upcomingEvents(calendar, today);
+  return ahead.length || !calendar?.events.length ? { title: "Upcoming dates", events: ahead } : { title: "All dates", events: calendar.events };
+}
 
 /** "Wed, 16 Dec" or "Sat, 5 Dec – Sat, 12 Dec" */
 export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + formatDate(to) : formatDate(from);
@@ -133,7 +143,8 @@ export const eventDates = ({ from, to }) => to ? formatDate(from) + " – " + fo
 const EVENT_TAGS = {
   midterm: ["Exam", "warning"], final: ["Exam", "warning"], deadline: ["Deadline", "accent"],
   holiday: ["Holiday", "success"], suspended: ["No classes", "success"],
-  "classes-begin": ["Class", ""], makeup: ["Class", ""], "next-term": ["Class", ""], registration: ["Registration", ""]
+  "classes-begin": ["Class", ""], makeup: ["Class", ""], "next-term": ["Class", ""], registration: ["Registration", ""],
+  grades: ["Grades", ""]
 };
 
 /** An event as a row of dates: { day: "5 Dec", weekday: "Sat", title, tag, tone, detail: "Until Sat, 12 Dec" }. */

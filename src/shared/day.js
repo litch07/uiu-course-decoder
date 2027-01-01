@@ -10,9 +10,10 @@ import { closeDeadlines } from "./tomorrow.js";
 /** How many days ahead to look for the next class. Exam weeks and holidays are shorter than this. */
 const LOOK_AHEAD = 21;
 
-/** What a day holds, first one first: its exams, or else its classes. Exams have `exam` set to true. */
+/** What a day holds, first one first: its exams, or else its classes. Exams have `exam` set to true, and `kind`. Finished midterm exams count too. */
 export function itemsOn({ courses, exams, calendar }, date) {
-  const found = examsOn(exams, date).map(exam => ({ ...exam, exam: true }));
+  const midterms = examsOn({ exams: exams.midterms ?? [] }, date).map(exam => ({ ...exam, kind: "midterm", exam: true }));
+  const found = [...midterms, ...examsOn(exams, date).map(exam => ({ ...exam, kind: exams.kind, exam: true }))];
   return found.length ? found : classesOn(courses, date, calendar);
 }
 
@@ -67,6 +68,16 @@ export function dayText(data, date) {
   return dayNote(info) || (items.length ? "" : hasClassTimes(data.courses) ? "No classes" : "No exams");
 }
 
+/**
+ * What the head of a day says in the visual grid, short because the column is narrow: as dayText while there are classes or exams, otherwise
+ * only why there are none, "Christmas Day" or "Suspended". A day without classes is only tinted. The lists have the full text.
+ */
+export function gridText(data, date) {
+  if (itemsOn(data, date).length) return dayText(data, date);
+  const { kind, title } = dayInfo(data.calendar, date);
+  return kind === "suspended" ? "Suspended" : ["holiday", "midterm", "final"].includes(kind) ? title : "";
+}
+
 /** How the week marks a day: "exam", "class", "off" for a holiday or an exam week, or "". */
 export function dayMark(data, date) {
   const [first] = itemsOn(data, date);
@@ -94,23 +105,22 @@ export function shownItems(data, date, now = new Date(), next = nextItem(data, n
 }
 
 /**
- * The days My week lists: `from` and the six days after it, without those that have nothing to say.
+ * The days My week lists: `from` and the days after it up to `until`, or six of them, without those that have nothing to say.
  * [{ date, title: "Today" | "Tomorrow" | "Thursday", when: "Tue, 22 Dec", text, deadlines: [text], items }]
  */
-export function weekDays(data, from, now = new Date()) {
+export function weekDays(data, from, now = new Date(), until = addDays(from, 6)) {
   const today = dateStamp(now);
   const next = nextItem(data, now);
   const days = [];
   const said = new Set();
-  for (let index = 0; index < 7; index++) {
-    const date = addDays(from, index);
+  for (let date = from; date <= until; date = addDays(date, 1)) {
     const items = shownItems(data, date, now, next);
     const text = dayText(data, date);
     const deadlines = closeDeadlines(data.calendar, date, 0).map(({ title, fine }) => title + fine);
     // An exam week without the student's own exams is said once, not for each of its days.
     const isEmpty = !items.length && !deadlines.length && (isPlainText(text) || said.has(text));
     said.add(text);
-    if (index && isEmpty) continue;
+    if (date !== from && isEmpty) continue;
     const ahead = daysBetween(today, date);
     const isNear = ahead === 0 || ahead === 1;
     days.push({ date, title: isNear ? ["Today", "Tomorrow"][ahead] : DAY_NAMES[weekdayOf(date)], when: isNear ? formatDate(date) : shortDate(date), text, deadlines, items });

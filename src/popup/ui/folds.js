@@ -27,4 +27,23 @@ export function drawFolds(box, nodes, wanted = null) {
   box.replaceChildren(...nodes.filter(Boolean));
   for (const item of $$("details", box)) setOpen(item, wanted ? wanted.includes(item.dataset.fold) : before.get(item.dataset.fold) ?? item.open);
 }
+/**
+ * Keeps the group a student presses in view: one that opens comes up with all of it, or with its start when it is higher than the page.
+ * One that closes while its name was held at the top stays there, instead of leaving the page somewhere further down. box: where the groups are
+ */
+export function showOpened(box) {
+  box.addEventListener("click", event => {
+    const group = event.target.closest("summary")?.parentElement;
+    if (!group) return;
+    if (group.open) {
+      if (group.getBoundingClientRect().top < group.closest(".body").getBoundingClientRect().top) requestAnimationFrame(() => group.scrollIntoView({ block: "start" }));
+      return;
+    }
+    requestAnimationFrame(() => {
+      const fits = group.offsetHeight <= group.closest(".body").clientHeight;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      group.scrollIntoView({ block: fits ? "nearest" : "start", behavior: calm ? "auto" : "smooth" });
+    });
+  });
+}
 export const openFolds = box => $$("details[open]", box).map(item => item.dataset.fold);

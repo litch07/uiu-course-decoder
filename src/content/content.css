@@ -278,26 +278,10 @@ svg .cce-highlight { background: none; box-shadow: none; text-decoration-color: 
 .cce-strip .cce-strip-button.is-info { display: inline-grid; place-items: center; width: 36px; padding: 0; }
 .cce-strip-button.is-info span { width: 16px; height: 16px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; font: 650 11px/14px var(--cce-font); }
 .cce-strip .cce-strip-button:disabled { opacity: .5; cursor: default; }
-.cce-strip-list {
-  box-sizing: border-box;
-  flex: 1 1 100%;
-  max-height: 280px;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  border-top: 1px solid var(--cce-border);
-  list-style: none;
-}
-.cce-strip-list li { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 8px 4px; color: var(--cce-text); overflow-wrap: anywhere; }
-.cce-strip-list li + li { border-top: 1px solid var(--cce-border); }
-.cce-strip-list strong { color: inherit; font-weight: 650; }
-.cce-strip-list span { color: var(--cce-muted); }
-.cce-strip-list label { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 24px; margin: 0; color: var(--cce-text); font: inherit; cursor: pointer; }
-.cce-strip-list input { width: 16px; height: 16px; margin: 0; accent-color: var(--cce-action); }
 .cce-strip-more { flex: 1 1 100%; padding: 6px 4px 4px; border-top: 1px solid var(--cce-border); color: var(--cce-muted); font-size: 13px; }
 @media (pointer: coarse) {
   .cce-room { min-height: 44px; align-content: center; }
-  .cce-strip .cce-strip-button, .cce-strip-list label { min-height: 44px; }
+  .cce-strip .cce-strip-button { min-height: 44px; }
   .cce-strip .cce-strip-button.is-info { width: 44px; }
 }
 

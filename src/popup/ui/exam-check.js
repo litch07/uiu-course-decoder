@@ -2,7 +2,7 @@
 import { describeChanges, pendingExamOverrides, withExam } from "../../shared/catalog.js";
 import { slotChanges } from "../../shared/exam-check.js";
 import { checkText, liveText } from "../../shared/exam-page.js";
-import { MESSAGES } from "../../shared/storage.js";
+import { EXAM_REVIEW_KEY, MESSAGES } from "../../shared/storage.js";
 import { $, h, icon, plural } from "../dom.js";
 import { go } from "../router.js";
 import { isMine, send, sendCatalogChange, state } from "../store.js";
@@ -102,6 +102,19 @@ export async function reviewExamChanges(result, onUpdate) {
 }
 
 const showChanges = () => reviewExamChanges(found, finishExamsUpdate);
+
+/** The strip on UCAM's exam routine page sent the student here with what it found. */
+export async function reviewFromPage() {
+  const { [EXAM_REVIEW_KEY]: waiting } = await chrome.storage.session.get(EXAM_REVIEW_KEY);
+  if (!waiting?.changes?.length) return;
+  await chrome.storage.session.remove(EXAM_REVIEW_KEY);
+  const result = pendingExamChanges(waiting);
+  if (!result.changes.length) return showToast("Your exam slots already match UCAM", "success");
+  found = result;
+  render();
+  $("#examCheck").closest("details")?.setAttribute("open", "");
+  await showChanges();
+}
 
 async function check() {
   if (busy) return;

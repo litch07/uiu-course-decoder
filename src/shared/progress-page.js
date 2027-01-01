@@ -1,8 +1,10 @@
 // What the Results page shows: the credits, and every course of the degree with how it stands. Pure functions.
+import { normalizeCourse } from "./catalog.js";
 import { categoryCourses, groupName, isChoice, majorPlan, pickText, programSections, sumCredits, termWord } from "./curriculum.js";
 import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./eligibility.js";
 import { attemptText, courseStates, markedTotals, stateLabel } from "./record.js";
 import { gradePoint } from "./grading.js";
+import { resultsByTrimester } from "./save-review.js";
 import { guessTerm, termNumber } from "./term.js";
 import { plural } from "./words.js";
 
@@ -10,7 +12,7 @@ import { plural } from "./words.js";
 const completedOnly = states => Object.fromEntries(Object.entries(states).filter(([, { state }]) => state === "done"));
 
 /**
- * The credits: { title: "44 of 141 credits completed", percent: "31%" or "", done and running: 0 to 1 or null, more: "13 credits running · 6 planned", text, note }.
+ * The credits: { title: "44 of 141 credits completed", percent: "31%" or "", done, running and planned: 0 to 1 or null, more: "13 credits running · 6 planned", text, note }.
  * text: only when the student marked courses, because those are not in UCAM
  * record: from cleanAcademicRecord; completed: the credits done; planned: the codes of My plan; creditsOf(code): the credits of a course, or null
  */
@@ -25,7 +27,7 @@ export function creditCard({ record, states, completed, program = null, planned 
     title: total ? `${completed} of ${total} credits completed` : plural(completed, "credit") + " completed",
     // Rounding never says that a degree is complete before it is.
     percent: total ? (completed < total ? Math.min(99, Math.round(done * 100)) : 100) + "%" : "",
-    done, running: total ? Math.min(1 - done, running / total) : null,
+    done, running: total ? Math.min(1 - done, running / total) : null, planned: total ? Math.max(0, Math.min(1 - done - running / total, next / total)) : null,
     more: [running && plural(running, "credit") + " running", next && (running ? next : plural(next, "credit")) + " planned"].filter(Boolean).join(" · "),
     text: !marked.courses ? "" : (!record.attempts.length ? "Counted from " + plural(marked.courses, "course") : "Includes " + (marked.credits ? plural(marked.credits, "credit") : plural(marked.courses, "course"))) +
       ` you marked${marked.grades ? ` and ${plural(marked.grades, "grade")} you added` : ""}.`,
@@ -34,6 +36,20 @@ export function creditCard({ record, states, completed, program = null, planned 
       // Their table has not been seen with a row in it, so a total without courses is said.
       record.waivedCredits && !waived ? `UCAM lists ${plural(record.waivedCredits, "waived or transferred credit")}, but their courses could not be read.` : ""].filter(Boolean).join(" ")
   };
+}
+
+/**
+ * Results by trimester: the groups of resultsByTrimester, the newest first, then what the student marked. Open are the trimesters up to the last one with a GPA.
+ * Each row has the code its course page opens with. totals: from termTotals
+ */
+export function resultHistory({ record, states, catalog, totals }) {
+  const current = new Map(Object.entries(states).flatMap(([code, { attempts }]) => attempts.map(attempt => [attempt.code, code])));
+  const groups = resultsByTrimester(record.attempts, catalog, totals);
+  const graded = groups.findIndex(group => group.totals.length);
+  const marked = Object.entries(states).filter(([, own]) => own.marked).map(([code, { title, credits, grade = "" }]) =>
+    ({ code, name: normalizeCourse(catalog[code]).name || title, credits, grade, point: gradePoint({ grade }), state: "Completed", open: code }));
+  return [...groups.map((group, index) => ({ ...group, closed: index > Math.max(0, graded), rows: group.rows.map(row => ({ ...row, open: current.get(row.code) ?? row.code })) })),
+    ...(marked.length ? [{ title: "Marked completed", closed: true, rows: marked, totals: [] }] : [])];
 }
 
 /** What is left up to now: { range: "Trimesters 1 to 6", left: 7 }. count: the trimesters reached */
@@ -55,8 +71,7 @@ export function listFigures(program, states, major = "", draft = []) {
     const { taken: inProgress, planned, plannedElsewhere } = started[index];
     const running = inProgress - taken;
     const value = needed ? `${taken} of ${needed}` : String(taken);
-    const text = label + (running ? ` (${running} running)` : "");
-    // What a list must have from the major stands with the list.
+        // What a list must have from the major stands with the list.
     if (part) {
       const figure = figures.at(-1);
       const hasMoreParts = started[index - 1]?.part || started[index + 1]?.part;
@@ -65,7 +80,7 @@ export function listFigures(program, states, major = "", draft = []) {
       const plan = plannedElsewhere ? split : planned && `${planned} planned`;
       (figure.details ??= []).push(`${heading}: ${taken} of ${needed} done${plan ? ` · ${plan}` : ""}`);
     }
-    else figures.push({ value, unit: "completed", text, ...(planned && { planned }) });
+    else figures.push({ value, unit: "completed", text: label, ...(running && { running }), ...(planned && { planned }) });
   });
   return figures;
 }
@@ -84,7 +99,7 @@ export function resultFigures(program, { states, known, count = 0, major = "" })
     ].filter(Boolean);
   }
   const now = count ? openSoFar(program, states, count, major) : null;
-  return now ? [{ value: now.left ? `${now.left} remaining` : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }] : [];
+  return now ? [{ value: now.left ? plural(now.left, "course") + " remaining" : "None remaining", text: "in " + now.range.toLowerCase(), ...(now.left ? { warning: true } : {}) }] : [];
 }
 
 /** Dated evidence for Results. A future plan can add a card without becoming the current trimester. */
@@ -266,6 +281,24 @@ export function cardProgress({ credits, items, list }, known) {
   const done = list?.done ?? count("done");
   if (total && done >= total) return { kind: "done", text: "complete" };
   return { kind: count("missed") ? "missed" : done || count("running") ? "running" : "open", text: total ? `${done} of ${total} completed` : `${done} completed` };
+}
+
+const MOST_PARTS = 12;
+
+/**
+ * The parts of the bar of a count such as "2 of 5": [{ kind: "done" | "running" | "planned" | "open", size }], or null for a count without an end.
+ * One part for each course. A long list has one part for each kind.
+ */
+export function countParts(value, { running = 0, planned = 0 } = {}) {
+  const [, taken, total] = value.match(/^(\d+) of (\d+)$/)?.map(Number) ?? [];
+  if (!total) return null;
+  let left = total;
+  const kinds = Object.entries({ done: taken, running, planned, open: total }).map(([kind, count]) => {
+    const size = Math.min(left, count);
+    left -= size;
+    return { kind, size };
+  }).filter(({ size }) => size);
+  return total > MOST_PARTS ? kinds : kinds.flatMap(({ kind, size }) => Array.from({ length: size }, () => ({ kind, size: 1 })));
 }
 
 /** The same for a list on its button: { value, unit }, the count and what it counts. */

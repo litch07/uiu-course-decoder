@@ -12,8 +12,8 @@ import { OFFERINGS_FILE } from "../shared/curriculum.js";
 import { createLoadNotes } from "../shared/load-notes.js";
 import { calendarAudience, cleanProfile } from "../shared/programs.js";
 import { hostFromOrigin } from "../shared/sites.js";
-import { KEYS, LOOKUP_KEY, MESSAGES, OPEN_KEY } from "../shared/storage.js";
-import { isTabPage, openInTab } from "../shared/tab-pages.js";
+import { EXAM_REVIEW_KEY, KEYS, LOOKUP_KEY, MESSAGES } from "../shared/storage.js";
+import { openInTab } from "../shared/tab-pages.js";
 import { cleanReminder } from "../shared/tomorrow.js";
 
 const UPDATE_ALARM = "data-updates";
@@ -86,21 +86,6 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-/**
- * Opens the popup at a view, such as "exams" or "class-edit/CSE 1111", or a tab where the browser does not let the popup open by
- * itself: Chrome before 127, and Firefox while its window is in the background. Pages for big jobs always get a tab.
- */
-async function openAt(view) {
-  if (isTabPage(view)) return openInTab(view);
-  await chrome.storage.session.set({ [OPEN_KEY]: view });
-  try {
-    await chrome.action.openPopup();
-  } catch {
-    await chrome.storage.session.remove(OPEN_KEY);
-    await openInTab(view);
-  }
-}
-
 chrome.contextMenus?.onClicked.addListener(({ menuItemId, selectionText = "" }) => {
   if (menuItemId !== DECODE_MENU) return;
   // The popup must be opened during the click itself, so nothing is awaited before it.
@@ -157,8 +142,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     syncRegistration().then(() => injectIntoTab(message.tabId)).then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (message?.type === MESSAGES.openView && /^[a-z-]+(?:\/[A-Z0-9 ]+)?$/.test(message.view)) {
-    openAt(message.view).then(() => sendResponse({ ok: true }));
+  // The import buttons on UIU's pages save nothing. What they read waits for the student on the review page, in a tab.
+  if (message?.type === MESSAGES.saveCapture) {
+    const kind = message.capture?.kind ?? "classes";
+    catalog.handle(message).then(async response => {
+      if (response.ok) await Promise.all([loadNotes.drop(kind), openInTab("review-" + kind)]);
+      return response;
+    }).catch(() => ({ ok: false })).then(sendResponse);
+    return true;
+  }
+  if (message?.type === MESSAGES.reviewExamSlots) {
+    chrome.storage.session.set({ [EXAM_REVIEW_KEY]: message.found }).then(() => openInTab("exams//review"))
+      .then(() => ({ ok: true }), () => ({ ok: false })).then(sendResponse);
     return true;
   }
   if (message?.type === MESSAGES.openCalendarGuide) {
@@ -167,12 +162,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   const service = [catalog, updates, examCheck].find(item => item.handles(message?.type));
   if (!service) return false;
-  service.handle(message).then(response => {
-    sendResponse(response);
-    // A save button on a page of UIU that found nothing new changes no data.
-    if (message.type === MESSAGES.savePage && response.ok) loadNotes.drop(message.capture?.kind ?? "classes");
-    if (message.type === MESSAGES.saveCapture && response.ok) openAt("review-" + (message.capture.kind ?? "classes"));
-  });
+  service.handle(message).then(sendResponse);
   return true;
 });
 

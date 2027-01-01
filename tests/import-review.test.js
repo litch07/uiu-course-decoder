@@ -45,15 +45,12 @@ test("pasted and captured results count rows that could not be read", () => {
   assert.deepEqual(notes(review), ["2 rows of your results could not be read. Compare this list with UCAM."]);
 });
 
-test("the plan counts rows of Taken Courses, and its strip sends them to the review", async () => {
+test("the plan counts rows of Taken Courses", () => {
   const table = rows => `<table id="ctl00_MainContainer_gvTakenCourse"><tr><th>Code</th><th>Title</th><th>Credit</th><th>Grade</th></tr>${rows.map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</table>`;
   const { doc } = fakePage(table([["CSE 1111", "Programming", "3", ""], ["CSE-?", "Physics", "3", ""], ["", "Total", "6", ""]]), "https://ucam.uiu.ac.bd/Student/PreAdvising.aspx");
   const taken = readTaken(doc);
   assert.deepEqual([taken.courses.length, taken.missed], [1, 1]);
   assert.equal(cleanCapture(taken).missed, 1);
-  const { send, state } = testService({}, { now: () => NOW });
-  const { strip } = await send({ type: "SAVE_PAGE", capture: taken });
-  assert.deepEqual([strip.text, strip.buttons.map(({ label }) => label), state.draftCourses], ["1 row could not be read. Please check before saving.", ["Review"], undefined]);
   const result = { plan: { term: "271", order: [], courses: {} }, courses: [], missing: [], replaces: "" };
   assert.deepEqual(notes(planReview({ result, saved: { order: [], courses: {} }, catalog: {}, missed: 1 })), ["1 row of Taken Courses could not be read. Compare this list with UCAM."]);
 });
@@ -61,30 +58,6 @@ test("the plan counts rows of Taken Courses, and its strip sends them to the rev
 /* ---------- Name and student ID ---------- */
 
 const passed = (code, grade = "A") => ({ term: "243", code, title: "", credits: 3, grade, status: "" });
-const page = codes => ({ kind: "results", program: "BSCSE", batch: "243", attempts: codes.map(code => passed(code)), student });
-
-test("UCAM's strip says that the name and ID are saved, and can leave them out for good", async () => {
-  const { send, state } = testService({}, { now: () => NOW });
-  const save = (codes, answer) => send({ type: "SAVE_PAGE", capture: page(codes), answer });
-  const first = await save(["CSE 1111"]);
-  assert.match(first.strip.text, /Your name and student ID are saved on this device too\.$/);
-  assert.ok(!JSON.stringify(first.strip).includes(student.name) && !JSON.stringify(first.strip).includes(student.id));
-  assert.deepEqual(first.strip.buttons.map(({ label }) => label), ["Leave them out", "Undo", "View results"]);
-  assert.deepEqual(state.studentDetails, student);
-  const without = await save(["CSE 1111"], { choice: first.strip.buttons[0].act.answer });
-  assert.deepEqual([state.studentDetails, state.academicRecord.attempts.length], [false, 1]);
-  await save(["CSE 1111", "CSE 1112"]);
-  assert.equal(state.studentDetails, false, "the next update does not bring them back");
-  assert.equal(without.undo, first.undo);
-});
-
-test("Undo after leaving them out still brings back what was there before the import", async () => {
-  const { send, state } = testService({}, { now: () => NOW });
-  await send({ type: "SAVE_PAGE", capture: page(["CSE 1111"]) });
-  const { undo } = await send({ type: "SAVE_PAGE", capture: page(["CSE 1111"]), answer: { choice: "no-student" } });
-  assert.equal((await send({ type: "UNDO_SAVE", id: undo })).ok, true);
-  assert.deepEqual([state.academicRecord, state.studentDetails], [undefined, undefined]);
-});
 
 test("the review names both and saves them only when ticked", async () => {
   assert.match(studentChoice(student).text, /your name and student ID: Test Student, 0119990042\. Saved on this device too/);
@@ -104,28 +77,6 @@ test("the review names both and saves them only when ticked", async () => {
 
 const exam = (code, own = {}) => ({ code, aliases: [], section: "A", title: "", date: "2026-12-09", start: 870, end: 990, room: "309", rooms: [], ...own });
 const midterm = exams => cleanExams({ term: "263", kind: "midterm", exams });
-
-test("changed dates, times and rooms are named before they are saved", async () => {
-  const saved = midterm([exam("CSE 1111"), exam("PHY 1101", { date: "2026-12-10" })]);
-  const next = midterm([exam("CSE 1111", { room: "403" }), exam("PHY 1101", { date: "2026-12-12" })]);
-  const { send, state } = testService({ examRecords: saved }, { now: () => NOW });
-  const save = answer => send({ type: "SAVE_PAGE", capture: { kind: "exams", records: next, skipped: 0 }, answer });
-  const { strip } = await save();
-  assert.match(strip.text, /^CSE 1111: exam room 309 becomes exam room 403\. PHY 1101: Thu, 10 Dec, .+ becomes Sat, 12 Dec, .+\.$/);
-  assert.deepEqual([strip.title, strip.buttons.map(({ label }) => label), state.examRecords.exams[0].room], ["2 changes:", ["Not now", "Save changes"], "309"]);
-  assert.equal((await save({ choice: "save", asks: strip.text })).saved, true);
-  assert.equal(state.examRecords.exams[0].room, "403");
-});
-
-test("more changes than fit in a strip go to the review page", async () => {
-  const codes = ["CSE 1111", "CSE 1112", "PHY 1101", "ENG 1011"];
-  const { send, state } = testService({ examRecords: midterm(codes.map(code => exam(code))) }, { now: () => NOW });
-  const capture = { kind: "exams", records: midterm(codes.map(code => exam(code, { date: "2026-12-11" }))), skipped: 1 };
-  const { strip } = await send({ type: "SAVE_PAGE", capture });
-  assert.deepEqual([strip.title, strip.buttons[0].act], ["4 changes.", { review: true }]);
-  assert.equal((await send({ type: "SAVE_CAPTURE", capture })).ok, true);
-  assert.deepEqual([state.pendingImport.kind, state.pendingImport.skipped], ["exams", 1]);
-});
 
 test("the review of exams shows before and after, and what is not in the list", async () => {
   const saved = midterm([exam("CSE 1111"), exam("CSE 1112"), exam("PHY 1101")]);
@@ -172,9 +123,9 @@ test("a restore shows now beside the file, what goes, and what stays", () => {
   const { rows, removed, kept } = compareBackup(file({ courseRecords: other, mode: "tooltip" }).data, now, true);
   assert.deepEqual(rows, [{ label: "My courses", now: "2 courses, Fall 2026", file: "1 course, Fall 2026 (1 different)" },
     { label: "Results", now: "1 course", file: "Not in the file" }, { label: "Settings", now: "Yours", file: "1 different" }]);
-  assert.deepEqual([removed, kept], [["My courses: CSE 1112"], "Your results stay, because the file has none."]);
+  assert.deepEqual([removed, kept], [[{ label: "My courses", text: "CSE 1112" }], "Your results stay, because the file has none."]);
   const results = compareBackup(file({ academicRecord: record(["PHY 1101"]) }).data, now, true);
-  assert.deepEqual(results.removed, ["My courses: CSE 1111 and CSE 1112", "Results: CSE 1111", "Your saved name and student ID, so they cannot go with other results"]);
+  assert.deepEqual(results.removed, [{ label: "My courses", text: "CSE 1111 and CSE 1112" }, { label: "Results", text: "CSE 1111" }, { label: "Name and student ID", text: "So they cannot go with other results" }]);
 });
 
 test("damaged entries are counted, and a good backup has none", () => {

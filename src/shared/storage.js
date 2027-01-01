@@ -38,8 +38,9 @@ export const KEYS = Object.freeze({
 
 /** Text picked with "Decode course code", kept in chrome.storage.session until the popup reads it. */
 export const LOOKUP_KEY = "lookup";
-/** The view the popup opens with, such as "exams", kept the same way. */
-export const OPEN_KEY = "open";
+
+/** What a check on UCAM's exam routine page found, kept the same way until My exams shows its review. */
+export const EXAM_REVIEW_KEY = "examReview";
 
 /** Why the last load of a page saved nothing, by page, in chrome.storage.session, see load-notes.js. */
 export const LOAD_NOTES_KEY = "loadNotes";
@@ -61,15 +62,13 @@ export const MESSAGES = Object.freeze({
   savePlan: "SAVE_PLAN",
   saveResults: "SAVE_RESULTS",
   saveExams: "SAVE_EXAMS",
-  savePage: "SAVE_PAGE",
   loadPage: "LOAD_PAGE",
   isWaiting: "IS_WAITING",
   saveCapture: "SAVE_CAPTURE",
   undoSave: "UNDO_SAVE",
-  canUndo: "CAN_UNDO",
+  reviewExamSlots: "REVIEW_EXAM_SLOTS",
   markDone: "MARK_DONE",
   restoreBackup: "RESTORE_BACKUP",
-  openView: "OPEN_VIEW",
   openCalendarGuide: "OPEN_CALENDAR_GUIDE",
   checkForUpdates: "CHECK_FOR_UPDATES",
   undoUpdate: "UNDO_UPDATE",

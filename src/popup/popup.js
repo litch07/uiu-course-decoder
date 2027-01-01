@@ -1,7 +1,7 @@
 // Popup entry point: builds shared controls, registers the views and opens the first one.
 import { codeInText } from "../shared/catalog.js";
 import { PROGRAM_GROUPS } from "../shared/programs.js";
-import { KEYS, LOOKUP_KEY, OPEN_KEY } from "../shared/storage.js";
+import { KEYS, LOOKUP_KEY } from "../shared/storage.js";
 import { isTabPage } from "../shared/tab-pages.js";
 import { $, $$, h, icon } from "./dom.js";
 import * as router from "./router.js";
@@ -29,7 +29,7 @@ import { dates, setupDates } from "./views/dates.js";
 import { detailsEdit, setupDetailsEdit } from "./views/details-edit.js";
 import { electives, setupElectives } from "./views/electives.js";
 import { exams, setupExams } from "./views/exams.js";
-import { addClasses, setupFromUcam, updatePlan, updateResults } from "./views/from-ucam.js";
+import { addClasses, importExams, setupFromUcam, updatePlan, updateResults } from "./views/from-ucam.js";
 import { printGrading, setupGradingExport } from "./views/grading-export.js";
 import { addCourse, myCourses, setupMyCourses } from "./views/my-courses.js";
 import { classesPaste, classesPdf, resultsPaste, setupOtherWays } from "./views/other-ways.js";
@@ -55,7 +55,7 @@ import { setupWeek, week } from "./views/week.js";
 const PAGES = [
   ["home", home], ["today", today], ["tools", tools],
   ["week", week, "tools"], ["exams", exams, "tools"], ["plan", plan, "tools"], ["results", results, "tools"], ["catalog", catalog, "tools"],
-  ["my-courses", myCourses, "week"], ["review-exams", reviewExams, "exams", "review"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
+  ["my-courses", myCourses, "week"], ["import-exams", importExams, "exams", "from-ucam"], ["review-exams", reviewExams, "exams", "review"], ["add-course", addCourse, "my-courses"], ["class-edit", classEdit, "my-courses"],
   ["add-classes", addClasses, "week", "from-ucam"], ["classes-pdf", classesPdf, "add-classes"], ["classes-paste", classesPaste, "add-classes", "paste"],
   ["review-classes", reviewClasses, "week", "review"], ["dates", dates, "tools"], ["timetable-image", timetableImage, "print-routine"],
   ["print-week", printPage("print-week"), "week", "print"], ["print-routine", printPage("print-routine"), "tools", "print"],
@@ -128,7 +128,7 @@ async function take(key) {
 
 /** The page to start on: the one that was asked for, the course that was looked up, a review that waits, or Home. */
 async function openFirst() {
-  const { name: view, params } = router.pageOf(location.hash.slice(1) || await take(OPEN_KEY));
+  const { name: view, params } = router.pageOf(location.hash.slice(1));
   const lookup = await take(LOOKUP_KEY); // text picked with "Decode course code" on a page
   if (lookup) {
     const code = codeInText(lookup, state.catalog, state.aliases);

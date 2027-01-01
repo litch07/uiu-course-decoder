@@ -111,8 +111,8 @@ function renderPrintResults() {
       h("p", { class: "results-paper-note", text: `${data.note} · Generated ${fullDate(data.date)}` }),
       h("p", { class: "results-paper-note", text: data.source }),
       data.details.length > 0 && h("dl", { class: "results-paper-student" }, data.details.map(([label, value]) => h("div", {}, h("dt", { text: label }), h("dd", { text: value }))))),
-    h("dl", { class: "results-paper-figures" }, data.figures.map(([label, value]) =>
-      h("div", {}, h("dt", { text: label }), h("dd", { text: value })))),
+    ...(data.figures.length ? [h("dl", { class: "results-paper-figures" }, data.figures.map(([label, value]) =>
+      h("div", {}, h("dt", { text: label }), h("dd", { text: value }))))] : []),
     ...data.groups.map(termTable),
     h("footer", { class: "results-paper-note results-paper-footer", text: "Generated with UIU Course Code Decoder" }));
   openPaper({ size: "A4 portrait", margins: "14mm", title: heading, name: data.name });

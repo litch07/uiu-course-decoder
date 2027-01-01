@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readCalendarText, revisionDate } from "../scripts/calendar-text.js";
 import {
-  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, datesAhead, dayInfo, dayNote, eventDates, eventRow, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
+  calendarChanges, calendarNews, calendarVersion, checkCalendar, cleanCalendars, listedDates, calendarChoices, dayInfo, dayNote, eventDates, eventRow, isFullCalendar, mergeNews, newsText, pickCalendar, upcomingEvents
 } from "../src/shared/academic-calendar.js";
 import { cleanRecord } from "../src/shared/course-records.js";
 import { pageClass } from "../src/shared/page-class.js";
@@ -114,7 +114,7 @@ test("calendar: picks the student's trimester, lists what is ahead and finds cha
   assert.equal(pickCalendar({ 263: fall }, "", "", "2027-02-05"), fall, "over until the next trimester begins");
   assert.equal(pickCalendar({ 263: fall }, "", "", "2027-02-09"), null);
   assert.deepEqual(upcomingEvents(fall, "2027-01-31").map(event => event.kind), ["final", "grades", "next-term"]);
-  assert.deepEqual(datesAhead(fall, "2027-01-31").map(event => event.kind), ["final", "next-term"]);
+  assert.equal(eventRow(fall.events.find(event => event.kind === "grades")).tag, "Grades");
   assert.equal(eventDates(fall.events.find(event => event.kind === "midterm")), "Sat, 5 Dec – Sat, 12 Dec");
 
   const moved = { ...fall, events: fall.events.map(event => event.kind === "final" ? { ...event, to: "2027-02-02" } : event) };
@@ -232,4 +232,14 @@ test("updates: downloads the calendars of the student's audience and tells them 
   state.studentProfile = { program: "BPHARM" };
   await updates.check();
   assert.deepEqual(state.academicCalendars, {});
+});
+
+test("academic calendar: the trimesters to choose from, and what one that is over lists", () => {
+  const spring = { ...fall, term: "271" };
+  assert.deepEqual(calendarChoices({ 271: spring, 263: fall }, fall), [{ term: "263", text: "Fall 2026 (now)" }, { term: "271", text: "Spring 2027" }]);
+  assert.deepEqual(calendarChoices({ 263: fall }, { term: "271", outline: true, events: [] }).map(({ text }) => text), ["Fall 2026", "Spring 2027 (now)"]);
+  assert.deepEqual([calendarChoices({}, null), listedDates(null)], [[], { title: "Upcoming dates", events: [] }]);
+  assert.equal(listedDates(fall, "2026-12-22").title, "Upcoming dates");
+  assert.ok(listedDates(fall, "2026-12-22").events.length < fall.events.length);
+  assert.deepEqual(listedDates(fall, "2028-01-01"), { title: "All dates", events: fall.events });
 });

@@ -1,9 +1,9 @@
-// My week: the seven days to choose from, then the chosen day and the days after it. A wide browser tab shows the whole week side by side.
+// My week: seven days to choose from, beginning today, then the chosen day and the days after it. A wide browser tab shows all seven side by side.
 import { calendarMissing, isFullCalendar } from "../../shared/academic-calendar.js";
 import { dayMark, dayText, itemsOn, noTime, weekDays } from "../../shared/day.js";
 import { guessTerm, termName } from "../../shared/term.js";
 import { addDays, dateStamp, formatDate, shortDate, weekdayOf } from "../../shared/time.js";
-import { hasClassTimes, weekOf } from "../../shared/timetable.js";
+import { hasClassTimes, sevenDays } from "../../shared/timetable.js";
 import { weeksAhead } from "../../shared/trimester-figures.js";
 import { $, $$, h, plural } from "../dom.js";
 import { go, hasTop, isWide } from "../router.js";
@@ -15,6 +15,7 @@ import { renderGrid } from "./week-grid.js";
 import { card, datesCard } from "./wide-cards.js";
 
 let day = "";
+let from = ""; // the first of the seven days
 let shownOn = ""; // the date the page was drawn for: a tab can stay open past midnight
 
 /** The seven buttons stay the same ones, so the focus stays on the day that was chosen. */
@@ -56,10 +57,11 @@ function render() {
   const today = dateStamp();
   // The day that was open at midnight is no longer today, unless the student chose it.
   if (day === shownOn) day = today;
+  if (from === shownOn) from = today;
   shownOn = today;
   const hasDays = hasClassTimes(data.courses) || data.exams.exams.length > 0;
   $("#weekSubtitle").textContent = termName(records.term || data.exams.term || guessTerm());
-  $("#weekSaved").textContent = records.importedAt ? `Imported on ${shortDate(dateStamp(new Date(records.importedAt)))}.` : "";
+  $("#weekSaved").textContent = records.importedAt ? `Last updated ${shortDate(dateStamp(new Date(records.importedAt)))}` : "";
   $("#weekLinks").classList.toggle("is-export-only", !state.mine.length);
   for (const button of $$("#weekClassesMenu [data-open]:not(.phone-only)")) button.hidden = !state.mine.length;
   $("#weekTabBtn").hidden = $("#weekPaper").hidden = $("#weekExportCompact").hidden = !hasDays;
@@ -81,12 +83,12 @@ function render() {
   }
   $("#weekCalendar").textContent = isFullCalendar(state.calendar) ? "" : calendarMissing(state.calendar, state.profile.program) + " Holidays and exam weeks are not marked.";
   if (!hasDays) return;
-  const dates = weekOf(day);
+  const dates = sevenDays(from);
   renderStrip(data, dates);
-  $("#weekDays").replaceChildren(...weekDays(data, day).map(daySection));
+  $("#weekDays").replaceChildren(...weekDays(data, day, new Date(), dates.at(-1)).map(daySection));
   renderGrid(data, dates, { open: openItem, nameOf, codeOf });
   $("#weekTitle").textContent = dates.filter((_, index) => index % 6 === 0).map(date => shortDate(date)).join(" to ");
-  for (const button of [$("#dayToday"), $("#weekToday")]) button.hidden = button.id === "dayToday" ? day === today : dates.includes(today);
+  for (const button of [$("#dayToday"), $("#weekToday")]) button.hidden = button.id === "dayToday" ? day === today : from === today;
 }
 
 function showDay(date) {
@@ -94,34 +96,40 @@ function showDay(date) {
   render();
 }
 
+function showFrom(date) {
+  from = date;
+  showDay(date);
+}
+
 function backToToday() {
-  showDay(dateStamp());
-  $('#weekStrip [aria-pressed="true"]').focus();
+  showFrom(dateStamp());
+  ($("#weekStrip").checkVisibility() ? $('#weekStrip [aria-pressed="true"]') : $("#weekNext")).focus();
 }
 
 export const week = {
   enter(params, restored) {
     shownOn = dateStamp();
-    day = restored?.day ?? shownOn;
+    from = restored?.from ?? shownOn;
+    day = restored?.day ?? from;
     render();
   },
-  save: () => ({ day: day === shownOn ? undefined : day }),
+  save: () => ({ from: from === shownOn ? undefined : from, day: day === shownOn || day === from ? undefined : day }),
   refresh: render
 };
 
 export function setupWeek() {
-  // Start with a readable agenda on a split screen. A manual choice survives resizing.
+  // Start with the list on a split screen. A manual choice survives resizing.
   const compact = matchMedia("(width < 920px)");
-  const agenda = $('#weekMode input[value="agenda"]');
+  const list = $('#weekMode input[value="list"]');
   const grid = $('#weekMode input[value="grid"]');
-  const chooseLayout = () => { (compact.matches ? agenda : grid).checked = true; };
+  const chooseLayout = () => { (compact.matches ? list : grid).checked = true; };
   chooseLayout();
   compact.addEventListener("change", chooseLayout);
   $("#weekMode").addEventListener("change", () => compact.removeEventListener("change", chooseLayout), { once: true });
   $("#weekUcamBtn").addEventListener("click", () => startSaving("classes"));
-  $("#weekBack").addEventListener("click", () => showDay(addDays(day, -7)));
-  $("#weekNext").addEventListener("click", () => showDay(addDays(day, 7)));
+  $("#weekBack").addEventListener("click", () => showFrom(addDays(from, -7)));
+  $("#weekNext").addEventListener("click", () => showFrom(addDays(from, 7)));
   for (const button of [$("#dayToday"), $("#weekToday")]) button.addEventListener("click", backToToday);
-  exportButton("#weekPaper", "my week", "print-week", { code: () => day, compact: "#weekExportCompact" });
+  exportButton("#weekPaper", "my week", "print-week", { code: () => from === dateStamp() ? "" : from, compact: "#weekExportCompact" });
   $("#weekTabBtn").addEventListener("click", () => chrome.tabs.create({ url: location.pathname + "#week" }));
 }

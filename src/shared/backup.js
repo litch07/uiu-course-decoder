@@ -149,7 +149,7 @@ export const hasPersonal = (stored, typed = false) => !!(stored[KEYS.studentDeta
 export const sheetWithoutStudent = sheet => storedSheet({ ...cleanSheet(sheet), name: "", studentId: "" });
 
 /**
- * What a restore changes: { rows: [{ label, now, file }], removed: [text], kept: text }
+ * What a restore changes: { rows: [{ label, now, file }], removed: [{ label, text }], kept: text }
  * file: the data of the backup; now: everything saved here, cleaned; personal: a name or ID is saved here
  */
 export function compareBackup(file, now, personal = false) {
@@ -163,15 +163,15 @@ export function compareBackup(file, now, personal = false) {
     const other = detailsOf[key] ? here.filter(code => there.includes(code) && JSON.stringify(detailsOf[key](now, code)) !== JSON.stringify(detailsOf[key](file, code))).length : 0;
     rows.push({ label, now: say(now, here, about, word), file: say(file, there, about, word) + (other ? ` (${other} different)` : "") });
     const gone = here.filter(code => !there.includes(code));
-    if (gone.length) removed.push(`${label}: ${short(gone)}`);
+    if (gone.length) removed.push({ label, text: short(gone) });
   }
   const midterms = data => data[KEYS.examRecords]?.midterms?.length ?? 0;
-  if (midterms(now) > midterms(file)) removed.push("Saved midterm exams that are over");
+  if (midterms(now) > midterms(file)) removed.push({ label: "Midterm exams", text: "Those that are over" });
   const program = data => PROGRAM_LABELS[data[KEYS.studentProfile]?.program] ?? "None";
   if (program(now) !== "None" || program(file) !== "None") rows.push({ label: "Program", now: program(now), file: program(file) });
   const different = SETTINGS.filter(key => !(key === KEYS.allowedSites && !file[key]) && JSON.stringify(now[key]) !== JSON.stringify(file[key])).length;
   rows.push({ label: "Settings", now: "Yours", file: different ? `${different} different` : "The same" });
-  if (personal && file[KEYS.academicRecord]) removed.push("Your saved name and student ID, so they cannot go with other results");
+  if (personal && file[KEYS.academicRecord]) removed.push({ label: "Name and student ID", text: "So they cannot go with other results" });
   const keeps = codesOf[KEYS.academicRecord](now).length > 0 && !file[KEYS.academicRecord];
   return { rows, removed, kept: keeps ? "Your results stay, because the file has none." : "" };
 }

@@ -38,6 +38,11 @@ const GRADUATE = ["MSCSE", "MBA-211", "EMBA-211", "MIHRM-211", "MSECO", "MDS"];
 
 export const PROGRAM_LABELS = Object.fromEntries(PROGRAM_GROUPS.flatMap(([, programs]) => programs));
 
+/** The line below the title of a page about the student: the program and the batch, as far as they are known. */
+export const programLine = (program, batch) => PROGRAM_LABELS[program]
+  ? [PROGRAM_LABELS[program], batch && "batch " + batch].filter(Boolean).join(", ")
+  : batch ? "Batch " + batch : "";
+
 /** The programs to choose from: [{ title, programs: [{ key, label, credits }] }]. programs: from cleanPrograms; credits: null when UIU gives none */
 export const programFields = programs => FIELDS.map(([title, departments]) => ({
   title, programs: PROGRAM_GROUPS.filter(([name]) => departments.includes(name)).flatMap(([, list]) => list)

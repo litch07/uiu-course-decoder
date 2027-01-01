@@ -55,7 +55,7 @@ test("the top says how many electives are done, and how many can be taken", () =
     [["0 of 2", "Major"], ["1 of 1", "General"], ["3", "with no prerequisite missing"]]);
   const running = { ...facts, states: { ...facts.states, "A 4": { state: "running" } } };
   const figures = electiveFigures(choosing, choices, running, { known: true });
-  assert.deepEqual(figures[0], { value: "0 of 2", unit: "completed", text: "Major (1 running)" });
+  assert.deepEqual(figures[0], { value: "0 of 2", unit: "completed", text: "Major", running: 1 });
   assert.deepEqual(figures.slice(0, 2), listFigures(choosing, running.states));
   assert.deepEqual(electiveFigures(choosing, choices, facts, { known: true, offeredIn: "271" }).at(-1), { value: "2", title: "Available courses", text: "offered in Spring 2027, no prerequisite missing" });
   assert.deepEqual(electiveFigures(choosing, choices, facts, { known: false, offeredIn: "271" }).map(({ value, text }) => [value, text]),

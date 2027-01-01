@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { programFacts, programParts, savedNow } from "../src/shared/beside.js";
+import { importFacts, programFacts, programParts, savedNow } from "../src/shared/beside.js";
 import { cleanRecords } from "../src/shared/course-records.js";
 import { cleanPrograms } from "../src/shared/curriculum.js";
 import { cleanAcademicRecord } from "../src/shared/record.js";
@@ -53,4 +53,13 @@ test("every program has facts, and a page of UIU they come from", () => {
     assert.ok(programFacts(program).length >= 1, name);
     assert.match(program.source, /^https:\/\//, name);
   }
+});
+
+test("beside a review: where it comes from and what is saved now", () => {
+  const exams = { kind: "", savedAt: 0, exams: [] };
+  const facts = (kind, source, data = {}) => importFacts(kind, source, { ...nothing, exams, ...data }).map(([, value]) => value);
+  assert.deepEqual(facts("classes", "pdf"), ["Registration PDF", "No classes saved yet", "You can undo it"]);
+  assert.deepEqual(facts("results", "paste").slice(0, 1), ["Copied text"]);
+  assert.deepEqual(facts("exams", "ucam").slice(0, 2), ["UIU’s exam site", "No exams saved yet"]);
+  assert.equal(facts("exams", "ucam", { exams: { kind: "final", savedAt: new Date(2026, 11, 20, 9).getTime(), exams: [{ code: "CSE 1111", date: "2027-01-16" }, { code: "MATH 1151", date: "2027-01-17" }] } })[1], "2 final exams, saved on 20 Dec");
 });

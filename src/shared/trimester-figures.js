@@ -1,5 +1,5 @@
 // UIU's next weeks as a calendar, which My week shows before any classes are saved. Pure functions.
-import { datesAhead, DAY_NAMES, dayInfo, isFullCalendar } from "./academic-calendar.js";
+import { upcomingEvents, DAY_NAMES, dayInfo, isFullCalendar } from "./academic-calendar.js";
 import { addDays, dateStamp } from "./time.js";
 import { weekOf } from "./timetable.js";
 
@@ -16,7 +16,7 @@ const WEEKS_AHEAD = 6;
 export function weeksAhead(calendar, now = new Date()) {
   if (!isFullCalendar(calendar)) return [];
   const today = dateStamp(now);
-  const events = datesAhead(calendar, weekOf(today)[0]);
+  const events = upcomingEvents(calendar, weekOf(today)[0]);
   const end = events.reduce((last, { from, to = from }) => to > last ? to : last, "");
   const weeks = Array.from({ length: WEEKS_AHEAD }, (_, index) => weekOf(addDays(today, index * 7))).filter(([first]) => first <= end);
   return weeks.map(dates => dates.map(date => {

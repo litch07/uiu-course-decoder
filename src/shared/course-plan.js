@@ -21,6 +21,9 @@ export function cleanPlan(value) {
   };
 }
 
+/** Where a planned course came from. An import keeps the title of a course, also once UCAM no longer lists it as taken. */
+export const planSource = course => course?.taken || course?.title ? "Imported from UCAM" : "Added manually";
+
 /** Adds courses at their `index`, or first when none is given: entries [{ code, index?, course?, term? }]. */
 export function addToPlan(plan, entries) {
   const order = [...plan.order];

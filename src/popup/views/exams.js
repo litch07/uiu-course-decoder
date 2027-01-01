@@ -1,31 +1,21 @@
 // My exams: the dates and rooms saved from UIU's exam site, the tentative exams, and closed below them the finished ones.
 import { searchCatalog } from "../../shared/catalog.js";
 import { examPage, usualExamText } from "../../shared/exam-page.js";
-import { EXAMCON } from "../../shared/examcon.js";
-import { loadText } from "../../shared/page-load.js";
 import { guessTerm } from "../../shared/term.js";
 import { dateStamp, formatTime, shortDate } from "../../shared/time.js";
 import { $, $$, announce, h, plural } from "../dom.js";
-import { current, go, hasTop } from "../router.js";
+import { go, hasTop } from "../router.js";
 import { dayData, state } from "../store.js";
 import { courseText } from "../ui/course-copy.js";
-import { hasChanges, renderExamCheck, resetExamCheck, setupExamCheck } from "../ui/exam-check.js";
-import { drawFolds, fold, openFolds } from "../ui/folds.js";
-import { pageLoader } from "../ui/page-load.js";
+import { hasChanges, renderExamCheck, resetExamCheck, reviewFromPage, setupExamCheck } from "../ui/exam-check.js";
+import { drawFolds, fold, openFolds, showOpened } from "../ui/folds.js";
 import { exportButton } from "../ui/paper.js";
 import { removeAllExams, removeExam } from "../ui/saved-exams.js";
 import { datesCard } from "./wide-cards.js";
 
-const loader = pageLoader({
-  box: () => $("#examsMsg"), isOpen: () => current()?.name === "exams", done: (_name, capture) => go("review-exams", { found: capture, source: "ucam" }), changed: drawButtons
-});
-
+/** The changes on UCAM come first then. Their button stands with the message. */
 function drawButtons() {
-  for (const button of $$("[data-save-exams]")) {
-    button.disabled = loader.busy();
-    // Signing in, or the changes on UCAM, come first then. Their buttons stand with the message.
-    if (button.matches(".btn:not(.btn-small, #examUpdate)")) button.className = "btn " + (loader.waits() || hasChanges() ? "btn-secondary" : "btn-primary");
-  }
+  for (const button of $$('#examSite > .btn, #examsEmpty [data-open="import-exams"]')) button.className = "btn " + (hasChanges() ? "btn-secondary" : "btn-primary");
 }
 
 /** A row that opens the course page at its exam. A course outside the catalog has no page. kind: another class for the row */
@@ -91,11 +81,11 @@ function render(open = null) {
   $("#examsSubtitle").textContent = subtitle;
   $("#savedExams").hidden = !main;
   $("#savedExamsTitle").textContent = main?.title ?? "";
-  $("#savedExamsDate").textContent = saved.savedAt ? `Imported on ${shortDate(dateStamp(new Date(saved.savedAt)))}` : "";
+  $("#savedExamsDate").textContent = saved.savedAt ? `Last updated ${shortDate(dateStamp(new Date(saved.savedAt)))}` : "";
   $("#savedExamsMissing").textContent = main?.missing ?? "";
   $("#savedExamsMissing").hidden = !main?.missing;
   $("#examDays").replaceChildren(...(main?.days ?? []).map(dayCard));
-  $("#examUpdate").hidden = $("#examUpdateCompact").hidden = !main;
+  $("#examUpdate").hidden = !tentative; // with nothing to show, the page has the button
   $("#examsPaper").hidden = $("#examsExportCompact").hidden = !tentative;
   placeTentative(tentative);
   drawFolds($("#examsClosed"), closed.map(({ key, title, items }) => fold(key, title, items.length,
@@ -113,9 +103,9 @@ export const exams = {
   enter(params, restored) {
     $("#tentativeFold").open = !!restored?.tentative;
     $("#examSearch").value = restored?.query ?? "";
-    loader.reset("exams");
     resetExamCheck();
     render(restored?.open ?? []);
+    if (params?.action === "review") reviewFromPage(); // its dialog stays open, so the page does not wait for it
   },
   save: () => ({ tentative: $("#tentativeFold").open, open: openFolds($("#examsClosed")), query: $("#examSearch").value }),
   refresh: () => render()
@@ -123,10 +113,8 @@ export const exams = {
 
 export function setupExams() {
   setupExamCheck(drawButtons);
+  for (const box of ["#examsClosed", "#tentativeFold"]) showOpened($(box));
   exportButton("#examsPaper", "my exams", "print-exams", { compact: "#examsExportCompact" });
   $("#examSearch").addEventListener("input", () => announce(renderFound()));
-  $("#examsLoadText").textContent = loadText("exams");
-  $("#examSiteBtn").addEventListener("click", () => chrome.tabs.create({ url: EXAMCON }));
-  for (const button of $$("[data-save-exams]")) button.addEventListener("click", () => loader.press("exams"));
   $("#removeExamsBtn").addEventListener("click", removeAllExams);
 }

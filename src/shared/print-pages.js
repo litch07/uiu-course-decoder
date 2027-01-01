@@ -1,32 +1,50 @@
 // What stands on the pages to print: one week, the class routine, the exams and the academic calendar. Pure functions.
 import { eventRow, fullDate } from "./academic-calendar.js";
 import { roomLabel } from "./course-records.js";
-import { dayText, isPlainText, itemsOn, overlapTexts } from "./day.js";
+import { dayText, gridText, isPlainText, itemsOn, overlapTexts } from "./day.js";
 import { examPage, overlaps } from "./exam-page.js";
 import { EXAM_KINDS, examDays } from "./exam-records.js";
 import { routineGroups, slotText } from "./plan.js";
-import { addDays, formatTime, formatTimeRange, longDate, shortDate, WEEKDAYS, weekdayOf } from "./time.js";
-import { classClashes, clashText, weekOf, withLanes, withoutClassTime } from "./timetable.js";
+import { addDays, formatDate, formatTime, formatTimeRange, longDate, shortDate, WEEKDAYS, weekdayOf } from "./time.js";
+import { classClashes, clashText, sevenDays, withLanes, withoutClassTime } from "./timetable.js";
 import { closeDeadlines } from "./tomorrow.js";
 
 /** "13 Feb to 19 Feb 2027", with both years around New Year, or "13 Feb 2027" for a single day. */
 export const dateRange = (from, to) => (from === to ? "" : (from.slice(0, 4) === to.slice(0, 4) ? shortDate(from) : fullDate(from)) + " to ") + fullDate(to);
 
-export function weekRange(date) {
-  const [from] = weekOf(date);
-  return dateRange(from, addDays(from, 6));
-}
+export const weekRange = from => dateRange(from, addDays(from, 6));
 
 /**
- * The week a date is in, from Saturday: [{ date, notes: [text], isPlain, more: [text], items }]. A Friday without anything is left out.
+ * A day and the six after it: [{ date, head, notes: [text], isPlain, more: [text], items }]. A Friday without anything is left out,
+ * unless the week begins with it. head: what the visual grid says, see gridText.
  * notes: the holiday, exam week or make-up day. isPlain: they only say that there is nothing. more: the deadlines and clashes.
  */
-export const weekPage = (data, date) => weekOf(date).map(day => {
+export const weekPage = (data, from) => sevenDays(from).map(day => {
   const items = itemsOn(data, day);
   const text = dayText(data, day);
   const more = [...closeDeadlines(data.calendar, day, 0).map(({ title, fine }) => title + fine), ...overlapTexts(items)];
-  return { date: day, notes: [text].filter(Boolean), isPlain: isPlainText(text), more, items };
-}).filter(({ date: day, items, isPlain, more }) => weekdayOf(day) !== "Fri" || items.length || more.length || !isPlain);
+  return { date: day, head: gridText(data, day), notes: [text].filter(Boolean), isPlain: isPlainText(text), more, items };
+}).filter(({ date: day, items, isPlain, more }) => weekdayOf(day) !== "Fri" || day === from || items.length || more.length || !isPlain);
+
+/** What stands below the visual grid: why there are no classes, once for days in a row, and the deadlines and clashes of each day. */
+export function weekNotes(days) {
+  const off = [];
+  for (const { date, notes: [text], isPlain, items } of days) {
+    if (items.length || !text || isPlain) continue;
+    const last = off.at(-1);
+    if (last?.text === text && addDays(last.to, 1) === date) last.to = date;
+    else off.push({ from: date, to: date, text });
+  }
+  return [...off.map(({ from, to, text }) => `${formatDate(from)}${to === from ? "" : " to " + formatDate(to)}: ${text}.`),
+    ...days.filter(({ more }) => more.length).map(({ date, more }) => `${formatDate(date)}: ${more.map(text => text.replace(/\.$/, "")).join("; ")}.`)];
+}
+
+/** The exam days of a set side by side on a visual grid, see examSets and gridPage. Only days with an exam have a column. */
+export const examGrid = ({ days }) => ({
+  ...gridPage(days.map(({ date, items }) => ({ title: formatDate(date), items }))),
+  notes: days.flatMap(({ date, clashes, items }) => [...clashes.map(text => `${formatDate(date)}: ${text}.`),
+    ...items.filter(({ room, rooms }) => !room && rooms.length).map(({ code, rooms }) => `${code}: find your room by your student ID: ${rooms.join(", ")}.`)])
+});
 
 /** All class times of the routine, the earliest first. */
 const allMeetings = courses => Object.entries(courses).flatMap(([code, { section, meetings }]) => meetings
@@ -115,11 +133,10 @@ export function eventDays({ from, to }) {
   return [`${start} – ${shortDate(to)}`, `${weekdayOf(from)} – ${weekdayOf(to)}`];
 }
 
-/** All dates of a trimester by month: [{ month: "February 2027", events: [{ dates, weekdays, title, tag, tone, note }] }], without the days teachers hand in grades. */
+/** All dates of a trimester by month: [{ month: "February 2027", events: [{ dates, weekdays, title, tag, tone, note }] }]. */
 export function calendarPage(calendar) {
   const months = new Map();
   for (const event of calendar?.events ?? []) {
-    if (event.kind === "grades") continue;
     const month = longDate(event.from).replace(/^\d+ /, "") + " " + event.from.slice(0, 4);
     const { title, tag, tone } = eventRow(event);
     const [dates, weekdays] = eventDays(event);

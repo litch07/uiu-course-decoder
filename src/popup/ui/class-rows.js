@@ -19,18 +19,18 @@ export function openItem({ code, exam }) {
   return exam ? go("exams") : go("class-edit", { code });
 }
 
-export const examWord = () => state.exams.kind ? examKindName(state.exams) + " exam" : "Exam";
+export const examWord = ({ kind }) => kind ? examKindName({ kind }) + " exam" : "Exam";
 
 /** One of shownItems. `when` stands in place of the times, for an exam on another day under a heading that says it is one. */
 export function classRow(item, when = null) {
   const { code, start, end, exam, past, next } = item;
   return h("button", { type: "button", class: "row class-row" + (next ? " is-next" : past ? " is-past" : ""), onclick: () => openItem(item) },
     h("span", { class: "class-row-time" }, when ?? [h("strong", { text: formatTime(start) }), h("span", { class: "until", text: formatTime(end) })]),
-    courseText(code, { name: nameOf(item), status: [itemStatus(item, exam && !when ? examWord() : "")] }),
+    courseText(code, { name: nameOf(item), status: [itemStatus(item, exam && !when ? examWord(item) : "")] }),
     h("span", { class: "class-row-room", text: placeText(item) }));
 }
 
-/** One of datesAhead: its date at the left, then its name with the kind of event below it. */
+/** One of upcomingEvents: its date at the left, then its name with the kind of event below it. */
 export function dateRow(event) {
   const { day, weekday, title, tag, tone, detail } = eventRow(event);
   return h("li", { class: "row date-row" },
@@ -46,7 +46,7 @@ export const dayLines = (texts, items, isPlain) => [
 ];
 
 /** One of weekDays: its name, what to know about it, and its classes and exams. */
-export const daySection = ({ title, when, text, deadlines, items }) => h("section", { class: "day", "aria-label": `${title}, ${when}` },
+export const daySection = ({ title, when, text, deadlines, items }) => h("section", { class: "day" + (title === "Today" ? " is-today" : ""), "aria-label": `${title}, ${when}` },
   h("div", { class: "section-toolbar" }, h("h2", { text: title }), h("span", { class: "meta", text: when })),
   ...dayLines([text].filter(Boolean), items, isPlainText),
   ...deadlines.map(deadline => h("p", { class: "line is-warning", text: deadline })),

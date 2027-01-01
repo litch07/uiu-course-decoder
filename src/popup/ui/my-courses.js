@@ -1,20 +1,22 @@
 // Adding and removing courses in the two lists: this trimester's courses and the plan for the next one.
-import { addToPlan, removeFromPlan } from "../../shared/course-plan.js";
-import { examTotal, withoutExams } from "../../shared/exam-records.js";
+import { courseSource, removalFacts } from "../../shared/course-records.js";
+import { addToPlan, planSource, removeFromPlan } from "../../shared/course-plan.js";
+import { examsOf, examTotal } from "../../shared/exam-records.js";
 import { courseLabel, examLabel, examOverlap, sameDayText } from "../../shared/plan.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { joined, plural } from "../../shared/words.js";
+import { h, icon } from "../dom.js";
 import { courseName, save, send, state } from "../store.js";
 import { confirm } from "./dialogs.js";
 import { showToast } from "./toast.js";
 
-/** The lists by name. `remove` resolves with entries that `add` can put back. */
+/** The lists by name. `remove` resolves with { removed, exams? }, which `add` can put back. */
 export const LISTS = {
   mine: {
     title: "My courses",
     codes: () => state.mine,
-    add: entries => send({ type: MESSAGES.addRecords, entries }),
-    remove: async codes => (await send({ type: MESSAGES.removeRecords, codes })).removed
+    add: (entries, exams) => send({ type: MESSAGES.addRecords, entries, exams }),
+    remove: codes => send({ type: MESSAGES.removeRecords, codes })
   },
   draft: {
     title: "My plan",
@@ -23,7 +25,7 @@ export const LISTS = {
     remove: async codes => {
       const { plan, removed } = removeFromPlan(state.plan, codes);
       await save({ [KEYS.draftCourses]: plan });
-      return removed;
+      return { removed };
     }
   }
 };
@@ -64,25 +66,27 @@ export async function requestAdd(code, list = "mine") {
   }
 }
 
-/** Removes one course at once, or all of them after a question, when code is empty. Class details and saved exams go too, and Undo brings them back. */
+/** The button at the end of a course row in My courses, here and in the course catalog. On a narrow page only its icon shows. */
+export const removeButton = code => h("button", { type: "button", class: "btn remove-btn", title: `Remove ${code} from My courses`, "aria-label": `Remove ${code} from My courses`,
+  onclick: () => requestRemove(code) }, icon("trash"), h("span", { text: "Remove" }));
+
+/**
+ * Removes one course, or all of them when code is empty. Class details and saved exams go too, and Undo brings them back.
+ * A question comes first that says where the course came from and what happens. The course catalog never changes here.
+ */
 export async function requestRemove(code = "", list = "mine") {
   const { codes, add, remove, title } = LISTS[list];
   if (pending || !codes().length || (code && !codes().includes(code))) return;
   const targets = code ? [code] : codes();
-  const examsBefore = state.exams;
-  const examsAfter = withoutExams(examsBefore, targets);
-  const exams = list === "mine" ? examTotal(examsBefore) - examTotal(examsAfter) : 0;
-  if (!code && !(await confirm({
-    title: `Remove all courses from ${title}?`,
-    desc: `This removes ${plural(targets.length, "course")}` + (list === "mine" ? " with their class times and rooms." : "."),
-    warning: exams ? `${plural(exams, "saved exam")} ${exams === 1 ? "is" : "are"} removed too.` : "",
-    confirmLabel: "Remove all", tone: "danger"
-  }))) return;
-  let removed;
-  try {
-    removed = await update(() => remove(targets));
-    if (exams) await save({ [KEYS.examRecords]: examsAfter });
-  } catch {
+  const exams = list === "mine" ? examTotal(examsOf(state.exams, targets)) : 0;
+  const records = list === "mine" ? state.records.courses : {};
+  const facts = removalFacts({ list: title, exams, sources: targets.map(target => list === "mine" ? courseSource(state.records, target) : planSource(state.plan.courses[target])),
+    details: targets.some(target => records[target]?.section || records[target]?.meetings.length), inCatalog: targets.every(target => state.catalog[target]) });
+  const question = code ? { title: `Remove from ${title}?`, courses: [{ code, name: courseName(code) }], confirmLabel: "Remove course" }
+    : { title: `Remove ${plural(targets.length, "course")} from ${title}?`, confirmLabel: "Remove all" };
+  if (!(await confirm({ ...question, facts, tone: "danger" }))) return;
+  let gone;
+  try { gone = await update(() => remove(targets)); } catch {
     showToast(`Could not change ${title}. Try again.`, "error");
     return;
   }
@@ -91,8 +95,7 @@ export async function requestRemove(code = "", list = "mine") {
     label: "Undo",
     run: async () => {
       try {
-        await update(() => add(removed));
-        if (exams) await save({ [KEYS.examRecords]: examsBefore });
+        await update(() => add(gone.removed, gone.exams));
         showToast(code ? `${code} is back in ${title}.` : `Your courses are back in ${title}.`, "success");
       } catch { showToast("Could not undo. Try again.", "error"); }
     }

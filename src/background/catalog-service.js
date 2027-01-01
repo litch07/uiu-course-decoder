@@ -9,14 +9,13 @@ import {
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
 import { cleanPlan, cleanTaken, mergeTaken } from "../shared/course-plan.js";
 import { slotChanges, takeSlots } from "../shared/exam-check.js";
-import { cleanExams, examTotal, mergeExams, withoutExams } from "../shared/exam-records.js";
-import { classesStep, examsStep, planStep, resultsStep } from "../shared/page-save.js";
+import { cleanExams, examsOf, examTotal, mergeExams, restoreExams, withoutExams } from "../shared/exam-records.js";
 import { changeProfile, cleanProfile } from "../shared/programs.js";
 import { cleanAcademicRecord, cleanResults, cleanStudent, isPass, openMarks, RECORD_SOURCES, withMarks } from "../shared/record.js";
 import { changeCount, updateDiff } from "../shared/review.js";
-import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, missedRows, parseRoutine } from "../shared/routine-import.js";
+import { cleanRoutine, IMPORT_SOURCES, mergeRoutine, parseRoutine } from "../shared/routine-import.js";
 import { KEYS, MESSAGES, UNDO_KEY } from "../shared/storage.js";
-import { isTerm, plannedTerm } from "../shared/term.js";
+import { isTerm } from "../shared/term.js";
 import { cleanCapture } from "../shared/ucam-page.js";
 import { serializer } from "./serialize.js";
 
@@ -226,17 +225,26 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
   const readExams = async () => cleanExams((await storage.get(KEYS.examRecords))[KEYS.examRecords]);
   const readRecords = async () => cleanRecords((await storage.get(KEYS.courseRecords))[KEYS.courseRecords]);
 
-  /** entries: [{ code, record?, index? }] */
-  async function addToMyCourses({ entries }) {
+  /** entries: [{ code, record?, index? }]; exams: what removeFromMyCourses took away with them */
+  async function addToMyCourses({ entries, exams }) {
     if (!Array.isArray(entries) || !entries.length || !entries.every(entry => isCourseCode(entry?.code))) return { ok: false };
-    await storage.set({ [KEYS.courseRecords]: addRecords(await readRecords(), entries) });
+    // Undo brings a course back with its record. One without a record was just added by the student.
+    const added = entries.map(entry => entry.record ? entry : { ...entry, record: { source: "manual" } });
+    await storage.set({ [KEYS.courseRecords]: addRecords(await readRecords(), added),
+      ...(Array.isArray(exams?.exams) ? { [KEYS.examRecords]: restoreExams(await readExams(), exams) } : {}) });
     return { ok: true };
   }
 
+  /** The saved exams of a course leave with it, in one write, so no page shows one without the other. */
   async function removeFromMyCourses({ codes }) {
     const { records, removed } = removeRecords(await readRecords(), codes);
-    if (removed.length) await storage.set({ [KEYS.courseRecords]: records });
-    return { ok: true, removed };
+    if (!removed.length) return { ok: true, removed };
+    const before = await readExams();
+    const gone = removed.map(({ code }) => code);
+    const exams = examsOf(before, gone);
+    const left = withoutExams(before, gone);
+    await storage.set({ [KEYS.courseRecords]: records, ...(examTotal(exams) ? { [KEYS.examRecords]: examTotal(left) ? left : null } : {}) });
+    return { ok: true, removed, exams };
   }
 
   async function saveMyCourse({ code: raw, record }) {
@@ -244,7 +252,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     const records = await readRecords();
     if (!Object.hasOwn(records.courses, code)) return { ok: false, validationError: code + " is no longer in My courses." };
     if (normalizeSection(record?.section) === null) return { ok: false, validationError: "Enter a valid section." };
-    records.courses[code] = cleanRecord(record);
+    records.courses[code] = cleanRecord({ ...record, source: records.courses[code].source });
     await storage.set({ [KEYS.courseRecords]: records });
     return { ok: true };
   }
@@ -268,19 +276,6 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     }
   }
 
-  /** Changes a part of the last save, so that its Undo still brings back what was there before it. Returns the id of that Undo, or "". */
-  async function amend(kind, values) {
-    const { [UNDO_KEY]: undos = {} } = await session.get(UNDO_KEY);
-    const last = await findUndo(undos[kind]?.id);
-    // What the last save changed already keeps its earlier value, also when there was none.
-    const old = await storage.get(Object.keys(values).filter(key => !last?.keys.includes(key)));
-    await storage.set(values);
-    if (!last) return "";
-    const keys = [...new Set([...last.keys, ...Object.keys(values)])];
-    await session.set({ [UNDO_KEY]: { ...undos, [kind]: { id: undos[kind].id, keys, before: { ...old, ...last.before }, after: await storage.get(keys) } } });
-    return undos[kind].id;
-  }
-
   /** The kept save with this id, as long as nothing it stored was changed since: Undo never erases something newer. */
   async function findUndo(id) {
     const { [UNDO_KEY]: undos = {} } = await session.get(UNDO_KEY);
@@ -290,8 +285,6 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     const current = await storage.get(keys);
     return keys.every(key => JSON.stringify(current[key]) === JSON.stringify(after[key])) ? { undos, kind, keys, before } : null;
   }
-
-  const canUndo = async ({ id }) => ({ ok: !!await findUndo(id) });
 
   async function undoSave({ id }) {
     const found = await findUndo(id);
@@ -332,44 +325,12 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     return { ok: true, undo: await saveWithUndo("exams", { [KEYS.examRecords]: mergeExams(await readExams(), clean, { removeMissing: removeMissing === true, now: new Date(at) }).records }) };
   }
 
-  /** Keeps what was read on UCAM or the exam site until the student reviews it in the popup. */
+  /** Keeps what was read on UCAM or the exam site until the student reviews it in the extension. empty: there is nothing in it to review. */
   async function saveCapture({ capture }) {
     const clean = cleanCapture(capture);
-    if (!clean || (!clean.kind && !parseRoutine(clean.text))) return { ok: false };
+    if (!clean || (!clean.kind && !parseRoutine(clean.text))) return { ok: false, empty: true };
     await storage.set({ [KEYS.pendingImport]: clean });
     return { ok: true };
-  }
-
-  /** What saving a captured page does, see page-save.js. */
-  async function readStep(capture, answer) {
-    const clean = cleanCapture(capture);
-    if (!clean) return null;
-    if (clean.kind === "exams") return examsStep({ saved: await readExams(), found: clean, now: now() }, answer);
-    if (clean.kind === "plan") {
-      // Without a trimester on the page, pre-advising is for the one after this.
-      return planStep({ saved: await readPlan(), taken: { ...clean, term: clean.term || plannedTerm("", new Date(now())) } }, answer);
-    }
-    if (clean.kind === "results") {
-      const stored = await storage.get([KEYS.studentProfile, KEYS.studentDetails, KEYS.courses]);
-      return resultsStep({ student: stored[KEYS.studentDetails] === false ? false : cleanStudent(stored[KEYS.studentDetails]), saved: await readAcademicRecord(), found: clean, profile: cleanProfile(stored[KEYS.studentProfile]),
-        catalog: stored[KEYS.courses] ?? {}, aliases: cleanAliases(await loadAliases()), now: now() }, answer);
-    }
-    const routine = parseRoutine(clean.text, clean);
-    return routine && classesStep({ saved: await readRecords(), routine, missed: missedRows(clean.text, routine), exams: await readExams(), now: now() }, answer);
-  }
-
-  /**
-   * A press on a save button on a page of UIU: { strip } says what happened or asks something.
-   */
-  async function savePage({ capture, answer }) {
-    const step = await readStep(capture, answer);
-    if (!step) return { ok: false, empty: true };
-    if (!step.values) return { ok: true, strip: step.strip };
-    const undo = await (step.amends ? amend : saveWithUndo)(capture.kind ?? "classes", step.values);
-    // An older capture of the same page that still waits for a review is over now.
-    const { [KEYS.pendingImport]: waiting } = await storage.get(KEYS.pendingImport);
-    if (waiting && waiting.kind === capture.kind) await storage.set({ [KEYS.pendingImport]: null });
-    return { ok: true, saved: true, undo, strip: step.done(undo) };
   }
 
   const readAcademicRecord = async () => cleanAcademicRecord((await storage.get(KEYS.academicRecord))[KEYS.academicRecord]);
@@ -508,10 +469,8 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     [MESSAGES.importRoutine]: importRoutine,
     [MESSAGES.savePlan]: savePlan,
     [MESSAGES.saveExams]: saveExams,
-    [MESSAGES.savePage]: savePage,
     [MESSAGES.saveCapture]: saveCapture,
     [MESSAGES.undoSave]: undoSave,
-    [MESSAGES.canUndo]: canUndo,
     [MESSAGES.saveResults]: saveResults,
     [MESSAGES.markDone]: markDone,
     [MESSAGES.restoreBackup]: restoreBackup

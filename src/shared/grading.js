@@ -64,6 +64,21 @@ export function gradeAverages(states, record = {}, creditsOf = () => null) {
   return { terms, cgpa: official ? record.cgpa : own, estimated: !official };
 }
 
+/**
+ * What stands below a trimester: its GPA, and the CGPA as it was after it: Map of trimester -> [{ label, value }]. A trimester without a grade is not in it.
+ * UCAM's own figures come first, each on its own, else they are worked out from the attempts up to that trimester.
+ */
+export function termTotals(states, record = {}, creditsOf = () => null) {
+  const { terms } = gradeAverages(states, record, creditsOf);
+  const last = [...terms.keys()].sort().at(-1);
+  return new Map([...terms].map(([term, gpa]) => {
+    const upTo = Object.fromEntries(Object.entries(states).map(([code, own]) => [code, { ...own, attempts: own.attempts.filter(attempt => attempt.term && attempt.term <= term) }]));
+    const official = record.terms?.[term]?.cgpa ?? (term === last ? record.cgpa : null);
+    const { cgpa, estimated } = gradeAverages(upTo, { cgpa: official }, creditsOf);
+    return [term, [{ label: termGpaLabel(gpa), value: gpa.gpa.toFixed(2) }, ...(cgpa == null ? [] : [{ label: cgpaLabel({ estimated }), value: cgpa.toFixed(2) }])]];
+  }));
+}
+
 /** "CGPA" or "Estimated CGPA", and the same for a trimester. */
 export const cgpaLabel = ({ estimated }) => estimated ? "Estimated CGPA" : "CGPA";
 export const termGpaLabel = ({ estimated }) => estimated ? "Estimated trimester GPA" : "Trimester GPA";

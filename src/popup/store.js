@@ -30,6 +30,7 @@ export const state = {
   plan: cleanPlan(), // My plan, with `draft` as its codes
   draft: [],
   sheet: cleanSheet(), // typed for the advising sheet
+  calendars: {}, // UIU's calendars that are here, by term
   calendar: null, // the academic calendar of the trimester in My courses, see pickCalendar
   exams: cleanExams(), // saved from UIU's exam site
   record: cleanAcademicRecord(), // results and courses marked as done
@@ -92,7 +93,8 @@ function apply(stored) {
   state.sheet = cleanSheet(stored[KEYS.advisingSheet]);
   state.profile = cleanProfile(stored[KEYS.studentProfile]);
   state.major = majorOf(state.programs[state.profile.program], state.profile.major);
-  state.calendar = pickCalendar(cleanCalendars(stored[KEYS.academicCalendars]), state.records.term, state.profile.program);
+  state.calendars = cleanCalendars(stored[KEYS.academicCalendars]);
+  state.calendar = pickCalendar(state.calendars, state.records.term, state.profile.program);
   state.exams = cleanExams(stored[KEYS.examRecords]);
   state.record = cleanAcademicRecord(stored[KEYS.academicRecord]);
   state.states = courseStates(state.record, state.catalog, state.aliases);
@@ -123,7 +125,8 @@ export function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-async function refreshStored(keys = []) {
+/** Reads the storage again. keys: what changed, for the open page */
+export async function refreshStored(keys = []) {
   const read = ++storageRead;
   const stored = await chrome.storage.local.get(null);
   // A storage event may have started reading before an acknowledged mutation.

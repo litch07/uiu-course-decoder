@@ -190,7 +190,7 @@ export function mergeRoutine(stored, routine, { source, removeMissing = false, n
   const base = replaces ? cleanRecords() : records;
   const courses = routine.courses.map(course => {
     const saved = base.courses[course.code];
-    const record = mergeCourse(saved, course);
+    const record = { ...mergeCourse(saved, course), ...(source && { source }) };
     const changes = saved ? differences(saved, record) : [];
     return { code: course.code, record, status: !saved ? "new" : changes.length ? "changed" : "same", changes,
       lostRooms: saved ? lostRooms(saved, record) : [] };

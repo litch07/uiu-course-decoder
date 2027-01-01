@@ -1,6 +1,6 @@
 // What Today shows: the classes of the day, the next exam, and at most one line about something else. Pure functions.
 // data: { courses, exams, calendar }, see day.js
-import { datesAhead } from "./academic-calendar.js";
+import { upcomingEvents } from "./academic-calendar.js";
 import { dayText, isPlainText, itemsOn, nextItem, noTime, shownItems, weekDays } from "./day.js";
 import { daysLeft, nextExam } from "./exam-records.js";
 import { guessTerm, termName } from "./term.js";
@@ -40,10 +40,10 @@ export function restOfDay({ date, items }, now = new Date()) {
 const DAYS_AHEAD = 4;
 const DATES_AHEAD = 5;
 
-/** What a wide browser tab shows on Today as well: { days: some of weekDays after the day of `card`, dates: some of datesAhead }. */
+/** What a wide browser tab shows on Today as well: { days: some of weekDays after the day of `card`, dates: some of upcomingEvents }. */
 export const aheadOf = (data, card, now = new Date()) => ({
   days: weekDays(data, addDays(card.date, 1), now).slice(0, DAYS_AHEAD),
-  dates: datesAhead(data.calendar, dateStamp(now)).slice(0, DATES_AHEAD)
+  dates: upcomingEvents(data.calendar, dateStamp(now)).slice(0, DATES_AHEAD)
 });
 
 /** The first exam week that is not over and has none of the saved exams. */

@@ -87,6 +87,6 @@ export function exportOptions(holder, run, { pngLabelId, formats = PAPER_FORMATS
 export function exportButton(holder, what, page, { code = () => "", compact } = {}) {
   const open = () => go(page, { code: code() });
   $(holder).replaceChildren(h("button", { type: "button", class: "btn btn-secondary", "aria-label": "Export " + what,
-    title: `Preview ${what} for export`, onclick: open }, icon("download"), "Export"));
+    title: `Preview ${what} for export`, onclick: open }, icon("export"), "Export"));
   if (compact) $(compact).addEventListener("click", open);
 }

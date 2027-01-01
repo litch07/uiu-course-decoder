@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addToPlan, cleanPlan, cleanTaken, mergeTaken, removeFromPlan } from "../src/shared/course-plan.js";
+import { addToPlan, cleanPlan, cleanTaken, mergeTaken, planSource, removeFromPlan } from "../src/shared/course-plan.js";
 import { advisingColumns, cleanCapture, isOpenRequest, isPreAdvising, isUcamHome } from "../src/shared/ucam-page.js";
 import { testService } from "./helpers.js";
 
@@ -74,4 +74,9 @@ test("taken courses captured on UCAM wait for the review", async () => {
   assert.equal((await send({ type: "SAVE_CAPTURE", capture: { status: "ok", kind: "plan", ...taken } })).ok, true);
   assert.deepEqual(state.pendingImport, { kind: "plan", ...cleanTaken(taken) });
   assert.deepEqual(cleanCapture(state.pendingImport), state.pendingImport);
+});
+
+test("a planned course says where it came from", () => {
+  const { plan: merged } = mergeTaken(plan(["MATH 1151"]), cleanTaken(taken));
+  assert.deepEqual(["CSE 4451", "MATH 1151"].map(code => planSource(merged.courses[code])), ["Imported from UCAM", "Added manually"]);
 });

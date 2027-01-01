@@ -64,10 +64,10 @@ test("examcon: names a shared exam by the student's own course, then by the cata
 test("saved exams hold no name or student ID", async () => {
   const { service, state } = testService({});
   const records = { ...readPage({ id: notice.id }), id: notice.id, name: "Test Student" };
-  assert.equal((await service.handle({ type: MESSAGES.savePage, capture: { kind: "exams", records } })).ok, true);
+  assert.equal((await service.handle({ type: MESSAGES.saveExams, records })).ok, true);
   const saved = JSON.stringify(state[KEYS.examRecords]);
   assert.ok(!saved.includes("0119990042") && !saved.includes("Test Student"));
-  assert.equal((await service.handle({ type: MESSAGES.savePage, capture: { kind: "exams", records: { exams: [{ code: "x" }] } } })).ok, false);
+  assert.equal((await service.handle({ type: MESSAGES.saveExams, records: { exams: [{ code: "x" }] } })).ok, false);
   assert.equal(JSON.stringify(state[KEYS.examRecords]), saved, "a page without exams changes nothing");
 });
 
@@ -75,40 +75,27 @@ const ahead = () => new Date(2026, 11, 4, 9).getTime();
 const saver = (saved, now = ahead) => {
   const { send, state } = testService({ [KEYS.examRecords]: saved }, { now });
   return { state, codes: () => state[KEYS.examRecords].exams.map(exam => exam.code),
-    save: (records, answer) => send({ type: MESSAGES.savePage, capture: { kind: "exams", records, skipped: 0 }, answer }) };
+    save: (records, removeMissing) => send({ type: MESSAGES.saveExams, records, removeMissing }) };
 };
-const labels = ({ strip }) => strip.buttons.map(({ label }) => label);
-/** What a press on this button sends. */
-const pressed = ({ strip }, label) => {
-  const { answer, asks } = strip.buttons.find(button => button.label === label).act;
-  return { choice: answer, asks };
-};
-
-test("saving again asks before an exam that is still to come is lost", async () => {
+test("an exam that is still to come stays unless the student removes it", async () => {
   const all = readPage({ id: notice.id });
   const fewer = { ...all, exams: all.exams.slice(1) };
   const { save, codes } = saver(all);
-  const question = await save(fewer);
-  assert.equal(question.strip.text, "CSE 1111 on Sat, 5 Dec is not in this list.");
-  assert.deepEqual([question.saved, labels(question), codes()], [undefined, ["Remove it", "Keep it"], ["CSE 1111", "PHY 1101", "MATH 1151"]], "nothing is saved before the answer");
-  const kept = await save(fewer, pressed(question, "Keep it"));
-  assert.deepEqual([kept.strip.title, kept.strip.text], ["2 midterm exams saved.", "Also kept: CSE 1111."]);
+  await save(fewer);
   assert.deepEqual(codes(), ["CSE 1111", "PHY 1101", "MATH 1151"]);
-  assert.equal((await save({ ...all, exams: [all.exams[1]] }, pressed(question, "Remove it"))).strip.kind, "ask", "an answer to another question");
-  assert.equal((await save(fewer, pressed(question, "Remove it"))).saved, true);
+  await save(fewer, true);
   assert.deepEqual(codes(), ["PHY 1101", "MATH 1151"]);
 });
 
-test("saving again does not ask when nothing is lost", async () => {
+test("an exam under another of its codes is the same exam, and one that is over may go", async () => {
   const all = readPage({ id: notice.id });
-  const known = saver({ ...all, exams: all.exams.map(exam => ({ ...exam, room: "", rooms: [] })) });
-  assert.match((await known.save(all)).strip.text, /^3 exams updated\./, "a room that was not known yet");
   const renamed = { ...all, exams: all.exams.map(exam => exam.code === "MATH 1151" ? { ...exam, code: "MATH 183", aliases: [] } : exam) };
-  assert.equal((await saver(all).save(renamed)).saved, true, "the same exam under another of its codes");
+  const same = saver(all);
+  await same.save(renamed);
+  assert.equal(same.codes().length, 3);
   const later = saver(all, () => new Date(2026, 11, 6, 9).getTime());
-  assert.equal((await later.save({ ...all, exams: all.exams.slice(1) })).saved, true, "an exam that is over may go");
-  assert.equal((await saver({ ...all, kind: "" }).save(all)).saved, true);
-  assert.equal((await saver({ ...all, savedAt: ahead() }).save(all)).strip.text, "Nothing changed since 4 Dec.");
+  await later.save({ ...all, exams: all.exams.slice(1) });
+  assert.deepEqual(later.codes(), ["PHY 1101", "MATH 1151"]);
 });
 
 test("finished midterm exams are kept beside the final exams of the same trimester", async () => {
@@ -119,7 +106,7 @@ test("finished midterm exams are kept beside the final exams of the same trimest
   await save(finals);
   assert.deepEqual(codes(state[KEYS.examRecords].midterms), ["CSE 1111", "PHY 1101", "MATH 1151"]);
   const rooms = { ...finals, exams: finals.exams.map(exam => ({ ...exam, room: "999" })) };
-  await save(rooms, pressed(await save(rooms), "Save changes"));
+  await save(rooms);
   assert.equal(state[KEYS.examRecords].midterms.length, 3, "an update of the final exams keeps them too");
   const saved = cleanExams(state[KEYS.examRecords]);
   assert.equal(examTotal(saved), 6);
@@ -131,17 +118,14 @@ test("finished midterm exams are kept beside the final exams of the same trimest
   assert.equal(other.state[KEYS.examRecords].midterms, undefined, "not those of an older trimester");
 });
 
-test("another sitting replaces exams that are over, and asks while they are still to come", async () => {
+test("another sitting replaces the saved exams", async () => {
   const midterms = readPage({ id: notice.id });
   const finals = { ...midterms, kind: "final", exams: midterms.exams.map(exam => ({ ...exam, date: "2027-01-30" })) };
   const over = saver(midterms, () => new Date(2027, 0, 10).getTime());
-  assert.equal((await over.save(finals)).strip.title, "3 final exams saved.");
+  await over.save(finals);
   assert.equal(over.state[KEYS.examRecords].kind, "final");
-  // The exam site still shows the old routine.
-  const question = await over.save(midterms);
-  assert.match(question.strip.text, /^This replaces your saved final exams, which are still to come: CSE 1111 on Sat, 30 Jan/);
-  assert.deepEqual([labels(question), over.state[KEYS.examRecords].kind], [["Not now", "Replace"], "final"]);
-  assert.equal((await over.save(midterms, pressed(question, "Replace"))).saved, true);
+  await over.save(midterms);
+  assert.equal(over.state[KEYS.examRecords].kind, "midterm");
 });
 
 test("saved exams stay after the last one and say so", () => {

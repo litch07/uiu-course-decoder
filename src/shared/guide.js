@@ -9,7 +9,7 @@ export const guideUrl = (page, part = "") => `${GUIDE_URL}${page}.html${part && 
 export const GUIDE = {
   classes: { title: "Import classes", text: [
     "Shows your sections and class times from UCAM before you save them. UCAM has no rooms, but the registration PDF does.",
-    "The button on UCAM itself saves at once and asks only before it replaces something. Undo brings the old routine back."] },
+    "The button on UCAM itself opens the same review. Undo brings the old routine back after you import."] },
   week: { title: "Your week", text: [
     "Your week follows UIU's academic calendar. Holidays and exam weeks are marked, and a make-up day shows the classes of the day it replaces.",
     "UIU can change dates. New calendars arrive by themselves; for an important date, look at UIU's website too."] },

@@ -76,17 +76,20 @@ export function resultsReport({ record, states, catalog, program, programName, p
   }
   const required = record.degreeCredits ?? program?.credits;
   const completed = completedCredits(states, record);
+  const failed = record.attempts.some(attempt => attemptStatus(attempt) === "Failed");
   return {
     title: "Academic Results Summary", name: "uiu-results" + (batch ? "-batch-" + batch : ""),
     program: programName || record.program, batch, major, date,
     details, note: "Unofficial summary", source: sourceLine(record, states),
     figures: [
+      // UCAM's own total has no marked courses, and it counts an F. So it is made up like the completed credits, and its label says why it is higher.
       ["Completed credits", required ? `${completed} / ${required}` : String(completed)],
       [retaking ? "Running credits, including retakes" : "Running credits", String(sumCredits(running))],
       [replanning ? "Planned credits, including retakes" : "Planned credits", String(sumCredits(plannedCredits))],
-      ...(record.attemptedCredits ? [["Attempted credits", String(record.attemptedCredits)]] : []),
+      ...(record.attemptedCredits ? [[failed ? "Attempted credits, including failed" : "Attempted credits", String(sumCredits([record.attemptedCredits, markedTotals(states).credits]))]] : []),
       ...(cgpa == null ? [] : [[cgpaLabel(averages), cgpa.toFixed(2)]])
-    ],
+    ].filter(([label, value]) => parseFloat(value) > 0 || label.includes("CGPA")), // a count of nothing says nothing
+
     groups: [...groups.values()].sort((a, b) => Number(!a.term) - Number(!b.term) || a.term.localeCompare(b.term))
   };
 }

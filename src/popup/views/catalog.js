@@ -12,6 +12,7 @@ import { courseText } from "../ui/course-copy.js";
 import { courseFinder } from "../ui/find-courses.js";
 import { drawFolds, openFolds } from "../ui/folds.js";
 import { fillMajors } from "../ui/major.js";
+import { removeButton } from "../ui/my-courses.js";
 import { groupFold } from "./program-list.js";
 
 /** The student's own lists, which take the place of every course. The values of data-list and keys of state. */
@@ -31,10 +32,12 @@ function row(code) {
     examDay !== "In-Class" && h("span", { class: "side", text: examLabel(examDay, examSlot) }));
 }
 
+const ownRow = code => h("div", { class: "row-pair" }, row(code), removeButton(code));
+
 /** A named list of rows. The name stays in sight while its courses go by. */
-const listCard = (title, codes) => h("section", { class: "subject", "aria-label": title },
+const listCard = (title, codes, draw = row) => h("section", { class: "subject", "aria-label": title },
   h("h2", { class: "list-head" }, h("span", { text: title }), h("span", { class: "count", text: plural(codes.length, "course") })),
-  h("div", { class: "rows" }, codes.map(row)));
+  h("div", { class: "rows" }, codes.map(code => draw(code))));
 
 const listed = list => state[list].filter(code => state.catalog[code]);
 
@@ -52,7 +55,7 @@ function renderLists() {
 function renderOwn() {
   const codes = listed(view.list);
   $("#catalogCount").textContent = listTitle(codes.length);
-  $("#catalogGroups").replaceChildren(listCard(LISTS[view.list], codes));
+  $("#catalogGroups").replaceChildren(listCard(LISTS[view.list], codes, view.list === "mine" ? ownRow : row));
   $("#catalogEmpty").hidden = true;
 }
 

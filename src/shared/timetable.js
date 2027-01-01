@@ -61,6 +61,9 @@ export function weekOf(date) {
   return WEEKDAYS.map((_, index) => addDays(saturday, index));
 }
 
+/** The seven days My week and its export show: a date and the six after it. */
+export const sevenDays = from => WEEKDAYS.map((_, index) => addDays(from, index));
+
 /** Courses whose weekly classes overlap: [{ codes: [a, b], days: ["Sat"] }]. */
 export function classClashes(courses) {
   const meetings = timedMeetings(courses);

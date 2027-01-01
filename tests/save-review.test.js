@@ -3,6 +3,7 @@ import test from "node:test";
 import { cleanPlan, mergeTaken } from "../src/shared/course-plan.js";
 import { cleanRecords } from "../src/shared/course-records.js";
 import { cleanExams } from "../src/shared/exam-records.js";
+import { termTotals } from "../src/shared/grading.js";
 import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
 import { mergeRoutine } from "../src/shared/routine-import.js";
 import { classesReview, planReview, resultsByTrimester, resultsReview } from "../src/shared/save-review.js";
@@ -105,6 +106,29 @@ test("the results review warns before results are lost", () => {
   const corrected = resultsReview({ states: states(["251", "CSE 1111", "F"], ["251", "CSE 1112", "B"]), saved: before, catalog });
   assert.deepEqual(titles(corrected)[0], ["New or changed", "CSE 1112"]);
   assert.equal(texts(resultsReview({ states: before, saved: before, catalog })), "These results match your current records.");
+});
+
+test("below each trimester stand its GPA and the CGPA after it, from UCAM where it has them", () => {
+  const attempt = (term, code, grade, point) => ({ term, code, title: "", credits: 3, grade, point, status: "" });
+  const attempts = [attempt("251", "CSE 1111", "F", 0), attempt("251", "CSE 2213", "A", 4), attempt("252", "CSE 1111", "B", 3), { term: "263", code: "CSE 1112", credits: 1, status: "running" }];
+  const groups = own => {
+    const record = cleanAcademicRecord({ attempts, ...own });
+    return resultsByTrimester(record.attempts, catalog, termTotals(courseStates(record, catalog), record)).map(({ closed, totals }) => [closed, ...totals.map(({ label, value }) => `${label} ${value}`)]);
+  };
+  assert.deepEqual(groups({}), [[false], [true, "Estimated trimester GPA 3.00", "Estimated CGPA 3.50"], [true, "Estimated trimester GPA 2.00", "Estimated CGPA 2.00"]], "a repeated course counts once, with its newest grade");
+  assert.deepEqual(groups({ cgpa: 3.48, terms: { "251": { credits: 6, gpa: 1.9, cgpa: 1.91 } } }),
+    [[false], [true, "Estimated trimester GPA 3.00", "CGPA 3.48"], [true, "Trimester GPA 1.90", "CGPA 1.91"]]);
+});
+
+test("a row of the results shows the grade that counts, and other attempts below", () => {
+  const attempt = (term, code, grade, status = "", point = null) => ({ term, code, title: "", credits: 3, grade, status, point });
+  const states = courseStates(cleanAcademicRecord({ attempts: [attempt("251", "CSE 1111", "F", "", 0), attempt("252", "CSE 1111", "B", "", 3),
+    attempt("251", "CSE 1112", "F", "", 0), attempt("263", "CSE 1112", "", "running"), attempt("251", "CSE 2213", "W", "withdrawn", 0)] }), catalog);
+  const { groups } = resultsReview({ states, saved: {}, catalog, byStatus: true });
+  assert.deepEqual(groups.map(({ title, rows: [{ detail, grade, point, state, lines }] }) => [title, detail, grade, point, state, lines]), [
+    ["Running", "Fall 2026", "", null, "", ["Also Spring 2025: F"]],
+    ["Withdrawn", "Spring 2025", "W", null, "", []],
+    ["Completed", "Summer 2025", "B", 3, "", ["Also Spring 2025: F"]]]);
 });
 
 test("a course that leaves with a routine takes its saved exam along, and Undo brings both back", async () => {

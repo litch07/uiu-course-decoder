@@ -4,12 +4,17 @@ import { GUIDE, guideUrl } from "../../shared/guide.js";
 import { $, $$, h, icon } from "../dom.js";
 import { openDialog } from "./dialogs.js";
 
-function show(name) {
-  const { title, text, part } = GUIDE[name];
+/** nodes: what the sheet says; name and part: the page of the guide it links to, see GUIDE */
+export function showSheet(title, nodes, name, part) {
   $("#infoTitle").textContent = title;
-  $("#infoText").replaceChildren(...text.map(line => h("p", { text: line })));
+  $("#infoText").replaceChildren(...nodes);
   $("#infoLink").href = guideUrl(name, part);
   openDialog($("#infoDialog"), $("#infoClose"));
+}
+
+function show(name) {
+  const { title, text, part } = GUIDE[name];
+  showSheet(title, text.map(line => h("p", { text: line })), name, part);
 }
 
 /** Fills the card beside a form with the text of the info sheet. */

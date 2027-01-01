@@ -21,7 +21,7 @@ const reportOf = (item, own = {}) => resultsReport({ record: item, states: state
 test("UCAM's page gives its CGPA, credits and the transcript figures of each trimester", () => {
   const { cgpa, completedCredits: completed, attemptedCredits, waivedCredits, degreeCredits, terms } = read(html);
   assert.deepEqual([cgpa, completed, attemptedCredits, waivedCredits, degreeCredits], [1.44, 10, 20, 0, 138]);
-  assert.deepEqual(terms, { "243": { credits: 10, gpa: 1.1 }, "251": { credits: 9, gpa: 1.33 } });
+  assert.deepEqual(terms, { "243": { credits: 10, gpa: 1.1, cgpa: 1.1 }, "251": { credits: 9, gpa: 1.33, cgpa: 1.44 } });
 });
 
 test("the made-up page adds up: what we work out is what it says", () => {
@@ -133,17 +133,15 @@ test("the name and ID are saved apart from the results, and a pasted table never
   assert.equal(cleanStudent({ name: " ", id: "12 34" }), null);
 });
 
-test("an update on UCAM's page saves new figures once, then nothing changed, and Undo takes all of it back", async () => {
-  const { send, state } = testService({ courses: catalog, studentProfile: { program: "BSCSE-current", batch: "243", major: "" } }, { now: () => 5 });
-  const { status, ...capture } = read(html);
-  const { completedCredits: total, terms, student, ...older } = capture;
-  const press = item => send({ type: "SAVE_PAGE", capture: item });
-  await press(older);
+test("an update from UCAM saves new figures, and Undo takes all of it back", async () => {
+  const { send, state } = testService({ courses: catalog }, { now: () => 5 });
+  const { status, kind, student, ...results } = read(html);
+  const { completedCredits: total, terms, ...older } = results;
+  const save = (own, who) => send({ type: "SAVE_RESULTS", source: "ucam", results: own, student: who });
+  await save(older);
   assert.equal(state.studentDetails, undefined);
-  const { strip, undo } = await press(capture);
-  assert.equal(strip.title, "Results updated.");
+  const { undo } = await save(results, student);
   assert.deepEqual([state.academicRecord.completedCredits, state.studentDetails], [total, student]);
-  assert.match((await press(capture)).strip.text, /^Nothing changed/);
   await send({ type: "UNDO_SAVE", id: undo });
   assert.deepEqual([state.academicRecord.completedCredits, state.studentDetails], [undefined, undefined]);
 });
