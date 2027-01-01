@@ -1,7 +1,7 @@
 // Downloads the public data files from GitHub when data/meta.json lists a new version, and undoes the last update.
 import { CALENDAR_FILE, calendarNews, checkCalendar, cleanCalendars } from "../shared/academic-calendar.js";
 import {
-  addUpdate, answerBanner, CATALOG_FILE, changesForYou, checkFile, cleanFeed, cleanNotice, META_FILE, parseMeta, replacedRules, setAnnouncement
+  addUpdate, answerBanner, CATALOG_FILE, changesForYou, checkFile, cleanFeed, cleanNotice, META_FILE, parseMeta, replacedRules, setAnnouncement, slotNews
 } from "../shared/data-feed.js";
 import { cleanOfferings, cleanPrograms, OFFERINGS_FILE, PROGRAMS_FILE } from "../shared/curriculum.js";
 import { cleanPlan } from "../shared/course-plan.js";
@@ -74,11 +74,11 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
 
   const saveNotice = notice => storage.set({ [KEYS.updateNotice]: notice });
 
-  /** Stores a checked catalog. Returns how many courses changed. */
-  async function applyCatalog(text, sha256, manual) {
+  /** Stores a checked catalog. Returns how many courses changed, and how many exam slots now wait for the student. */
+  async function applyCatalog(text, sha256) {
     const { feed, notice, codes, program } = await read();
-    const applied = await catalog.applyShared(text, ({ before, after, changed, replaced }) => {
-      const mine = [...changesForYou(codes.filter(code => !replaced.includes(code)), before, after, program), ...replacedRules(replaced)];
+    return catalog.applyShared(text, ({ before, after, changed, replaced, waiting }) => {
+      const mine = [...changesForYou(codes.filter(code => !replaced.includes(code)), before, after, program), ...replacedRules(replaced), ...slotNews(waiting)];
       const { [CATALOG_FILE]: _, ...undone } = feed.undone;
       return {
         [KEYS.dataFeed]: {
@@ -89,8 +89,7 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
         // Right after installing, only changes to the student's own courses are news.
         ...(mine.length || (changed && feed.checkedAt) ? { [KEYS.updateNotice]: addUpdate(notice, { changed, mine }) } : {})
       };
-    }, { manual });
-    return applied.changed;
+    });
   }
 
   /**
@@ -142,14 +141,14 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
     });
   }
 
-  /** Downloads the catalog when it changed. Returns how many courses changed. */
+  /** Downloads the catalog when it changed. Returns what applyCatalog does. */
   async function updateCatalog(files, manual) {
     const file = files[CATALOG_FILE];
     const { feed } = await read();
     // An undone version stays away until a newer one is published or the student asks for it again.
-    if (!file || file.sha256 === feed.files[CATALOG_FILE] || (!manual && file.sha256 === feed.undone[CATALOG_FILE])) return 0;
+    if (!file || file.sha256 === feed.files[CATALOG_FILE] || (!manual && file.sha256 === feed.undone[CATALOG_FILE])) return { changed: 0, waiting: 0 };
     const text = await download(CATALOG_FILE, file);
-    return serialized(() => applyCatalog(text, file.sha256, manual));
+    return serialized(() => applyCatalog(text, file.sha256));
   }
 
   /** Each kind of data is updated on its own, so one bad file does not hold back the others. */
@@ -159,10 +158,11 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
     await usePackagedCalendars();
     const { files, updated, announcement } = parseMeta(decode(await fetchBytes(META_FILE)));
     let changed = 0;
+    let waiting = 0;
     let calendar = false;
     // A list older than the data in use is an old copy, for example from GitHub's cache.
     if (updated >= (await read()).feed.updated) {
-      await attempt(async () => { changed = await updateCatalog(files, manual); });
+      await attempt(async () => { ({ changed, waiting } = await updateCatalog(files, manual)); });
       await attempt(async () => { calendar = await updateCalendars(files, download); });
       await attempt(() => updateProgramData(files, PROGRAMS_FILE, "programs", cleanPrograms));
       await attempt(() => updateProgramData(files, OFFERINGS_FILE, "offerings", cleanOfferings));
@@ -176,7 +176,7 @@ export function createDataUpdates({ storage, catalog, loadPackaged, fetchBytes, 
     }
     if (errors.length) throw errors[0];
     await serialized(async () => storage.set({ [KEYS.dataFeed]: { ...(await read()).feed, checkedAt: now(), error: "" } }));
-    return { ok: true, changed, ...(calendar && { calendar }) };
+    return { ok: true, changed, ...(waiting && { waiting }), ...(calendar && { calendar }) };
   }
 
   let running = null;

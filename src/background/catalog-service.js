@@ -2,12 +2,13 @@
 // It is created with its storage and network access passed in, so tests can run it directly.
 import { restorePlan, sheetWithoutStudent } from "../shared/backup.js";
 import {
-  anyCycle, auditCatalog, baseExam, canUseCatalogSlot, catalogLayers, catalogRevision, cleanAliases, cleanLiveExams, courseCode, currentLive, cycleText, examPair, fitEdits,
-  isCourseCode, mergeCatalog, mergeEntry, mergeLayers, newErrors, overrideIssues, pendingExamOverrides, parseJson, sameCourse, samePair, sharedCatalog, validateCatalog,
+  anyCycle, auditCatalog, canUseCatalogSlot, catalogLayers, catalogRevision, cleanAliases, cleanLiveExams, courseCode, currentLive, cycleText, examPair, fitEdits,
+  isCourseCode, mergeCatalog, mergeEntry, mergeLayers, newErrors, overrideIssues, pendingExamOverrides, parseJson, sameCourse, samePair, sharedCatalog, slotsToReview, validateCatalog,
   validateCourse, withExam, withSharedRules
 } from "../shared/catalog.js";
 import { addRecords, cleanRecord, cleanRecords, normalizeSection, removeRecords } from "../shared/course-records.js";
 import { cleanPlan, cleanTaken, mergeTaken } from "../shared/course-plan.js";
+import { addUpdate, cleanNotice, replacedRules, slotDecided } from "../shared/data-feed.js";
 import { slotChanges, takeSlots } from "../shared/exam-check.js";
 import { cleanExams, examsOf, examTotal, mergeExams, restoreExams, withoutExams } from "../shared/exam-records.js";
 import { changeProfile, cleanProfile } from "../shared/programs.js";
@@ -51,13 +52,18 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     return { layers: { ...next, live: currentLive(next) }, replaced };
   }
 
+  /** Says on Home that prerequisites of the student gave way, wherever it happens. */
+  const readNotice = async () => cleanNotice((await storage.get(KEYS.updateNotice))[KEYS.updateNotice]);
+  const replacedUpdate = async replaced => replaced.length ? { [KEYS.updateNotice]: addUpdate(await readNotice(), { mine: replacedRules(replaced) }) } : {};
+
   async function rebuild() {
-    const { layers } = fit(await readLayers());
-    await save(layers, { [KEYS.userCourses]: layers.user, ...liveUpdate(layers) });
+    const { layers, replaced } = fit(await readLayers());
+    await save(layers, { [KEYS.userCourses]: layers.user, ...liveUpdate(layers), ...await replacedUpdate(replaced) });
     return { ok: true };
   }
 
   const liveUpdate = ({ live }) => ({ [KEYS.liveExams]: Object.keys(live.slots).length ? live : null });
+  const reviewUpdate = reviews => ({ [KEYS.slotReviews]: reviews.length ? Object.fromEntries(reviews.map(({ code, published }) => [code, published])) : null });
   const layerUpdate = layers => ({
     [KEYS.userCourses]: layers.user, [KEYS.trash]: layers.trash, [KEYS.deleted]: layers.deleted, ...liveUpdate(layers)
   });
@@ -159,8 +165,8 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     for (const item of [...layers.trash, ...layers.deleted, ...revertedCodes]) if (inShared(item)) delete layers.user[item];
     layers.trash = layers.trash.filter(item => !inShared(item));
     layers.deleted = layers.deleted.filter(item => !inShared(item));
-    const { layers: next } = fit(layers);
-    await save(next, layerUpdate(next));
+    const { layers: next, replaced } = fit(layers);
+    await save(next, { ...layerUpdate(next), ...await replacedUpdate(replaced) });
     return { ok: true };
   }
 
@@ -197,18 +203,32 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     return { ok: true };
   }
 
-  async function useCatalogSlot({ code: raw }) {
+  const readReviews = async layers => slotsToReview(layers, (await storage.get(KEYS.slotReviews))[KEYS.slotReviews]);
+
+  /** published: the catalog slot the student saw, for one that waited for a review */
+  async function useCatalogSlot({ code: raw, published }) {
     if (!isCourseCode(raw ?? "")) return { ok: false };
     const code = courseCode(raw);
     const layers = await readLayers();
-    if (!canUseCatalogSlot(layers, code)) return {
+    const reviews = await readReviews(layers);
+    const waits = reviews.find(item => item.code === code && Array.isArray(published) && samePair(item.published, published));
+    if (!waits && !canUseCatalogSlot(layers, code)) return {
       ok: false, validationError: "The exam slot changed. Check the current slots before clearing your edit."
     };
     clearPersonalSlot(layers, code);
     delete layers.live.slots[code];
-    await saveExamData(layers);
+    await saveExamData(layers, waits ? await decided(reviews, code) : {});
     return { ok: true };
   }
+
+  /** The student keeps their own slot. The catalog's is offered again only when it changes once more. */
+  async function keepOwnSlot({ code: raw }) {
+    if (!isCourseCode(raw ?? "")) return { ok: false };
+    await storage.set(await decided(await readReviews(await readLayers()), courseCode(raw)));
+    return { ok: true };
+  }
+
+  const decided = async (reviews, code) => ({ ...reviewUpdate(reviews.filter(item => item.code !== code)), [KEYS.updateNotice]: slotDecided(await readNotice(), code) });
 
   function clearPersonalSlot({ shared, user }, code) {
     if (!Object.hasOwn(user, code) || typeof user[code] === "string") return;
@@ -219,7 +239,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     else user[code] = edit;
   }
 
-  const saveExamData = layers => save(layers, { [KEYS.userCourses]: layers.user, ...liveUpdate(layers) });
+  const saveExamData = (layers, extra = {}) => save(layers, { [KEYS.userCourses]: layers.user, ...liveUpdate(layers), ...extra });
 
   const readPlan = async () => cleanPlan((await storage.get(KEYS.draftCourses))[KEYS.draftCourses]);
   const readExams = async () => cleanExams((await storage.get(KEYS.examRecords))[KEYS.examRecords]);
@@ -390,45 +410,40 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
   }
 
   /**
-   * Replaces the shared catalog and keeps a copy for undoShared. A manual catalog update can resolve conflicting exam edits.
-   * extra({ before, after, changed, replaced }) returns more values to store in the same write.
+   * Replaces the shared catalog and keeps a copy for undoShared. An exam slot the student set stays theirs: when the catalog has another
+   * one now, it waits for their choice, see slotsToReview. A UCAM slot they chose over their own stays in use when the catalog agrees with it.
+   * extra({ before, after, changed, replaced, waiting }) returns more values to store in the same write. waiting: the codes with a new choice
    */
-  async function applyShared(text, extra, { manual = false } = {}) {
+  async function applyShared(text, extra) {
     const data = readShared(text);
     const layers = await readLayers();
     const diff = updateDiff(layers.shared, data);
     const changed = changeCount(diff);
-    const candidate = { ...layers, shared: data, user: { ...layers.user },
-      live: { ...layers.live, slots: { ...layers.live.slots } } };
-    const examEdits = {};
-    if (manual && changed) for (const code of Object.keys(data)) {
+    const live = { ...layers.live, slots: { ...layers.live.slots } };
+    const news = {};
+    for (const code of Object.keys(layers.user).filter(code => Object.hasOwn(data, code))) {
       const published = examPair(data[code]);
-      const pending = layers.live.slots[code];
-      const slotChanged = !samePair(published, examPair(layers.shared[code]));
-      const resolvesOverride = pending && samePair(published, pending.now);
-      if (!slotChanged && !resolvesOverride) continue;
-      if (Object.hasOwn(layers.user, code) &&
-          !samePair(baseExam(layers, code), examPair(layers.shared[code]))) {
-        examEdits[code] = { before: baseExam(layers, code), published };
-        clearPersonalSlot(candidate, code);
-      }
-      delete candidate.live.slots[code];
+      if (samePair(published, examPair(layers.shared[code]))) continue;
+      const taken = live.slots[code];
+      if (taken?.own && samePair(taken.now, published)) live.slots[code] = { ...taken, was: published };
+      else news[code] = published;
     }
-    const { layers: next, replaced } = fit(candidate);
+    const { layers: next, replaced } = fit({ ...layers, shared: data, live });
     const outdated = Object.entries(layers.live.slots).filter(([code]) => !Object.hasOwn(next.live.slots, code));
-    const { [KEYS.remoteCourses]: remote = {} } = await storage.get(KEYS.remoteCourses);
+    const { [KEYS.remoteCourses]: remote = {}, [KEYS.slotReviews]: older } = await storage.get([KEYS.remoteCourses, KEYS.slotReviews]);
+    const reviews = slotsToReview(next, { ...older, ...news });
+    const waiting = reviews.map(({ code }) => code).filter(code => Object.hasOwn(news, code));
     const backup = {
       remote, edits: Object.fromEntries(Object.entries(layers.user).filter(([code]) => replaced.includes(code) || !Object.hasOwn(next.user, code))),
-      ...(Object.keys(examEdits).length ? { examEdits } : {}),
       ...(outdated.length ? { live: { ...layers.live, slots: Object.fromEntries(outdated) } } : {}),
       appliedAt: now(), added: diff.toAdd.length, updated: diff.toUpdate.length, removed: diff.toRemove.length
     };
     await save(next, {
-      [KEYS.remoteCourses]: data, [KEYS.userCourses]: next.user, ...liveUpdate(next),
+      [KEYS.remoteCourses]: data, [KEYS.userCourses]: next.user, ...liveUpdate(next), ...reviewUpdate(reviews),
       ...(changed ? { [KEYS.catalogBackup]: backup } : {}),
-      ...extra({ before: current(layers), after: current(next), changed, replaced })
+      ...extra({ before: current(layers), after: current(next), changed, replaced, waiting })
     });
-    return { changed };
+    return { changed, waiting: waiting.length };
   }
 
   /** Puts back the shared catalog from before the last update, with the edits that update dropped or changed. */
@@ -443,15 +458,10 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     const outdated = cleanLiveExams(backup.live);
     const live = { term: layers.live.term || outdated.term, savedAt: layers.live.savedAt || outdated.savedAt, slots: { ...outdated.slots, ...layers.live.slots } };
     const user = { ...layers.user, ...Object.fromEntries(Object.entries(backup.edits).filter(untouched)) };
-    for (const [code, { before, published }] of Object.entries(backup.examEdits ?? {})) {
-      if (!layers.live.slots[code] && samePair(baseExam(layers, code), published)) {
-        user[code] = withExam(user[code], before);
-      }
-    }
     const next = { ...layers, shared, user, live: currentLive({ live, shared, user }) };
     const circle = findCircle(next);
     if (circle) return { ok: false, validationError: "Undo does not fit your own courses. " + cycleText(circle) };
-    await save(next, { [KEYS.remoteCourses]: backup.remote, [KEYS.userCourses]: next.user, ...liveUpdate(next), [KEYS.catalogBackup]: null, ...extra });
+    await save(next, { [KEYS.remoteCourses]: backup.remote, [KEYS.userCourses]: next.user, ...liveUpdate(next), ...reviewUpdate(await readReviews(next)), [KEYS.catalogBackup]: null, ...extra });
     return { ok: true };
   }
 
@@ -463,6 +473,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
     [MESSAGES.saveExamSlots]: saveExamSlots,
     [MESSAGES.revertExamSlots]: revertExamSlots,
     [MESSAGES.useCatalogSlot]: useCatalogSlot,
+    [MESSAGES.keepOwnSlot]: keepOwnSlot,
     [MESSAGES.addRecords]: addToMyCourses,
     [MESSAGES.removeRecords]: removeFromMyCourses,
     [MESSAGES.saveRecord]: saveMyCourse,
@@ -482,7 +493,7 @@ export function createCatalogService({ storage, session, loadBundled, loadAliase
       log.error?.("[CourseDecoder] Could not build the catalog:", error);
       return { ok: false };
     }),
-    applyShared: (text, extra, options) => serialized(() => applyShared(text, extra, options)),
+    applyShared: (text, extra) => serialized(() => applyShared(text, extra)),
     undoShared: extra => serialized(() => undoShared(extra)),
     handles: type => Object.hasOwn(handlers, type),
     /** Answers one popup message. */

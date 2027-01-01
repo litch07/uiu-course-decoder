@@ -98,12 +98,13 @@ export function combinedCheckText({ feed, exams, applied = 0 }) {
     return "Course data, calendar, and UCAM exam slots are up to date.";
   }
   const data = feed ? updates.join(" ") || "Course data and calendar are up to date." : "Couldn’t finish checking the published data.";
+  const own = feed?.waiting ? `${plural(feed.waiting, "exam slot")} you edited ${feed.waiting === 1 ? "differs" : "differ"} from the catalog now. Choose below.` : "";
   const slots = count ? `${plural(count, "UCAM exam slot")} to review.`
     : complete && !applied ? "UCAM exam slots are up to date." : "";
   const warning = !exams ? "Couldn’t check UCAM exam slots right now."
     : exams.failed ? "Some UCAM exam routines couldn’t be checked."
     : !exams.read ? "UCAM had no current exam routines to compare." : "";
-  return [data, applied && `${plural(applied, "UCAM exam slot")} updated.`, slots, warning].filter(Boolean).join(" ");
+  return [data, own, applied && `${plural(applied, "UCAM exam slot")} updated.`, slots, warning].filter(Boolean).join(" ");
 }
 
 /** "3 new, 5 changed, 1 removed" */

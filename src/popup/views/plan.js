@@ -3,18 +3,16 @@
 // On a phone a search on the page adds courses; in a wide tab the button Add course opens the drawer.
 import { myPlan, planExamNews, planExamOmissions, planStatus, programScope } from "../../shared/plan-page.js";
 import { programLine } from "../../shared/programs.js";
-import { KEYS } from "../../shared/storage.js";
 import { plannedTerm, termName } from "../../shared/term.js";
 import { $, $$, h, icon } from "../dom.js";
 import { goFrom, goOnce } from "../router.js";
-import { save, state } from "../store.js";
+import { state } from "../store.js";
 import { courseCopy } from "../ui/course-copy.js";
 import { courseSearch } from "../ui/course-search.js";
 import { requestAdd, requestRemove } from "../ui/my-courses.js";
 import { exportButton } from "../ui/paper.js";
 import { renderMajorNote } from "../ui/major.js";
 import { checksOf, lineNode } from "../ui/plan-rows.js";
-import { showToast } from "../ui/toast.js";
 import { addableRow } from "./next.js";
 import { datesCard } from "./wide-cards.js";
 
@@ -68,13 +66,6 @@ function renderExams(codes) {
       h("dt", { text: label }), h("dd", {}, h("ul", { role: "list" }, items.map(code => h("li", { text: code })))))))] : [],
     h("p", { text: groups.length ? "Courses without a listed day or a central exam stay off the grid. UIU can still change the days."
       : "UIU can still change the days." }));
-}
-
-/** The classes of the planned trimester are saved, so the plan has done its work. */
-async function clearPlan() {
-  const before = state.plan;
-  await save({ [KEYS.draftCourses]: null });
-  showToast("Your plan is cleared.", "info", { label: "Undo", run: () => save({ [KEYS.draftCourses]: before }) });
 }
 
 function render() {
@@ -135,6 +126,5 @@ export function setupPlan() {
     if (button.dataset.planTab === "electives") goFrom("plan", "electives", { tab: true });
     else goOnce("plan");
   });
-  $("#planClearBtn").addEventListener("click", clearPlan);
-  for (const button of $$("[data-plan-clear]")) button.addEventListener("click", () => requestRemove("", "draft"));
+  for (const button of [$("#planClearBtn"), ...$$("[data-plan-clear]")]) button.addEventListener("click", () => requestRemove("", "draft"));
 }

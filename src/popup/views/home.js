@@ -58,6 +58,8 @@ const KINDS = {
   news: {
     async run() {
       const { kind } = banner(state.notice);
+      // It stays until the student has chosen there.
+      if (kind === "slots") return go("course-data", { at: "#slotReview" });
       if (kind === "mine") await showUpdate();
       // Undo in the dialog already cleared the message.
       if (kind !== "mine" || state.notice.update) await answer("dismiss");

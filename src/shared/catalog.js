@@ -536,6 +536,18 @@ export function canUseCatalogSlot({ shared, live, user }, code) {
   return !!slot?.own && Object.hasOwn(shared, code) && Object.hasOwn(user, code) && samePair(slot.now, examPair(shared[code]));
 }
 
+/**
+ * The exam slots the catalog changed while the student has another one: [{ code, own, published }], both as examPair writes them.
+ * No update takes their own away: it stays in use until they choose. stored: { code: published } from the updates. An entry ends
+ * when the two agree, and when the catalog has moved on.
+ */
+export const slotsToReview = ({ shared, user, trash = [], deleted = [] }, stored) => Object.entries(stored ?? {})
+  .filter(([code, slot]) => Object.hasOwn(shared, code) && Object.hasOwn(user, code) && !trash.includes(code) && !deleted.includes(code) && Array.isArray(slot))
+  .map(([code, slot]) => ({ code, own: baseExam({ shared, user }, code), published: examPair(shared[code]), slot }))
+  .filter(({ own, published, slot }) => samePair(published, slot) && !samePair(own, published))
+  .map(({ code, own, published }) => ({ code, own, published }))
+  .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+
 /** The catalog the student sees. An exam they changed themselves stays theirs, unless they chose UCAM's slot for that course. */
 export function mergeLayers({ shared, live, user, trash, deleted }) {
   const merged = mergeCatalog(shared, user, trash, deleted);

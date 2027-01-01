@@ -5,7 +5,7 @@ import { termTotals } from "../../shared/grading.js";
 import { PROGRAM_LABELS, programFromUcam } from "../../shared/programs.js";
 import { cleanAcademicRecord, completedCredits, courseStates, openMarks } from "../../shared/record.js";
 import { mergeRoutine, missedRows, parseRoutine } from "../../shared/routine-import.js";
-import { classesReview, examsReview, marksChoice, planReview, resultsByTrimester, resultsReview, studentChoice } from "../../shared/save-review.js";
+import { classesReview, examsReview, marksChoice, marksEnded, planReview, resultsByTrimester, resultsReview, studentChoice } from "../../shared/save-review.js";
 import { KEYS, MESSAGES } from "../../shared/storage.js";
 import { guessTerm, plannedTerm, shiftTerm, termName } from "../../shared/term.js";
 import { $, h, plural } from "../dom.js";
@@ -99,7 +99,10 @@ const results = {
     const states = courseStates(record, state.catalog, state.aliases);
     const review = resultsReview({ states, saved: state.states, catalog: state.catalog,
       completed: completedCredits(states, record), profile: profile && { text: profileText(profile), on: ticked }, missed: found.missed, byStatus: true });
-    const marks = marksChoice(openMarks(state.record, record.attempts, state.catalog, state.aliases), state.record.markedGrades);
+    const kept = openMarks(state.record, record.attempts, state.catalog, state.aliases);
+    const marks = marksChoice(kept, state.record.markedGrades);
+    const ended = marksEnded(state.record, kept, states);
+    if (ended) review.notes.push({ text: ended, warning: true });
     const student = studentChoice(found.student);
     return grouping === "trimester" ? { ...review, marks, student, groups: resultsByTrimester(record.attempts, state.catalog, termTotals(states, record, courseCredits)) } : { ...review, marks, student };
   },

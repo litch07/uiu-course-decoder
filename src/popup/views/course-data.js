@@ -14,6 +14,8 @@ import { drawFolds, fold, openFolds } from "../ui/folds.js";
 import { renderChecks, setupCourseDataChecks, showUpdate, undoUpdate } from "../ui/update.js";
 import { courseRow } from "./course.js";
 
+const label = pair => examLabel(...pair) || "No exam slot listed";
+const slotFact = (name, pair) => h("div", {}, h("dt", { text: name }), h("dd", { text: label(pair) }));
 const CATALOG_SLOT_HELP = "Clears only your exam slot edit and removes this override. Other edits stay.";
 let result = null; // what the last reset did, until the student closes it or leaves the page
 
@@ -27,7 +29,6 @@ function renderUpdate() {
   $("#liveExamsNote").textContent = liveSlotsNote(pending);
   const slots = Object.entries(pending.slots).sort(([first], [second]) => first.localeCompare(second, undefined, { numeric: true }));
   $("#liveExams").hidden = !slots.length;
-  const label = pair => examLabel(...pair) || "No exam slot listed";
   $("#examOverrideList").replaceChildren(...slots.map(([code, { was, now, own }]) => {
     const canUseCatalog = canUseCatalogSlot(state.layers, code);
     const hintId = "catalog-slot-help-" + code.replaceAll(" ", "-");
@@ -35,8 +36,7 @@ function renderUpdate() {
       h("div", { class: "exam-override-copy" },
         h("strong", { text: [code, courseName(code)].filter(Boolean).join(" · ") }),
         h("dl", {},
-          h("div", {}, h("dt", { text: own ? "Your edit" : "Catalog" }), h("dd", { text: label(own ?? was) })),
-          h("div", {}, h("dt", { text: "UCAM" }), h("dd", { text: label(now) })))),
+          slotFact(own ? "Your edit" : "Catalog", own ?? was), slotFact("UCAM", now))),
       h("div", { class: "exam-override-actions" },
         h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": "Revert UCAM slot for " + code,
           text: "Revert", onclick: () => revertExams(code).catch(slotError) }),
@@ -45,6 +45,27 @@ function renderUpdate() {
       canUseCatalog && h("p", { class: "hint exam-override-help", id: hintId, text: CATALOG_SLOT_HELP }));
   }));
   $("#revertExamsBtn").hidden = slots.length < 2;
+}
+
+/** Exam slots the catalog changed while the student has their own. Theirs stays until they choose here. */
+function renderSlotReview() {
+  const slots = state.slotReviews;
+  $("#slotReview").hidden = !slots.length;
+  $("#slotReviewList").replaceChildren(...slots.map(({ code, own, published }) => h("li", { class: "exam-override" },
+    h("div", { class: "exam-override-copy" },
+      h("strong", { text: [code, courseName(code)].filter(Boolean).join(" · ") }),
+      h("dl", {}, slotFact("Yours, in use", own), slotFact("Catalog", published))),
+    h("div", { class: "exam-override-actions" },
+      h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": "Keep my slot for " + code, text: "Keep my slot",
+        onclick: () => decideSlot({ type: MESSAGES.keepOwnSlot, code }, `Your exam slot for ${code} stays.`).catch(slotError) }),
+      h("button", { type: "button", class: "btn btn-secondary btn-small", "aria-label": "Use catalog slot for " + code, text: "Use catalog slot",
+        onclick: () => decideSlot({ type: MESSAGES.useCatalogSlot, code, published }, `Using the catalog slot for ${code}. Other edits stay.`).catch(slotError) })))));
+}
+
+async function decideSlot(message, done) {
+  await sendCatalogChange(message);
+  ($("#slotReviewList button") ?? $("#updatesTitle")).focus({ preventScroll: true });
+  showToast(done, "success");
 }
 
 function renderMine(open = null) {
@@ -71,6 +92,7 @@ function renderResult(open = null) {
 function render(open) {
   renderChecks();
   renderUpdate();
+  renderSlotReview();
   renderResult(open);
   renderMine(open);
 }

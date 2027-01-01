@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanAcademicRecord, openMarks } from "../src/shared/record.js";
-import { marksChoice } from "../src/shared/save-review.js";
+import { marksChoice, marksEnded } from "../src/shared/save-review.js";
 import { testService } from "./helpers.js";
 
 const courses = Object.fromEntries(["CSE 1111", "CSE 1112", "CSE 2233", "ENG 1013", "PHY 2105"].map(code => [code, { name: code, credits: 3 }]));
@@ -32,4 +32,12 @@ test("the review in the extension keeps the marks unless the student drops them"
   assert.deepEqual([state.academicRecord.marked, "markedGrades" in state.academicRecord], [[], false]);
   assert.equal(marksChoice(["CSE 2233", "ENG 1013"], { "CSE 2233": "B+" }).text, "You marked CSE 2233 (B+) and ENG 1013 as completed, but UCAM does not have them yet.");
   assert.equal(marksChoice([]), null);
+});
+
+test("the review names the marks that end because UCAM has the course with another result", () => {
+  const saved = { marked: ["CSE 2233", "ENG 1013", "MATH 1151", "CSE 1111"], markedGrades: { "CSE 2233": "A", "MATH 1151": "B" } };
+  const state = (name, grade) => ({ state: name, attempts: [{ term: "261", grade, status: name === "done" ? "passed" : "failed" }] });
+  const states = { "CSE 2233": state("done", "B+"), "ENG 1013": state("failed", "F"), "MATH 1151": state("done", "B") };
+  assert.equal(marksEnded(saved, ["CSE 1111"], states), "UCAM has results for CSE 2233 (you gave it A) and ENG 1013 now. Importing replaces your marks with them.");
+  assert.equal(marksEnded({ marked: ["MATH 1151"], markedGrades: { "MATH 1151": "B" } }, [], states), "", "the same grade is nothing to ask about");
 });

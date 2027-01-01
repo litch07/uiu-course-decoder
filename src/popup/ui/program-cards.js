@@ -5,14 +5,14 @@ import { h, plural } from "../dom.js";
 import { save, state } from "../store.js";
 import { showToast } from "./toast.js";
 
-const setProgram = program => save({ [KEYS.studentProfile]: changeProfile(state.profile, { program }) });
 const sayChosen = program => program ? "Your program is " + PROGRAM_LABELS[program] : "The program is guessed from each course";
 
-async function choose(program) {
-  const before = state.profile.program;
-  if (program === before) return;
-  await setProgram(program);
-  showToast(sayChosen(program), "success", { label: "Undo", run: () => setProgram(before) });
+/** Another program clears the major, so Undo brings back both. */
+export async function choose(program, notify = true) {
+  const before = state.profile;
+  if (program === before.program) return;
+  await save({ [KEYS.studentProfile]: changeProfile(before, { program }) });
+  if (notify) showToast(sayChosen(program), "success", { label: "Undo", run: () => save({ [KEYS.studentProfile]: before }) });
 }
 
 /**

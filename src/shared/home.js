@@ -38,7 +38,7 @@ export function siteCard({ host, status, wider = "", sites = [] }) {
 export function homeLine({ lost = [], waiting = "", news = null }) {
   if (lost.length) return { kind: "access", warning: true, text: `Course codes are not decoded on ${joined(lost.map(siteName))}`, button: "Give access" };
   if (waiting) return { kind: "waiting", warning: true, text: `Your ${waiting} from ${waiting === "exams" ? "UIU’s exam site" : "UCAM"} ${waiting === "plan" ? "is" : "are"} not saved yet`, button: "Review and save", view: "review-" + waiting };
-  if (news) return { kind: "news", warning: news.kind !== "announcement", text: news.text, button: { calendar: "Open calendar", mine: "See what changed" }[news.kind] ?? "" };
+  if (news) return { kind: "news", warning: news.kind !== "announcement", text: news.text, button: { calendar: "Open calendar", mine: "See what changed", slots: "Review" }[news.kind] ?? "" };
   return null;
 }
 

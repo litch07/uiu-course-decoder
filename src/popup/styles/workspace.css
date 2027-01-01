@@ -414,6 +414,11 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .result-grade { margin-inline-start: auto; display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .result-grade span { color: var(--muted); font-size: var(--text-12); }
 #gradingDialog { width: min(520px, calc(100vw - 24px)); }
+/* Close stays in sight while the table scrolls */
+#gradingDialog .modal-header { position: sticky; top: -16px; z-index: 1; flex: none; align-items: center; margin: -16px -16px 0; padding: 8px 16px; background: var(--surface); }
+#gradingDialog .modal-header .icon-btn { margin: 0 -8px 0 0; }
+#gradingDialog .grading-badge { white-space: nowrap; }
+@media (width < 360px) { #gradingDialog .grading-table :is(th, td) { padding-inline: 3px; } #gradingDialog .grading-badge { padding-inline: 4px; } }
 #gradingDialog tbody tr:nth-child(odd) { background: var(--surface-2); }
 #gradingDialog tbody tr:hover { background: var(--accent-tint); }
 #gradingDialog .grading-badge { background: var(--accent-tint); color: var(--accent); }

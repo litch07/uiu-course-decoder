@@ -4,24 +4,24 @@ import { GUIDE, guideUrl } from "../../shared/guide.js";
 import { $, $$, h, icon } from "../dom.js";
 import { openDialog } from "./dialogs.js";
 
-/** nodes: what the sheet says; name and part: the page of the guide it links to, see GUIDE */
-export function showSheet(title, nodes, name, part) {
+/** nodes: what the sheet says; page and part: of the guide it links to, see GUIDE */
+export function showSheet(title, nodes, page, part) {
   $("#infoTitle").textContent = title;
   $("#infoText").replaceChildren(...nodes);
-  $("#infoLink").href = guideUrl(name, part);
+  $("#infoLink").href = guideUrl(page, part);
   openDialog($("#infoDialog"), $("#infoClose"));
 }
 
 function show(name) {
-  const { title, text, part } = GUIDE[name];
-  showSheet(title, text.map(line => h("p", { text: line })), name, part);
+  const { title, text, page = name, part } = GUIDE[name];
+  showSheet(title, text.map(line => h("p", { text: line })), page, part);
 }
 
 /** Fills the card beside a form with the text of the info sheet. */
 export function showAbout(card, name) {
-  const { title, text, part } = GUIDE[name];
+  const { title, text, page = name, part } = GUIDE[name];
   card.replaceChildren(h("h2", { text: title }), ...text.map(line => h("p", { class: "hint", text: line })),
-    h("a", { class: "text-btn", href: guideUrl(name, part), target: "_blank", rel: "noopener noreferrer" }, "Open the guide", icon("external")));
+    h("a", { class: "text-btn", href: guideUrl(page, part), target: "_blank", rel: "noopener noreferrer" }, "Open the guide", icon("external")));
 }
 
 export function setupInfo() {

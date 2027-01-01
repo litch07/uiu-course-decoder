@@ -1,4 +1,4 @@
-// What the extension says around a save from a page of UIU: before the press, while it loads, and when nothing was saved. Pure functions.
+// What the extension says around an import from a page of UIU: before the press, while it loads, and when nothing was saved. Pure functions.
 
 const UCAM_SITE = { site: "UCAM", signIn: "Sign in to UCAM", open: "Open UCAM" };
 
@@ -8,10 +8,10 @@ const LOADS = {
     way: ["Open UCAM and sign in.", "Press “Import classes” above your class routine on the home page."],
     empty: "UCAM shows no classes for this trimester yet.",
     "not-found": "No class routine was found on UCAM's home page. Try again, or use the PDF or paste the routine." },
-  plan: { ...UCAM_SITE, save: "Fetch plan", shows: "Pre Advising", above: "Taken Courses", wait: "Getting your taken courses from UCAM…",
+  plan: { ...UCAM_SITE, save: "Import plan", shows: "Pre Advising", above: "Taken Courses", wait: "Getting your taken courses from UCAM…",
     way: ["Open UCAM and sign in.", "Open Registration, then Registration again, then Pre Advising (New course).", "Press “Import plan” above Taken Courses."],
     empty: "UCAM shows no taken courses. The page may be closed outside pre-advising. Your plan is unchanged." },
-  results: { ...UCAM_SITE, save: "Fetch results", shows: "Result History", above: "your results", wait: "Getting your results from UCAM…",
+  results: { ...UCAM_SITE, save: "Import results", shows: "Result History", above: "your results", wait: "Getting your results from UCAM…",
     way: ["Open UCAM and sign in.", "Open Registration, then My View, then Result History.", "Press “Import results” above your results."],
     empty: "UCAM shows no results. What you have saved is unchanged." },
   exams: { site: "The exam site", signIn: "Sign in on the exam site", open: "Open the exam site", save: "Import exams", shows: "your exam routine", above: "your exam routine",
@@ -37,7 +37,7 @@ export const loadText = name => name === "exams"
  */
 export function loadProblem(name, status, { stays = true, strips = true } = {}) {
   const { site, signIn, open, save, shows, above, way, ...texts } = LOADS[name];
-  const say = (text, more = {}) => ({ title: "Not saved.", text, steps: [], button: null, ...more });
+  const say = (text, more = {}) => ({ title: "Nothing was imported.", text, steps: [], button: null, ...more });
   if (status === "signed-out") {
     // The home page and the exam site show the table right after signing in. The others are further away.
     const there = strips && (name === "classes" || name === "exams");
@@ -47,7 +47,7 @@ export function loadProblem(name, status, { stays = true, strips = true } = {}) 
       there ? `Then press “${save}” above ${above} on that page.` : `Come back ${stays ? "to this page" : "to the extension"} and press “${save}” again.`] });
   }
   if (status === "slow") return say(`${site} is slow at the moment. The page is still open in another tab. Wait until it has loaded, then press “${save}” again.`, { button: { label: "Show the page", act: "tab" } });
-  if (status === "not-saved") return say(`The extension could not save ${shows}. Press “${save}” again.`);
+  if (status === "not-saved") return say(`The extension could not import ${shows}. Press “${save}” again.`);
   if (status === "closed") return say(`The page was closed before it was read. Press “${save}” again.`);
   if (status === "no-access") return say(`The browser did not allow reading ${site === "UCAM" ? site : "the exam site"}. Allow it, then try again.`);
   if (status === "other-page") return say(`The extension did not find the page with ${above}. You can open it yourself:`, { steps: way, button: { label: open, act: "open" } });

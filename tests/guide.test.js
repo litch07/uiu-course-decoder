@@ -17,15 +17,28 @@ test("the guide has the ten pages of the plan", () => {
 });
 
 test("every info button has its text and a page in the guide", () => {
-  const used = [...popup.matchAll(/data-info="([\w-]+)"/g)].map(match => match[1]);
+  // The page for the four imports sets its name when it opens.
+  const imports = [...read("src/popup/views/from-ucam.js").matchAll(/ info: "([\w-]+)"/g)];
+  assert.equal(imports.length, 4);
+  const used = [...popup.matchAll(/data-info="([\w-]+)"/g), ...imports].map(match => match[1]);
   assert.deepEqual([...new Set(used)].sort(), Object.keys(GUIDE).sort());
-  for (const [name, { title, text, part }] of Object.entries(GUIDE)) {
+  for (const [name, { title, text, page = name, part }] of Object.entries(GUIDE)) {
     assert.ok(title && text.length >= 1 && text.length <= 2, name);
     assert.ok(text.join(" ").length <= 260, `${name} is too long for a sheet`);
-    assert.ok(existsSync(new URL(`website/guide/${name}.html`, root)), name);
-    if (part) assert.match(read(`website/guide/${name}.html`), new RegExp(`id="${part}"`));
+    assert.ok(existsSync(new URL(`website/guide/${page}.html`, root)), name);
+    if (part) assert.match(read(`website/guide/${page}.html`), new RegExp(`id="${part}"`));
   }
   for (const [, name] of popup.matchAll(/data-guide-link="([\w-]+)"/g)) assert.ok(name === "index" || pages.includes(name), name);
+});
+
+// So that the copy can be reviewed without reading the code.
+test("docs/INFO_COPY.md has every info text as it is in the extension", () => {
+  const rows = read("docs/INFO_COPY.md").split(/\r?\n/).filter(line => line.startsWith("| `"));
+  const copy = Object.fromEntries(rows.map(line => {
+    const cells = line.split("|").map(cell => cell.trim());
+    return [cells[1].replaceAll("`", ""), { title: cells[4], text: cells[5].split("<br>") }];
+  }));
+  assert.deepEqual(copy, Object.fromEntries(Object.entries(GUIDE).map(([name, { title, text }]) => [name, { title, text }])));
 });
 
 test("every text beside a form is one of the info sheets", () => {

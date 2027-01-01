@@ -46,13 +46,13 @@ export const classesPdf = {
 
 const PASTE = {
   classes: {
-    title: "Paste class routine", read: parseRoutine,
+    title: "Paste class routine", info: "classes", read: parseRoutine,
     label: "The Class Routine table from your UCAM home page, or all the text of your registration PDF",
     example: "Saturday\nCSE 1111 (A)  08:30 AM-09:50 AM",
     none: "No courses were found. Copy the whole table, with course codes, days and times."
   },
   results: {
-    title: "Paste my results", read: parseResults,
+    title: "Paste my results", info: "import-results", read: parseResults,
     label: "The whole table from Result History in UCAM",
     example: "251\tCSE 1111\tStructured Programming Language\t3.00\tB+",
     none: "No results were found. Copy the whole table, with the trimester and course ID of each row."
@@ -73,14 +73,15 @@ function readText(event) {
 const page = name => ({
   enter(params, saved) {
     kind = name;
-    const { title, label, example } = PASTE[kind];
+    const { title, info, label, example } = PASTE[kind];
     $("#pasteTitle").textContent = title;
     $("#pasteLabel").textContent = label;
     $("#pasteText").placeholder = example;
     $("#pasteText").value = saved?.text ?? "";
     clearErrors($("#pasteForm"));
     showSaved($("#pasteSaved"), kind);
-    showAbout($("#pasteAbout"), kind);
+    $("#pasteInfoBtn").dataset.info = info;
+    showAbout($("#pasteAbout"), info);
   },
   refresh: () => showSaved($("#pasteSaved"), kind),
   save: () => ({ text: $("#pasteText").value }),

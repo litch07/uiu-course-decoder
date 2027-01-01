@@ -109,7 +109,7 @@ function render() {
   showFigures(electiveFigures(program, choices, facts, { known, major: viewedMajor, offeredIn: full ? term : "" }));
   $("#electivesResults").replaceChildren(...(known || !chosen ? [] : [noResultsCard("Check prerequisites", "Save your results to see which prerequisites you meet.")]));
   $("#electivesHint").textContent = [
-    program.majors && !state.major && `“This is my ${majorWord(program)}” pins the list here without declaring a ${majorWord(program)}.`,
+    program.majors && !state.major && `“This is my ${majorWord(program)}” opens this list first. It does not declare it with UIU.`,
     full && `The ${termName(term)} list can still change, so check UCAM too.`
   ].filter(Boolean).join(" ");
 

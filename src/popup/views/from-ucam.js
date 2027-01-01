@@ -13,14 +13,14 @@ import { pageLoader } from "../ui/page-load.js";
 import { showToast } from "../ui/toast.js";
 import { readRoutine } from "./review.js";
 
-/** page: its name in the router */
+/** page: its name in the router; info: its text in GUIDE */
 const KINDS = {
-  classes: { page: "add-classes", title: "Import classes", text: "You see the changes before anything is saved. UCAM gives sections and class times, not rooms." },
-  plan: { page: "update-plan", title: "Import my plan",
+  classes: { page: "add-classes", title: "Import classes", info: "classes", text: "You see the changes before anything is saved. UCAM gives sections and class times, not rooms." },
+  plan: { page: "update-plan", title: "Import plan", info: "import-plan",
     text: "Preview your taken courses and confirm which ones to bring into My plan." },
-  results: { page: "update-results", title: "Preview UCAM results",
+  results: { page: "update-results", title: "Import results", info: "import-results",
     text: "You review your courses, grades, program and batch before anything is saved. Your name and student ID can be saved too, or left out." },
-  exams: { page: "import-exams", title: "Import exams", text: "You choose what to save. Saved exams stay until you remove them or import a newer routine." }
+  exams: { page: "import-exams", title: "Import exams", info: "import-exams", text: "You choose what to save. Saved exams stay until you remove them or import a newer routine." }
 };
 
 let kind = "classes";
@@ -41,13 +41,13 @@ function drawButton() {
 }
 
 function render() {
-  const { title, text } = KINDS[kind];
+  const { title, info, text } = KINDS[kind];
   $("#ucamTitle").textContent = title;
-  $("#ucamInfoBtn").dataset.info = kind;
+  $("#ucamInfoBtn").dataset.info = info;
   $("#ucamText").textContent = loadText(kind);
   $("#ucamMore").textContent = text;
   showSavedList($("#ucamSaved"), kind);
-  showAbout($("#ucamAbout"), kind);
+  showAbout($("#ucamAbout"), info);
   $("#ucamCardTitle").textContent = kind === "exams" ? "From UIU’s exam site" : "From UCAM";
   $("#ucamOff").hidden = kind === "exams" || isHostEnabled(UCAM_HOST, state.sites);
   for (const part of $$("[data-ucam-kind]")) part.hidden = part.dataset.ucamKind !== kind;

@@ -123,6 +123,18 @@ const REPLACED = "replaced";
 /** Changes in which the student's own prerequisites gave way to the shared ones: [{ code, fields }]. */
 export const replacedRules = codes => codes.map(code => ({ code, fields: [REPLACED] }));
 
+const SLOT = "slot";
+/** Courses whose exam slot changed in the catalog while the student's own stays, see slotsToReview in catalog.js: [{ code, fields }]. */
+export const slotNews = codes => codes.map(code => ({ code, fields: [SLOT] }));
+
+/** The notice once the student chose the exam slot of a course. */
+export function slotDecided(notice, code) {
+  const { update } = notice;
+  if (!update) return notice;
+  const mine = update.mine.map(item => item.code === code ? { ...item, fields: item.fields.filter(field => field !== SLOT) } : item).filter(({ fields }) => fields.length);
+  return { ...notice, update: mine.length || update.calendar.length || !update.mine.length ? { ...update, mine } : null };
+}
+
 /** Adds an applied update to the notice. Unread changes to the student's courses and calendar stay in the list. */
 export function addUpdate(notice, { changed = 0, mine = [], calendar = [] }) {
   const old = notice.update;
@@ -142,7 +154,21 @@ export function setAnnouncement(notice, announcement) {
 }
 
 
-function mineText(mine) {
+const onlySlots = mine => mine.every(({ fields }) => fields.every(field => field === SLOT));
+
+function slotText(mine) {
+  const shown = mine.slice(0, 3).map(item => item.code);
+  const rest = mine.length - shown.length;
+  return `The catalog has ${mine.length === 1 ? "another exam slot" : "other exam slots"} than you set for ${joined(rest ? [...shown, rest + " more"] : shown)}. ${mine.length === 1 ? "Yours stays" : "Yours stay"} until you choose.`;
+}
+
+function mineText(all) {
+  const mine = all.filter(item => !onlySlots([item])).map(({ code, fields }) => ({ code, fields: fields.filter(field => field !== SLOT) }));
+  const slots = all.filter(({ fields }) => fields.includes(SLOT));
+  return [mine.length && changeText(mine), slots.length && slotText(slots)].filter(Boolean).join(" ");
+}
+
+function changeText(mine) {
   if (mine.length === 1) {
     const [{ code, fields }] = mine;
     if (fields.includes(REPLACED)) return `${code}: your own prerequisites would now lead back to the course itself, so the shared ones are used.`;
@@ -160,7 +186,7 @@ function mineText(mine) {
 export function banner(notice, today = dateStamp()) {
   const { update, announcement } = notice;
   if (update?.calendar.length) return { kind: "calendar", text: newsText(update.calendar), unseen: !update.seen };
-  if (update?.mine.length) return { kind: "mine", text: mineText(update.mine), unseen: !update.seen };
+  if (update?.mine.length) return { kind: onlySlots(update.mine) ? "slots" : "mine", text: mineText(update.mine), unseen: !update.seen };
   if (announcement && !announcement.dismissed && today <= announcement.until) {
     return { kind: "announcement", text: announcement.text, unseen: !announcement.seen };
   }

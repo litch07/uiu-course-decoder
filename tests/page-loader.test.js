@@ -253,17 +253,17 @@ test("signed out: where to sign in, and where to press then", () => {
   const steps = (...more) => loadProblem(...more).steps[1];
   assert.equal(steps("classes", "signed-out"), "Then press “Import classes” above your class routine on that page.");
   assert.equal(steps("exams", "signed-out", { stays: false }), "Then press “Import exams” above your exam routine on that page.");
-  assert.equal(steps("results", "signed-out"), "Come back to this page and press “Fetch results” again.");
+  assert.equal(steps("results", "signed-out"), "Come back to this page and press “Import results” again.");
   assert.equal(steps("classes", "signed-out", { stays: false, strips: false }), "Come back to the extension and press “Import classes” again.");
   assert.deepEqual(loadProblem("plan", "signed-out").button, { label: "Sign in to UCAM", act: "tab" });
 });
 
 test("a save that failed says so, and why", () => {
   const { title, text } = loadProblem("results", "signed-out");
-  assert.deepEqual([title, text], ["Not saved.", "You were not signed in to UCAM."]);
+  assert.deepEqual([title, text], ["Nothing was imported.", "You were not signed in to UCAM."]);
   assert.equal(loadProblem("exams", "signed-out").text, "You were not signed in on the exam site.");
   for (const status of ["signed-out", "slow", "closed", "no-access", "other-page", "empty", "not-found", "not-saved", "failed"]) {
-    assert.equal(loadProblem("plan", status).title, "Not saved.", status);
+    assert.equal(loadProblem("plan", status).title, "Nothing was imported.", status);
   }
 });
 

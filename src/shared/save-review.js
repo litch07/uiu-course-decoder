@@ -230,6 +230,15 @@ export const marksChoice = (marks, grades = {}) => marks.length ? {
   keep: "Keep my manual marks", replace: "Replace with UCAM only"
 } : null;
 
+/**
+ * Which marks of the student end with these results, because UCAM has the course now with another grade or without a pass, or "".
+ * marked and grades: of the saved record; kept: from openMarks; states: of the new results
+ */
+export function marksEnded({ marked, markedGrades: grades = {} }, kept, states) {
+  const ended = marked.filter(code => !kept.includes(code) && (states[code]?.state !== "done" || (grades[code] && decidingAttempt(states[code]).grade !== grades[code])));
+  return ended.length ? `UCAM has results for ${joined(ended.map(code => code + (grades[code] ? ` (you gave it ${grades[code]})` : "")))} now. Importing replaces your ${ended.length === 1 ? "mark" : "marks"} with them.` : "";
+}
+
 /** Keep every attempt, including repeated courses and grades from older trimesters. totals: from termTotals */
 export function resultsByTrimester(attempts, catalog, totals = new Map()) {
   const groups = new Map();

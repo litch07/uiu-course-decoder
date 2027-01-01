@@ -6,6 +6,7 @@ export const KEYS = Object.freeze({
   userCourses: "userCourses",             // courses added or edited on this device
   remoteCourses: "remoteCourses",         // last applied shared catalog from GitHub
   liveExams: "liveExams",                 // exam slots taken over from UCAM's exam routines, see cleanLiveExams in catalog.js
+  slotReviews: "slotReviews",             // catalog slots that wait beside the student's own, see slotsToReview in catalog.js
   trash: "softDeletedCourses",            // codes in Trash
   deleted: "hardDeletedCourses",          // codes deleted permanently
   dataFeed: "dataFeed",                   // update checks and file checksums, see data-feed.js
@@ -76,6 +77,7 @@ export const MESSAGES = Object.freeze({
   saveExamSlots: "SAVE_EXAM_SLOTS",
   revertExamSlots: "REVERT_EXAM_SLOTS",
   useCatalogSlot: "USE_CATALOG_SLOT",
+  keepOwnSlot: "KEEP_OWN_SLOT",
   answerBanner: "ANSWER_BANNER",
   enableTab: "ENABLE_TAB"
 });

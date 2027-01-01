@@ -2,7 +2,7 @@
 // Writes to the catalog and My courses go through the background worker (send).
 import { cleanCalendars, pickCalendar } from "../shared/academic-calendar.js";
 import { cleanSheet } from "../shared/advising-sheet.js";
-import { catalogLayers, cleanAliases, cleanLiveExams, courseOrigin, mergeLayers, normalizeCourse } from "../shared/catalog.js";
+import { catalogLayers, cleanAliases, cleanLiveExams, courseOrigin, mergeLayers, normalizeCourse, slotsToReview } from "../shared/catalog.js";
 import { cleanPlan } from "../shared/course-plan.js";
 import { cleanRecords } from "../shared/course-records.js";
 import { cleanOfferings, cleanPrograms, majorOf, OFFERINGS_FILE, PROGRAMS_FILE } from "../shared/curriculum.js";
@@ -116,6 +116,7 @@ function apply(stored) {
   state.accessDismissed = Array.isArray(stored[KEYS.accessDismissed]) ? stored[KEYS.accessDismissed] : [];
   state.closedLines = Array.isArray(stored[KEYS.closedLines]) ? stored[KEYS.closedLines] : [];
   state.backup = stored[KEYS.catalogBackup] || null;
+  state.slotReviews = slotsToReview(state.layers, stored[KEYS.slotReviews]);
   state.startClosed = stored[KEYS.welcomeDismissed] === true;
 }
 
@@ -159,7 +160,7 @@ export async function send(message, changedKeys = []) {
 }
 
 /** Refresh catalog views as soon as a settings or exam action is acknowledged. */
-export const sendCatalogChange = message => send(message, [KEYS.userCourses, KEYS.liveExams, KEYS.courses, KEYS.remoteCourses]);
+export const sendCatalogChange = message => send(message, [KEYS.userCourses, KEYS.liveExams, KEYS.slotReviews, KEYS.updateNotice, KEYS.courses, KEYS.remoteCourses]);
 
 /** What day.js needs to know about the days. */
 export const dayData = () => ({ courses: state.records.courses, exams: state.exams, calendar: state.calendar });

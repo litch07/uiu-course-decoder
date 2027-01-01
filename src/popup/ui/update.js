@@ -63,8 +63,9 @@ async function checkNow(withExams = false) {
       combined = { feed: data.status === "fulfilled" ? data.value : null, exams: exams.status === "fulfilled" ? exams.value : null };
       return;
     }
-    const { changed, calendar } = await feed;
-    const news = [changed && "Course data updated: " + plural(changed, "course") + " changed", calendar && "Academic calendar updated"].filter(Boolean);
+    const { changed, calendar, waiting } = await feed;
+    const news = [changed && "Course data updated: " + plural(changed, "course") + " changed", calendar && "Academic calendar updated",
+      waiting && `${plural(waiting, "exam slot")} to review in Course data`].filter(Boolean);
     showToast(news.join(". ") || "Your course data and calendar are up to date", "success");
   } catch {
     failed = true; // renderChecks shows the stored reason
