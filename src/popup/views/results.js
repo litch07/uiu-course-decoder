@@ -1,8 +1,9 @@
-// Results: the credits, and below them the degree plan (a bar with a part for each trimester and the courses of one) or every recorded course by trimester.
+// Results: the credits beside the trimesters to choose from, and below them the courses of the one that is chosen. Two views share that layout:
+// what the student has recorded, and the degree plan.
 // It always opens in a browser tab.
 import { programLine } from "../../shared/programs.js";
 import { cgpaLabel, gradeAverages, GRADING_POLICY, termGpaLabel, termTotals } from "../../shared/grading.js";
-import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures, resultHistory } from "../../shared/progress-page.js";
+import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, resultFigures, resultHistory, resultSign, termTiles, tileColumns } from "../../shared/progress-page.js";
 import { hasRecord, runningElsewhere } from "../../shared/record.js";
 import { KEYS } from "../../shared/storage.js";
 import { isTerm, plannedTerm, shiftTerm } from "../../shared/term.js";
@@ -25,9 +26,17 @@ import { figureParts, showFigures } from "./wide-cards.js";
 
 let ticking = false; // the circles are boxes to tick
 let chosen = ""; // the title of the trimester or list that is open
-let byTerm = false; // the recorded courses by trimester stand in place of the degree plan; it stays until the tab closes
+let byTerm = true; // the recorded trimesters, or else the degree plan; it stays until the tab closes
+const ALL = "All";
+let chosenTerm = ""; // the title of the recorded trimester that is open, or ALL
 
 const dot = kind => h("i", { class: "dot is-" + kind, "aria-hidden": "true" });
+
+/** A course in the list of a trimester. known: it has a course page, of the course `open`. copy: see courseCopy */
+const courseNode = ({ code, open = code, known, sign, detail, copy, grade, point }) =>
+  h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: detail || null, ...(known ? { type: "button", onclick: () => go("course", { code: open }) } : {}) },
+    dot(sign), courseText(code, copy), grade ? h("span", { class: "result-grade" },
+      h("strong", { text: grade }), point != null && h("span", { title: "Grade point", "aria-label": `Grade point ${point.toFixed(2)}`, text: `${point.toFixed(2)} pts` })) : null));
 
 /** One course or one place to fill from a list: its name on top, below it the code, the credits and how it stands, the grade at the end. */
 function itemNode({ code, state: kind, label, grade, point, detail, category, text }) {
@@ -37,9 +46,7 @@ function itemNode({ code, state: kind, label, grade, point, detail, category, te
   }
   const known = !!state.catalog[code];
   if (ticking && known) return h("li", {}, tickItem(code));
-  return h("li", {}, h(known ? "button" : "div", { class: "degree-row", title: detail || null, ...(known ? { type: "button", onclick: () => go("course", { code }) } : {}) },
-    dot(kind), courseText(code, { status: [label] }), grade ? h("span", { class: "result-grade" },
-      h("strong", { text: grade }), point != null && h("span", { title: "Grade point", "aria-label": `Grade point ${point.toFixed(2)}`, text: `${point.toFixed(2)} pts` })) : null));
+  return courseNode({ code, known, sign: kind, detail, copy: { status: [label] }, grade, point });
 }
 
 /** The tab of a trimester is one part of the bar. A list outside the plan has a tab with its name. */
@@ -137,7 +144,7 @@ function choose(title, pressed) {
 
 /** The arrow keys walk along the tabs, as in every row of tabs. */
 function moveTab(event) {
-  const tabs = $$("[role=tab]", $("#degreeTabs"));
+  const tabs = $$("[role=tab]", event.currentTarget);
   const at = tabs.indexOf(event.target);
   const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
   if (at < 0 || next === undefined) return;
@@ -168,13 +175,69 @@ function renderSummary(program, known, count, averages) {
   $("#creditNotes").replaceChildren(...notes.map(line => h("p", { text: line })));
 }
 
-/** Every recorded course by trimester, as the review of an import shows them. */
+/** The recorded trimesters to choose from, and the courses of one, or of all of them as groups that open and close. */
 function renderHistory() {
   const { record, states, catalog } = state;
-  const box = $("#resultsGroups");
-  drawGroups(box, resultHistory({ record, states, catalog, totals: termTotals(states, record, courseCredits) }).map(group =>
-    ({ ...group, rows: group.rows.map(({ open, ...row }) => ({ ...row, ...(catalog[open] && { onclick: () => go("course", { code: open }) }) })) })));
+  const groups = resultHistory({ record, states, catalog, totals: termTotals(states, record, courseCredits) });
+  const tiles = termTiles(groups);
+  if (chosenTerm !== ALL && !tiles.some(({ title }) => title === chosenTerm)) chosenTerm = tiles.at(-1)?.title ?? ""; // the current trimester
+  const count = plural(groups.reduce((sum, { rows }) => sum + rows.length, 0), "course");
+  const all = { title: ALL, label: ALL, note: count, running: false, about: `All trimesters, ${count}` };
+  $("#termTabs").replaceChildren(...[all, ...tiles].map(({ title, label, note, running, about }, index) => h("button", { type: "button", role: "tab", id: "term-tab-" + index, class: "term-tab",
+    "aria-selected": String(title === chosenTerm), "aria-controls": "resultsHistory", tabindex: title === chosenTerm ? "0" : "-1", "aria-label": about, title: about,
+    onclick: ({ detail }) => chooseTerm(title, detail > 0) }, h("strong", { text: label }), h("span", { class: running ? "is-now" : "", text: note }))));
+  fitTermTabs();
+  const signs = new Set(record.attempts.length ? groups.filter(({ term }) => term !== undefined).flatMap(({ rows }) => rows.map(row => resultSign(row.state))) : []);
+  for (const entry of $$("#resultsKey > span")) entry.hidden = !signs.has(entry.dataset.sign);
+  $("#resultsHistory").setAttribute("aria-labelledby", $('#termTabs [aria-selected="true"]').id);
+
+  const group = groups.find(({ title }) => title === chosenTerm);
+  $("#resultsKey").hidden = !group; // the list of all has no signs
+  $("#termCard").hidden = !group;
+  $("#termAll").hidden = !!group;
+  if (group) {
+    const at = tiles.findIndex(({ title }) => title === chosenTerm);
+    $("#termTitle").textContent = group.title;
+    $("#termFacts").textContent = [plural(group.rows.length, "course"), ...(group.running ? ["Running"] : []), ...group.totals.map(({ label, value }) => `${label} ${value}`)].join(" · ");
+    $("#termPrev").disabled = at === 0;
+    $("#termNext").disabled = at === tiles.length - 1;
+    for (const [button, step] of [[$("#termPrev"), -1], [$("#termNext"), 1]]) button.onclick = () => stepRecorded(button, tiles[at + step].title);
+    $("#termRows").replaceChildren(...group.rows.map(({ code, open, name, credits, grade, point, state: word }) =>
+      courseNode({ code, open, known: !!catalog[open], sign: resultSign(word), copy: { name, credits, status: [word] }, grade, point })));
+  }
+  drawGroups($("#resultsGroups"), groups.map(({ rows, ...rest }) =>
+    ({ ...rest, rows: rows.map(({ open, ...row }) => ({ ...row, ...(catalog[open] && { onclick: () => go("course", { code: open }) }) })) })));
   nameFolds();
+}
+
+/** The tiles of All and the trimesters are all alike (see tileColumns). On a phone they are one strip. The chosen one is brought into sight. */
+function fitTermTabs() {
+  const box = $("#termTabs");
+  box.style.setProperty("--columns", tileColumns(box.children.length));
+  const tab = $('[aria-selected="true"]', box);
+  const all = box.firstElementChild;
+  const covered = getComputedStyle(all).position === "sticky" && tab !== all ? all.offsetWidth : 0; // on a phone
+  if (tab.offsetLeft < box.scrollLeft + covered || tab.offsetLeft + tab.offsetWidth > box.scrollLeft + box.clientWidth)
+    box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2;
+  if (tab.offsetTop < box.scrollTop || tab.offsetTop + tab.offsetHeight > box.scrollTop + box.clientHeight)
+    box.scrollTop = tab.offsetTop - (box.clientHeight - tab.offsetHeight) / 2;
+}
+
+/** As choose, for the recorded trimesters. */
+function chooseTerm(title, pressed) {
+  chosenTerm = title;
+  render();
+  $('#termTabs [aria-selected="true"]').focus({ preventScroll: pressed });
+  if (pressed && isPhone()) $("#resultsHistory").scrollIntoView();
+}
+
+/** The name stays at the top while the courses pass, so another trimester begins there. */
+function stepRecorded(button, title) {
+  chosenTerm = title;
+  render();
+  const card = $("#termCard");
+  if (card.getBoundingClientRect().top < card.closest(".body").getBoundingClientRect().top) card.scrollIntoView();
+  (button.disabled ? $(button.id === "termPrev" ? "#termNext" : "#termPrev") : button).focus({ preventScroll: true });
 }
 
 const foldsOpen = () => $$("#resultsGroups details").every(fold => fold.open);
@@ -191,7 +254,7 @@ function render() {
   $('[data-view="results"]').classList.toggle("is-history", history);
   $("#resultsView").hidden = !record.attempts.length;
   $(`#resultsView [value="${history ? "terms" : "plan"}"]`).checked = true;
-  $("#resultsHistory").hidden = !history;
+  $("#resultsHistory").hidden = $("#termTabs").hidden = !history;
   const batch = record.batch || profile.batch;
   const choosing = !program && !filled;
   $("#resultsTitle").textContent = choosing ? "Choose your program" : "Results";
@@ -242,6 +305,7 @@ async function deleteResults() {
 
 function setTicking(value) {
   ticking = value;
+  if (ticking) byTerm = false; // the boxes are in the degree plan
   render();
   // The button that was pressed is gone, so the focus goes to the one that took its place.
   $(value ? "#tickDone" : $("#tickBtn").hidden ? "#resultsStartMark" : "#tickBtn").focus({ preventScroll: true });
@@ -250,13 +314,15 @@ function setTicking(value) {
 export const results = {
   enter(params, saved) {
     ticking = saved?.ticking ?? false;
+    if (ticking) byTerm = false;
+    chosenTerm = saved?.chosenTerm ?? "";
     $("#resultsGroups").replaceChildren();
     chosen = saved?.chosen ?? "";
     render();
     for (const fold of $$("#resultsGroups details")) fold.open = saved?.folds?.[fold.dataset.group] ?? fold.open;
     nameFolds();
   },
-  save: () => ({ ticking, chosen, folds: Object.fromEntries($$("#resultsGroups details").map(fold => [fold.dataset.group, fold.open])) }),
+  save: () => ({ ticking, chosen, chosenTerm, folds: Object.fromEntries($$("#resultsGroups details").map(fold => [fold.dataset.group, fold.open])) }),
   refresh: () => render(),
   escape() {
     if (!ticking) return false;
@@ -278,7 +344,7 @@ export function setupResults() {
   grading.addEventListener("pointerdown", event => { backdropPressed = event.target === grading; });
   grading.addEventListener("click", event => { if (backdropPressed && event.target === grading) grading.close(); });
   $("#resultsDelete").addEventListener("click", deleteResults);
-  $("#degreeTabs").addEventListener("keydown", moveTab);
+  for (const tabs of [$("#degreeTabs"), $("#termTabs")]) tabs.addEventListener("keydown", moveTab);
   $("#resultsView").addEventListener("change", ({ target }) => {
     byTerm = target.value === "terms";
     render();

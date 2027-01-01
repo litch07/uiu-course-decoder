@@ -240,5 +240,5 @@ export function resultsByTrimester(attempts, catalog, totals = new Map()) {
       credits, grade, point: pointOf(attempt), state: attemptStatus(attempt) });
   }
   return [...groups].sort(([first], [second]) => second.localeCompare(first)).map(([term, rows], index) =>
-    ({ title: term ? `${term} · ${termName(term)}` : "Trimester not listed", closed: index > 0, rows, totals: totals.get(term) ?? [] }));
+    ({ term, title: term ? `${term} · ${termName(term)}` : "Trimester not listed", closed: index > 0, rows, totals: totals.get(term) ?? [] }));
 }

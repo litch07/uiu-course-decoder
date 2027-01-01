@@ -79,7 +79,7 @@
   .in-tab .view > .body { padding-bottom: 40px; }
 }
 @media (width >= 760px) and (pointer: fine) { .in-tab { --control: 40px; } }
-@media (760px <= width < 1140px) {
+@media (760px <= width < 1180px) {
   .in-tab #side { padding: 8px 16px; gap: 6px; }
   #side button { flex-direction: column; gap: 4px; min-height: 52px; min-width: clamp(48px, 7vw, 76px); font-size: 12px; padding: 4px; }
   .destinations + .destinations { padding-inline-start: 8px; }
@@ -295,13 +295,24 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 /* Planning. Put the course list beside an exam-day ledger. */
 .plan-board { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--gap); }
 .plan-board:not(:has(> :not([hidden]))) { display: none; }
-.plan-board > .plan-list, #degreeCards:not(:empty) { border-radius: 16px; background: var(--surface); box-shadow: var(--depth); padding: var(--pad); }
+.plan-board > .plan-list, .term-card:not(:empty) { border-radius: 16px; background: var(--surface); box-shadow: var(--depth); padding: var(--pad); }
 /* The name of the trimester on a band, as above every list of courses */
-#degreeCards:not(:empty) { padding: 0 0 6px; overflow: clip; }
-#degreeCards > .term-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
-#degreeCards > .term-head h2 { font-size: var(--text-16); }
+.term-card:not(:empty) { padding: 0 0 6px; overflow: clip; }
+.term-card > .term-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.term-card > .term-head h2 { font-size: var(--text-16); }
+/* As the name of a group, it stays at the top while the courses pass. */
+#termCard > .term-head { position: sticky; top: calc(-1 * var(--flow-top)); z-index: 1; }
+#termCard .degree-row { scroll-margin-top: 72px; }
+.term-steps { display: flex; gap: 4px; }
+.term-steps > .icon-btn { border: 1px solid var(--border); background: var(--surface); }
+.term-steps > :disabled { opacity: .4; }
 #degreeCards > .hint { margin: 0; padding: 10px 16px 0; }
-#degreeCards > .degree-list { margin: 0; padding-inline: 8px; border: 0; }
+.term-card > .degree-list { margin: 0; padding-inline: 8px; border: 0; }
+/* The recorded courses are one list, as under All: the grades stand in one column */
+#termRows { display: block; padding: 4px 0; }
+#termRows > li + li { border-top: 1px solid var(--border); }
+#termRows .degree-row { padding: 10px 16px; }
+#resultsKey { margin: 0 4px 8px; }
 #planList > .section-toolbar { align-items: center; padding: 0 4px 12px; }
 #planListTitle { color: var(--accent); font-size: 18px; }
 #planNote { padding-inline: 4px; }
@@ -355,13 +366,13 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 .credit-summary > .term-meter > .is-running { background: repeating-linear-gradient(135deg, #ffa866 0 3px, #3c2a20 3px 5px); }
 .credit-summary > .term-meter > .is-planned { background: none; box-shadow: inset 0 0 0 2px #ffa866; }
 .credit-summary-footer {
-  display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px 16px;
+  display: grid; justify-items: start; align-content: center; gap: 2px;
   margin-right: calc(var(--campus-width) + 8px); min-height: 80px;
 }
 #resultsCgpa { color: #eee8e4; font-size: 13px; }
 #resultsCgpa > span { display: block; }
 #resultsCgpa > strong { display: block; color: #fff; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-#creditText { margin-top: 2px; font-size: var(--text-12); }
+#creditText { font-size: var(--text-12); }
 #resultsSummary { background: none; border: 0; padding: 0; }
 #resultsFigures { border: 0; padding: 0; gap: 8px; }
 /* A number on a tile and what it counts. What is still open is the one to act on, so its tile has the color of a notice. */
@@ -373,7 +384,29 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #resultsFigures .is-warning .row-copy strong { color: var(--text); }
 #resultsFigures .is-warning .row-copy span { color: var(--muted); }
 .is-done > .figure-tile { background: var(--success-tint); color: var(--success); }
-#degreeTabs { border-radius: 14px; padding: 10px; background: var(--surface); }
+/* The trimesters to choose from, beside the dark card: of the degree plan, or the recorded ones with the GPA of each */
+.term-picker { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: var(--surface); }
+/* Tiles of one size, as high together as the card beside them. A very long history scrolls inside. */
+#termTabs { position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: minmax(50px, 1fr); gap: 6px; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
+#termTabs > .term-tab { gap: 2px; padding: 4px 2px; white-space: nowrap; border-color: var(--border); font-variant-numeric: tabular-nums; }
+#termTabs > .term-tab strong { color: var(--text); font-weight: 600; }
+#termTabs > [aria-selected="true"] { border-color: var(--action); font-weight: 400; }
+#termTabs > [aria-selected="true"] strong { color: var(--accent); }
+#termTabs > .term-tab > .is-now, .flow-band .is-now { color: var(--accent); font-weight: 600; }
+@media (width < 760px) {
+  #termTabs { display: flex; overflow-x: auto; }
+  #termTabs > .term-tab { flex: 1 0 92px; min-height: 56px; }
+  /* All stays in sight while the trimesters pass behind it */
+  #termTabs > :first-child { position: sticky; left: 0; z-index: 1; }
+  #termTabs > :first-child::before { content: ""; position: absolute; inset: -1px auto -1px -12px; width: 11px; background: var(--surface); }
+  #termTabs > :first-child:not([aria-selected="true"]) { background: var(--surface); }
+}
+/* On a phone three whole tiles show, All and two trimesters, so none is cut in half behind All */
+@media (width < 500px) {
+  #termTabs { gap: 10px; scroll-snap-type: x mandatory; scroll-padding-inline-start: calc(20px + (100% - 40px) / 3); } /* a gap as wide as the edge: no fourth tile peeks in */
+  #termTabs > .term-tab { flex-basis: calc((100% - 20px) / 3); }
+  #termTabs > .term-tab:not(:first-child) { scroll-snap-align: start; }
+}
 /* A course to tick that is marked: its grade stands beside the label. */
 .tick-row { display: flex; align-items: center; gap: 8px; }
 .tick-row > label { flex: 1; min-width: 0; }
@@ -385,20 +418,19 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 #gradingDialog tbody tr:hover { background: var(--accent-tint); }
 #gradingDialog .grading-badge { background: var(--accent-tint); color: var(--accent); }
 #gradingSource { font-size: var(--text-12); text-decoration: underline; }
-#resultsGradingBtn { background: #ffffff12; color: #fff; border-color: #ffffff55; }
-#resultsGradingBtn:hover { background: #ffffff24; }
+#resultsGradingBtn { color: #eee8e4; font-weight: 500; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 3px; }
+#resultsGradingBtn:hover { color: #fff; text-decoration-color: currentColor; }
 .results-details-fields { display: grid; gap: 8px; }
 @media (width < 760px) {
   .credit-summary { --title: min(20px, 5.2vw); }
 }
 /* With the whole width, the CGPA stands beside the credits and the card stays low. */
 @media (760px <= width < 1140px) { .credit-summary { grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 32px; padding-right: calc(var(--campus-width) + 26px); } .credit-summary-footer { grid-area: 1 / 2 / 3; margin-right: 0; } }
-@media (width >= 1140px) { .is-history .credit-summary { grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 32px; padding-right: calc(var(--campus-width) + 26px); } .is-history .credit-summary-footer { grid-area: 1 / 2 / 3; margin-right: 0; } }
 .is-history :is(#degreeTabs, .degree-bar, #resultsFigures, .major-note, #resultsProgram, #tickBtn, #degreeCards) { display: none; }
 #resultsHistory { --inset: var(--pad); --flow-top: var(--gap); }
 .in-tab #resultsHistory { --flow-top: var(--top); }
-#resultsHistory, #resultsGroups { display: grid; gap: 12px; }
-#resultsHistory h2 { font-size: var(--text-16); }
+#termAll, #resultsGroups { display: grid; gap: 12px; }
+#termAll h2 { font-size: var(--text-16); }
 /* A card for each trimester, so the page moves on in clear steps. Its name stays at the top while its courses go by and leaves with the card. */
 #resultsGroups > .flow-group { min-width: 0; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); scroll-margin-top: 12px; }
 #resultsGroups .flow-band { min-height: 48px; border-top: 0; background: var(--surface); }
@@ -449,7 +481,6 @@ html:not(.in-tab,.on-phone) [data-view="home"] {
 @media (width >= 1140px) {
   #resultsSummary { display: grid; grid-template-columns: 410px minmax(0,1fr); gap: 12px 24px; }
   .degree-bar { grid-column: 1 / -1; }
-  .is-history > .body > #resultsSummary { grid-template-columns: minmax(0,1fr); }
   #resultsMajorRow .input { width: auto; field-sizing: content; } /* as wide as the major, so it fits beside the legend */
   #resultsFigures { grid-column: 1 / -1; }
 }

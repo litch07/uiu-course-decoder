@@ -5,7 +5,7 @@ import { choiceProgress, electiveProgress, isStarted, missingCourses } from "./e
 import { attemptText, courseStates, markedTotals, stateLabel } from "./record.js";
 import { gradePoint } from "./grading.js";
 import { resultsByTrimester } from "./save-review.js";
-import { guessTerm, termNumber } from "./term.js";
+import { guessTerm, termName, termNumber } from "./term.js";
 import { plural } from "./words.js";
 
 /** Only what is completed. */
@@ -38,19 +38,46 @@ export function creditCard({ record, states, completed, program = null, planned 
   };
 }
 
+/** How a recorded trimester stands: its GPA, or why there is none. running: no GPA yet, and a course still runs. */
+function standing(rows, [gpa]) {
+  const running = !gpa && rows.some(({ state }) => state === "Running");
+  return { running, status: gpa ? `${gpa.label.startsWith("Estimated") ? "Est. GPA" : "GPA"} ${gpa.value}` : running ? "Running" : "No GPA" };
+}
+
 /**
- * Results by trimester: the groups of resultsByTrimester, the newest first, then what the student marked. Open are the trimesters up to the last one with a GPA.
+ * Results by trimester: the groups of resultsByTrimester, the newest first and the only open one, then what the student marked.
  * Each row has the code its course page opens with. totals: from termTotals
  */
 export function resultHistory({ record, states, catalog, totals }) {
   const current = new Map(Object.entries(states).flatMap(([code, { attempts }]) => attempts.map(attempt => [attempt.code, code])));
-  const groups = resultsByTrimester(record.attempts, catalog, totals);
-  const graded = groups.findIndex(group => group.totals.length);
   const marked = Object.entries(states).filter(([, own]) => own.marked).map(([code, { title, credits, grade = "" }]) =>
     ({ code, name: normalizeCourse(catalog[code]).name || title, credits, grade, point: gradePoint({ grade }), state: "Completed", open: code }));
-  return [...groups.map((group, index) => ({ ...group, closed: index > Math.max(0, graded), rows: group.rows.map(row => ({ ...row, open: current.get(row.code) ?? row.code })) })),
+  return [...resultsByTrimester(record.attempts, catalog, totals).map(group =>
+    ({ ...group, ...standing(group.rows, group.totals), rows: group.rows.map(row => ({ ...row, open: current.get(row.code) ?? row.code })) })),
     ...(marked.length ? [{ title: "Marked completed", closed: true, rows: marked, totals: [] }] : [])];
 }
+
+/**
+ * The trimesters to choose from in Results, the oldest first: [{ title, label, note, about }]. groups: from resultHistory
+ * note: the GPA, or why there is none; about: everything in one line, for the tooltip and a screen reader. What the student marked has no trimester, so it only stands under All.
+ */
+export const termTiles = groups => groups.filter(({ term }) => term !== undefined).reverse().map(({ term, title, rows, totals, status, running }) =>
+  ({ title, label: termName(term) || "Not listed", note: status.replace("Est. GPA", "Est."), running,
+    about: [title, plural(rows.length, "course"), ...(running ? ["Running"] : []), ...totals.map(({ label, value }) => `${label} ${value}`)].join(", ") }));
+
+/**
+ * How many tiles of Results stand beside each other, all as wide as one another. Up to three make one row, more make two or three,
+ * with as few places left over as that allows. From 22 tiles on there are seven, and the rows go on.
+ */
+export function tileColumns(tiles) {
+  if (tiles <= 3) return Math.max(1, tiles);
+  const fits = [7, 6, 5, 4, 3, 2].map(columns => ({ columns, rows: Math.ceil(tiles / columns) })).filter(({ rows }) => rows === 2 || rows === 3);
+  const left = ({ columns, rows }) => columns * rows - tiles;
+  return fits.sort((a, b) => left(a) - left(b))[0]?.columns ?? 7; // on a tie the fewer rows, which come first
+}
+
+/** The sign of a recorded course, as in the degree plan. */
+export const resultSign = state => ({ Completed: "done", Waived: "done", Running: "running" })[state] ?? "missed";
 
 /** What is left up to now: { range: "Trimesters 1 to 6", left: 7 }. count: the trimesters reached */
 function openSoFar(program, states, count, major) {

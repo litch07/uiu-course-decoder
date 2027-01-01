@@ -642,8 +642,8 @@
       </section>
       <div class="plan-bar" id="resultsView" hidden>
         <div class="segmented plan-tabs" role="radiogroup" aria-label="Show results as">
-          <label><input type="radio" name="resultView" value="plan" checked>Degree plan</label>
-          <label><input type="radio" name="resultView" value="terms">By trimester</label>
+          <label><input type="radio" name="resultView" value="terms" checked>Results</label>
+          <label><input type="radio" name="resultView" value="plan">Degree plan</label>
         </div>
       </div>
       <section class="card progress-card" id="resultsSummary" aria-label="Progress">
@@ -653,11 +653,13 @@
           </div>
           <div class="term-meter" id="creditBar" aria-hidden="true"></div>
           <div class="credit-summary-footer">
-            <div><p id="resultsCgpa" hidden></p><p class="hint" id="creditText"></p></div>
-            <button type="button" id="resultsGradingBtn" class="btn btn-secondary btn-small" aria-haspopup="dialog" aria-controls="gradingDialog" title="View the UIU grading scale">Grading system</button>
+            <p id="resultsCgpa" hidden></p>
+            <button type="button" id="resultsGradingBtn" class="text-btn" aria-haspopup="dialog" aria-controls="gradingDialog" title="View the UIU grading scale">Grading system</button>
+            <p class="hint" id="creditText"></p>
           </div>
         </div>
-        <div id="degreeTabs" role="tablist" aria-label="Trimesters">
+        <div class="term-picker" id="termTabs" role="tablist" aria-label="Recorded trimesters" hidden></div>
+        <div class="term-picker" id="degreeTabs" role="tablist" aria-label="Trimesters">
           <div class="term-bar" id="degreeTerms" role="presentation"></div>
           <div class="term-more" id="degreeMore" role="presentation"></div>
         </div>
@@ -673,13 +675,27 @@
       </div>
       <p class="note" id="tickHint">Select your completed courses. A grade is optional. Each change is saved at once. Courses from your UCAM results cannot be changed here.</p>
       <div class="note is-warning" id="creditNotes"></div>
-      <section id="resultsHistory" aria-labelledby="resultsHistoryTitle" hidden>
-        <div class="section-toolbar"><h2 id="resultsHistoryTitle">Recorded courses</h2><button type="button" class="text-btn" id="resultsFolds"></button></div>
-        <div id="resultsGroups"></div>
-      </section>
+      <div id="resultsHistory" role="tabpanel" hidden>
+        <p class="degree-key" id="resultsKey" aria-hidden="true"><span data-sign="done"><i class="dot is-done"></i>Completed</span><span data-sign="running"><i class="dot is-running"></i>Running</span><span data-sign="missed"><i class="dot is-missed"></i>Not passed</span></p>
+        <section class="term-card" id="termCard" aria-labelledby="termTitle">
+          <div class="term-head">
+            <h2 id="termTitle"></h2>
+            <div class="term-steps">
+              <button type="button" class="icon-btn flip" id="termPrev" title="Previous trimester" aria-label="Previous trimester"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
+              <button type="button" class="icon-btn" id="termNext" title="Next trimester" aria-label="Next trimester"><svg class="icon"><use href="#i-chevron-line"/></svg></button>
+            </div>
+            <span class="meta" id="termFacts"></span>
+          </div>
+          <ul class="degree-list" id="termRows"></ul>
+        </section>
+        <section id="termAll" aria-labelledby="resultsHistoryTitle">
+          <div class="section-toolbar"><h2 id="resultsHistoryTitle">All trimesters</h2><button type="button" class="text-btn" id="resultsFolds"></button></div>
+          <div id="resultsGroups"></div>
+        </section>
+      </div>
       <div class="program-cards" id="resultsProgram"></div>
       <button type="button" class="btn btn-secondary btn-small" id="tickBtn" data-tick-courses>Mark completed courses</button>
-      <section class="term-panel" id="degreeCards" role="tabpanel"></section>
+      <section class="term-panel term-card" id="degreeCards" role="tabpanel"></section>
       <section class="page-parts" id="tickLists" aria-labelledby="tickListsTitle" hidden>
         <h2 id="tickListsTitle">Electives and other lists</h2>
         <div class="page-parts" id="tickFolds"></div>

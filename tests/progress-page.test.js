@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cleanPrograms } from "../src/shared/curriculum.js";
-import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, listFigures, resultFigures, resultHistory, countParts } from "../src/shared/progress-page.js";
+import { cardFigure, cardProgress, cardShares, creditCard, currentCard, degreeCards, degreeTimeline, listFigures, resultFigures, resultHistory, resultSign, termTiles, tileColumns, countParts } from "../src/shared/progress-page.js";
 import { cleanAcademicRecord, courseStates } from "../src/shared/record.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
@@ -339,13 +339,34 @@ test("the bar of the credits never runs over its end", () => {
   assert.equal(creditCard({ record, states, completed: 12 }).planned, 0);
 });
 
-test("Results by trimester has every recorded attempt, opens up to the last graded trimester and ends with marked courses", () => {
+test("Results by trimester has every recorded attempt, opens only the newest trimester and ends with marked courses", () => {
   const catalog = { "CSE 1111": { name: "Programming", credits: 3 }, "CSE 2213": { name: "Discrete", credits: 3 } };
   const record = cleanAcademicRecord({ marked: ["CSE 2213"], markedGrades: { "CSE 2213": "B" }, attempts: [
     { term: "251", code: "CSI 121", title: "Old name", credits: 3, grade: "F", point: 0 }, { term: "252", code: "CSE 1111", credits: 3, grade: "A", point: 4 },
     { term: "253", code: "CSE 9999", credits: 3, status: "running" }] });
-  const groups = resultHistory({ record, states: courseStates(record, catalog, { "CSI 121": "CSE 1111" }), catalog, totals: new Map([["251", [{}]], ["252", [{}]]]) });
+  const groups = resultHistory({ record, states: courseStates(record, catalog, { "CSI 121": "CSE 1111" }), catalog, totals: new Map([["251", [{ label: "Trimester GPA", value: "1.00" }]], ["252", [{ label: "Trimester GPA", value: "4.00" }]]]) });
   assert.deepEqual(groups.map(({ title, closed, rows }) => [title, closed, rows[0].open, rows[0].grade]), [
-    ["253 · Fall 2025", false, "CSE 9999", ""], ["252 · Summer 2025", false, "CSE 1111", "A"], ["251 · Spring 2025", true, "CSE 1111", "F"], ["Marked completed", true, "CSE 2213", "B"]]);
+    ["253 · Fall 2025", false, "CSE 9999", ""], ["252 · Summer 2025", true, "CSE 1111", "A"], ["251 · Spring 2025", true, "CSE 1111", "F"], ["Marked completed", true, "CSE 2213", "B"]]);
   assert.equal(groups.at(-1).rows[0].point, 3);
+});
+
+test("the recorded trimesters to choose from run from the first to the last, each with its GPA", () => {
+  const record = cleanAcademicRecord({ marked: ["CSE 2213"], attempts: [
+    { term: "251", code: "CSE 1111", credits: 3, grade: "A", point: 4 }, { term: "252", code: "CSE 1112", credits: 1, grade: "W", status: "withdrawn" },
+    { term: "253", code: "CSE 9998", credits: 3, status: "running" }, { term: "253", code: "CSE 9997", credits: 3, grade: "W", status: "withdrawn" }] });
+  const gpa = (label, value) => ({ label, value });
+  const history = totals => resultHistory({ record, states: courseStates(record, {}), catalog: {}, totals: new Map(totals) });
+  const groups = history([["251", [gpa("Trimester GPA", "4.00"), gpa("CGPA", "3.90")]]]);
+  assert.deepEqual(termTiles(groups).map(({ label, note }) => [label, note]), [["Spring 2025", "GPA 4.00"], ["Summer 2025", "No GPA"], ["Fall 2025", "Running"]]);
+  assert.equal(termTiles(groups)[0].about, "251 · Spring 2025, 1 course, Trimester GPA 4.00, CGPA 3.90");
+  assert.equal(termTiles(history([["251", [gpa("Estimated trimester GPA", "4.00")]]]))[0].note, "Est. 4.00");
+  assert.deepEqual(groups.slice(0, 3).map(({ status, running }) => [status, running]), [["Running", true], ["No GPA", false], ["GPA 4.00", false]]);
+  assert.deepEqual(termTiles(groups).map(({ running }) => running), [false, false, true]);
+  assert.equal(history([["251", [gpa("Estimated trimester GPA", "4.00")]]])[2].status, "Est. GPA 4.00");
+  assert.deepEqual(["Completed", "Waived", "Running", "Failed", "Withdrawn"].map(resultSign), ["done", "done", "running", "missed", "missed"]);
+});
+
+test("the tiles of Results are alike, in at most three rows while seven fit beside each other", () => {
+  assert.deepEqual([1, 2, 3, 4, 6, 7, 10, 13, 16, 19, 21].map(tileColumns), [1, 2, 3, 2, 3, 4, 5, 7, 6, 7, 7]);
+  assert.equal(tileColumns(25), 7);
 });
